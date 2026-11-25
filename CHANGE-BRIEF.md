@@ -1329,3 +1329,50 @@ As the girl's smoothing above, this comes after the `a7` tag and isn't part of A
 **The tests:** the whole list, run on 24 Nov 2026 after this change, passes at its counts: tasks 48 (he tugs the plug out of the speaker, and the man puts it back), balloon task 71 (with the checks above), sound, cones 43 at 30, 60 and 144 fps, tutorial 34, camp 31, and the rest as in the revisions above. `cost_effects` fails as at the baseline (3 of 4, the fire out).
 
 (Drafted by Claude Code on 24 Nov 2026 from my words above. The socket's place on the speaker, which way the cord runs, and the chair's exact place from my screenshot are Claude Code's.)
+
+---
+
+### Revised 24 Nov 2026: the cooler up on a picnic table
+
+"for the raid the cooler task wtf are w supposed to do i have nvr in gameplay been able to to get it", then "check out the zip i have added it has another table in it use it and put the coller over it", and after play, "have the tables part too close they are". Then: "make sure to reach the table raccon needs to jump aslo when humans are interacting with the cooler handel the same". As with the cake above, this comes after the `a7` tag.
+
+**What was wrong:** nothing told him what the raid was. The cooler sat on the ground by the party's table, E at its front nosed the lid open, and the task ticked only once the sausages lay in his stash at his tree, 37 m away, with the men able to snatch them back on the way.
+
+**The table** (`scripts/campsite.gd` `PICNIC`):
+- **From the zip I added:** the picnic table, benches and gingham cloth from saarta's "YALFA" pack, under the MIT licence. Its `gltf/table.glb` is kept unchanged in `assets/props/picnic_table/`, with the pack's licence and an ATTRIBUTION.md; SOURCES.md has its hashes.
+- **Size:** 0.7 of the model's, so its top is 0.64 m up and 3.2 m long, and its benches 0.32 m up.
+- **Where:** at the camp's west side, its middle 5.6 m west and 1.2 m north of the fire, its length running north and south. That's 2.5 m clear of the party's table (first put 1 m nearer, east and south: "too close").
+- **Solid:** box colliders built in code for its top, its benches and its legs' frames, so the campers' walkways are baked round it. The top is a block down to the ground: with room under it, its edge caught the front of him as he jumped up from a bench and threw him back.
+- **The ground round it** is kept clear of rocks and tufts (`CLEARINGS`, 2.2 m round), in place of the cooler's 1 m.
+
+**The cooler on it:** on the top's south end, 1.25 m from its middle, facing south, toward the camera.
+
+**The low-poly man's drink, at the table** (`scripts/campsite.gd` `DRINK_AT`; a named change to a camper's routine and clips):
+- **Where he stands:** at the table's open end, 0.7 m from the cooler's middle, 0.34 m from the table, as near as the walkways reach. It was 0.8 m out, with the cooler on the ground.
+- **What he does there:** a new clip, `drink`, in place of `take_away`, which stooped to the ground. He leans in over the table's end with his left hand on the cooler's rim, feels about inside it with his right, straightens up with the can at his chest, takes a long swig with his head back, and lowers it. The lid opens as he gets there, as before.
+- **The clip:** keyed by `tools/blender/animate_lowpoly_man.py` (`drink_clip`) with the chubby man's solver, as his other clips are, for that spot and the cooler's rim 0.92 m up. 75 frames at 25 fps (3 s, the drink's shortest), one-shot, so it isn't in his `.glb.import`'s loops. Re-keyed alone (`LOWPOLY_MAN_ONLY=drink`) on one thread.
+  - His hands miss their marks by 12 mm at most.
+  - His other nine clips are key for key the old `.glb`'s (compared clip by clip in Godot).
+  - `lowpoly_man.glb`: SHA-256 `c7fede92c0491e525e62e337bf5c97189e562a893e38e82d3aa9df8ee708e0ce` (3,829,568 bytes). The fire keeper, a copy of him, has the clip too, and never plays it.
+- **What doesn't change:** when he goes for his drink, how long it lasts, the lid opening and sometimes being left open.
+
+**Raiding it** (`scripts/camp_puzzles.gd`):
+- **He gets up there only by jumping:** onto a bench (0.32 m, under his held jump's 0.51 m), then from the bench onto the top. Walking into a bench, he can't step up onto it. The top is too high to jump to from the ground.
+- **E only from up there:** the lid's E (held for 2 s, as before) and the sausages are his only while he's on the top within 1.2 m of the cooler (`up_with_cooler`), from any side of it, within 120° of facing it. From the ground or a bench, it isn't.
+- **The task ticks as he takes the sausages** in his mouth. No more trek to his stash. Caught with them after that, he drops them as he drops anything, and the men don't take them home, as the task's done.
+- **The hint** becomes "Jump up, grab the sausages." (5 words), in place of "Open it, take the sausages."
+- **What doesn't change:** the lid's 2 s and its clunk, and the pack.
+
+**The tests:**
+- **`scripts/tasks_test.gd`** changes how it measures, with its expected value the same and its count staying at 48: it puts him up on the top behind the cooler, not on the ground in front of it. Its check "dropped in his stash, the task's done" is renamed "the task's done (since he took them; here dropped in his stash too)", still expecting `true`.
+- **`tests/test_cooler_table.gd`** (new), 11 checks through real input, passing at 30, 60 and 144 fps:
+  - the cooler on the top's south end;
+  - E refused from the ground by it;
+  - walking into the east bench for 1.5 s without jumping, he stays on the ground (1 mm up at most), stopped at it;
+  - walking at it and jumping lands him on the bench, where E is still refused;
+  - jumping again lands him on the top;
+  - there E noses the lid open and the sausages can be reached;
+  - the task waits for them, and a tap of E takes them and ticks it.
+- **The man's drink:** `tasks_test.gd`'s "the low-poly man gets to the cooler and opens it for a drink" checks it as before. Seen at the game camera at night: he walks to the table's end, plays `drink` from its start, and the lid's open.
+
+(Drafted by Claude Code on 24 Nov 2026 from my words above. The table's size, place and colliders, the cooler's spot on it, the reach up there, ticking the task on the grab, the hint, and the man's spot and `drink` clip are Claude Code's.)

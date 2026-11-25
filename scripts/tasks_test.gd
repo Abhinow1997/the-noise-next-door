@@ -206,14 +206,17 @@ func _run() -> void:
 	_puzzles.music_on = true
 
 	# Raid the cooler: nose the lid open while the camper's pegging his tent and the
-	# others are dancing, lost in the music; take the sausages home.
+	# others are dancing, lost in the music; take the sausages. Since 24 Nov 2026 the cooler's up on
+	# a picnic table (campsite.gd PICNIC), so he's put up on its top beside it, behind it, facing it
+	# (getting up there by jumping is played in tests/test_cooler_table.gd); and taking them is the
+	# task (it was getting them home to his stash, as below, which the test still does).
 	await _settle([0, 0, 0])
 	if _puzzles._lid_open:
 		# Left open after a drink: shut, so it's his to open.
 		_puzzles._reset_cooler()
 		await _wait(0.5)
 	var cooler: Node3D = _puzzles.cooler
-	await _sneak_to(cooler.global_position + cooler.global_basis.z * 0.45, cooler.global_position)
+	await _sneak_to(cooler.global_position - cooler.global_basis.z * 0.55 + Vector3(0, 0.02, 0), cooler.global_position)
 	await _wait(0.3)
 	_mark()
 	await _press_e(Campsite.CampPuzzles.LID_TIME + 0.3, "05_nosing_the_cooler_open_by-claude")
@@ -230,7 +233,7 @@ func _run() -> void:
 	await _wait(0.3)
 	await _press_e(0.0)
 	await _wait(0.8)
-	_check("Cooler: dropped in his stash, the task's done", true, level.tasks.is_done("cooler"))
+	_check("Cooler: the task's done (since he took them; here dropped in his stash too)", true, level.tasks.is_done("cooler"))
 	# The tent (8 Nov 2026) is played through in tent_test.gd, the bear bag (10 Nov 2026)
 	# in bear_bag_test.gd, and the balloons (21 Nov 2026) in tests/test_balloon_task.gd;
 	# here they're ticked off, so this still checks the list is done once every task is.

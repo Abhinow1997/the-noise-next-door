@@ -15,9 +15,10 @@ extends Node3D
 ##     the music went, and the low-poly man goes to find the plug and puts it back
 ##     (camp_person.gd FIX), and the music comes back on. While it's off, every noise
 ##     carries further (campsite.gd `noise`).
-##   - Raid the cooler: hold E to nose its lid open (LID_TIME; it clunks), or wait for
-##     the low-poly man, who opens it for a drink in his routine and sometimes leaves it
-##     open (FORGET). Inside is a pack of sausages: get it home to his stash.
+##   - Raid the cooler: since 24 Nov 2026 it's up on a picnic table (campsite.gd PICNIC). He jumps onto a
+##     bench, then onto the top. Up there, hold E to nose its lid open (LID_TIME; it clunks), or wait for
+##     the low-poly man, who opens it for a drink in his routine and sometimes leaves it open (FORGET).
+##     Inside is a pack of sausages: taking it is the task (it was getting it home to his stash).
 ##   - Caught with the bag or the sausages, the men snatch it back (camp_person.gd TAKE)
 ##     and the puzzle resets: the bag zipped back in, the pack back in the shut cooler.
 ## Built in code with LowPoly, like the fire pit: placeholders for Blender props later.
@@ -75,6 +76,12 @@ const LID_OPEN := -100.0
 const LID_TIME := 2.0
 const LID_NOISE := 3.5
 const FORGET := 0.3
+## Since 24 Nov 2026 the cooler's up on the picnic table (campsite.gd PICNIC): he's up there with it while
+## he stands on the table's top (no more than UP_SLACK below the cooler's base: not on a bench, 0.32 m down)
+## within UP_NEAR of it; and the lid's E takes him from any side of it, within LID_FACING degrees of facing it.
+const UP_SLACK := 0.15
+const UP_NEAR := 1.2
+const LID_FACING := 120.0
 
 const PACK := Color("3f7f86")
 const PACK_DARK := Color("2f5f66")
@@ -505,8 +512,11 @@ func _build_cooler() -> void:
 	_lid_spot.camp = camp
 	_lid_spot.reach = 0.65
 	_lid_spot.prompt_height = 0.2
-	_lid_spot.position = Vector3(0, 0.3, 0.24)
-	_lid_spot.enabled = func() -> bool: return not _lid_open
+	# Since 24 Nov 2026 the cooler's up on the picnic table (campsite.gd PICNIC): the lid's noses open from
+	# up there only (`up_with_cooler`), from any side of it, so the spot is the lid's middle, not its front.
+	_lid_spot.position = Vector3(0, 0.36, 0.0)
+	_lid_spot.facing = LID_FACING
+	_lid_spot.enabled = func() -> bool: return not _lid_open and up_with_cooler()
 	_lid_spot.finished.connect(func() -> void:
 		_lid_open = true
 		_lid_by_man = false)
@@ -552,16 +562,31 @@ func _cooler_routine(delta: float) -> void:
 	_was_drinking = drinking
 	_lid_t = move_toward(_lid_t, 1.0 if _lid_open else 0.0, delta * 3.0)
 	_lid.rotation.x = deg_to_rad(LID_OPEN) * smoothstep(0.0, 1.0, _lid_t)
-	# The sausages can be reached while the lid's up and they're still inside.
+	# The sausages can be reached while the lid's up and they're still inside, and (since 24 Nov 2026, the
+	# cooler up on the picnic table) only by him up there with it, not from a bench or the ground.
 	var inside: bool = sausages.get_parent() == camp and sausages.freeze and sausages.has_meta("camp_loot")
 	if inside:
-		if _lid_t > 0.8 and not sausages.is_in_group("grabbable"):
+		var reachable: bool = _lid_t > 0.8 and up_with_cooler()
+		if reachable and not sausages.is_in_group("grabbable"):
 			var layers: Vector2i = sausages.get_meta("camp_layers", Vector2i(1, 1))
 			sausages.collision_layer = layers.x
 			sausages.collision_mask = layers.y
 			sausages.add_to_group("grabbable")
-		elif _lid_t < 0.8 and sausages.is_in_group("grabbable"):
+		elif not reachable and sausages.is_in_group("grabbable"):
 			lift(sausages)
+	# Since 24 Nov 2026 the raid is done as he takes them: with the pack in his mouth, the task ticks. (It
+	# ticked once they lay in his stash at his tree, 37 m away.)
+	if _player and _player.held == sausages and sausages.get_meta("camp_loot", "") == "cooler":
+		tasks.done("cooler")
+		sausages.remove_meta("camp_loot")
+
+
+## True while he's up on the picnic table with the cooler (campsite.gd PICNIC): on its top, near the cooler.
+func up_with_cooler() -> bool:
+	if _player == null or cooler == null:
+		return false
+	var off := _player.global_position - cooler.global_position
+	return off.y > -UP_SLACK and Vector2(off.x, off.z).length() < UP_NEAR
 
 
 # --- Helpers ---------------------------------------------------------------------

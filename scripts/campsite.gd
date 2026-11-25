@@ -88,8 +88,29 @@ const TABLE := [FIRE + Vector2(-1.95, -4.2), 0.0]
 ## have inidcated along with the same the wire"). Its cord runs to the power strip under the table
 ## (camp_puzzles.gd), and since 24 Nov 2026 the plug he pulls is in its side. Before: beside the table, (-0.75, -4.3), turned 10 degrees.
 const SPEAKER := [FIRE + Vector2(1.0, -3.45), -15.0]
-## By the table, facing the fire.
-const COOLER_AT := [FIRE + Vector2(-4.5, -2.2), 64.0]
+## Since 24 Nov 2026 the cooler stands on a picnic table of its own (the author: "check out the zip i have
+## added it has another table in it use it and put the coller over it"): saarta's MIT picnic table from
+## the YALFA pack (assets/props/picnic_table/, ATTRIBUTION.md there), at PICNIC_SCALE of its size, at the
+## camp's west side, a metre west and south of where the cooler stood and 2.5 m clear of the party's table
+## (after play: "have the tables part too close they are"), its length running north and south (PICNIC_AT). Its benches
+## (PICNIC_BENCH high) and its top (PICNIC_TOP) are each a jump up for him: he gets to the cooler by
+## jumping onto a bench, then onto the top. The cooler stands on the top's south end (COOLER_ON, along the
+## table from its middle), facing south, toward the camera, so the low-poly man drinks from the open end.
+## Before: on the ground by the table, FIRE + (-4.5, -2.2), facing 64 degrees.
+const PICNIC := "res://assets/props/picnic_table/picnic_table.glb"
+const PICNIC_AT := [FIRE + Vector2(-5.6, -1.2), 90.0]
+const PICNIC_SCALE := 0.7
+## In the table's own space at PICNIC_SCALE (m): the top's height, half its length and half its width;
+## the benches' height, how far out their middles are and half their width; and the legs' frames, how far
+## along from the middle.
+const PICNIC_TOP := 0.638
+const PICNIC_HALF := Vector2(1.61, 0.73)
+const PICNIC_BENCH := 0.315
+const PICNIC_BENCH_OUT := 1.115
+const PICNIC_BENCH_HALF := 0.155
+const PICNIC_LEGS := 1.26
+const COOLER_ON := -1.25
+const COOLER_AT := [PICNIC_AT[0] + Vector2(0.0, -COOLER_ON), 0.0]
 ## The logs round the fire: middle, which way they lie (degrees), length.
 const LOGS := [[FIRE + Vector2(-1.5, 0.2), 80.0, 1.5], [FIRE + Vector2(0.7, 1.4), -35.0, 1.4]]
 ## The dancers: who and where; they face the fire. The second is two beats behind the
@@ -127,8 +148,13 @@ const MAN_GRIP := Vector3(0.0204, 0.1065, 0.0347)
 const GIRL_GRIP := Vector3(-0.0056, 0.0901, 0.0363)
 ## Their routines' other places, from the fire (x, z): where the camper roasts (facing
 ## the fire, his back to the backpack), where he has his pizza at the table, and where
-## the girl warms her hands. The low-poly man's drink is in front of the cooler.
+## the girl warms her hands. The low-poly man's drink is in front of the cooler, DRINK_AT from its middle.
 ## (PIZZA was (-1.5, -1.85): it's the same place by the table, which moved.)
+## Since 24 Nov 2026, with the cooler up on the picnic table (the author: "also when humans are interacting with the
+## cooler handel the same"), he stands at the table's open end, 0.34 m from it, where the walkways reach, and plays
+## his `drink` clip (tools/blender/animate_lowpoly_man.py, keyed for this spot): leaning over the table's end, a hand
+## on the rim and the other down into it, then a swig. Before: 0.8 m out, playing `take_away`, which stooped to the ground.
+const DRINK_AT := 0.7
 const ROAST := Vector2(-0.95, 0.3)
 const PIZZA := Vector2(-2.25, -3.45)
 const WARM := Vector2(0.95, 0.75)
@@ -152,12 +178,12 @@ const POLES := [FIRE + Vector2(-3.85, -5.3), FIRE + Vector2(2.1, -5.9), FIRE + V
 const TABLE_TOP := 0.74
 const TABLE_LEGS := Vector2(0.59, 0.36)
 ## Ground the forest keeps clear of rocks and tufts (x, z, radius): the fire and the
-## party's corner, each tent, the camper's peg, the cooler and (since 10 Nov 2026) the foot
+## party's corner, each tent, the camper's peg, the cooler's picnic table (the cooler alone till 24 Nov 2026) and (since 10 Nov 2026) the foot
 ## of the bear bag's tree (camp_bear_bag.gd TREE), and (since 24 Nov 2026) under the balloons' chair
 ## (camp_balloons.gd PLACE: its middle 1.3 m west and 4.3 m south of the fire).
 const CLEARINGS: Array[Vector3] = [Vector3(FIRE.x - 0.5, FIRE.y - 1.5, 4.8), Vector3(FIRE.x + 8.2, FIRE.y - 0.6, 1.6),
 	Vector3(FIRE.x + 3.6, FIRE.y + 5.8, 1.6), Vector3(FIRE.x + 8.6, FIRE.y + 1.5, 0.7),
-	Vector3(FIRE.x - 4.5, FIRE.y - 2.2, 1.0), Vector3(FIRE.x + 5.4, FIRE.y - 2.0, 0.8),
+	Vector3(FIRE.x - 5.6, FIRE.y - 1.2, 2.2), Vector3(FIRE.x + 5.4, FIRE.y - 2.0, 0.8),
 	Vector3(FIRE.x - 1.3, FIRE.y + 4.3, 0.9)]
 ## The fire keeper, the camp's fourth person (added 7 Nov 2026: "Maybe you can add in one
 ## more guy or girl in"; the author picked a guy, "update the colours of clothes of the
@@ -363,7 +389,10 @@ func _ready() -> void:
 	_table_legs(table)
 	_set_table(table)
 	var speaker := _build_speaker()
+	_build_picnic_table()
 	var cooler := _prop(COOLER, COOLER_AT, Vector3(0.58, 0.36, 0.36))
+	# On the picnic table's top (since 24 Nov 2026).
+	cooler.position.y = PICNIC_TOP
 	cooler.add_to_group("food")
 	for i in 3:
 		var smore := _model(SMORE, self)
@@ -472,7 +501,7 @@ func _routines(peg: Vector3, cooler: Node3D) -> Array:
 		return atan2(d.x, d.y)
 	var dance := MUSIC_BPM / DANCE_BPM
 	var front := cooler.global_basis.z
-	var drink := cooler.global_position + front * 0.8
+	var drink := cooler.global_position + front * DRINK_AT
 	var man_at: Vector2 = DANCERS[0][1]
 	var girl_at: Vector2 = DANCERS[1][1]
 	# Since 21 Nov 2026 (CHANGE-BRIEF.md, "out of the camp with the girl", and "the girl's new
@@ -492,7 +521,7 @@ func _routines(peg: Vector3, cooler: Node3D) -> Array:
 			_activity("roast", _v3(FIRE + ROAST), toward_fire.call(FIRE + ROAST), "roast", 1.0, ROAST_TIME, "bend"),
 			_activity("pizza", _v3(FIRE + PIZZA), PI, "idle", 1.0, PIZZA_TIME, "dance", 0.4)],
 		[_activity("dance", _v3(man_at), toward_fire.call(man_at), "dance", dance, DANCE_TIME),
-			_activity("drink", Vector3(drink.x, 0, drink.z), atan2(-front.x, -front.z), "take_away", 1.0, DRINK_TIME)],
+			_activity("drink", Vector3(drink.x, 0, drink.z), atan2(-front.x, -front.z), "drink", 1.0, DRINK_TIME)],
 		[_activity("dance", _v3(girl_at), toward_fire.call(girl_at), "dance", dance, GIRL_DANCE_TIME),
 			_activity("warm", _v3(FIRE + WARM), toward_fire.call(FIRE + WARM), "idle", 1.0, WARM_TIME, "dance", 0.4),
 			_activity("balloons", _v3(minding), atan2(to_balloons.x, to_balloons.y), "idle", 1.0, GIRL_DANCE_TIME, "dance", 0.4),
@@ -858,6 +887,27 @@ func _prop(path: String, place: Array, size: Vector3) -> StaticBody3D:
 	if size != Vector3.ZERO:
 		_box(body, size, Vector3(0, size.y * 0.5, 0))
 	return body
+
+
+## The picnic table the cooler stands on (PICNIC, 24 Nov 2026): the model at PICNIC_SCALE, and colliders
+## for what he stands on and bumps into: its top, its two benches, and the frames of its legs. The body
+## isn't scaled; the model under it is. Solid, so the campers' walkways are baked round it.
+func _build_picnic_table() -> void:
+	var body := StaticBody3D.new()
+	body.position = _v3(PICNIC_AT[0])
+	body.rotation.y = deg_to_rad(PICNIC_AT[1])
+	add_child(body)
+	var model := _model(PICNIC, body)
+	model.scale = Vector3.ONE * PICNIC_SCALE
+	var length := PICNIC_HALF.x * 2.0
+	# The top as a solid block down to the ground: from a bench he meets a plain step up, 0.32 m. (A thin top
+	# with room under it caught the front of him under its edge as he jumped, and threw him back.)
+	_box(body, Vector3(length, PICNIC_TOP, PICNIC_HALF.y * 2.0), Vector3(0, PICNIC_TOP * 0.5, 0))
+	for side: float in [-1.0, 1.0]:
+		_box(body, Vector3(length, 0.04, PICNIC_BENCH_HALF * 2.0),
+			Vector3(0, PICNIC_BENCH - 0.02, side * PICNIC_BENCH_OUT))
+		_box(body, Vector3(0.1, PICNIC_TOP - 0.05, (PICNIC_BENCH_OUT + PICNIC_BENCH_HALF) * 2.0),
+			Vector3(side * PICNIC_LEGS, (PICNIC_TOP - 0.05) * 0.5, 0))
 
 
 ## The table is open underneath, so the raccoon can walk under it: its collider is its

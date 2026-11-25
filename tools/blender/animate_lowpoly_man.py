@@ -17,10 +17,13 @@
 #              arms (DANCE below)
 #   scared, guard, shoo  (added 23 Oct 2026, the campers' reactions) as animate_chubby.py has them
 #   confused   (added 10 Nov 2026) as animate_chubby.py has it, a little lower on his head (REACT below)
+#   drink      75 frames (added 24 Nov 2026): at the cooler up on the picnic table, a hand into it, then a swig
+#              (drink_clip below)
 # All in place, facing -Y (+Z in Godot): the game moves him and plays walk and run at speed / their speed above.
 #
 # prepare_lowpoly_man.py ends by running this file. On its own, it re-keys the four actions on the saved .blend, saves
-# it and exports the .glb (LOWPOLY_MAN_OUT, a path without an extension, works on a test copy instead):
+# it and exports the .glb (LOWPOLY_MAN_OUT, a path without an extension, works on a test copy instead; LOWPOLY_MAN_ONLY,
+# names comma-separated, re-keys only those):
 #   "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -t 1 --factory-startup --disable-autoexec \
 #       --python-exit-code 1 --python tools/blender/animate_lowpoly_man.py
 
@@ -121,12 +124,60 @@ def clips(body):
     return bend, take
 
 
+# drink (24 Nov 2026): his drink from the cooler, now up on the picnic table (campsite.gd PICNIC), in place of
+# take_away, which stooped to the ground for it. The author: "also when humans are interacting with the cooler handel
+# the same". He stands at the table's open end, the cooler's middle DRINK_AT in front of him (campsite.gd DRINK_AT) and
+# its rim COOLER_RIM up (the table's top, 0.638 m, and the cooler's box, 0.28 m); the game noses its lid open as he
+# gets there (camp_puzzles.gd). 75 frames (3 s, DRINK_TIME's shortest), one-shot; he ends standing with the can at his
+# chest, as take_away ended holding what it took:
+#   0-10   leans in over the table's end, his left hand onto the cooler's near rim
+#   10-26  his right hand down into it, feeling about (three dips)
+#   33     straightens up, the can at his chest, his left arm back at his side
+#   42-56  the can to his mouth, his head back: a long swig
+#   64-75  the can down at his chest
+DRINK_AT = 0.70
+COOLER_RIM = 0.92
+DRINK_FRAMES = 75
+
+
+def drink_clip(body):
+    """drink (see above), as Keys. The hands' places are in his own space at rest: the cooler's in front of him (-Y),
+    the can at his chest (in schiena's space) and at his mouth (in testa's, so it follows his head back)."""
+    V = Vector
+    near = -(DRINK_AT - 0.18)                                         # the cooler's near side
+    rim_l = ("world", V((0.13, near - 0.01, COOLER_RIM + 0.02)), (V((0.05, -0.75, -0.65)), V((0.0, 0.35, -1.0))))
+    into = lambda dy, dz: ("world", V((-0.07, near - 0.07 + dy, COOLER_RIM - 0.06 + dz)),
+                           (V((0.05, -0.30, -0.95)), V((0.95, 0.10, 0.0))))
+    chest = body.front(0.0, 1.20)
+    can = ("schiena", V((-0.05, chest - 0.09, 1.22)), (V((0.45, -0.2, 0.87)), V((0.9, 0.25, 0.1))))
+    face = body.front(0.0, 1.61)
+    sip = ("testa", V((-0.06, face - 0.08, 1.55)), (V((0.25, -0.75, 0.6)), V((0.95, 0.15, 0.2))))
+    lean = dict(pel=V((0, 0.11, -0.05)), hips_p=20.0, tum_p=40.0, chest_p=10.0, neck_p=-20.0, head_p=34.0,
+                l_ik=1.0, l_pole_w=0.6, l_at=rim_l, r_ik=1.0, r_pole_w=0.7, r_at=into(0.0, 0.03))
+    return Keys(REST, [
+        (0, {}),
+        (10, dict(lean)),                                                                # leans in, a hand on it
+        (16, dict(pel=V((0, 0.12, -0.06)), tum_p=44.0, r_at=into(0.02, -0.03), head_p=38.0)),   # feels about in it
+        (21, dict(r_at=into(-0.01, 0.0), head_y=-6.0)),
+        (26, dict(r_at=into(0.02, -0.03), head_y=4.0)),
+        (33, dict(pel=V((0, 0.0, 0.0)), hips_p=0.0, tum_p=3.0, chest_p=0.0, neck_p=0.0, head_p=6.0, head_y=0.0,
+                  l_ik=0.0, l_pole_w=0.0, l_at=("fk",), r_at=can, r_pole_w=0.3)),          # up, the can at his chest
+        (42, dict(tum_p=-2.0, chest_p=-6.0, neck_p=-8.0, head_p=-22.0, r_at=sip, r_pole_w=0.0,      # a swig, his
+                  r_pole=V((-0.6, 0.0, -1.0)))),                                                   # elbow out, down
+        (56, dict(chest_p=-8.0, head_p=-28.0)),
+        (64, dict(tum_p=2.0, chest_p=0.0, neck_p=0.0, head_p=4.0, r_at=can, r_pole_w=0.3, r_pole=V())),  # down again
+        (75, dict(tum_p=1.0, head_p=2.0)),
+    ])
+
+
 def animate(rig, body, only=None, log=print):
     """animate_chubby.animate with his numbers."""
     L["WALK"], L["RUN"], L["clips"], L["DANCE"] = WALK, RUN, clips, DANCE
     L["REACT"] = REACT
+    # His own extra clip (24 Nov 2026), in place of the chubby man's cake clips, which he doesn't key.
+    L["EXTRA_CLIPS"], L["EXTRA_GAITS"] = {"drink": drink_clip}, {}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
-                  ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"]
+                  ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"] + [("drink", DRINK_FRAMES, False)]
     return L["animate"](rig, body, only=only, log=log)
 
 
@@ -141,7 +192,10 @@ if __name__ == "__main__":
     src = open(__file__, encoding="utf-8").read()
     t = bpy.data.texts.get("lowpoly_man_animate") or bpy.data.texts.new("lowpoly_man_animate")
     t.clear(); t.write(src)
-    animate(rig, body)
+    # LOWPOLY_MAN_ONLY (names, comma-separated; 24 Nov 2026, as the girl's SIMPLE_GIRL_ONLY) re-keys only those
+    # actions, leaving the rest as they are.
+    only = os.environ.get("LOWPOLY_MAN_ONLY")
+    animate(rig, body, only=only.split(",") if only else None)
     bpy.ops.wm.save_as_mainfile(filepath=OUT + ".blend", compress=True)
     export_glb(rig, OUT + ".glb")
     print("SAVED", OUT + ".blend", "| EXPORTED", OUT + ".glb", os.path.getsize(OUT + ".glb"), "bytes")

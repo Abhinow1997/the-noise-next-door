@@ -40,7 +40,7 @@ var list: Array[Dictionary] = [
 	{"id": "music", "text": "Turn the music off", "done": false, "camp": true,
 		"hint": "Pull the plug, get away."},
 	{"id": "cooler", "text": "Raid the cooler", "done": false, "camp": true,
-		"hint": "Open it, take the sausages."},
+		"hint": "Jump up, grab the sausages."},
 	# Added on 8 Nov 2026 (camp_tent.gd). No hint: the author, "don't give any additional
 	# details on it".
 	{"id": "tent", "text": "Dismantle the tent", "done": false, "camp": true, "hint": ""},
