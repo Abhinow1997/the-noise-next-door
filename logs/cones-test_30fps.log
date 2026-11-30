@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Tutorial and cones check, 2026-11-22T16:57:43
+Tutorial and cones check, 2026-11-29T18:28:59
   pass  Before the tutorial: no cones                                  expected false false false got false false false
   pass  Before the tutorial: only the music's task on the list         expected investigate      got investigate
   pass  Before the tutorial: in plain sight, nobody sees him           expected false false false got false false false
@@ -12,7 +12,7 @@ Tutorial and cones check, 2026-11-22T16:57:43
   pass  Tutorial: the TO DO list isn't up yet                          expected false            got false
   pass  Tutorial: Esc doesn't pause it or end it                       expected true             got true
   pass  Tutorial: Tab brings up the TO DO list                         expected true             got true
-  pass  Tutorial: the list shows the camp's tasks                      expected investigate marshmallows music cooler tent bearbag balloons got investigate marshmallows music cooler tent bearbag balloons
+  pass  Tutorial: the list shows the camp's tasks                      expected investigate marshmallows music cooler tent bearbag trip pizza scare mallet got investigate marshmallows music cooler tent bearbag trip pizza scare mallet
   pass  Tutorial: the note says to pick one, the marshmallows marked   expected Pick the marshmallows / marshmallows got Pick the marshmallows / marshmallows
   pass  Tutorial: still slowed down while he reads                     expected true             got true
   pass  Tutorial: still no cones                                       expected false false false got false false false
@@ -26,7 +26,7 @@ Tutorial and cones check, 2026-11-22T16:57:43
   pass  Spotted: the other cones not red                               expected false            got false
   pass  Spotted: every cone shown through the red and its fade         expected true             got true
   pass  Spotted: every cone flat on the ground (within 8 cm)           expected true             got true
-  pass  Spotted: the red cone as long as when it caught him            expected 7.00             got 7.00
+  pass  Spotted: the red cone as long as when it caught him            expected 3.50             got 3.50
   pass  Then every cone goes, RED_TIME + FADE_OUT after                expected 2.50             got 2.50
   pass  Lingering: chased                                              expected true             got true
   pass  Caught: shooed                                                 expected true             got true
@@ -44,7 +44,7 @@ Tutorial and cones check, 2026-11-22T16:57:43
   pass  Calm again: all three at their routines                        expected WORK WORK WORK   got WORK WORK WORK
   pass  Calm again: the cones shown, and not red                       expected true true true / false false false got true true true / false false false
   pass  Two of its tasks done: not every task is                       expected false            got false
-  pass  All six done: every task is ticked off                         expected true             got true
+  pass  All nine done: every task is ticked off                        expected true             got true
 RESULT: all checks passed (43 checks)
 WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)

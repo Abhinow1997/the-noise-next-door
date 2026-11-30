@@ -28,36 +28,58 @@ extends RefCounted
 
 ## On 7 Nov 2026 each task got a hint, how it's done, which the TO DO list writes under
 ## itself while the mouse is on that task (plan_note.gd). Claude Code's words.
+## On 27 Nov 2026 the tasks' names grew to 4 to 7 words, saying a little of where or whom (the author: "the
+## task in the to-do list need to be a little longer ... they don't need to be like complete sentences, but like 4
+## to 5 words, like maybe 6 to 7 words"; the names are Claude Code's). Their hints stay at 5 words at most. Before,
+## they were: Investigate the music, Steal the marshmallows, Turn the music off, Raid the cooler, Dismantle the
+## tent, Raid the bear bag, Eat the pizza and Scare a camper.
+## On 30 Nov 2026 they were made funny, still 4 to 7 words (the author: "make the names of tasks funny", then "Use these
+## names"; the names are Claude Code's), their hints as they were. Till then: Follow the music through the woods, Steal
+## the marshmallows from the backpack, Shut off the party's music, Raid the cooler on the picnic table, Bring one of the
+## tents down, Raid the bear bag in the tree, Trip a camper with the crate's rope, Eat the pizza off the party table, Give
+## a camper a nasty scare and Lose the camper's hammer in the stream. The cake's three (camp_finale.gd) came off the list
+## the same day: "no need to specifically mention" them.
 
 ## A task has just been ticked off.
 signal ticked(id: String)
+## Since 29 Nov 2026: a task that was done is back on the list, not done (`undo`; the tent, pitched again).
+signal reopened(id: String)
 
 var list: Array[Dictionary] = [
-	{"id": "investigate", "text": "Investigate the music", "done": false, "key": true,
+	{"id": "investigate", "text": "Sniff out the racket next door", "done": false, "key": true,
 		"hint": "Follow the music's waves."},
-	{"id": "marshmallows", "text": "Steal the marshmallows", "done": false, "camp": true,
+	{"id": "marshmallows", "text": "Free the marshmallows from backpack jail", "done": false, "camp": true,
 		"hint": "Unzip the backpack, take it."},
-	{"id": "music", "text": "Turn the music off", "done": false, "camp": true,
-		"hint": "Pull the plug, get away."},
-	{"id": "cooler", "text": "Raid the cooler", "done": false, "camp": true,
-		"hint": "Jump up, grab the sausages."},
+	# Since 30 Nov 2026 he shoves the speaker off its stump (camp_puzzles.gd); its hint was "Pull the plug, get away.".
+	{"id": "music", "text": "Cancel the party's terrible playlist", "done": false, "camp": true,
+		"hint": "Shove it off its stump."},
+	{"id": "cooler", "text": "Go ice fishing in the cooler", "done": false, "camp": true,
+		"hint": "Jump up, dig for fish."},
 	# Added on 8 Nov 2026 (camp_tent.gd). No hint: the author, "don't give any additional
 	# details on it".
-	{"id": "tent", "text": "Dismantle the tent", "done": false, "camp": true, "hint": ""},
-	# Added on 10 Nov 2026 (camp_bear_bag.gd).
-	{"id": "bearbag", "text": "Raid the bear bag", "done": false, "camp": true,
-		"hint": "Drop it, grab a treat."},
-	# Added on 21 Nov 2026 (camp_balloons.gd; CHANGE-BRIEF.md, Assignment 7), as Pop the
-	# balloons; Let the balloons go the same day (the brief's revision), keeping its id.
-	{"id": "balloons", "text": "Let the balloons go", "done": false, "camp": true,
-		"hint": "Untie them, let them fly."},
+	# Since 29 Nov 2026 either tent will do (the author: "for tent task it should be any of the two tents u have built"):
+	# it was "Bring the camper's tent down".
+	{"id": "tent", "text": "Turn a tent into a pancake", "done": false, "camp": true, "hint": ""},
+	# Added on 10 Nov 2026 (camp_bear_bag.gd). Since 28 Nov 2026 it's dropped on whoever sits under it: the girl, in her
+	# chair, dragged there (its hint was "Drop it, grab a treat.").
+	{"id": "bearbag", "text": "Make the bear bag rain snacks", "done": false, "camp": true,
+		"hint": "Drag her chair beneath it."},
+	# Added on 27 Nov 2026 (camp_trip.gd), in place of Let the balloons go (21 Nov 2026, camp_balloons.gd,
+	# its id `balloons`): the author, "We can remove the balloon routine and update this".
+	{"id": "trip", "text": "Introduce a camper to the ground", "done": false, "camp": true,
+		"hint": "Tie the rope across paths."},
 	# Added on 23 Nov 2026 (camp_pizza.gd): pull the table's cloth, the boxes drop, eat a slice.
-	{"id": "pizza", "text": "Eat the pizza", "done": false, "camp": true,
+	{"id": "pizza", "text": "Snatch a slice, act natural", "done": false, "camp": true,
 		"hint": "Pull the cloth, then eat."},
 	# Added on 23 Nov 2026 (camp_box.gd): rustle the keeper's box from inside it, and burst out at
 	# whoever comes to look. It replaced Raid the supply tent the same day.
-	{"id": "scare", "text": "Scare a camper", "done": false, "camp": true,
+	{"id": "scare", "text": "Scare a camper off their feet", "done": false, "camp": true,
 		"hint": "Rustle the box, then pounce."},
+	# Added on 27 Nov 2026 (camp_mallet.gd): the mallet the camper puts down by his peg, dropped in the stream (the
+	# author: "steal the hammer, and put it into the the water. So it basically floats away"). Its name and hint are
+	# Claude Code's.
+	{"id": "mallet", "text": "Send the hammer for a swim", "done": false, "camp": true,
+		"hint": "Steal it, drop it in."},
 ]
 ## Whether the camp's tasks are on the list yet (the tutorial reveals them).
 var revealed := false
@@ -82,6 +104,17 @@ func done(id: String) -> void:
 		if task.id == id and not task.done:
 			task.done = true
 			ticked.emit(id)
+
+
+## Since 29 Nov 2026: task `id` back on the list, not done, if it was done (camp_tent.gd: a fallen tent pitched again,
+## the author: "if the hammer is not thrown the fat guy builts the fallen tent again ... and also the task becomes
+## available again in the todo list no need for a notification for the same"). Quietly: it isn't `ticked`, so there's
+## no coin and no scrap; the page just shows it not crossed off (plan_note.gd). Done again, it's ticked as ever.
+func undo(id: String) -> void:
+	for task: Dictionary in list:
+		if task.id == id and task.done:
+			task.done = false
+			reopened.emit(id)
 
 
 func is_done(id: String) -> bool:

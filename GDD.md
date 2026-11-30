@@ -51,7 +51,7 @@ Each element is marked **Made** (it exists and can be used), **In progress**, or
 
 <img src="design/a3/build/godot/01_all_by-claude.png" width="640" alt="The 3D assets made so far at game size: the raccoon, the camper, a cooler, a dropped red beanie, a s'more, pizza slices and a donut, each labelled with its size">
 
-*The 3D assets made so far, at game size, in the asset room from Assignment 3.*
+*The 3D assets made so far, at game size, in the asset room.*
 
 ### Characters
 
@@ -67,8 +67,8 @@ Each element is marked **Made** (it exists and can be used), **In progress**, or
 
 | Level | Made | Planned |
 |---|---|---|
-| **1, the campsite** | The cooler, s'more and the dropped red beanie (Blender, Assignment 3); a tree stump (Gemini cut-out, in the prototype); a donut (my Blender practice) | The backpack, marshmallows, thermos, sock, speaker and plug, tent, campfire, grill, string lights and the teal station wagon |
-| **2, the city** | The pizza slice for "Steal a slice" (Blender, Assignment 3) | The diner dumpster and trash bags, the raccoon-proof bin and its bungee cords, the porch's motion-sensor light, traffic, the storm drain, the diner's outdoor table, fences, the poster, phones and the animal-control van |
+| **1, the campsite** | The cooler, s'more and the dropped red beanie (Blender, in the asset room); a tree stump (Gemini cut-out, in the prototype); a donut (my Blender practice) | The backpack, marshmallows, thermos, sock, speaker and plug, tent, campfire, grill, string lights and the teal station wagon |
+| **2, the city** | The pizza slice for "Steal a slice" (Blender, in the asset room) | The diner dumpster and trash bags, the raccoon-proof bin and its bungee cords, the porch's motion-sensor light, traffic, the storm drain, the diner's outdoor table, fences, the poster, phones and the animal-control van |
 | **3, the block** | — | The block-party grill, sausages and burgers, the snack table, bunting, the carrier and the marshmallow trap |
 
 The prototype also has a trash bin, its lid, cans and a garden gnome, built in code for its own forest to-do list.
@@ -282,7 +282,7 @@ More music and sound effects will be added as development goes on and the stages
 | Running | Loops while he runs | [assets/audio/sfx/run-loop.wav](assets/audio/sfx/run-loop.wav) |
 | Climbing | Loops while he moves on a tree trunk | [assets/audio/sfx/climb-loop.wav](assets/audio/sfx/climb-loop.wav) |
 | His chitter | Space | [assets/audio/sfx/chitter.wav](assets/audio/sfx/chitter.wav) |
-| Task laugh | A task is ticked off | [assets/audio/sfx/task-laugh.wav](assets/audio/sfx/task-laugh.wav) |
+| Task laugh | A task is ticked off | [assets/audio/sfx/task-laugh.wav](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/assets/audio/sfx/task-laugh.wav) |
 
 **In the prototype:** music and effects have separate volume buses. Esc pauses and muffles the music, M turns the music on and off, and N does the same for the effects. The music dips under the task laugh and fades out when the list is done.
 

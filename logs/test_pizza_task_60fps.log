@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Eat the pizza: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the task is on the camp's list: "Snatch a slice, act natural"  (got Snatch a slice, act natural)
+PASS  its hint is 5 words at most: "Pull the cloth, then eat."  (got 5)
+PASS  to start with: the cloth on the table, the boxes on it, five slices, nothing pulled  (got on_table true pulled false down false off false slices 5)
+PASS  E at the hem: he has it in his jaws  (got @Node3D@1438:<Node3D#135643796089>)
+PASS  a move key away from the table: he backs off, facing it  (got backed 0.15 m, turned at most 0.0°)
+PASS  dragging: `dragging` and the rig's `drag` clip on every tick  (got 20 and 18 of 20)
+PASS  the cloth comes with him, the boxes on it  (got slide 0.061 m, on the table true)
+PASS  E again: he lets go, the cloth stays where it's got to, nothing down  (got gripping <null> pulled false slide 0.061)
+PASS  let go: he's not dragging, nor playing `drag`  (got false idle)
+PASS  the hem taken again  (got @Node3D@1438:<Node3D#135643796089>)
+PASS  pulled on: the boxes go over the end, the cloth comes off with them, he lets go  (got pulled true off true gripping <null> slide 0.31)
+PASS  coming down together: the cloth halfway down as the boxes are halfway through their fall  (got cloth 0.51 through, boxes at 0.55 m, cloth's top 0.38 m (was 0.72))
+PASS  down: the boxes land past the table's end, on the cloth, as it settles  (got down true cloth 1.00 y 0.015 past the end 0.27 m)
+PASS  the clatter's heard 6 m round: someone near wonders  (got 2 near: INVESTIGATE INVESTIGATE)
+PASS  nobody beyond it does  (got 1 far: WORK)
+PASS  the cloth lies on the ground, heaped under the boxes  (got its highest point 0.046 m, 0.17 m from the boxes)
+PASS  it can't be taken again  (got )
+PASS  E held at the open box: a slice in his paws, sitting up eating  (got slice 56 ticks, eating 56)
+PASS  let go early: the slice back in the box, not eating, the task not done  (got slices 5 eating false done false)
+PASS  held to the end: a slice eaten, four left, not eating now  (got eaten 1 left 4 eating false)
+PASS  Eat the pizza is done  (got true)
+RESULT: all checks passed (21 checks, 0 failed)
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

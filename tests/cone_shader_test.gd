@@ -1,6 +1,6 @@
 extends Node
 ## The headless check of the cones' shader (shaders/vision_cone.gdshader, the author's)
-## and what drives it (scripts/cone_driver.gd), against CHANGE-BRIEF.md's Assignment 5
+## and what drives it (scripts/cone_driver.gd), against CHANGE-BRIEF.md's (`62ee5fb`) shader
 ## rules and their 28 and 29 Oct revisions. Made on 29 Oct 2026. Run it through the
 ## course's wrapper, at 30, 60 and 144 fps:
 ##   bash scripts/run-test.sh --cone-shader-test 60
@@ -34,8 +34,10 @@ const SHADER_PATH := "res://shaders/vision_cone.gdshader"
 ## The brief's two lines in fragment() ("my colour line and see-through line").
 const COLOUR_LINE := "ALBEDO = mix(watch_color.rgb, alarm_color.rgb, alarm);"
 const ALPHA_LINE := "ALPHA = COLOR.a * mix(watch_color.a, alarm_color.a, alarm) * shown;"
-## Where he's out of the camp and everyone's sight (as cones_test.gd).
-const AWAY := Vector3(20.0, 0.02, 6.5)
+## Where he's out of the camp and everyone's sight (as cones_test.gd): since 29 Nov 2026 a trail point 33 m west of the
+## camp's middle. It was (20, 6.5), 24 m out, which a man at the camp's west edge can still see with his alarmed sight
+## (14 m); seen going, they're angry now, not confused. How it measures, not what it expects.
+const AWAY := Vector3(11.2, 0.02, 6.9)
 const EPS := 1e-4
 const PHYSICS_RATE := 60.0
 const CALM := [S.WORK, S.RETURN, S.FIX, S.INVESTIGATE, S.SEARCH]
@@ -326,18 +328,27 @@ func _physics_process(delta: float) -> void:
 				_note_not_staged("the cones coming back (not all back 40 s after the last spotting)")
 				_go("x2_wait")
 		"x2_wait":
+			# Since 29 Nov 2026: picked only once every other camper (the fire keeper too) is at their activity, and
+			# out of all their views. Picked while one was walking (at 30 fps, the keeper on his way back), he could
+			# walk into seeing the spot, spotting him again a frame or more later, unstaged. How it measures only.
 			Engine.time_scale = 2.0
 			_who = null
+			var at = null
 			for p in [_people[0], _people[1], _people[2]]:
-				if p.state == S.WORK and _view_point(p, _calm_except(p)) != null:
+				var others: Array = _camp.people.filter(func(o) -> bool: return o != p)
+				if p.state != S.WORK or not others.all(func(o) -> bool: return o.at_activity()):
+					continue
+				at = _view_point(p, others)
+				if at != null:
 					_who = p
 					break
-			if _who == null:
-				_note_not_staged("a spotting at time_scale 2.0 (no camper at work with a clear view)")
-				_go("end")
-			else:
-				_player.place(_view_point(_who, _calm_except(_who)))
+			if _who != null:
+				_player.place(at)
 				_go("x2_spot")
+			elif now > _phase_clock + 30.0:
+				_note_not_staged("a spotting at time_scale 2.0 (no camper at work with a clear view and everyone else"
+					+ " at their activity, 30 s on: %s)" % _states())
+				_go("end")
 		"x2_spot":
 			if _camp.spotted_at > _last_spot and _who in _camp.spotters:
 				_spotted("spot 5: the %s, at work, at time_scale 2.0" % _label(_who), _who)

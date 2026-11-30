@@ -1,8 +1,8 @@
 # Blender notes
 
-`the-noise-next-door` · CSYE 7270 · Assignment 3 · Blender 5.2.2 LTS
+`the-noise-next-door` · CSYE 7270 · the three Blender assets · Blender 5.2.2 LTS
 
-What the main parts of Blender's window are and what each one does. They come from my first session looking round Blender before building anything (the assignment's "Learn the window" step). The page also covers what my hand edit in Blender taught me.
+What the main parts of Blender's window are and what each one does. They come from my first session looking round Blender before building anything (the course's "Learn the window" step). The page also covers what my hand edit in Blender taught me.
 
 **Who wrote what.**
 - **Me:** the notes under the headings, kept as I typed them.
@@ -47,7 +47,7 @@ The outliner panel has the details on every asset as they are added in the proje
 Along the left edge of the 3D viewport there is a column of tool icons the (T) key is used to show or hide them.
 
 ### Properties editor
-Below the Outliner there is a tall panel which contains the settings for the selected object and the scene, with the different options arranged in tabs down its left side. The tabs that are used in this assignment are:
+Below the Outliner there is a tall panel which contains the settings for the selected object and the scene, with the different options arranged in tabs down its left side. The tabs that are used for the three Blender assets are:
 
 Object (orange square): location, rotation, and scale.
 For the modifiers (wrench): at my cup's Solidify and Subdivision Surface.
@@ -69,7 +69,7 @@ The mode selector is the drop-down at the top left of the 3D viewport. It sets w
   - the toolbar adds the mesh tools, such as Extrude, Inset, Bevel and Loop Cut;
   - the cup's inset top and the ring of edges round its side were made in this mode, and it's the mode in the screenshot below;
   - it also draws the mesh's edges as dark lines, which is why the cup showed black lines until it went back to Object Mode.
-- **Other modes:** the drop-down has more, such as Sculpt Mode. This assignment doesn't use them, because its assets are basic shapes with no sculpting.
+- **Other modes:** the drop-down has more, such as Sculpt Mode. The three Blender assets don't use them, because they're basic shapes with no sculpting.
 
 ## My screenshot
 
@@ -145,7 +145,7 @@ What I wrote down while doing it is under the 3D viewport, above.
 - The mug stands on the floor, open at the top, with its handle and coffee.
 - In the Outliner my original cup, `Cylinder`, is greyed out because it's hidden.
 
-### My hand edit for the assignment: the pizza slice (14 Oct)
+### My hand edit for the Blender assets: the pizza slice (14 Oct)
 
 - Pizza's colour and the topings arrangement seemed a bit incorrect updated the same also only a slice of pizza was initally added as the plan to implement but it felt wrong like that so I updated the model and asked the pizza to be updated with individual slices.  
 
@@ -155,7 +155,7 @@ What I wrote down while doing it is under the 3D viewport, above.
 
 ![After my hand edit: the golden cheese and the moved pepperoni, saved](design/a3/build/pizza_slice/08_after-hand-edit-cheese-saved_by-me.png)
 
-*After, 16:34:55: my golden cheese (`#F2B908`) in Material Preview, with two pepperoni moved, just after saving.* (Captions by Claude Code.) Claude measured what changed: the cheese's Base Color went from `#F2C14E` to `#F2B908`. Moving the two pepperoni with G also changed their heights: one sank 1.7 mm into the cheese and one floated 3.1 mm above it, which doesn't show from above. I set both back to Location Z 0.009 (saved 17:25 and 17:27). The details and my first, mixed-up try are in ASSET-PLAN.md and FRICTIONAL-EARLIER.md at tag `a6`.
+*After, 16:34:55: my golden cheese (`#F2B908`) in Material Preview, with two pepperoni moved, just after saving.* (Captions by Claude Code.) Claude measured what changed: the cheese's Base Color went from `#F2C14E` to `#F2B908`. Moving the two pepperoni with G also changed their heights: one sank 1.7 mm into the cheese and one floated 3.1 mm above it, which doesn't show from above. I set both back to Location Z 0.009 (saved 17:25 and 17:27). The details and my first, mixed-up try are in ASSET-PLAN.md and FRICTIONAL-EARLIER.md at `1578035` (8 Nov 2026).
 
 ### Changed afterwards by Claude Code
 

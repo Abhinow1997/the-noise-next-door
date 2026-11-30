@@ -1,5 +1,5 @@
 @echo off
-rem Double-click this file to look at the Assignment 3 assets in Godot 4.7.2, at game size, with their sizes.
+rem Double-click this file to look at the three Blender assets in Godot 4.7.2, at game size, with their sizes.
 rem It opens asset_room/asset_room.tscn: the s'more, the pizza slice and the cooler beside the raccoon, plus the
 rem round pizza, the practice donut, the camper and his dropped beanie. Each has a label with its size as Godot
 rem measures it (W x D x H, in metres).

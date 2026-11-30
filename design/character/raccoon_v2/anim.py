@@ -1,5 +1,6 @@
 # Keyframes the raccoon's looping actions on RaccoonRig: idle, walk, run, sneak, bored,
-# sleep, climb, and (since 23 Nov 2026) drag and (since 24 Nov 2026) push. Each is a function of the loop phase u in [0, 1), sampled every frame, so
+# sleep, climb, and (since 23 Nov 2026) drag, (since 24 Nov 2026) push and (since 27 Nov 2026)
+# rummage and drag_walk. Each is a function of the loop phase u in [0, 1), sampled every frame, so
 # the last frame matches the first. Also two one-shots, jump and jump_land (make_oneshot):
 # key poses on the phase table's frames (CHANGE-BRIEF.md), eased between, not cyclic.
 # Run inside Blender: exec(open(path).read()).
@@ -561,6 +562,50 @@ def drag(u, pose):
     eyes(pose, 1.0 - 0.45 * heave)
 
 
+# --- Drag walk: backing up with it in his jaws (27 Nov 2026) -------------------------------------
+# After play: "the animation for draging the a raccon doesnt move this his legs just stand and it
+# floats to the direction u go". Played while he drags something free (the keeper's box,
+# scripts/camp_box.gd) and moves; `drag` stays for holding it still. The trot run backwards: each
+# paw planted and pushing forward under him as he backs off, then lifted and set down behind; a
+# slightly longer, quicker step than the walk's (16 frames to its 24). Above the legs, drag's pose
+# near the top of a heave (DRAG_WALK_HEAVE): braced back on his haunches, head low and jaws set at
+# the box's rim (0.35 m up at his size), ears flat, eyes narrowed, worrying it a little with each
+# step. Pushing it ahead, the game plays it backwards, a forward step.
+DRAG_WALK = dict(stride=0.28, frames=16)
+DRAG_WALK_HEAVE = 0.85
+
+
+def drag_walk(u, pose):
+    v = -u                                             # the trot's phase, run backwards
+    st = DRAG_WALK["stride"] / WALK["stride"]
+    for k, p in WALK["phase"].items():
+        dy, dz, pitch = walk_leg(v + p, k.startswith("hand"))
+        ahead = -0.03 if k.startswith("hand") else 0.0  # front paws a little ahead, braced
+        pose.paw[k] = Vector((0, dy * st + ahead, dz))
+        pose.paw_pitch[k] = pitch
+    h = DRAG_WALK_HEAVE
+    rise = math.cos(2 * TAU * (v - 0.05))             # highs at the handovers
+    hip = math.cos(TAU * (v - 0.30))                  # +1 left hip down
+    pose.pelvis = Vector((-0.006 * hip, 0.035 + 0.035 * h, -0.045 - 0.02 * h + 0.008 * rise))
+    pose.turn("pelvis", X, -0.08 - 0.09 * h)          # back on his haunches, as in drag
+    pose.turn("pelvis", Y, 0.05 * hip)                # hip drop
+    pose.turn("pelvis", Z, 0.025 * hip)
+    pose.turn("spine", X, 0.03 + 0.02 * h)
+    pose.turn("spine", Y, -0.045 * hip)               # shoulders tip the other way
+    pose.turn("chest", X, 0.04)
+    pose.turn("chest", Y, -0.045 * hip)
+    pose.turn("chest", Z, -0.035 * hip)
+    pose.turn("neck", X, 0.12 - 0.10 * h - 0.02 * rise)   # head steady at the rim against the bounce
+    pose.turn("neck", Y, 0.04 * hip)
+    pose.turn("head", X, 0.06 - 0.18 * h)
+    pose.turn("head", Z, 0.05 * hip)                  # worrying it a little with each step
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, -0.25 - 0.15 * h)             # flattened with the effort
+    sway = math.cos(TAU * (v - 0.40))                 # tail follows the hips a beat late
+    tail_curve(pose, 0.55 + 0.2 * h, 0.16 * sway, wave=0.1, u=u)
+    eyes(pose, 1.0 - 0.45 * h)
+
+
 # --- Jump: push off, stretch up snout first, gather at the top, reach down (one-shot) ------
 # From CHANGE-BRIEF.md's revision of 21 Nov 2026, "the jump plays as it did before, in three
 # phases of its own", at 24 fps for a held jump, frame 0 the takeoff (the tick F is seen):
@@ -635,6 +680,80 @@ def push(u, pose):
         pose.turn(b, X, turn)
         pose.turn(b, Z, -0.05 * sway * (i + 1) / 4)
         turned += turn
+
+
+# --- Rummage: belly over a cooler's rim, digging inside it (27 Nov 2026) --------------------------
+# The author: "the search should take more time ... make sure the animation of searching is done
+# better", for the cooler on the picnic table (scripts/camp_puzzles.gd): played while he holds E at
+# anything marked `dig` (interactable.gd). In place, a loop of 48 frames (2 s). The cooler's near wall
+# is ahead of him, its top (the rim) at RIM (y, z, at model scale 1: the game's 0.28 m at his scale of
+# 0.8), and he's up over it: hind paws planted, his chest over the rim, his front paws down inside on
+# the ice, his head down in after them. For most of the loop (to DIG_END) the paws scoop by turns,
+# four scoops in all: each one rakes back toward him and up, flicking ice out, as his snout roots down
+# between them, his head worrying side to side. Then (GLANCE) his head comes up out of it, turned to his
+# left, ears up and eyes wide, looking round for the campers, the paws still; and back down to dig.
+# scripts/player.gd DIG_AT is RIM's place, in the game.
+
+P_RUMMAGE = globals().get("P_RUMMAGE", {})
+# The near wall's top (the rim), from his origin (y, z): just ahead of his shoulders.
+RIM = (-0.13, 0.35)
+# Digging until DIG_END of the loop; the glance from GLANCE[0] to GLANCE[1], rising and sinking over
+# GLANCE_EASE of the loop each way.
+DIG_END = 0.6
+GLANCE = (0.62, 0.92)
+GLANCE_EASE = 0.08
+
+
+def rummage_scoop(w):
+    """0 with the paw down on the ice ahead, 1 at the top of its rake back, for scoop phase w in [0, 1):
+    a quick rake back and up (the first 40%), then reaching down and forward again."""
+    w %= 1.0
+    return ease(w / 0.4) if w < 0.4 else 1.0 - ease((w - 0.4) / 0.6)
+
+
+def rummage(u, pose):
+    g = P_RUMMAGE.get
+    rim = Vector((0.0,) + tuple(g("rim", RIM)))
+    # How far up out of the cooler he's looking (0 digging, 1 glancing round), and how hard he digs.
+    up = ease((u - GLANCE[0]) / GLANCE_EASE) * (1.0 - ease((u - (GLANCE[1] - GLANCE_EASE)) / GLANCE_EASE))
+    dig = 1.0 - up
+    # Four scoops while digging (two each paw, by turns); none while he glances round.
+    d = min(u / DIG_END, 1.0)
+    phase = 4.0 * d
+    scoops = {"hand_ik.L": rummage_scoop(phase) if d < 1.0 and int(phase) % 2 == 0 else 0.0,
+              "hand_ik.R": rummage_scoop(phase) if d < 1.0 and int(phase) % 2 == 1 else 0.0}
+    root = math.sin(TAU * 2.0 * phase) if d < 1.0 else 0.0      # the snout rooting, twice a scoop
+    side = math.sin(math.pi * phase) if d < 1.0 else 0.0        # worrying toward the scooping paw
+    # The body: up over the rim and leaning into the cooler, rocking with the scoops.
+    rock = scoops["hand_ik.L"] + scoops["hand_ik.R"]
+    pose.turn("pelvis", X, -g("rear", 0.5) + 0.06 * up)
+    pose.turn("pelvis", Y, 0.04 * side * dig)
+    pose.pelvis = Vector(g("seat", (0.0, -0.1, 0.1))) + Vector((0.0, 0.015 * rock, 0.01 * up))
+    pose.turn("spine", X, g("spine", 0.14) - 0.04 * up)
+    pose.turn("chest", X, g("chest", 0.55) - g("chest_up", 0.45) * up - 0.04 * rock)
+    # The head down in after the paws, rooting; or up out of it, looking round to his left.
+    pose.turn("neck", X, g("neck", 0.8) * dig - g("neck_up", 0.7) * up + 0.05 * root * dig)
+    pose.turn("head", X, g("chin", 0.55) * dig - g("chin_up", 0.15) * up + 0.08 * root * dig)
+    pose.turn("head", Z, 0.12 * side * dig + g("look", 0.55) * up)
+    pose.turn("head", Y, 0.08 * side * dig)
+    # Front paws down inside on the ice, ahead of the rim; each scoop rakes back toward him and up.
+    inside = Vector((0.0, g("reach", -0.2), g("ice", -0.16)))
+    for k, x in (("hand_ik.L", g("paws_apart", 0.075)), ("hand_ik.R", -g("paws_apart", 0.075))):
+        s = scoops[k]
+        at = rim + inside + Vector((x, g("rake", 0.12) * s, g("lift", 0.27) * math.sin(math.pi * min(s * 1.2, 1.0))))
+        at.z += g("rest_up", 0.03) * up                              # resting on the ice as he looks round
+        pose.paw[k] = at - PAW[k]
+        pose.paw_pitch[k] = g("palms", 0.5) - 0.5 * s                # claws down, curling as they rake
+    # Hind paws planted on the table behind, heels down.
+    foot = Vector(g("feet", (0.0, -0.02, 0.0)))
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = foot
+        pose.paw_pitch[k] = g("toes", -0.1)
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, -0.15 * dig + 0.2 * up)                      # back as he digs, pricked as he looks
+    eyes(pose, 0.55 + 0.45 * up)
+    # The tail up behind him for balance, swaying with the digging.
+    tail_curve(pose, g("tail", 0.7), 0.25 * side * dig + 0.1 * up, curl=0.15, wave=0.12, u=u, speed=4)
 
 
 def stance(pose):
@@ -741,8 +860,13 @@ make("sleep", 96, sleep)
 make("climb", 24, climb)
 # Since 23 Nov 2026: drag, 24 frames (1 s), two tugs; rebuilt alone by anim_drag.py.
 make("drag", 24, drag)
+# Since 27 Nov 2026: drag_walk, 16 frames (0.667 s), backing up with it in his jaws; rebuilt alone by
+# anim_drag_walk.py.
+make("drag_walk", DRAG_WALK["frames"], drag_walk)
 # Since 24 Nov 2026: push, 24 frames (1 s), two shoves; rebuilt alone by anim_push.py.
 make("push", 24, push)
+# Since 27 Nov 2026: rummage, 48 frames (2 s), four scoops and a glance round; rebuilt alone by anim_rummage.py.
+make("rummage", 48, rummage)
 # The one-shots. jump (revision of 21 Nov 2026), 10 frames at 24 fps; each key's time:
 #   frame 0  = 0.0 s     the push-off
 #   frame 3  = 0.125 s   stretched up, snout first
@@ -761,7 +885,8 @@ ad = rig.animation_data
 ad.action = None
 for t in list(ad.nla_tracks):
     ad.nla_tracks.remove(t)
-for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "push", "jump", "jump_land"):
+for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "jump",
+             "jump_land"):
     act = bpy.data.actions.get(name)
     if act:
         tr = ad.nla_tracks.new()

@@ -16,7 +16,7 @@ const HideSpot := preload("res://scripts/hide_spot.gd")
 @export_flags_3d_physics var blocked_by := 1
 ## Draws the cone on the ground: pale while it watches, red for a while once it spots him.
 @export var show_cone := true
-## Since 26 Oct 2026 (CHANGE-BRIEF.md, Assignment 5): the moment it spots him its cone
+## Since 26 Oct 2026 (CHANGE-BRIEF.md at `62ee5fb`, the shaders): the moment it spots him its cone
 ## snaps red and stays so for RED_TIME (the author: "When spotted the color should snape
 ## to red for a 2 seconds"); then every cone at the camp fades out over FADE_OUT, and
 ## each comes back BACK_AFTER seconds after its NPC is calm again and the cones have gone,
@@ -39,6 +39,9 @@ const SHADER := preload("res://shaders/vision_cone.gdshader")
 var target: Node3D
 ## True while it sees the target.
 var seeing := false
+## Since 29 Nov 2026: where it saw the target, on the tick it last did (camp_person.gd records this as where he was last
+## seen, not where he is by the time it reads it: put somewhere else mid-tick, in a test, he wasn't seen there).
+var seen_at := Vector3.ZERO
 ## While true it sees nothing (at the camp, until the tutorial's done).
 var blind := false
 ## When it last spotted him, on its own clock (`clock`).
@@ -68,6 +71,8 @@ func _physics_process(delta: float) -> void:
 	if target == null:
 		target = get_tree().get_first_node_in_group("player") as Node3D
 	var now := not blind and target != null and can_see(target)
+	if now:
+		seen_at = target.global_position
 	if now != seeing:
 		seeing = now
 		if now:
@@ -170,7 +175,7 @@ func _build_cone() -> void:
 		st.add_vertex(ground + Vector3(-sin(a1), 0.0, -cos(a1)) * reach)
 		st.set_color(Color(1, 1, 1, 0.12))
 		st.add_vertex(ground + Vector3(-sin(a0), 0.0, -cos(a0)) * reach)
-	# One material per cone, so each has its own values (CHANGE-BRIEF.md, Assignment 5).
+	# One material per cone, so each has its own values (CHANGE-BRIEF.md at `62ee5fb`, the shaders).
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_cone = MeshInstance3D.new()

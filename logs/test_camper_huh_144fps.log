@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The campers' "huh?": the real level at the developer menu's "free" point
+PASS  each of the 4 campers has their "huh?", heard from where they stand, in a voice of their own  (got ["guy 1.032", "guy 0.985", "girl 1.054", "guy 1.004"])
+PASS  laugh: one "huh?" for all who wonder, from one of them (1 wondering, 1 said it)  (got 1 / 1)
+PASS  laugh: each a moment after the "?" comes up, never on its tick (15.0-15 ticks after)  (got 15.0-15, allowed 3-20)
+PASS  laugh again while 1 still wonder: no second "huh?" from them  (got 0)
+PASS  lost him while they wonder: 1 confused, no more "huh?"  (got 0)
+PASS  calm again, then called to look: confused (SEARCH), and "huh?" once more  (got 1)
+RESULT: all checks passed (6 checks, 0 failed)

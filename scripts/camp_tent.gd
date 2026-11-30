@@ -17,6 +17,9 @@ extends Node3D
 ##   - Seen with any of its pegs out, or with it down, the camper, once he's calm again,
 ##     goes round with his mallet and hammers each one back in (camp_person.gd `pitch`),
 ##     and the tent stands again. Out unseen, they stay out.
+##   - Since 29 Nov 2026 either tent (the author: "for tent task it should be any of the two tents u have built"): the
+##     camper's, and the green one (campsite.gd OTHER_TENT), each its own one of these (campsite.gd `tent_pegs`,
+##     `other_tent_pegs`), the same in every way. The first to fall ticks the task; the camper pitches either again.
 
 const Interactable := preload("res://scripts/interactable.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
@@ -107,16 +110,31 @@ func next_out() -> int:
 	return -1
 
 
-## The camper hammers peg `i` back in; with all four in, the tent stands again.
+## The camper hammers peg `i` back in; with all four in, the tent stands again. Since 29 Nov 2026, a fallen tent
+## standing again, with no tent down, puts the task back on the list, not done, quietly (camp_tasks.gd `undo`; the
+## author: "if the hammer is not thrown the fat guy builts the fallen tent again ... and also the task becomes available
+## again in the todo list no need for a notification for the same"). With the mallet in the stream he can't pitch it
+## (camp_person.gd `can_hammer`), so it stays down and the task stays done.
 func peg_back(i: int) -> void:
 	var peg: Dictionary = pegs[i]
 	peg.placed = true
 	peg.node.position = peg.at
 	peg.node.rotation = Vector3.ZERO
 	if out_count() == 0:
+		var was_down := down
 		down = false
 		_noticed = false
 		_first_out = INF
+		if was_down and camp.tasks and not _a_tent_down():
+			camp.tasks.undo("tent")
+
+
+## True while either of the camp's tents is down (campsite.gd `tent_pegs`, `other_tent_pegs`).
+func _a_tent_down() -> bool:
+	for tent_task in [camp.tent_pegs, camp.get("other_tent_pegs")]:
+		if tent_task and tent_task.down:
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:

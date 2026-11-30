@@ -70,9 +70,11 @@ func _run() -> void:
 	# Since 26 Oct 2026 the camp's three were the sub-tasks of one main task, Rock the party,
 	# which came out on 22 Nov 2026 (CHANGE-BRIEF.md's revision of that day): a plain list.
 	# Dismantle the tent joined them on 8 Nov 2026 (camp_tent.gd), Raid the bear bag on
-	# 10 Nov 2026 (camp_bear_bag.gd), and Pop the balloons on 21 Nov 2026 (camp_balloons.gd).
+	# 10 Nov 2026 (camp_bear_bag.gd), and Pop the balloons on 21 Nov 2026 (camp_balloons.gd), the trip line
+	# in their place since 27 Nov 2026 (camp_trip.gd), and Lose the camper's hammer in the stream the same day
+	# (camp_mallet.gd).
 	_check("The to-do list: the music, then the camp's six",
-		"investigate marshmallows music cooler tent bearbag balloons pizza scare",
+		"investigate marshmallows music cooler tent bearbag trip pizza scare mallet",
 		" ".join(level.tasks.list.map(func(t: Dictionary) -> String: return t.id)))
 	_check("Routines: the camper starts pegging out his tent", "peg", _camper.activity())
 	_check("Routines: the low-poly man starts dancing", "dance", _man.activity())
@@ -100,13 +102,14 @@ func _run() -> void:
 	_check("Routines: the girl warms her hands at the fire", true, _been_at[_girl].has("warm"))
 	if _girl.activity() == "warm":
 		_girl._step_left = 0.01
-	# Since 21 Nov 2026 she minds the balloons after warming her hands (CHANGE-BRIEF.md's
-	# revision; camp_balloons.gd): she walks out to them, and that's cut short the same way.
-	await _until(func() -> bool: return _girl.activity() == "balloons" and _girl.at_activity(), 40.0)
-	if _girl.activity() == "balloons":
+	# From 21 Nov 2026 she minded the balloons after warming her hands, then sat on their chair (CHANGE-BRIEF.md's
+	# revisions); since 27 Nov 2026, the balloons gone (the revision "a trip line takes the balloons' place"), she
+	# goes from warming her hands to sit on her chair (camp_chair.gd), and that's cut short the same way.
+	await _until(func() -> bool: return _girl.activity() == "sit" and _girl.at_activity(), 40.0)
+	if _girl.activity() == "sit":
 		_girl._step_left = 0.01
 	await _until(func() -> bool: return _girl.activity() == "dance" and _girl.at_activity(), 40.0)
-	_check("Routines: then out to mind the balloons, and round again: she's back dancing", true,
+	_check("Routines: then to her chair to sit, and round again: she's back dancing", true,
 		_girl.activity() == "dance" and _girl.at_activity())
 
 	# Steal the marshmallows, caught: unzipped behind the roasting camper, then seen
@@ -160,26 +163,26 @@ func _run() -> void:
 	await _wait(0.8)
 	_check("Marshmallows: dropped in his stash, the task's done", true, level.tasks.is_done("marshmallows"))
 
-	# Music off: tug the plug out, drag it off; everyone wonders, then the low-poly man
-	# finds it and puts it back.
+	# Music off: since 30 Nov 2026 he shoves the speaker off its stump (camp_puzzles.gd), from its west side, the
+	# table's; everyone wonders, then the low-poly man sets it back up. (Till then he tugged its plug out of its side
+	# and dragged the plug off on its cord, and the man found it and put it back.)
 	await _settle([0, 0, 0])
-	var socket: Vector3 = _puzzles._socket
-	await _sneak_to(socket + Vector3(0.0, 0.02, 0.4), socket)
+	var stump: Vector3 = _puzzles._home.origin
+	await _sneak_to(Vector3(stump.x - 0.55, 0.02, stump.z), Vector3(stump.x, 0.02, stump.z))
 	await _wait(0.3)
 	_mark()
-	await _press_e(Campsite.CampPuzzles.PULL_TIME + 0.3)
-	_check("Music off: the plug comes out in his mouth", true, _player.held == _puzzles.plug)
+	await _press_e(Campsite.CampPuzzles.SHOVE_TIME + 0.3)
+	await _wait(Campsite.CampPuzzles.TOPPLE + 0.1)
+	_check("Music off: he shoves the speaker off its stump, and it falls", true, _puzzles.lying() and _puzzles._down)
 	_check("Music off: the music stops", false, _camp.music_on)
 	_check("Music off: the speaker's quiet", false, _camp.party.playing)
 	_check("Music off: the task's done", true, level.tasks.is_done("music"))
 	_check("Music off: the dancers stop dead, mid-move", "0 0",
 		"%d %d" % [_man.anim.speed_scale, _girl.anim.speed_scale])
 	_shot("04_music_off_they_stop_dead_by-claude")
-	_player.place(socket + Vector3(-1.6, 0.02, -0.8))
-	await _wait(0.2)
-	await _press_e(0.0)
-	await _wait(0.3)
-	_check("Music off: he drops the plug away from the socket", true, _player.held == null)
+	var lies: Vector3 = _puzzles.speaker_middle()
+	_check("Music off: it lies on the ground, off its stump", true, lies.y < 0.25
+		and Vector2(lies.x - stump.x, lies.z - stump.z).length() > Campsite.SPEAKER_STUMP.x)
 	_player.place(AWAY)
 	await _wait(2.0)
 	_check("Music off: frozen, they don't see him get away", false,
@@ -187,9 +190,10 @@ func _run() -> void:
 	_check("Music off: the dancers wonder what happened", true,
 		S.INVESTIGATE in _seen(_man) and S.INVESTIGATE in _seen(_girl))
 	await _until(func() -> bool: return S.FIX in _seen(_man), 20.0)
-	_check("Music off: the low-poly man goes to put it back", true, S.FIX in _seen(_man))
+	_check("Music off: the low-poly man goes to set it back up", true, S.FIX in _seen(_man))
 	await _until(func() -> bool: return _camp.music_on, 30.0)
-	_check("Music off: he plugs it back in and the music's on", true, _camp.music_on and _camp.party.playing)
+	_check("Music off: he sets it back on its stump and the music's on", true, _camp.music_on and _camp.party.playing
+		and _puzzles.standing() and _puzzles.speaker.global_transform.is_equal_approx(_puzzles._home))
 	_check("Music off: the task stays done", true, level.tasks.is_done("music"))
 
 	# Noise: the same clunk is lost in the music, and heard in the quiet.
@@ -206,10 +210,12 @@ func _run() -> void:
 	_puzzles.music_on = true
 
 	# Raid the cooler: nose the lid open while the camper's pegging his tent and the
-	# others are dancing, lost in the music; take the sausages. Since 24 Nov 2026 the cooler's up on
+	# others are dancing, lost in the music; then dig for the fish. Since 24 Nov 2026 the cooler's up on
 	# a picnic table (campsite.gd PICNIC), so he's put up on its top beside it, behind it, facing it
-	# (getting up there by jumping is played in tests/test_cooler_table.gd); and taking them is the
-	# task (it was getting them home to his stash, as below, which the test still does).
+	# (getting up there by jumping is played in tests/test_cooler_table.gd). Since 27 Nov 2026 he digs
+	# in it for a fish (camp_puzzles.gd RUMMAGE_TIME), and coming up with it is the task (it was taking
+	# a pack of sausages; till 24 Nov 2026, getting them home to his stash). Eating it is played in
+	# tests/test_cooler_table.gd.
 	await _settle([0, 0, 0])
 	if _puzzles._lid_open:
 		# Left open after a drink: shut, so it's his to open.
@@ -222,29 +228,27 @@ func _run() -> void:
 	await _press_e(Campsite.CampPuzzles.LID_TIME + 0.3, "05_nosing_the_cooler_open_by-claude")
 	await _wait(0.5)
 	_check("Cooler: holding E noses the lid open", true, _puzzles._lid_open)
-	_check("Cooler: the sausages can be reached", true, _puzzles.sausages.is_in_group("grabbable"))
-	_shot("06_the_sausages_by-claude")
-	await _press_e(0.0)
+	_check("Cooler: he can dig in it for the fish", true,
+		_puzzles._digs.any(func(spot) -> bool: return spot.usable_by(_player) and spot.enabled.call()))
+	await _press_e(Campsite.CampPuzzles.RUMMAGE_TIME + 0.3, "06_digging_for_the_fish_by-claude")
 	await _wait(0.3)
-	_check("Cooler: E takes the sausages", true, _player.held == _puzzles.sausages)
+	_check("Cooler: holding E, he digs it out, the fish in his mouth", true, _player.snack == _puzzles.fish)
 	_check("Cooler: nobody noticed", "WORK WORK WORK", _states())
 	Input.action_release("sneak")
-	_player.place(Forest.HOME + Vector3(-1.0, 0.02, 1.2))
-	await _wait(0.3)
-	await _press_e(0.0)
-	await _wait(0.8)
-	_check("Cooler: the task's done (since he took them; here dropped in his stash too)", true, level.tasks.is_done("cooler"))
+	_check("Cooler: the task's done as he comes up with it", true, level.tasks.is_done("cooler"))
 	# The tent (8 Nov 2026) is played through in tent_test.gd, the bear bag (10 Nov 2026)
-	# in bear_bag_test.gd, and the balloons (21 Nov 2026) in tests/test_balloon_task.gd;
+	# in bear_bag_test.gd, and the trip line (27 Nov 2026, in the balloons' place) in tests/test_trip_line.gd;
 	# here they're ticked off, so this still checks the list is done once every task is.
 	level.tasks.done("tent")
 	level.tasks.done("bearbag")
-	level.tasks.done("balloons")
+	level.tasks.done("trip")
 	# Eat the pizza (23 Nov 2026) is played through in tests/test_pizza_task.gd.
 	level.tasks.done("pizza")
 	# Scare a camper (23 Nov 2026) is played through in tests/test_box_scare.gd.
 	level.tasks.done("scare")
-	_check("All nine tasks done", true, level.tasks.all_done())
+	# Lose the camper's hammer in the stream (27 Nov 2026) is played through in tests/test_mallet_stream.gd.
+	level.tasks.done("mallet")
+	_check("All ten tasks done", true, level.tasks.all_done())
 	await _wait(1.0)
 	_shot("07_loot_in_his_stash_all_ticked_by-claude")
 

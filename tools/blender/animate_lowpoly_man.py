@@ -170,15 +170,147 @@ def drink_clip(body):
     ])
 
 
+# --- lift, carry and toss: the fire keeper's logs (28 Nov 2026) ------------------------------------------------------
+# The author: "the animation for logs is a little bad. Can you update that to getting and fetching the logs and how
+# he's carrying it? It feels completely off." (Till then the keeper, a copy of him in the game, bent with his hands on
+# his knees, `bend`, and walked off with a shrunk copy of the whole woodpile in one hand.) Three clips, in place:
+#   lift   50 frames: at the woodpile, a log lying across his front on top of it (LOG_AHEAD ahead, its middle LOG_UP
+#          up, the game's camp_person.gd LOG_ON_PILE), he squats and leans in, both hands onto it near its ends, palms
+#          down (LOG_GRIP either side); grips it on LIFT_GRIP; turns his palms up under it as he stands, and ends
+#          holding it across his belly in carry's hold (HOLD); the game takes it into his hands on LIFT_GRIP
+#   carry  28 frames, looping: his walk, the log held across his belly, his hands steady under it near its ends,
+#          palms up (HOLD, in his chest bone's space, so it rides with him); a gait like the chubby man's cake carry,
+#          but with his arms solved to the hold rather than set
+#   toss   40 frames: from carry's hold, dips at the knees, swings the log down a little and then up and out in front
+#          of him, letting go on TOSS_LET_GO (an underhand lob onto the fire 1.1 m ahead: the game flies it there),
+#          follows through, his arms out, and comes back to stand
+# log_points prints where the game holds the log from: each palm's middle and the way it faces, in its hand bone's
+# own space (as mallet_grip does).
+LOG_AHEAD, LOG_UP, LOG_R = 0.55, 0.33, 0.07
+LOG_GRIP = 0.21
+LIFT_FRAMES, LIFT_GRIP = 50, 17
+TOSS_FRAMES, TOSS_LET_GO = 40, 17
+HOLD_X, HOLD_IN, HOLD_Z = 0.19, 0.13, 1.00
+CARRY = dict(WALK, arm_swing=0.0, arm_bias=0.0, arm_lag=0.0, arm_in=0.0, arm_out=0.0, elbow=0.0, elbow_fwd=0.0,
+             elbow_back=0.0, wrist=0.0, twist=1.2, chest=-3.0, look=6.0)
+
+
+def _hold(body):
+    """carry's hold: each palm's place in his chest bone's (schiena's) space, palm up under the log, fingers ahead."""
+    belly = body.front(0.0, HOLD_Z)
+    V = Vector
+    return {k: ("schiena", V((sd["s"] * HOLD_X, belly - HOLD_IN, HOLD_Z)),
+                (V((-sd["s"] * 0.25, -0.95, 0.15)), V((sd["s"] * 0.1, 0.05, 1.0))))
+            for k, sd in body.side.items()}
+
+
+def _pile(body, dz=0.0):
+    """Gripping the log on the pile: each palm on top of it near its end, palm down, fingers over it."""
+    V = Vector
+    return {k: ("world", V((sd["s"] * LOG_GRIP, -LOG_AHEAD + 0.02, LOG_UP + LOG_R + 0.025 + dz)),
+                (V((-sd["s"] * 0.15, -0.55, -0.82)), V((0.0, 0.25, -1.0))))
+            for k, sd in body.side.items()}
+
+
+def lift_clip(body):
+    """lift (see above), as Keys."""
+    V = Vector
+    hold, pile, up = _hold(body), _pile(body), _pile(body, 0.0)
+    mid = {k: ("world", V((sd["s"] * (HOLD_X + 0.01), -0.36, 0.78)), (V((-sd["s"] * 0.2, -0.9, 0.3)), V((sd["s"] * 0.1, 0.1, 1.0))))
+           for k, sd in body.side.items()}
+    both = lambda at, w, pw: dict(l_ik=w, r_ik=w, l_pole_w=pw, r_pole_w=pw, l_at=at["l"], r_at=at["r"])
+    return Keys(REST, [
+        (0, {}),
+        (7, dict(pel=V((0, 0.03, -0.09)), hips_p=6.0, tum_p=18.0, neck_p=-6.0, head_p=16.0, knee_out=4.0,
+                 **both(pile, 0.0, 0.3))),                                                          # crouching
+        (15, dict(pel=V((0, 0.09, -0.36)), hips_p=24.0, tum_p=62.0, chest_p=8.0, neck_p=-18.0, head_p=38.0,
+                  knee_out=12.0, **both(pile, 1.0, 0.9))),                                          # hands on it
+        (LIFT_GRIP, dict(pel=V((0, 0.09, -0.375)), tum_p=63.0, **both(_pile(body, -0.01), 1.0, 0.9))),     # grips
+        (21, dict(pel=V((0, 0.09, -0.37)), tum_p=62.0, **both(up, 1.0, 0.9))),                      # takes its weight
+        (31, dict(pel=V((0, 0.05, -0.17)), hips_p=10.0, tum_p=28.0, chest_p=4.0, neck_p=-8.0, head_p=16.0,
+                  knee_out=6.0, **both(mid, 1.0, 0.6))),                                            # up with it
+        (42, dict(pel=V((0, 0.0, -0.01)), hips_p=0.0, tum_p=1.0, chest_p=-3.0, neck_p=0.0, head_p=6.0, knee_out=0.0,
+                  **both(hold, 1.0, 0.3))),                                                         # standing, holding it
+        (LIFT_FRAMES, dict(pel=V((0, 0.0, 0.0)), tum_p=0.0, head_p=5.0)),
+    ])
+
+
+def toss_clip(body):
+    """toss (see above), as Keys."""
+    V = Vector
+    hold = _hold(body)
+    at = lambda x, y, z, fz: {k: ("world", V((sd["s"] * x, y, z)), (V((-sd["s"] * 0.2, -0.9, fz)), V((sd["s"] * 0.1, 0.1, 1.0))))
+                              for k, sd in body.side.items()}
+    both = lambda a, w, pw: dict(l_ik=w, r_ik=w, l_pole_w=pw, r_pole_w=pw, l_at=a["l"], r_at=a["r"])
+    return Keys(REST, [
+        (0, dict(chest_p=-3.0, head_p=5.0, **both(hold, 1.0, 0.3))),                                # holding it
+        (9, dict(pel=V((0, 0.03, -0.11)), hips_p=8.0, tum_p=14.0, chest_p=2.0, head_p=10.0, knee_out=6.0,
+                 **both(at(HOLD_X, -0.32, 0.78, -0.1), 1.0, 0.5))),                                 # dips, swings it down
+        (TOSS_LET_GO, dict(pel=V((0, -0.02, -0.02)), hips_p=-2.0, tum_p=2.0, chest_p=-4.0, head_p=8.0, knee_out=0.0,
+                           l_toe=10.0, r_toe=10.0, **both(at(HOLD_X + 0.02, -0.44, 1.12, 0.35), 1.0, 0.6))),  # lets go
+        (24, dict(pel=V((0, -0.01, 0.0)), chest_p=-5.0, head_p=10.0, l_toe=4.0, r_toe=4.0,
+                  **both(at(HOLD_X + 0.06, -0.40, 1.24, 0.6), 1.0, 0.6))),                          # follows through
+        (TOSS_FRAMES, dict(REST)),
+    ])
+
+
+def _carry_hold(body, cycle):
+    """carry's poses: his walk (CARRY), his arms solved to the hold."""
+    hold = _hold(body)
+    resolve = L["resolve"]
+    def pose(f, n):
+        p = cycle(body, f / n, CARRY)
+        for k, sd in body.side.items():
+            p["arms"][k] = dict(target=lambda P, k=k: resolve(body, P, k, hold[k]),
+                                pole=(sd["arm_q"] * 0.7 + Vector((sd["s"] * 0.75, 0.55, 0.25)) * 0.3).normalized())
+        return p
+    return pose
+
+
+def log_points(body, log=print):
+    """Where the game holds the log from: each palm's middle and the way it faces, in its hand bone's own space."""
+    out = {}
+    for k, sd in body.side.items():
+        M = body.rest[sd["hand"]]
+        palm = M.inverted() @ sd["palm"]
+        facing = (M.to_3x3().inverted() @ sd["palm_n"]).normalized()
+        out[k] = (sd["hand"], palm, facing)
+        log("log: %s palm (%.4f, %.4f, %.4f) facing (%.4f, %.4f, %.4f)" % ((sd["hand"],) + tuple(palm) + tuple(facing)))
+    return out
+
+
 def animate(rig, body, only=None, log=print):
     """animate_chubby.animate with his numbers."""
     L["WALK"], L["RUN"], L["clips"], L["DANCE"] = WALK, RUN, clips, DANCE
     L["REACT"] = REACT
     # His own extra clip (24 Nov 2026), in place of the chubby man's cake clips, which he doesn't key.
-    L["EXTRA_CLIPS"], L["EXTRA_GAITS"] = {"drink": drink_clip}, {}
+    # Since 27 Nov 2026 the trip line's stumble and stumble_up too (animate_chubby.py TRIP_LINE_CLIPS), and the
+    # keeper's lift and toss (his carry is a gait, keyed through _carry_hold below).
+    L["EXTRA_CLIPS"] = {"drink": drink_clip, **L["TRIP_LINE_CLIPS"], "lift": lift_clip, "toss": toss_clip}
+    L["EXTRA_GAITS"] = {}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
-                  ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"] + [("drink", DRINK_FRAMES, False)]
-    return L["animate"](rig, body, only=only, log=log)
+                  ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"] + [("drink", DRINK_FRAMES, False)] + L["TRIP_LINE_LIST"] \
+        + [("lift", LIFT_FRAMES, False), ("carry", CARRY["frames"], True), ("toss", TOSS_FRAMES, False)]
+    # carry's arms are solved to the log's hold, which a plain gait can't do: animate_chubby.animate keys EXTRA_GAITS
+    # through cycle_pose, so for this one gait cycle_pose hands over to _carry_hold's poses.
+    carry_pose = None
+    plain = L["cycle_pose"]
+    def cycle_pose(b, u, g):
+        nonlocal carry_pose
+        if g is CARRY:
+            if carry_pose is None:
+                carry_pose = _carry_hold(b, plain)
+            return carry_pose(u * CARRY["frames"], CARRY["frames"])
+        return plain(b, u, g)
+    L["EXTRA_GAITS"] = {"carry": CARRY}
+    L["cycle_pose"] = cycle_pose
+    try:
+        b = L["animate"](rig, body, only=only, log=log)
+    finally:
+        L["cycle_pose"] = plain
+    if not only or any(n in only for n in ("lift", "carry", "toss")):
+        log_points(b, log)
+    return b
 
 
 export_glb = L["export_glb"]

@@ -1,38 +1,38 @@
 # Frictional log: The Noise Next Door
 
-`the-noise-next-door` · CSYE 7270 · Assignment 8: final project pitch
+`the-noise-next-door` · CSYE 7270 · the pitch film
 
-A dated log of Assignment 8's work as it happened: what I tried and expected, what I asked for, what came back, what I checked, and what I decided or learned, including what's still unresolved. It covers the game's work since the `a7` tag, and points to the pitch film's own log. Each entry says who did what: me, or Claude Code. As with CHANGE-BRIEF.md, this file holds only the current assignment. The earlier logs are in history.
+A dated log of the latest work as it happened: what I tried and expected, what I asked for, what came back, what I checked, and what I decided or learned, including what's still unresolved. It covers the game's work since `e21bb3a` (22 Nov 2026), and points to the pitch film's own log. Each entry says who did what: me, or Claude Code. As with CHANGE-BRIEF.md, this file holds only the latest work. The earlier logs are in history.
 
-## The earlier assignments
+## The earlier logs
 
 | Section | Dates | Where it is |
 |---|---|---|
-| Assignment 2: the asset slice | 4 to 6 Oct 2026 | `FRICTIONAL.md` at tag `a2` |
-| Assignment 3: the three Blender assets | 13 and 14 Oct 2026, with the Blender MCP's setup from 3 to 5 Oct | `FRICTIONAL.md` at tag `a3` |
-| After Assignment 3: the title screen, the night and level 1's camp | 21 to 25 Oct 2026 | `FRICTIONAL-EARLIER.md` at tag `a6` |
-| Assignment 5: shaders and materials | 25 Oct 2026 on | `FRICTIONAL.md` at tag `a5`, and at tag `a6` |
-| Assignment 6: particle effects, and the bigger camp | 6 Nov 2026 on | `FRICTIONAL.md` at tag `a6` |
-| Assignment 7: animation | 21 to 22 Nov 2026 | `FRICTIONAL.md` at tag `a7` |
+| The asset slice | 4 to 6 Oct 2026 | `FRICTIONAL.md` at `2da6991` (7 Oct 2026) |
+| The three Blender assets | 13 and 14 Oct 2026, with the Blender MCP's setup from 3 to 5 Oct | `FRICTIONAL.md` at `c729e53` (15 Oct 2026) |
+| After the three Blender assets: the title screen, the night and level 1's camp | 21 to 25 Oct 2026 | `FRICTIONAL-EARLIER.md` at `1578035` (8 Nov 2026) |
+| The shaders and materials | 25 Oct 2026 on | `FRICTIONAL.md` at `62ee5fb` (1 Nov 2026), and at `1578035` (8 Nov 2026) |
+| The particle effects, and the bigger camp | 6 Nov 2026 on | `FRICTIONAL.md` at `1578035` (8 Nov 2026) |
+| The animation | 21 to 22 Nov 2026 | `FRICTIONAL.md` at `e21bb3a` (22 Nov 2026) |
 
 ---
 
-## Assignment 8: final project pitch
+## The pitch film, and the game since the animation
 
-`the-noise-next-door` · CSYE 7270 · Assignment 8 · branch `main`
+`the-noise-next-door` · CSYE 7270 · the pitch film · branch `main`
 
 **How these entries were written:**
-- **Organized** by Claude Code on 23 Nov 2026, from the commits since `a7` and their messages, CHANGE-BRIEF.md's revisions after the tag, and the pitch session.
+- **Organized** by Claude Code on 23 Nov 2026, from the commits since `e21bb3a` (22 Nov 2026) and their messages, CHANGE-BRIEF.md's revisions after it, and the pitch session.
 - **My words** are quoted exactly as I typed them, typos included, from where those records quote them. The chat doesn't show times, so only dates are given.
 - **Where a commit records only what changed,** the entry gives only that. My words from those sessions weren't in front of Claude Code; any I add later are marked as written later.
 
-**The pitch film** has its own log, where the assignment asks for it: [pitch/FRICTIONAL.md](pitch/FRICTIONAL.md). It isn't copied here.
+**The pitch film** has its own log, where the course asks for it: [pitch/FRICTIONAL.md](pitch/FRICTIONAL.md). It isn't copied here.
 
-### 23 Nov 2026: the girl's edges smoothed (`b171123`, after the `a7` tag)
+### 23 Nov 2026: the girl's edges smoothed (`b171123`, after `e21bb3a`)
 
 - **Asked:** "The humans model we need to work on can we use blender and make the edges on them smother for the models take the girl 1st lets work on it and then we can move to others", then "Smooth twice".
 - **Came back:** a two-level Subdivision Surface ahead of her rig. Her outline went from 2,132 triangles to 37,584. Her nine clips, skin and bones are byte for byte the old `.glb`'s.
-- **Checked:** the A7 baseline's whole test list matches it. My eyes on her in play are listed in the brief's revision.
+- **Checked:** the 22 Nov baseline's whole test list matches it. My eyes on her in play are listed in the brief's revision.
 - **Merged** onto `main` (`aa34eaf`), so new work goes on there.
 
 ### 23 Nov 2026: the two men too, the beanie with them, on one thread (`34801ab`)
@@ -40,7 +40,7 @@ A dated log of Assignment 8's work as it happened: what I tried and expected, wh
 - **Asked:** "Yes, both men", and for the chubby man's beanie, "Smooth it too".
 - **Came back:** the same Subdivision Surface on both men (so the fire keeper too), and his beanie smooth-shaded.
 - **Learned:** Blender's subdivision differs in its last bits from run to run on several threads. The girl's `.glb` came out three ways in four rebuilds. So the figures' scripts now need `-t 1`, and every rebuild repeats byte for byte. The girl's revision's hash claim was corrected in CHANGE-BRIEF.md.
-- **Checked:** the A7 baseline's list, in a worktree with only this change, matches it.
+- **Checked:** the 22 Nov baseline's list, in a worktree with only this change, matches it.
 
 ### 23 Nov 2026: the tutorial's wait, the girl bringing the pizza, a drag clip, and Eat the pizza (`7adb941`)
 
@@ -117,13 +117,13 @@ A dated log of Assignment 8's work as it happened: what I tried and expected, wh
   - my answers;
   - a desktop game for Windows and macOS, with no Mac to test on;
   - waiting for the ending before recording.
-- **The root records:** "Yes, they have. Constantly updates have been made to the game for different tasks and levels and further development processes." So this file, TEST-REPORT.md and TUNING.md moved on to Assignment 8. Assignment 7's are at tag `a7`.
+- **The root records:** "Yes, they have. Constantly updates have been made to the game for different tasks and levels and further development processes." So this file, TEST-REPORT.md and TUNING.md moved on to the pitch film. The animation's are at `e21bb3a` (22 Nov 2026).
 
 ### Still unresolved
 
 - **The tutorial test at 30 fps** fails "And the bush is open again", as it has since `e21bb3a` (noted in `7adb941`).
-- **`tests/cost_effects.gd`** fails 1 of 4 (its smoke case finds the fire out), as it has since before Assignment 7.
-- **Carried over from Assignment 7:**
+- **`tests/cost_effects.gd`** fails 1 of 4 (its smoke case finds the fire out), as it has since before the animation.
+- **Carried over from the animation:**
   - climb needs more work ("Maybe we'll need to work on climb in the future");
   - the jump's distance, not decided.
 - **The pitch film's own open items** are at the end of [pitch/FRICTIONAL.md](pitch/FRICTIONAL.md).

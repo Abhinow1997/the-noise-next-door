@@ -6,7 +6,7 @@ extends CanvasLayer
 ##     same points start a run from the command line: `-- --dev-start=<point>`.
 ##   - While it's up it shows the fire's strength, what the fire keeper's doing and the
 ##     raccoon's place, and can put the fire out or set it burning (camp_fire.gd).
-##   - F9 turns vsync off and on, for the course's frame-rate comparison (Assignment 6,
+##   - F9 turns vsync off and on, for the course's frame-rate comparison (the particle effects'
 ##     "Use It"); the window's title says which.
 ## main.gd reads the point (`take_point`) as the level starts, and sets it up.
 

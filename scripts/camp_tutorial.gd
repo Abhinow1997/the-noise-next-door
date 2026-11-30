@@ -144,6 +144,21 @@ const PLATE_RADIUS := 110.0
 const HUNGRY_HOLD := 60.0
 ## A few words on the screen, without holding the game (real seconds).
 const FLASH := 1.2
+## Since 26 Nov 2026 (the author: "the tuturial is out of wack completely free roam interms of tht things we
+## nned to do for the user sycn it up and make it stricter in terms of what level of frredom user can have
+## interms of actions when he reaches the campsite"): at each step he can do only what it asks of him
+## (player.gd `allowed`, set in _freedom every frame), and till the chase he's kept to the camp, within ROAM
+## of its middle (Forest.CAMP; the camp reaches 12.5 m, campsite.gd CAMP_ZONE):
+##   - while it holds the game (the pan, the laugh, the lost moment, the caught beat, eating, the list):
+##     nothing, as before (`input_locked`); and now from "Yum!" till he opens the list, nothing but Tab;
+##   - "Hide!": he moves, to get to the bush; nothing else;
+##   - in the bush, waiting for them to look away: he stays in it, till the first marshmallow's on its way;
+##   - the roasting: out of the bush and sneaking up; nothing else;
+##   - the plate lit: E too, to take it;
+##   - the getaway: he moves, runs, sneaks and jumps, and has E to eat it once they've calmed; he's not kept
+##     to the camp. No laughing or climbing till the tutorial's done.
+## The camp's own tasks wait for the list as well (camp_tasks.gd `revealed`), so none can be done before it.
+const ROAM := 14.0
 
 ## The words. Few, as the author asked.
 const ARRIVAL_LINE := "The party"
@@ -254,6 +269,28 @@ func running() -> bool:
 		or (roast != null and roast.eating())
 
 
+## What he may do at this step, and how far he may go (ROAM, and the notes on it): player.gd `allowed`,
+## `roam_middle` and `roam_radius`. Outside the intro, everything and anywhere.
+func _freedom() -> void:
+	var allow := {}
+	var roam := 0.0
+	if step == Step.INTRO:
+		allow = {"jump": false, "laugh": false, "grab": false, "climb": false}
+		roam = ROAM
+		match stage:
+			"hidden", "lost", "calming":
+				allow["leave_cover"] = false
+			"grab":
+				allow["grab"] = true
+			"escape":
+				allow["jump"] = true
+				allow["grab"] = true
+				roam = 0.0
+	player.allowed = allow
+	player.roam_middle = Vector3(Forest.CAMP.x, 0.0, Forest.CAMP.y)
+	player.roam_radius = roam
+
+
 ## The developer menu (dev_menu.gd): straight to the roasting, as once they've lost him
 ## in the bush and gone back to work.
 func dev_roast() -> void:
@@ -295,7 +332,9 @@ func _process(delta: float) -> void:
 	_keep_pizza()
 	_keep_box()
 	if player:
-		player.input_locked = running()
+		# Since 26 Nov 2026: after "Yum!", nothing but Tab till he opens the list.
+		player.input_locked = running() or step == Step.TASKS
+		_freedom()
 	# No food thought from facing food: none as he gets to the camp (the author, 8 Nov 2026), and the
 	# plate's, which it pops itself, is the one he has. Since 24 Nov 2026 not after it either (the
 	# author: "remove the food notation for the raccon"; main.gd keeps it off in the game).

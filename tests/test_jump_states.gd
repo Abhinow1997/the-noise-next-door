@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 7, Step 5 (Step 2 of its plan): the structure and state test for the raccoon's
+## The animation's Step 5 (Step 2 of its plan): the structure and state test for the raccoon's
 ## jump (CHANGE-BRIEF.md, "The state machine" and its revisions of 21 Nov 2026, "F while asleep
 ## or climbing" and "the jump plays as it did before, in three phases of its own"; "The evidence
 ## split": the state-machine row and the one-authority row; predicted failure 4).

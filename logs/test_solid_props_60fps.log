@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The camp's things solid to him, the small ones his to pick up: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the string lights' three poles are solid, on PROP_LAYER alone, which no camper runs into  (got 3)
+PASS  walking at the string lights' middle pole, he's stopped at it (0.34 m from it)  (got 0.33975383639336)
+PASS  walking at the pot stand's near post from outside the pit, he's stopped at it (0.32 m from it)  (got 0.32069063186646)
+PASS  the pack's small things are loose and his to pick up, on PROP_LAYER: 13 of them  (got 13)
+PASS  left alone for 2 s, they rest where they're put (the most any moved: 0.000 m, )  (got 0.0)
+PASS  walking into a small one (SM_Lantern2), he doesn't go through it: his middle came no nearer than 0.26 m (shoved 0.02 m)  (got 0.26394546031952)
+PASS  E picks it up in his jaws  (got @RigidBody3D@1497:<RigidBody3D#149283672956>)
+PASS  E again drops it, and it lands on the ground, loose (-0.01 m up)  (got (51.96346, -0.009047, -1.83174))
+PASS  up on the picnic table, SM_Apple2 isn't his from the ground  (got <null>)
+PASS  walking at the wooden bucket, he's stopped at it (0.49 m from its middle)  (got 0.48963409662247)
+RESULT: all checks passed (10 checks)

@@ -10,7 +10,7 @@
 *.mp4
 *.mov
 *.mkv
-# Assignment 2's music and laugh originals: over 25 MB, or MP3s. They're kept on disk and in the course
+# The asset slice's music and laugh originals: over 25 MB, or MP3s. They're kept on disk and in the course
 # media storage, linked from the README; the game only loads the cut loops in assets/audio/.
 *.mp3
 design/music/*.wav
@@ -28,7 +28,7 @@ desktop.ini
 # The committed excerpt, session-3-excerpt.jsonl, records its size and SHA-256 in its first line.
 /session-3.jsonl
 
-# Assignment 6, Step 4's full claude -p transcripts: 3.1 MB and 4.5 MB (the frames it read), over the
+# The particle effects, Step 4's full claude -p transcripts: 3.1 MB and 4.5 MB (the frames it read), over the
 # course's 1 MB. The committed excerpts, session-4-excerpt.jsonl and session-4-compare-excerpt.jsonl,
 # record each one's size and SHA-256 in their first line.
 /design/a6/session-4.jsonl
@@ -41,7 +41,7 @@ desktop.ini
 /design/a6/session-7.jsonl
 /design/a6/session-7-compare.jsonl
 
-# Assignment 7, Step 5's Step 2 transcript: 1.7 MB, over the course's 1 MB; its excerpt,
+# The animation, Step 5's Step 2 transcript: 1.7 MB, over the course's 1 MB; its excerpt,
 # session-5-step2-excerpt.jsonl, records its size and SHA-256 in its first line.
 /design/a7/session-5-step2.jsonl
 # Part 2's transcript (1.08 MB): over the course's 1 MB; session-5-step7-excerpt.jsonl records its size and SHA-256.
@@ -54,3 +54,10 @@ desktop.ini
 # The loops' full Movie Maker capture (CHANGE-BRIEF.md, 22 Nov 2026): only the strips cut from it
 # (captures/loops/r0/) are kept.
 /captures/loops/full/
+
+# The Low Poly Camping & Survival Pack (26 Nov 2026): its licence lets the game use it but not
+# redistribute the models as assets, and this repo is public, so the models stay on disk only, in
+# assets/props/camping_pack/ (unpacked from LowPoly_Camping_Survival_Pack.zip, kept out too). The game
+# uses them when they're there and does without them on a fresh clone.
+/assets/props/camping_pack/
+/LowPoly_Camping_Survival_Pack.zip

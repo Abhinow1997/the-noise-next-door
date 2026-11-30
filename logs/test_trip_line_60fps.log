@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Trip a camper with the crate's rope: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the task is on the camp's list, its name 4 to 7 words and its hint 5 at most: "Introduce a camper to the ground", "Tie the rope across paths."; no balloons  (got investigate marshmallows music cooler tent bearbag trip pizza scare mallet)
+PASS  the gear corner: the crate, a ledge to hop up onto, the barrel at its side, the coil on the barrel's lid (0.90 m up)  (got (50.77119, 0.9, -2.399284))
+PASS  on the ground by the barrel, E doesn't take the coil (it's up out of his reach)  (got <null>)
+PASS  F hops him up onto the crate (0.60 m up)  (got 0.60027354955673)
+PASS  up there, E takes the coil in his mouth  (got @RigidBody3D@1401:<RigidBody3D#134016406070>)
+PASS  with the coil, the spots he could tie at twinkle (table leg east's among them)  (got 8)
+PASS  holding E at table leg east for 1.2 s ties the first end there; he still has the coil  (got 5 -1)
+PASS  walking off further than 5.5 m, the rope pulls the coil out of his mouth; it lies at its end (5.26 m from the knot)  (got 5.26237535476685)
+PASS  E takes the coil up again  (got @RigidBody3D@1401:<RigidBody3D#134016406070>)
+PASS  with one end tied, the other end only within 5.5 m and with the line clear of the fire (3 too far, 2 through the fire)  (got 3 2)
+PASS  holding E at log 0 end a ties the line across, 0.15 m up; the coil's left lying at its foot (0.25 m off), not his to take  (got 5 9)
+PASS  after 0.3 s, guy walks into it and goes over forward (stumble); the task's done  (got lowpoly_man)
+PASS  the fall's heard: someone else wonders about it (2)  (got 2)
+PASS  the second knot gives: the rope lies slack from the first, and the coil's his to take again  (got 5 -1)
+PASS  they lie there 2.2 s, get up (stumble_up, 2.2 s), and are confused where they fell (SEARCH)  (got 11)
+PASS  with his mouth empty, holding E at the knot unties it, and the coil's in his mouth  (got -1 @RigidBody3D@1401:<RigidBody3D#134016406070>)
+PASS  tied across again (true), the camper chasing him runs over it and goes over (stumble)  (got 16)
+PASS  up again (4.4 s), he's after him again (PURSUE)  (got 18)
+RESULT: all checks passed (18 checks)

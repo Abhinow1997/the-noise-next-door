@@ -1,6 +1,6 @@
 # Concept: The Noise Next Door
 
-`the-noise-next-door` · CSYE 7270 · Assignment 2 · Draft v3
+`the-noise-next-door` · CSYE 7270 · the asset slice · Draft v3
 
 ## The game in two sentences
 
@@ -49,7 +49,7 @@ The player should feel sneaky delight, like they're getting away with something,
 - **Sound effects:** short, soft, and cartoony: zippers, latches, rustles, thumps, and clatters. Humans are non-verbal (grumbles, yelps, sighs), so no voice work is needed.
 - **Ambience:** crickets and a crackling campfire in the forest; traffic, a distant siren, and a buzzing sign in town, so it feels louder than the home he lost.
 
-## This assignment's slice
+## The asset slice
 
 The campsite, one camper with one routine (roasting marshmallows and sipping cocoa by the fire), and two jobs: steal the marshmallows by unzipping the backpack, and loosen the thermos lid so the camper spills their cocoa at cocoa time. The raccoon starts at his tree, which is also where he stashes loot.
 

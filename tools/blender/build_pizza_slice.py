@@ -1,5 +1,5 @@
 # The pizza slice: every execute_blender_code body Claude Code ran in my Blender through the MCP,
-# in the order it ran, for Assignment 3 (see ASSET-PLAN.md section 2 and CHANGE-BRIEF.md v1).
+# in the order it ran, for the three Blender assets (see ASSET-PLAN.md section 2 and CHANGE-BRIEF.md v1).
 # Built on 14 Oct 2026, from about 16:10.
 #
 # Don't run this file directly: call 3 saves over assets/props/pizza_slice.blend. To test that it

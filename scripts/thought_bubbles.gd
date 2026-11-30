@@ -26,8 +26,11 @@ extends Node
 ##               chitters (Space); never in his sleep
 ##   asleep      z's floating up from him one after another while he naps in the
 ##               hollow in his den, until he wakes
+##   grab        since 26 Nov 2026: short white lines bursting out round a thing as it comes
+##               into his jaws (player.gd `took`), riding up with it and gone in under half a
+##               second; sized to the thing (its "grab_radius", GRAB_SIZES)
 ## Over his head only one shows at a time, the most urgent; when it ends, one still
-## wanted shows. The sparkles are over the loot, so they can show alongside.
+## wanted shows. The sparkles and the grab's lines are on the things, so they can show alongside.
 ## Other meta it reads: "found" (set once he's picked a thing up), "bubble_range" (a
 ## range of a thing's own) and "bubble_icon" (a food's own picture: "fish", which is now
 ## the half-eaten apple, or "apple", the core).
@@ -39,6 +42,7 @@ signal glinted(loot: Node3D)
 
 const Player := preload("res://scripts/player.gd")
 const Bubble := preload("res://scripts/thought_bubble.gd")
+const Scribbles := preload("res://scripts/scribbles.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
 const VisionCone := preload("res://scripts/vision_cone.gd")
 
@@ -107,6 +111,9 @@ const UNIT_MIN := 60.0
 const UNIT_MAX := 150.0
 ## How far above the loot its sparkles' base is, in metres.
 const GLINT_LIFT := 0.03
+## The grab's lines are drawn for a thing Scribbles.GRAB_FOR across its middle (m); for others,
+## as much bigger or smaller as they are, but kept within these (times).
+const GRAB_SIZES := Vector2(0.85, 1.7)
 
 ## Set by the level.
 var player: Player
@@ -133,6 +140,8 @@ var _placed := ""
 var _time := 0.0
 ## The loot glinting now: thing -> its sparkles.
 var _glints := {}
+## The grab's lines going now: their icon -> the thing they're round.
+var _grabs := {}
 var _held: Node3D
 var _hidden := false
 ## The hiding spot the z's float up from.
@@ -151,6 +160,7 @@ func _ready() -> void:
 	if player:
 		player.add_to_group("player")
 		player.chittered.connect(_on_chitter)
+		player.took.connect(_on_took)
 	_layer = CanvasLayer.new()
 	# Under the level's own UI: the to-do list, the hints and the pause.
 	_layer.layer = 0
@@ -279,6 +289,33 @@ func _process(_delta: float) -> void:
 	for loot in _glints:
 		if is_instance_valid(loot):
 			_place(_glints[loot], (loot as Node3D).get_global_transform_interpolated().origin + Vector3.UP * GLINT_LIFT)
+	for lines in _grabs.keys():
+		var thing = _grabs[lines]
+		if not is_instance_valid(lines) or not is_instance_valid(thing):
+			if is_instance_valid(lines):
+				lines.queue_free()
+			_grabs.erase(lines)
+			continue
+		_place_grab(lines, thing)
+
+
+## Something has come into his jaws (player.gd `took`): lines burst out round it, once.
+func _on_took(thing: Node3D) -> void:
+	if camera == null or not is_instance_valid(thing):
+		return
+	var lines := Bubble.new()
+	lines.free_when_gone = true
+	_layer.add_child(lines)
+	_place_grab(lines, thing)
+	lines.show_icon("grab")
+	_grabs[lines] = thing
+
+
+## The grab's lines round `thing`'s middle as it's drawn, sized to it.
+func _place_grab(lines: Bubble, thing: Node3D) -> void:
+	_place(lines, thing.get_global_transform_interpolated().origin)
+	var across := float(thing.get_meta("grab_radius", Scribbles.GRAB_FOR))
+	lines.unit = _unit * clampf(across / Scribbles.GRAB_FOR, GRAB_SIZES.x, GRAB_SIZES.y)
 
 
 func _place(icon: Bubble, point: Vector3) -> void:

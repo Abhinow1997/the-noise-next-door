@@ -22,11 +22,12 @@ extends Node3D
 ##      at the table that takes the cake with him, and flat on his back. The cake flies off the table and
 ##      lands on his face (TRIP_LANDS), and his red beanie slips off his head and lands behind him: the
 ##      one on his head is hidden, and a loose one, its own mesh, lies on the ground.
-##   4. Swipe his red beanie (the next key task): E takes it in the raccoon's mouth, and the cutscene
-##      starts (CUTSCENE, about 10 s): black bars, the controls held; the camera on the camper; he sits
-##      up, the cake slides off, he gets up (`get_up`) bare-headed and stamps at the raccoon; the others
-##      take fright; the raccoon runs for the trees on his own (player.gd `run_off`), the men after him.
-##   5. Get away with it: "RUN!", the bars go and the keys are his. The camper and the two men chase him
+##   4. Swipe his red beanie (the next key task): E takes it in the raccoon's mouth, and the chase starts
+##      at once (24 Nov 2026, the author: "for the cake sequence just start the chase sequence u do the
+##      benie swap and start the run"; till then a 10 s cutscene came first). "RUN!", and the keys stay
+##      his. The camper gets up (`get_up`), bare-headed, the cake sliding off his face, and goes after him;
+##      the other two men stamp at him (MEN_STAMP), then go after him; the girl takes fright.
+##   5. Get away with it: the camper and the two men chase him
 ##      out of the camp and on through the forest (camp_person.gd PURSUE), never giving up; caught, he's
 ##      shooed, drops the beanie and leaps away, as in the camp. The moth flies ahead of him, leading the
 ##      way (props/moths.gd `guide_along`) toward a warm glow at the forest's north-east edge (EXIT), the
@@ -41,7 +42,7 @@ const Campsite := preload("res://scripts/campsite.gd")
 const LowPoly := preload("res://scripts/lowpoly.gd")
 const S := CampPerson.State
 
-enum Phase { WAIT, READY, FETCHING, OUT, DOWN, CUTSCENE, CHASE, DONE }
+enum Phase { WAIT, READY, FETCHING, OUT, DOWN, CHASE, DONE }
 
 ## The camp's tasks done before the cake comes out, and how long after that (s) the camper goes for it.
 const UNLOCK_AFTER := 5
@@ -83,32 +84,28 @@ const SPLAT := Vector3(1.1, 0.75, 1.1)
 ## along his fall, and up).
 const BEANIE_BACK := 0.9
 const BEANIE_UP := 1.4
-## The cutscene's beats (s from the grab): the camera settles on the camper; he gets up; he stamps and
-## the others take fright; the raccoon runs off for RUN_OFF; "RUN!" and the keys back.
-const CUT_GET_UP := 2.0
-const CUT_CAKE_OFF := 2.6
-const CUT_STAMP := 4.4
-const CUT_OTHERS := 4.7
-const CUT_RUN := 6.6
-const RUN_OFF := 3.2
-const CUT_END := 10.2
-## Where he runs for, in the cutscene (world x, z): north-east, clear of the camper's tent.
-const RUN_TO := Vector2(56.0, -4.0)
+## The chase's start, from the grab (s): the cake slides off the camper's face as he sits up; once he's up,
+## he stamps for CAMPER_STAMP, then runs; the other men stamp for MEN_STAMP (each his own), then run, so
+## the raccoon gets a head start.
+const CAKE_OFF_AFTER := 0.6
+const CAMPER_STAMP := 0.3
+const MEN_STAMP := Vector2(1.0, 1.3)
 ## The chase: the way the moth leads (world x, z), the forest's north-east edge it ends at (EXIT), and how
 ## near it counts as there (m).
 const CHASE_WAY := [Vector2(54.0, 2.0), Vector2(60.0, -4.0), Vector2(64.0, -14.0), Vector2(68.0, -24.0),
 	Vector2(73.0, -36.0)]
 const EXIT := Vector2(73.0, -36.0)
 const EXIT_REACH := 3.0
-## The black bars' height (px), how long they take to come and go, and the fade to the end (s).
-const BARS := 70.0
-const BARS_TIME := 0.5
+## The fade to the end, and how long "To be continued" holds (s).
 const FADE_TIME := 1.2
 const END_HOLD := 3.0
-## The tasks, each a key task in turn (camp_tasks.gd `add_finale`), their hints 5 words at most.
-const LACES_TASK := {"id": "laces", "text": "Tie his laces", "hint": "Sneak behind him, hold E."}
-const BEANIE_TASK := {"id": "beanie", "text": "Swipe his red beanie", "hint": "Grab it, quick!"}
-const GETAWAY_TASK := {"id": "getaway", "text": "Get away with it", "hint": "Follow the moth, run!"}
+## The tasks, each a key task in turn (camp_tasks.gd `add_finale`), their hints 5 words at most. Since 30 Nov 2026 they
+## aren't put on the list (the author: "no need to specifically mention" them): what they were is kept here.
+## (Their names since 27 Nov 2026, 4 to 7 words, as camp_tasks.gd's: they were Tie his laces, Swipe his red beanie
+## and Get away with it.)
+const LACES_TASK := {"id": "laces", "text": "Tie the camper's laces together", "hint": "Sneak behind him, hold E."}
+const BEANIE_TASK := {"id": "beanie", "text": "Swipe the camper's red beanie", "hint": "Grab it, quick!"}
+const GETAWAY_TASK := {"id": "getaway", "text": "Get away with the red beanie", "hint": "Follow the moth, run!"}
 
 const WOOD := Color("8a6a48")
 const WOOD_DARK := Color("5e4630")
@@ -146,9 +143,6 @@ var _landed := false
 var _cake_off := false
 var _carrying := false
 var _flames: Array[Node3D] = []
-var _beats := {}
-var _bars_top: ColorRect
-var _bars_bottom: ColorRect
 var _fade: ColorRect
 var _card: Label
 
@@ -272,8 +266,6 @@ func _physics_process(delta: float) -> void:
 				+ Vector3.UP * 0.05
 		Phase.DOWN:
 			_fallen(delta)
-		Phase.CUTSCENE:
-			_cutscene()
 		Phase.CHASE:
 			_chase()
 	_gather_others()
@@ -294,9 +286,9 @@ func cake_time() -> bool:
 ## Everyone's there for it (the author, 23 Nov 2026: "when the cake comes he is doing it all alone
 ## everyone should be there when it is happening"): through the cake's moment the others come round the
 ## table, each as soon as they're at their routine, and go back to it once he leaves the cake. Down after
-## his fall, he has them all round him; the cutscene takes them from there.
+## his fall, he has them all round him; the chase takes them from there.
 func _gather_others() -> void:
-	if phase in [Phase.WAIT, Phase.CUTSCENE, Phase.CHASE, Phase.DONE]:
+	if phase in [Phase.WAIT, Phase.CHASE, Phase.DONE]:
 		return
 	var want := cake_time()
 	var i := 0
@@ -327,7 +319,6 @@ func fetch_now() -> void:
 ## The cake's out: Tie his laces.
 func _out() -> void:
 	phase = Phase.OUT
-	tasks.add_finale(LACES_TASK)
 
 
 ## The laces can be tied while he's standing at the cake, untied.
@@ -338,7 +329,6 @@ func _can_tie() -> bool:
 func _on_tied() -> void:
 	_camper.laces_tied = true
 	_camper.leave_soon(LEAVE_AFTER)
-	tasks.done("laces")
 
 
 ## Over he goes (camp_person.gd `_fall`).
@@ -377,10 +367,8 @@ func _fallen(delta: float) -> void:
 		for flame: Node3D in _flames:
 			flame.visible = false
 		_drop_beanie()
-		tasks.add_finale(BEANIE_TASK)
 	if _landed and beanie and player.held == beanie:
-		tasks.done("beanie")
-		_start_cutscene()
+		_start_chase()
 
 
 ## His beanie slips off his head: the worn one hidden, a loose one thrown off behind him.
@@ -416,64 +404,23 @@ func _drop_beanie() -> void:
 	beanie.reset_physics_interpolation()
 
 
-# --- The cutscene --------------------------------------------------------------------------------------
-
-func _start_cutscene() -> void:
-	phase = Phase.CUTSCENE
-	_t = 0.0
-	_beats = {}
-	player.input_locked = true
-	level.camera_focus = _camper.model.global_transform * Vector3(0, 0.2, -0.6)
-	_bars(true)
-
-
-## Each beat once, at its time.
-func _beat(name: String, at: float) -> bool:
-	if _t < at or _beats.has(name):
-		return false
-	_beats[name] = true
-	return true
-
-
-func _cutscene() -> void:
-	if _beat("get_up", CUT_GET_UP):
-		_camper.get_up()
-	if _beat("cake_off", CUT_CAKE_OFF):
-		# Sitting up, the cake slides off his face to the ground beside him.
-		var at := cake.global_position - _camper.global_basis.x * 0.35
-		cake.reparent(self, true)
-		cake.global_transform = Transform3D(Basis(Vector3.UP, 0.6) * Basis(Vector3.RIGHT, PI)
-			* Basis.from_scale(Vector3(1.15, 0.6, 1.15)), Vector3(at.x, 0.12, at.z))
-		_cake_off = true
-	if _beat("stamp", CUT_STAMP):
-		# Up, bare-headed, he stamps at the raccoon: then he's after him.
-		_camper.pursue(CUT_RUN - CUT_STAMP + 0.8)
-		level.camera_focus = (_camper.global_position + player.global_position) * 0.5
-	if _beat("others", CUT_OTHERS):
-		for person: CampPerson in camp.people:
-			if person == _camper:
-				continue
-			if person.role == "girl":
-				person.alert()
-			else:
-				person.pursue(CUT_RUN - CUT_OTHERS + 0.9 + randf() * 0.3)
-	if _beat("run", CUT_RUN):
-		level.camera_focus = null
-		var way: Vector3 = Vector3(RUN_TO.x, 0, RUN_TO.y) - player.global_position
-		player.run_off(way, RUN_OFF)
-	if _beat("end", CUT_END):
-		_start_chase()
-
-
 # --- The chase -----------------------------------------------------------------------------------------
 
+## The beanie's his: the chase starts at once. "RUN!", the keys stay his, and the moth leads the way. The
+## camper gets up; the other men stamp at him, then go after him; the girl takes fright.
 func _start_chase() -> void:
 	phase = Phase.CHASE
 	_t = 0.0
-	player.input_locked = false
-	_bars(false)
+	_cake_off = false
 	_flash("RUN!")
-	tasks.add_finale(GETAWAY_TASK)
+	_camper.get_up()
+	for person: CampPerson in camp.people:
+		if person == _camper:
+			continue
+		if person.role == "girl":
+			person.alert()
+		else:
+			person.pursue(randf_range(MEN_STAMP.x, MEN_STAMP.y))
 	if moths and moths.has_method("guide_along"):
 		var way := PackedVector2Array()
 		var from: Vector3 = player.global_position
@@ -485,6 +432,16 @@ func _start_chase() -> void:
 
 
 func _chase() -> void:
+	if not _cake_off and _t >= CAKE_OFF_AFTER:
+		# Sitting up, the cake slides off his face to the ground beside him.
+		var off := cake.global_position - _camper.global_basis.x * 0.35
+		cake.reparent(self, true)
+		cake.global_transform = Transform3D(Basis(Vector3.UP, 0.6) * Basis(Vector3.RIGHT, PI)
+			* Basis.from_scale(Vector3(1.15, 0.6, 1.15)), Vector3(off.x, 0.12, off.z))
+		_cake_off = true
+	# Up, bare-headed, he stamps at the raccoon, then he's after him (camp_person.gd PURSUE).
+	if _camper.state not in [S.PURSUE, S.FALLEN, S.RISE]:
+		_camper.pursue(CAMPER_STAMP)
 	var at: Vector3 = player.global_position
 	if beanie and player.held == beanie and Vector2(at.x, at.z).distance_to(EXIT) < EXIT_REACH:
 		_end()
@@ -493,7 +450,6 @@ func _chase() -> void:
 ## Away with it: to be continued, and back to the title.
 func _end() -> void:
 	phase = Phase.DONE
-	tasks.done("getaway")
 	player.input_locked = true
 	for person: CampPerson in camp.people:
 		person.stand_down()
@@ -602,25 +558,11 @@ func _build_cake() -> void:
 	add_child(cake)
 
 
-## The cutscene's bars, the end's fade and its card, over the game.
+## The end's fade and its card, and the "RUN!" flash, over the game.
 func _build_overlay() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 90
 	add_child(layer)
-	_bars_top = ColorRect.new()
-	_bars_top.color = Color.BLACK
-	_bars_top.anchor_right = 1.0
-	_bars_top.offset_bottom = 0.0
-	_bars_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_bars_top)
-	_bars_bottom = ColorRect.new()
-	_bars_bottom.color = Color.BLACK
-	_bars_bottom.anchor_top = 1.0
-	_bars_bottom.anchor_right = 1.0
-	_bars_bottom.anchor_bottom = 1.0
-	_bars_bottom.offset_top = 0.0
-	_bars_bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_bars_bottom)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -634,12 +576,6 @@ func _build_overlay() -> void:
 	_card.add_theme_color_override("font_color", Color("f4ede0"))
 	_card.visible = false
 	layer.add_child(_card)
-
-
-func _bars(on: bool) -> void:
-	var tween := create_tween().set_parallel()
-	tween.tween_property(_bars_top, "offset_bottom", BARS if on else 0.0, BARS_TIME)
-	tween.tween_property(_bars_bottom, "offset_top", -BARS if on else 0.0, BARS_TIME)
 
 
 ## A word in the middle of the screen for a moment.

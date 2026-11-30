@@ -1332,6 +1332,36 @@ As the girl's smoothing above, this comes after the `a7` tag and isn't part of A
 
 ---
 
+### Revised 24 Nov 2026: no cutscene; the chase starts as he takes the beanie
+
+"for the cake sequence just start the chase sequence u do the benie swap and start the run". As the cake above, this comes after the `a7` tag.
+
+**What goes:** the 10.2 s cutscene after he took the beanie:
+- the black bars and the held keys;
+- the camera on the camper;
+- the raccoon running off on his own (`player.gd`'s `run_off`).
+
+**What happens now, as E takes the beanie** (`scripts/camp_finale.gd` `_start_chase`):
+- **The chase starts at once.** "RUN!" flashes and the keys stay yours. Get away with it is the key task ("Follow the moth, run!"), and the moth leads the way, as before.
+- **The camper gets up at once** (`get_up`), bare-headed. The cake slides off his face 0.6 s in, as he sits up (`CAKE_OFF_AFTER`). Once he's up, he stamps at the raccoon for 0.3 s (`CAMPER_STAMP`), then goes after him.
+- **The other two men stamp at him first,** each for 1.0–1.3 s (`MEN_STAMP`), then go after him. That stamp is his head start: they were standing round the cake, a couple of metres off.
+- **The girl takes fright,** as before.
+- **What doesn't change:** the chase itself (never giving up, caught he drops the beanie), the moth, the glow at the forest's north-east edge, and "To be continued".
+
+**"The beanie swap"** I've taken as his grabbing the beanie the camper lost. He still carries it in his mouth: he doesn't put it on.
+
+**The tests:** `tests/test_cake_finale.gd` stays at 23 checks, passing at 30, 60 and 144 fps. Its five cutscene checks are replaced by five for the chase's start:
+- the chase starts at once, with the keys his;
+- the camper gets up, the other men stamp and the girl takes fright;
+- the cake slides off;
+- the men run after him once their stamp is over;
+- the camper goes after him once he's up.
+- **The tests that unlock the cake** pass at their counts: tasks 48, cones 43, sound.
+
+(Drafted by Claude Code on 24 Nov 2026 from my words above. The stamps' lengths, which give him his head start, and reading "the benie swap" as the grab, are Claude Code's.)
+
+---
+
 ### Revised 24 Nov 2026: the cooler up on a picnic table
 
 "for the raid the cooler task wtf are w supposed to do i have nvr in gameplay been able to to get it", then "check out the zip i have added it has another table in it use it and put the coller over it", and after play, "have the tables part too close they are". Then: "make sure to reach the table raccon needs to jump aslo when humans are interacting with the cooler handel the same". As with the cake above, this comes after the `a7` tag.
@@ -1376,3 +1406,1461 @@ As the girl's smoothing above, this comes after the `a7` tag and isn't part of A
 - **The man's drink:** `tasks_test.gd`'s "the low-poly man gets to the cooler and opens it for a drink" checks it as before. Seen at the game camera at night: he walks to the table's end, plays `drink` from its start, and the lid's open.
 
 (Drafted by Claude Code on 24 Nov 2026 from my words above. The table's size, place and colliders, the cooler's spot on it, the reach up there, ticking the task on the grab, the hint, and the man's spot and `drink` clip are Claude Code's.)
+
+### Revised 26 Nov 2026: he bows to pick things up
+
+"for the object grabs can u see this animation add the same in our game as well meake it feel the items grabed need to natural motion at this current version it feels very harsh and clunky", with a screenshot from another game of a goose bending down to take something off the ground. As with the cake above, this comes after the `a7` tag. Only the motion is taken from it.
+
+**What was harsh:** E put the thing straight in his mouth, on the tick it was pressed, from wherever it lay within his reach (up to 0.55 m off), and he didn't move. Letting go, it just left his mouth.
+
+**Picking up, now** (`scripts/player.gd` `GRAB_*`; `scripts/raccoon_grab.gd`, new), in seconds from the press:
+- **0–0.16 s, the reach:** he leans forward onto his front legs, pivoting on his hind paws, which stay where they are. His back and chest bow, his neck stretches down and his head turns to it, so his mouth meets it where it lies, beside him too. His front paws stay put and flat, his elbows bending under him. His eyes narrow as his jaws close on it.
+- **0.13–0.21 s, the bite:** it comes the last of the way into his jaws, never lower than it lay. Something further ahead than he can reach from where he stands, he gets down to as far out as he can, and it comes the rest of the way.
+- **0.21–0.47 s, the lift:** he lifts his head with it.
+- **Then a toss:** he lifts his chin a little as his head comes up (0.24 s), and settles. It's all over 0.58 s after the press.
+- **Something already at his mouth** (the speaker's plug, tugged out) is just in it, as before.
+
+**Letting go** (`DROP_*`): a nod toward the ground ahead as it leaves his mouth, a third of a full reach, down in 0.08 s and back up by 0.3 s. Let go of mid-reach, that reach eases out instead.
+
+**Only on his feet:** none of it in the air, up a tree, curled up, eating, dragging or shoving. Reaching for something gets him up out of his bored slump.
+
+**What doesn't change:**
+- It's his the moment E is pressed (`held`), and it leaves his mouth the moment he lets go, with the same toss. So everything that reads what he has (the tasks, the campers taking it back, the thoughts over him) reads what it did, on the same tick.
+- His movement: he can walk on while he reaches.
+- His clips and the rig's `AnimationPlayer`. The reach is laid over whatever clip is playing, as his give in turns and his eating are.
+
+**How it's built** (presentation, read from `player.gd`'s grab and drop):
+- `player.gd` keeps the grab's and the drop's time on the physics tick, and tells the model how far he reaches, where for, and his chin's toss (`raccoon_model.gd` `reach`, `reach_at`, `reach_toss`), this tick and the last. The model draws them between ticks.
+- `raccoon_grab.gd` is a `SkeletonModifier3D` after `raccoon_eat.gd`: a few passes from his lean to his head find the reach (CCD), each part turning only so far, and it's shown part way by how far he reaches.
+- It holds his front paws with the eating IK's `TwoBoneIK3D`, and its `PawsFlat` turns them flat again after it.
+- `player.gd` `_carry()` is still the only thing that places what he holds. It's drawn from where it lay to his jaws.
+
+**Checked:**
+- **The reach, read back headlessly** (a scratch fixture, not kept): with a can under his snout his mouth gets within 2 mm of it, with one 0.4 m off to his side within 1 cm, and his front paws move less than 1 mm. A can 10 cm ahead of his snout comes the last 8 cm.
+- **Frames at the game's camera and side on**, in the camp at night (a scratch capture, not kept): the bow, his mouth at the can, the lift with it and the toss, and the nod as he drops it. His front legs first folded into a Z, with his paws tipped up; they're flat now, which is why `PawsFlat` is there.
+- **The tests:** every expected value is unchanged. The whole list, run on 26 Nov 2026, passes at its counts:
+  - rig 61, pins 26, states 89, and edges 239, 238 and 238;
+  - moth 22, moths 15, guide 9, balloon 3D 35, balloon task 71;
+  - camp 31, tasks 48, plan 22, tutorial 34, sound, and bubble 87, which picks things up and drops them;
+  - fire 25, leaf burst 37, smoke 20 and 8, pizza 21, box 16, tent 16, bear bag 41, waves 15, title;
+  - cones 43 and the cone shader 93, huh 6, cake 23 and cooler 11, each at 30, 60 and 144 fps;
+  - the asset, material and config checks.
+  - `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**In play:** I played it the same day, with the moth's wandering and the lines below: "All feel right".
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. The lean, the timings, the toss and the nod are Claude Code's.)
+
+---
+
+### Revised 26 Nov 2026: the moth wanders as it leads him
+
+"Also, the moth that shows us the line to the campsite is very straight line. It needs to do a little bit more, like feel a bit natural, like a moth in terms of going randomly here or there, but eventually, sort of going coming to or guiding the user. It feels all very much on the right hand side, always on the screen. Can you make it a little natural in terms of guiding? It shouldn't be always sticking to the right hand side. It should sort of guide a little bit more innocuously." As with the cake above, this comes after the `a7` tag.
+
+**What it did** (the revision of 22 Nov, "the moth guides him to the camp"): leading, it sat 3 m on along the trail and 0.95 m up, give or take 5 cm. The trail runs east and the camera looks north, so, measured walking him along it, it was 2.6 m right of his head on the screen on every tick, varying by 0.1 m: about four-fifths of the way across.
+
+**Leading him, now** (`props/moths.gd` `_lead()`; its job, its clip, its sheet and its one authority are as they were):
+- **How far ahead** of him on the way it is drifts between 0.5 and 2.2 m (`LEAD_NEAR`, `LEAD_FAR`).
+- **It strays** off the way to either side, up to 1.2 m (`STRAY`), and drifts between 0.55 and 1.3 m over the ground (`LEAD_LOW`, `LEAD_HIGH`).
+- **Each of those three drifts** on two slow waves of its own (`WAVES`), so they never line up.
+- **It flits:** every 0.25–0.7 s it darts to a new spot up to 0.35 m off (`FLIT`).
+- **It comes back to him:** every 3–5.5 s it goes once round his head, 0.55 m out and 0.2 m over it, in 1.6 s, then flies on ahead again (`VISIT_*`). It still never comes within 0.25 m of his head.
+- **It swings** on a softer spring than it buzzes him on, so it swoops and overshoots a little. It aims on ahead by as much as that spring lags behind him, so running he's still led.
+- **Its own random numbers** (`SEED`), so nothing else in the game draws different ones.
+- **What doesn't change:** buzzing round his head while he's still, flying in from the trees, never more than 4.5 m from him (`LEASH`), off to the fire once he's at the camp, and leading the chase out of the camp, which goes the same way (`guide_along()`).
+
+**Measured,** walking him along the trail at 2 m/s (the guide test's walk):
+- it's 1.14 m right of his head on average, from 0.2 to 1.8 m (the middle 80%), and left of him one tick in twelve;
+- it leads him by 1.2 m on the way on average, and is behind him 8% of the time, on its visits back;
+- running at 4 m/s, it's 0.9 m right of him on average, and leads him by 1.1 m.
+
+**Seen** at the game camera at night, walking him along the trail with the move keys (a scratch capture, not kept): it loops round his head, then wanders on ahead above and below the trail. Before, it sat in a tight clump out on the right for the whole walk.
+
+**The test:** `tests/test_moth_guide.gd` changes with this revision, from 9 checks to 11, passing at 30, 60 and 144 fps:
+- "walking: ahead of him on the way on every tick" becomes "ahead of him on the way at least 3 ticks in 4";
+- new: "now and then it comes back round him", behind him on the way on some ticks;
+- new: "not stuck out to one side of the screen": under 1.6 m right of his head on average, and left of him on some ticks;
+- every other check stays. The moth as it was fails both new checks (2.64 m right on average, never left of him or behind).
+
+**The other tests that read the moth** pass at their counts: moths 15, flutter 22, cake 23 at 30, 60 and 144 fps, tutorial 34, camp 31, states 89, title, waves 15.
+
+**In play:** I played it the same day: "All feel right".
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. The distances, the waves, the flits, the visits and the spring are Claude Code's.)
+
+---
+
+### Revised 26 Nov 2026: lines burst round what he takes
+
+"also the lines from the object add that as well when grabed", from the same screenshot as the bow above: short lines round the thing being picked up. As with the cake above, this comes after the `a7` tag.
+
+**What shows:** as a thing comes into his jaws (0.21 s after E, or at once if it was at his mouth already), seven short white lines burst out all round it. They ride up with it as he lifts it, fly out, thin and are gone 5 steps later (0.42 s). The sparkles over the loot have already gone as he took it, so the lines take over from them.
+
+**How it's drawn:** as a scribble of the thought icons', in their hand-drawn white strokes with their faint shadow, so it matches the sparkles and the bulb's rays:
+- `scripts/scribbles.gd` `grab`: the lines at their own uneven turns round the thing (`GRAB_TURNS`), and how far out each starts and ends and how thick it is on each of its 5 steps (`GRAB`), for a thing 7 cm across its middle (`GRAB_FOR`);
+- `scripts/thought_bubble.gd`: it plays through once at its own size, with no pop or bob, and is gone (`ONCE`);
+- `scripts/thought_bubbles.gd`: it's put on the thing's middle every frame, and sized to it by its `grab_radius`, between 0.85 and 1.7 times (`GRAB_SIZES`);
+- `scripts/player.gd`: a new signal, `took`, as the thing comes into his jaws. It's presentation only: what he holds is his from the press, as before.
+
+**Seen** at the game camera at night, picking up a can in the camp (a scratch capture, not kept): the sparkles over the can, then the lines bursting round it as his jaws close, riding up with it and gone as he finishes lifting it.
+
+**The tests:** every expected value is unchanged. Run on 26 Nov 2026 after this change, the ones that pick things up, and the rest that read him, pass at their counts: bubble 87, tasks 48, camp 31, cake 23 at 30, 60 and 144 fps, cooler 11, sound, tutorial 34, bear bag 41, balloon task 71, pizza 21, cones 43, states 89, rig 61, guide 11.
+
+**In play:** I played it the same day: "All feel right".
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. The lines' number, sizes and timing are Claude Code's.)
+
+---
+
+### Revised 26 Nov 2026: the camp dressed from a camping pack
+
+"the current version we have seems very empty", then, with the pack and its link, "can u add the planks and assests in the camp more ? it feels really empty currently" ("planks" taken as plants). As with the cake above, this comes after the `a7` tag.
+
+**The pack:** "Low Poly Camping & Survival Pack" by GGiedrius (https://ggiedrius.itch.io/lowpoly-camping-survival-pack, 85 props, v1.1). Its terms: "Royalty-free for personal and commercial projects. You may not resell or redistribute the raw asset files." This repo is public, so, at my word ("Yes, keep them out"), the files stay on disk only, in `assets/props/camping_pack/`, kept out of git, as the MP3s are. SOURCES.md has the rest.
+
+**What was empty:** seen from above, the camp's props sat within about 4 m of the fire. The ground south of it (nearest the camera), round the second tent, east of the keeper's box, the trail's way in and the strip behind the string lights were bare.
+
+**What's there now** (`scripts/camp_dressing.gd`, 78 props from 31 of the pack's models):
+- **The way in from the trail:** a signpost, and a notice board.
+- **The picnic table's north end,** away from the cooler: a lantern, a loaf and an apple.
+- **The back corner behind the party's table:** a crate with a lantern on it, and a barrel.
+- **Behind the string lights:** a mossy fallen log, with ferns, flowers and mushrooms.
+- **The north-east:** a gear corner under a blue tarp (a crate with a rope coil on it, a barrel, a jerrycan, a bucket and a lantern), and a lantern at the camper's tent.
+- **The bear bag's tree:** mushrooms and ferns at its foot.
+- **By the woodpile:** a stump with the axe on it, split logs and a wooden bucket.
+- **The second tent:** a lantern at its door, a sleeping bag laid out and one rolled up, and a little cooking spot (a stove, a mug and an open can).
+- **The fire's south side:** a kettle and a mug, and low plants a little further out.
+- **The far south edge:** a third tent (a dome), with a lantern, a camp chair and a rolled sleeping bag; a hammock in the south-west corner.
+- **Plants all round the camp's edges and the tents' feet:** berry bushes, ferns, flowers, tall grass and tufts, a little bigger than the pack's (up to 1.6 times) so they read from the game's camera.
+
+**How they go in:**
+- **Only if their files are there,** so a fresh clone without the pack has the camp as it was.
+- **Low things in the foreground,** where the camera looks over them; tall and solid ones round the edges, away from the campers' routines and the camp's tasks. Nothing solid is within 4 m of the fire.
+- **The solid ones** (the crates, barrels, stump, fallen log, signpost, notice board, dome tent, chair and the hammock's posts) have collider boxes. They block him, and the campers' sight, as anything solid does, so out at the edges they give him a little more cover. They go in before the campers' walkways are baked, so the campers walk round them.
+- **Their look:** matte like the camp's own props (rough, no specular), with the pack's palette sampled nearest so far off its colours don't run into each other.
+- **The seven lanterns** glow, as the pack makes them, and each lights a little round it (3.2 m, warm).
+- **Presentation only:** nothing here is used by a task.
+
+**Seen** at the game camera at night, from six spots round the camp (a scratch capture, not kept), and from straight above.
+
+**After play** (27 Nov 2026), on a screenshot of the gear corner: "remove the tent u added the blue tent". The blue tarp over the gear corner came out; the gear under it stays, at my word ("Keep the gear"). So it's 77 props from 30 of the pack's models. The tarp had no collider, so nothing the campers or he do changes.
+
+**The berry bushes, after play** (27 Nov 2026), on a screenshot of one: "these bushes seem off the beeries on them", then "also ur able to go through them that shouldnt happen".
+- **Their berries:** in the pack's model, some hang in the air beyond its leaves. Each berry is a small loose piece of the bush's one mesh, so `camp_dressing.gd` (`TUCKED`, `_tucked`) finds them by size and moves each in along the line from the bush's middle till it sits on the leaves, half in them. Berries already in the leaves stay put, and the model's file isn't touched. Seen close up and at the game camera at night: none floats now.
+- **They're solid** (`BUSH_SOLID`, a box a little inside the leaves). Walking him straight at one with the move keys, he stopped at its leaves, 0.62 m from its middle. The five are at the camp's edges, 10–12 m from the fire, so they give him a little cover there, as the other solid props do.
+- **The ferns, grass, flowers and mushrooms stay walk-through,** as low plants.
+- **The tests,** the whole list run on 27 Nov 2026 with the solid bushes: every one at its count, as above. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**The gear corner's jerrycan and metal bucket, and the green tent's sleeping bag, after play** (28 Nov 2026), on a screenshot of each: "remove both of these objects", then "remove the bed as well".
+- **They come out** of `camp_dressing.gd`:
+  - the jerrycan and the metal bucket by the crate and barrel. The crate, the barrel and the rope's coil (the trip line's, `camp_trip.gd`) and the lantern stay;
+  - the sleeping bag laid out beside the second (green) tent. The rolled sleeping bags stay.
+- **None of them was solid** or used by anything, so nothing the campers or he do changes.
+- **What's left of the dressing:** 71 props from 26 of the pack's models. The trip line took the crate, the coil and the barrel on 27 Nov 2026.
+- **Seen** at the game camera at night (a scratch capture, not kept): the crate, the barrel with the coil twinkling on it, and the lantern, with nothing between; the green tent with the ground bare beside it.
+- **The tests,** run the same day: camp 31, tasks 48, the trip line 18 and box scare 20 at 60 fps, each at its count.
+
+**The tests:** every expected value is unchanged. Run on 26 Nov 2026:
+- **With the pack on disk,** the whole list passes at its counts: the rig 61, pins 26, states 89, edges 239, 238 and 238, the guide 11, bubble 87, camp 31, tasks 48, tutorial 34, balloon task 71, fire 25, bear bag 41, tent 16, cones 43, the cone shader 93, huh 6, cake 23 and cooler 11 at 30, 60 and 144 fps, and the rest. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+- **With it moved aside,** as a fresh clone has it, the camp's tests pass at the same counts: camp, tasks, tutorial, bubble, sound, fire, balloon task, pizza, box, guide, states, cones at 30, 60 and 144 fps, cake, cooler and bear bag.
+- **Headless frame cost:** the camp is +1.60 ms over an empty scene either way (+1.598 with the pack, +1.602 without). Headless draws nothing, so what the props and the lanterns' lights cost the GPU isn't measured.
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. What goes where, the plants' sizes and the lanterns' light are Claude Code's.)
+
+---
+
+### Revised 26 Nov 2026: the tutorial at the camp lets him do only what each step asks
+
+"the tuturial is out of wack completely free roam interms of tht things we nned to do for the user sycn it up and make it stricter in terms of what level of frredom user can have interms of actions when he reaches the campsite". As with the cake above, this comes after the `a7` tag.
+
+**What was loose:** the tutorial held him still only while it held the game (the pan, the laugh, the lost moment, the caught beat, eating, the list). In between (hiding, waiting in the bush, the roasting, the plate, the getaway) he could do anything:
+- jump, laugh (which the campers hear), climb a tree, or wander off out of the camp;
+- leave the bush while told to wait in it;
+- and do the camp's tasks before the TO DO list showed them: unzip the backpack, pull the speaker's plug, open the cooler or eat the pizza. The tablecloth, the bear bag, the tent pegs, the balloons, the keeper's box and the pot already waited for the list.
+
+**Now** (`scripts/camp_tutorial.gd` `_freedom`, `ROAM`; `scripts/player.gd` `allowed`, `can()`, `roam_radius`):
+
+| Step | What he can do |
+|---|---|
+| The pan, the laugh, the lost moment, the caught beat, eating, the list | Nothing, as before |
+| "Hide!" | Move, to get to the bush |
+| In the bush, waiting for them to look away | Nothing: he stays in it till the first marshmallow's on its way |
+| The roasting ("Sneak out") | Move, out of the bush and sneaking up |
+| The plate lit | Move, and E to take it |
+| The getaway ("Runnn!") | Move, run, sneak and jump, and E to eat it once they've calmed |
+| "Yum!", till he opens the list | Nothing but Tab |
+| After the list | Everything, as before |
+
+- **Kept to the camp:** till the getaway, he can go no further than 14 m from the camp's middle (it reaches 12.5 m). At that edge he slides along it. In the getaway he's free to run.
+- **No laughing or climbing** till the tutorial's done.
+- **The camp's tasks wait for the list,** all of them now: the backpack's zipper, the speaker's plug, the cooler's lid and eating the pizza join the rest (`camp_tasks.gd` `revealed`). So none can be done, or ticked, before the list shows them. The checks that skip the tutorial reveal the list at their start, as before.
+- **What doesn't change:** the tutorial's beats, timings and words, the campers, and everything after it.
+
+**The tests:**
+- **`scripts/tutorial_test.gd`** changes with this revision, from 34 checks to 41, passing at 30, 60 and 144 fps. The new checks, each through real input where it's an action:
+  - hiding: F and Space do nothing (no jump, no laugh);
+  - hiding: no E or climbing, and the backpack, the plug and the cooler are closed;
+  - hiding: walking off the camp, he's stopped at its edge;
+  - waiting in the bush: a move key doesn't hop him out;
+  - the getaway: he can jump and isn't kept to the camp, still with no laughing or climbing;
+  - after "Yum!": a move key doesn't move him;
+  - after the list: everything allowed again, anywhere.
+- With the steps' rules switched off, the seven fail, and five of the old checks with them: the laugh and the early hop out of the bush throw the tutorial off.
+- **Every other test passes unchanged,** the whole list run on 26 Nov 2026 after this change: camp 31, tasks 48, cones 43 and the cone shader 93 at 30, 60 and 144 fps, bubble 87, sound, plan 22, fire 25, balloon task 71, pizza 21, box 16, cake 23 and cooler 11 at 30, 60 and 144, bear bag 41, tent 16, the rig 61, pins 26, states 89, edges 239, 238 and 238, the guide 11, waves 15, title, and the asset, material and config checks. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. What each step allows, the 14 m and the checks are Claude Code's.)
+
+---
+
+### Revised 26 Nov 2026: the campers' cones reach half as far
+
+"the vision cones range too large reduce it to half to what it is currently". As with the cake above, this comes after the `a7` tag.
+
+**The change** (`scripts/camp_person.gd`):
+- **Calm,** they see 3.5 m (was 7 m): `SIGHT`.
+- **Wondering about a noise, or searching** after losing him, 4.5 m (was 9 m): `CURIOUS_SIGHT`.
+- Their cones are drawn as far as they see, so they're half as long on the ground.
+- **Every share of it stays as it was,** so each of those halves too:
+  - sneaking, 0.55 of it: 1.9 m calm (was 3.85 m);
+  - dancing, 0.6: 2.1 m (was 4.2 m);
+  - round the cake, 0.35: 1.2 m (was 2.45 m);
+  - standing in the firelight, half as far again: 5.25 m (was 10.5 m).
+- **Alarmed, they still see 14 m** (`ALERT_SIGHT`), as before. That one isn't drawn (an alarmed one's cone stays as long as it was), and it's what keeps a chase on him.
+
+**What follows from it:**
+- **The girl sees her balloons float away** only within her sight of the chair (`camp_balloons.gd`, `CampPerson.SIGHT`), now 3.5 m. Further off, she finds the chair empty when her step next takes her past it, as before. Kept so at my word, asked the same day: "Keep it at 3.5 m".
+- **Tying the camper's laces:** the others round the cake stand 1.4 m or more from his heels, beyond their 1.2 m now. So walking up to tie them he isn't seen either; before, only sneaking up kept him unseen.
+
+**Seen** at the game camera at night, from the camp's bush, before and after (a scratch capture, not kept): the dancers' cones reached past the fire to the screen's edge, and now stop at about the fire.
+
+**The tests:** every expected value is unchanged.
+- **`scripts/camp_test.gd` and `scripts/cones_test.gd`** change how they measure, with their counts staying at 31 and 43. Each put him in plain sight 5 m in front of the camper, which is beyond his sight now. Now they put him halfway between how far the camper sees him sneaking and standing (`PLAIN`, 2.7 m, from the constants; with the old sight that was 5.4 m). The two checks that named "5 m" name that distance instead.
+- **The whole list,** run on 26 Nov 2026 after this change, passes at its counts: camp 31, cones 43 at 30, 60 and 144 fps, the cone shader 93 at all three, tasks 48, tutorial 41, fire 25, balloon task 71, cake 23 and cooler 11 at 30, 60 and 144, bubble 87, sound, plan 22, pizza 21, box 16, bear bag 41, tent 16, huh 6 at all three, the rig 61, pins 26, states 89, edges 239, 238 and 238, the guide 11, waves 15, title, and the asset, material and config checks. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+(Drafted by Claude Code on 26 Nov 2026 from my words above. Leaving the alarmed sight as it was, and how the two tests measure, are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: a smaller bored thought
+
+"reduce the bored bubble size it too big". As with the cake above, this comes after the `a7` tag.
+- **The bored thought** (`scripts/scribbles.gd` `_bored`) is drawn at 0.6 of its size from the mock-up (`BORED_SIZE`). It was 1.6 times his height across, and now it's about his height.
+- **It shrinks toward the point it hangs over,** so it sits closer over his head and its tail still points at him.
+- **Its lines are a little thinner** (`BORED_LINE`, 0.85), so they don't look heavy on the smaller loop.
+- **What doesn't change:** when it shows, the bored face, the sigh beside it, and every other thought.
+- **Seen** at the game camera at night, standing still till he's bored, before and after (a scratch capture, not kept).
+- **The tests:** `scripts/bubble_test.gd` passes at its count, 87, with its expected values unchanged.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above. The size and the lines' thickness are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: one F hops him up onto the picnic table at its ends
+
+"raid the coller task now we need to work on polish it better currrently the jump up to the table is also difficult clunky can't do it from the sides". Then, as it was built: "from the sides it shouldnt be able to direrctly go to the top", "but the side oneside ones atleast". As with the cake above, this comes after the `a7` tag.
+
+**What was clunky:** the table's top is 0.64 m up, and his best jump rises 0.51 m. So from either end, where there's no bench (the cooler's end faces the camera), he couldn't get up at all. From the long sides it takes two jumps: onto a 0.31 m bench, then onto the top.
+
+**The hop-up** (`scripts/player.gd` `HOP_UP_*`, `_hop_up_spot`; the table in the "hop_up" group, `campsite.gd`):
+- **At the table's ends,** F on the ground scrambles him up onto the top in one go. It works with a ledge ahead that's too high to jump onto but not too high (0.42–0.85 m over his feet), on the picnic table.
+- **From its long sides it doesn't:** a line that meets the table's own bench before its top isn't a hop-up (`HOP_UP_STEP_UP`). So there he jumps onto the bench, then from the bench onto the top, as before.
+- **Where he lands:** it looks ahead along his facing out to 1.2 m, and to either side of that line (0.3 m and 0.55 m). He lands 0.25 m in past the edge, on the line nearest his facing where he has room, facing the way he faced. So at the cooler's end, heading straight at the cooler, he lands beside it, not on it.
+- **How it looks:** it takes 0.34 s, rising 0.3 m over the straight line, shown with the jump's clips. He lands as from a jump: the landing's squash, and `landed`, heard round as a jump's is.
+- **Everywhere else, F jumps as before,** and the jump's timing is unchanged. Nothing else counts as a ledge, not the crates, the keeper's box or the party's table, so nothing else in the game changes.
+
+**Seen** at the game camera at night, from the cooler's end (a scratch capture, not kept): he springs up and lands on the top beside the cooler.
+
+**The tests:**
+- **`tests/test_cooler_table.gd`** changes with this revision, from 11 checks to 14, passing at 30, 60 and 144 fps:
+  - new: from the north end, a tap of F hops him onto the top;
+  - new: from the south end, the cooler's, a tap of F hops him onto the top, beside the cooler and up there with it;
+  - new: from the west side, a tap of F is a plain jump, and doesn't put him on the top;
+  - every other check stays as it was, the east side's two jumps (onto the bench, then the top) among them.
+- **Switched off,** the hop-up fails the two ends' checks and the raid after them. Without the side rule (he'd hop straight up from the sides), the west side's check fails, and the east side's two jumps with it.
+- **The whole list,** run on 27 Nov 2026 after this change, passes at its counts: the jump's pins 26, states 89 and edges 239, 238 and 238, the rig 61, the tutorial 41, tasks 48, camp 31, cones 43 and the cone shader 93 at 30, 60 and 144 fps, cake 23 at all three, bubble 87, and the rest. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above. The hop-up's heights, reach, landing and timing are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: he digs in the cooler for a fish, and eats it there and then
+
+"the search should take more time also for the cooler what can we get from it needs to be better food and the eat animation should be available sooner currently it takes a lot of time to get the eat option make sure the animation of searching is done better". From Claude Code's options, my picks: "His rummage in the cooler", "The cooler's food" and "A fish". As with the cake above, this comes after the `a7` tag.
+
+**What it was:** E held for 2 s nosed the lid open, and a tap of E took a pack of sausages. That was the task, and there was nothing to eat.
+
+**Inside the cooler** (`scripts/camp_puzzles.gd`):
+- **It's open inside.** `cooler.glb`'s body was a solid box, so the game takes its top face out. Its sides keep their paint (`materials/cooler_body.tres`, untouched).
+- **Inside it:** a white liner, a bed of ice with cubes tumbled on it, two cans standing in the ice, and a fish lying under the ice.
+- **The fish** is the camping pack's (`SM_Fish`) when the pack is on disk, made matte like the camp's other props. Without the pack, the game builds a low-poly fish of its own. Either way it's 0.24 m long.
+
+**Digging for it:**
+- **The lid** opens as before: E held for 2 s, or the low-poly man's drink.
+- **With the lid up,** the fish sparkles as loot, till he starts digging.
+- **E held at the cooler's east or west rim** digs for it, for 3.5 s (`RUMMAGE_TIME`). It's heard 2.5 m round every 0.5 s (`RUMMAGE_NOISE`). Let go early, and it runs back slowly, as any hold does.
+- **He's brought to the rim:** turned to face across the cooler, and moved so the rim is just ahead of his shoulders (`player.gd` `DIG_AT`), as he's brought to the pot's post. Meanwhile the cooler's box doesn't stop him (a collision exception), since up over the rim his front is inside it. Once he lets go, it eases him back out, about 0.15 m. The move keys and F do nothing while he digs. This is a named change to his movement, while E is held at the rim only.
+- **Ice flies out** as he digs: small cubes, up over the rim and away. They bounce once off whatever they land on, lie there for 5 s, then melt away over 0.8 s. This is presentation only.
+- **Done,** he comes up with the fish across his jaws, on a slant, its tail drooping. The lines burst round it and he tosses his chin, as for a grab. That ticks the task.
+- **The hint** becomes "Jump up, dig for fish." (5 words), in place of "Jump up, grab the sausages.".
+
+**Eating it, straight away** (`can_eat_fish()`):
+- **When he can:** once he has it, standing still (under 0.3 m/s, `EAT_STILL`) on his feet, out of any hiding spot, and nobody's seen him for 1 s (`EAT_UNSEEN`).
+- **How:** holding E eats it in 3 bites over 2.4 s, sat up with it in his paws, as he eats the pizza and the marshmallow (`raccoon_eat.gd`). It's shorter after each bite.
+- **Stopping:** moving or being seen stops it, and what's eaten stays eaten.
+- **What's left:** its bones, lying where he ate it.
+- **Caught with it in his mouth,** he keeps it. The men take back only a thing he holds (`camp_person.gd`), and the task's already done.
+
+**His `rummage` clip** (a named change to the raccoon's clips; not graded):
+- **How it's made:** keyed by `design/character/raccoon_v2/anim.py` (`rummage`), built alone by `anim_rummage.py`, as `push` is by `anim_push.py`, and exported by `assets/characters/export_raccoon_v2.py`.
+- **Its timing:** 48 frames at 24 fps (2 s), `step` 1/24, looping, `LOOP_LINEAR` in `raccoon_v2.glb.import`'s per-animation settings, as the other loops are.
+- **Its seam:** every track's first key matches its last (`anim_rummage.py`'s report: none differ).
+- **The pose:** he's up over the cooler's near wall, its rim ahead of his shoulders (`RIM`, the game's 0.28 m at his scale of 0.8). His chest is over it, his front paws down inside on the ice, and his head down in after them.
+- **The digging:** for the first 60% of the loop his paws scoop by turns, four scoops in all. Each one rakes back toward him and up, over the rim, as his snout roots between them and his head worries from side to side.
+- **The glance:** from 62% to 92% his head comes up out of the cooler, turned to his left, ears up and eyes wide, as if checking for the campers. Then it goes back down to dig.
+- **The other eleven clips** are unchanged key for key (compared clip by clip in Godot, old `.glb` against new: the largest difference in any component is 0.0).
+- **The files:**
+  - `raccoon_v2.glb`: SHA-256 `13890e0fdfdfb3916e5e48a0c0afb7bb496cd37a836bce1e077f064ee359dbce` (896,592 bytes);
+  - `raccoon_v2.blend`: `a6121ecda1d77f25a54b368c613583524fea06ce161bcd86a24646a68fc1647f`.
+- **Played only by `raccoon_model.gd`,** the rig's one authority, from `rummaging`, which `player.gd` sets, as `pushing` is.
+
+**The tests:**
+- **`tests/test_cooler_table.gd`** changes with this revision, from 14 checks to 18, passing at 30, 60 and 144 fps. Its three sausage checks become seven, through real input:
+  - not done yet: the task waits for the fish;
+  - with the lid up, E at its rim is his to dig in it;
+  - holding E, he's up over its rim digging, his `rummage` clip on, ice flying out;
+  - not before 3.5 s of it, and a move key held meanwhile doesn't take him off it (he stays within `PUSH_THERE` of the rim, with 0.02 m to spare);
+  - done, he comes up with the fish in his mouth, and the task's done;
+  - standing still with it, unseen, E is his to eat it;
+  - holding E, he sits up and eats it from his paws, and its bones are left lying there.
+- **`scripts/tasks_test.gd`** changes with it, its count staying at 48. Each check still expects `true`:
+  - "the sausages can be reached" becomes "he can dig in it for the fish";
+  - "E takes the sausages" becomes "holding E, he digs it out, the fish in his mouth";
+  - "the task's done (since he took them; here dropped in his stash too)" becomes "the task's done as he comes up with it". It no longer carries them to his stash.
+- **`tests/test_raccoon_rig.gd`** gains `rummage` among its loops: its length, `step`, `LOOP_LINEAR`, update modes and seam, and "all twelve clips exist". So 61 checks become 66, as `push` made 56 into 61.
+- **The whole list,** run on 27 Nov 2026 after this change, passes at its counts: the rig 66, pins 26, states 89, edges 239, 238 and 238, tasks 48, the cooler 18 at 30, 60 and 144 fps, camp 31, tutorial 41, bubble 87, sound, plan 22, cones 43 and the cone shader 93 at all three rates, cake 23 and huh 6 at all three, fire 25, leaf burst 37, smoke 20 and 8, pizza 21, box 16, balloon 3D 35, balloon task 71, moth 22, moths 15, guide 11, tent 16, bear bag 41, waves 15, title, and the asset, material and config checks. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+- **With the pack moved aside,** as a fresh clone has it (so the fish is the one built in code), the cooler's tests pass at the same counts: the cooler 18 at 30, 60 and 144 fps, and tasks 48.
+
+**Seen** at the game camera at night, and close up, from his place on the table east of the cooler (a scratch capture, not kept):
+- he goes up over the rim head first, and the E's ring fills as he digs;
+- ice lands on the table round him;
+- he looks round once a loop;
+- the lines burst as he comes up with the fish;
+- he sits up and eats it, and the bones are left.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above and my picks. How long he digs, the noise, the ice, the clip's pose and timing, the fish and its bones, and when he may eat it are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: a smaller twinkle that fades in and out
+
+"also the twinkle for the interactable items is too big make smaller and they should be fade in and out slowly". As with the cake above, this comes after the `a7` tag.
+
+**The twinkle** is one icon wherever it shows: the three glints over what he can take or use (`thought_bubbles.gd` "shiny"). That's the loot, the pot's post, the bucket, the tent pegs, the bear bag's knot and the cooler's fish.
+
+**What it was:**
+- The biggest glint was 0.54 by 0.78 of his height across, about 49 by 70 px at the game's camera.
+- It popped in, grew past its size and settled; each glint popped up and out again in about a second; and it shrank away in a quarter of a second.
+
+**Now** (`scripts/scribbles.gd` `SPARKLE_*`, `TWINKLE_*`; `scripts/thought_bubble.gd` `FADES`):
+- **Smaller:** drawn at 0.55 of its size (`SPARKLE_SIZE`), toward the point it hangs over, so it sits closer to the thing. The biggest glint is now about 27 by 39 px at the game's camera. Its lines are a little thinner (`SPARKLE_LINE`, 0.8).
+- **Each glint fades:**
+  - it fades in over 0.75 s (`TWINKLE_IN`, 9 steps), swelling from 0.8 of its size;
+  - it holds for 0.5 s (`TWINKLE_HOLD`);
+  - it fades out over 0.75 s (`TWINKLE_OUT`), shrinking back;
+  - then it's gone till its turn comes round.
+  - The three take turns 1 s apart over a 3 s cycle (`TWINKLE_CYCLE`, `TWINKLE_APART`), so two are out at a time.
+- **The twinkle as a whole** fades in over 0.6 s as he comes near the thing, and fades out over 0.6 s as he leaves it or the thing stops twinkling, with no pop or shrink.
+- **What doesn't change:**
+  - what twinkles, and when: within 5 m, as before (`SHINY_RANGE`);
+  - every other icon, and how they pop and go;
+  - the E over what he can use.
+- **It's presentation only.** The game reads which things are twinkling (`glinting()`), and that list is the same as before, on the same tick.
+
+**Seen** at the game's own camera at night, at its default zoom and zoomed in (a scratch capture, not kept). He stood on the picnic table by the cooler with its lid up, the fish twinkling. The capture shut the lid, and the twinkle faded out; it opened it again, and the twinkle faded back in.
+
+**The tests:** every expected value is unchanged. Run on 27 Nov 2026 after this change: bubble 87 (which checks every icon still draws), bear bag 41, fire 25 and tent 16 (each checks its thing twinkles), tutorial 41, tasks 48, camp 31, cooler 18, balloon task 71 and pizza 21.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above. The size, the fades and their timings are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: the TO DO page's tasks written smaller
+
+"reduce the font size of the tasks we have", then "in the tasks panel". As with the cake above, this comes after the `a7` tag.
+
+- **The tasks on the TO DO page** (Tab, `scripts/plan_note.gd` `TASK_SIZE`) are written at 32, in the page's own pixels (it's 1024 by 572, scaled to the window). They were at 40, since 8 Nov 2026 ("also reduce the font size for them"), and 50 before that.
+- **What follows the writing:** its crossing-off, and the chalk mark and wavy line under a task the mouse is over, as before.
+- **The chalk paw after the key task** comes down with it, from 38 to 30 (`PAW_SIZE`), so it's as big beside the writing as it was.
+- **What doesn't change:**
+  - the page's title, its rules and their spacing;
+  - the boxes and the paw-and-tick stamps at the lines' ends;
+  - the scraps along the bottom of the screen (the key task, a task just done and the tutorial's notes);
+  - which tasks show, and in what order.
+- **Seen** at 1280 by 720, with the page up in free play at night and two tasks crossed off, before and after (a scratch capture, not kept). All nine tasks sit between their rules with room to spare.
+- **The tests:** every expected value is unchanged. Run on 27 Nov 2026 after this change: plan 22, which reads the page, and tutorial 41, which picks a task off it.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above. The size, and the paw's, are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: the keeper's box is a real cardboard box, alive as he drags it
+
+"for the scare the camper the box needs to be like a real moveable model where it doesnt feel like a box at at all". From Claude Code's options, my picks: "A real cardboard box" and "Dragged, but alive". As with the cake above, this comes after the `a7` tag.
+
+**What it was:** Viktor Sano's CC0 cube (`Box1`), a closed block with a photo texture, its top cut into two flat flaps in code. Dragged, it slid about flat and rigid, as one block, and it was drawn in steps of a physics tick.
+
+**The box** (`tools/blender/build_keeper_box.py`, new; `assets/props/keeper_box/`):
+- **Built from numbers** by Claude Code in a background Blender. Nothing in it is downloaded.
+- **An open cardboard box, the size the old one was shown at:** 0.56 × 0.44 m, 0.354 m tall (`keeper_box.gd` `SIZE`). So his reach, his grip, the hiding place and the campers' walkways round it are as they were.
+- **Card 8 mm thick:** brown outside, duller inside, its cut edge pale along the rim. Flat-shaded and matte, like the camp's props.
+- **A few dents:** the back wall pushed in near a top corner, the left end pushed in low, a crumpled top corner and a scuffed foot.
+- **Its print:** the tape it was shut with, cut down the middle, half along each long flap's edge and down each end; on its front, toward the camera, a shipping label with a barcode and lines of writing, and two "this way up" arrows.
+- **Four flaps,** each on its own hinge, each half the box's depth deep, as a real box's are. Shut, the long ones lie over the short ones.
+- **`keeper_box.glb`:** 27,716 bytes, SHA-256 `60671964c90d8df2b62d5a9292dee65ae54dbcb8a379898ee4b686b722d3969e`. Built twice on one thread (`-t 1`), byte-identical.
+
+**Its flaps** (`scripts/keeper_box.gd`; presentation):
+- **Empty, they stand open,** each its own way: 98°, 108°, 116° and 126° from shut (`REST`), loose on their creases.
+- **They sway as the box moves.** Each is a spring on its hinge (2.6 Hz, damped), shoved a little the other way as its hinge is shoved: a few degrees as he drags it.
+- **Diving in,** they flop shut over him, the short ones first, then the long ones 0.12 s later, over them. Once they're shut (0.35 s in), the long flap away from the camera opens a crack (18°, as before), and his eyes peek out under it.
+- **F in it:** it shakes, as before, and its shut flaps rattle.
+- **Coming out,** they're flung open and bounce, out to 165° at most.
+- **In his jaws,** the flap on his side is pushed down flat against the outside of its wall (264°, `GRIP_FLAP`), out of his face, his teeth on the rim. Creased, it stays down once he lets go, till the flaps flop shut over him.
+
+**Dragged, alive:**
+- **His tugs tip it toward him,** while he holds it still: each heave of his `drag` clip tips it onto its near bottom edge, up to 3.5° at the top of the heave (`TUG_TIP`), and it drops flat again as he eases forward. It's read from how high his mouth is: from 0.25 m, his head down, to 0.35 m, heaved back to the rim (`TUG_FROM`, `TUG_TO`). Stepping with it, his head stays up at the rim, so there's no tug.
+- **It leans a little the way it's going,** tipping on its leading bottom edge: 1.2° for each m/s, 5° at most, all told.
+- **It catches on the ground** every 0.12–0.28 m of the way: it tips on a little, and swings on its middle (up to 3°), which springs back.
+- **Let go,** it drops back flat, rocks past it once, and settles in about half a second.
+- **E bursting him out** kicks it back from the way he goes.
+- **On the physics tick:** it's worked out there, from where `camp_box.gd` puts it, with its own random numbers. The box is now drawn between ticks, as he is (physics interpolation, reset when it's put down). His mouth moves with his clip, which advances on the process tick, so the tugs' timing can differ by a tick between frame rates.
+
+**What doesn't change:**
+- where it stands, its size and its hiding place;
+- dragging it: E and the move keys, any way, 1.4 m/s, stopped by anything solid (but see "Then, after play" below: he steps in to it first, and it trails him). `camp_box.gd` is still the only thing that moves it. It now also tells the box the side he has it by (`held_side`), his mouth (`held_mouth`, read for his tugs) and which way E burst him out (`burst`);
+- F and E in it, who comes to look, the frights, the task and its hint;
+- the keeper taking the pot's stand out of it.
+- **The CC0 pack's three files** stay in the repo, unused. SOURCES.md and their ATTRIBUTION.md say so.
+
+**The tests:**
+- **`tests/test_box_scare.gd`** changes with this revision, from 16 checks to 20:
+  - "its top two flaps, shut" becomes "open, its four flaps standing up";
+  - "it's three-quarters of the model's size" becomes "its walls are 0.56 × 0.44 m, 0.354 m tall, the size the old box was shown at";
+  - new: "he steps in to it, his snout on its rim (0.41 m from its side), and it waits for him";
+  - new: "as he pulls it, it tips toward him a little, jolts and swings on its middle, his side's flap down";
+  - new: "pulling, he steps back with it (drag_walk); pushing, he steps forward (it backwards); still, he tugs (drag)";
+  - "sideways, it goes with him too" (since 23 Nov 2026: the box sliding along beside him, square, as far as he goes) becomes "sideways, it swings round to trail him, the side he has it by to him, his snout still on its rim";
+  - new: "held still, his tugs tip it toward him and it drops flat between; let go, it drops back flat, rocking past it, and settles";
+  - diving in, it also asks that its flaps are shut over him but for the far one, ajar; and popping out with nobody near, that they're flung open again.
+  - How it measures: the tent check asks where the box is clear with its whole place and turn (`_in_the_way` takes a transform now); after the sideways drag, "toward him" is read from where he is, since the box has turned.
+  - It passes at 30, 60 and 144 fps. Pulled, it leans up to 2.8° toward him and swings up to 0.9° at each, with his side's flap at 265° on average. He steps back on 48 of 50 ticks of the pull, and forward on 30 of 30 of the push. Taken sideways 0.93 m, it trails him 0.40 m, turned 57°. Held still, his tugs tip it from 0.9° away to 4.5–4.6° toward him, and let go it rocks 1.0–1.1° past flat.
+- **`tests/test_raccoon_rig.gd`** gains `drag_walk` among its loops: its length (16/24 s), `step`, `LOOP_LINEAR`, update modes and seam, and "all thirteen clips exist". So 66 checks become 71, as `rummage` made 61 into 66.
+- **The whole list,** run on 27 Nov 2026:
+  - **In the working tree with this change,** before the balloons' removal (another session's, in progress at the same time) reached it: every test at its count, among them box scare 18, tasks 48, tutorial 41, camp 31, bubble 87, plan 22, sound, fire 25, the rig 66, cake 23, cooler 18, huh 6, cones 43 and the cone shader 93 at 30, 60 and 144 fps, and edges 239, 238 and 238. The tent, the bear bag, waves and title weren't reached there.
+  - **On this change alone,** in a worktree of `6111ef6` with only its files: every test at that commit's counts, the tent 16, bear bag 41, waves 15 and title among them, and box scare 18 at 30, 60 and 144 fps.
+  - Both times `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**Seen** at the game camera at night, at its default zoom and zoomed in (a scratch capture, not kept): the box standing open by him, the flaps shut over him with his eyes under the far one, and the flaps flung open as he bursts out.
+
+**After play** (27 Nov 2026): "looks completely off when we try to drag it anywhere".
+- **What was off,** in a scratch capture of six drags (pulled, pushed and taken sideways, from its long side and its end):
+  - the flap on his side stood up (84°) right where his head is. Gripping it from behind, his face was hidden behind it, as if his head were in the box;
+  - it leaned 3° toward him just held and 4.5° for each m/s, 13° at most, so it rode along tipped 8–13° on one edge, its far side 6–8 cm off the ground, whichever way it went;
+  - its other flaps swung up to 40° either way as it went.
+- **Now,** as above: his side's flap is pushed down outside its wall; it tips toward him only with his tugs, and only a little the way it's going (5° at most, all told); the jolts and the swing on its middle are a third to a half of what they were; the other flaps sway a few degrees.
+- **Seen again,** the same six drags at the game camera, zoomed in (a scratch capture, not kept): his face over the near rim, his snout at it, the box nearly flat, rocking toward him with his tugs.
+- `tests/test_box_scare.gd`'s two new checks above were written again to match, and its count stays 18. With it, tutorial 41 and tasks 48 pass, run the same day.
+
+**Then, after play** (27 Nov 2026): "still its soo bad the animation for draging the a raccon doesnt move this his legs just stand and it floats to the direction u go there is a gap btw the box and raccon itself as well".
+- **What was wrong:**
+  - his `drag` clip is in place, so going any way with the box he slid along on still legs;
+  - he held it from wherever he stood when he pressed E, which can be well short of it;
+  - the box kept its turn and its place beside him, so taken sideways the two slid along side by side.
+- **He steps in to it** (`player.gd` `grip_ready`, `GRIP_THERE`, `GRIP_IN_MOST`; `camp_box.gd` `grip_stand`, `HOLD_AT`): taking it in his jaws, he first walks in until he's 0.41 m out from the middle of the side he has it by, his snout on its rim, as he's brought to the pot's post. That takes at most 0.4 s. Meanwhile the move keys wait, and the box doesn't move.
+- **It trails his mouth** (`camp_box.gd` `_drag`): each tick it's put with the side he has it by at his mouth (0.41 m ahead of him), hanging back from there the way it already lies, turned so that side faces him. Pulled straight back or pushed ahead, it goes straight. Taken sideways, it swings round behind him, as a thing dragged by one edge does. Anything solid in its way still stops him where he was.
+- **His legs step** (his new `drag_walk` clip): played while he moves with the box. Held still, he tugs (`drag`) as before. Backing off with it, it plays forward; pushing it ahead, backward, which is a forward step. It's paced like his gaits (`raccoon_model.gd` `DRAG_WALK`), up to 4 times its own speed: at his 1.4 m/s, 2.5 times.
+- **The tablecloth stays on `drag`:** how far it's pulled follows his mouth in that clip (`camp_pizza.gd`), and `tests/test_pizza_task.gd` expects `drag` on every tick of the pull. So `drag_walk` is only for the box.
+- **These are named changes:** his movement while he drags the box (the step in), the box's turn as it trails him, and a new raccoon clip.
+
+**His `drag_walk` clip** (not graded):
+- **How it's made:** keyed by `design/character/raccoon_v2/anim.py` (`drag_walk`), built alone by `anim_drag_walk.py`, as `rummage` is by `anim_rummage.py`, and exported by `assets/characters/export_raccoon_v2.py`.
+- **Its timing:** 16 frames at 24 fps (0.667 s), `step` 1/24, looping, `LOOP_LINEAR` in `raccoon_v2.glb.import`'s per-animation settings, as the other loops are.
+- **Its seam:** every track's first key matches its last (`anim_drag_walk.py`'s report: none differ).
+- **The pose:** the walk's trot run backwards, each paw planted and pushing forward under him as he backs off, then lifted and set down behind, a 0.28 m stride (the walk's is 0.26). Above the legs, `drag`'s pose near the top of a heave: braced back on his haunches, head low and jaws set at the box's rim, ears flat, eyes narrowed, worrying it a little with each step.
+- **The other twelve clips** are unchanged key for key (compared clip by clip in Godot, old `.glb` against new: the largest difference in any component is 0.0).
+- **The files:**
+  - `raccoon_v2.glb`: SHA-256 `08353eafa49be9e010b90ad521067f0875f1880aa8a97234e81e51531490a87e` (929,468 bytes);
+  - `raccoon_v2.blend`: `bc5eb9df24290685f73233a1d4fd48c157247f8167a7eb31255a35e004214761`.
+- **Played only by `raccoon_model.gd`,** the rig's one authority, from `dragging`, `speed` and `drag_way`, which `player.gd` sets.
+
+**Seen** at the game camera, zoomed in (a scratch capture, not kept): his snout on the rim with no gap; his paws stepping back frame by frame as he pulls it; taken sideways, the box swinging round behind him until he's backing away with it.
+
+**The tests,** run on 27 Nov 2026 after this: box scare 20 at 30, 60 and 144 fps, the rig 71, states 89, pins 26, edges 238 at 60, pizza 21, tasks 48, tutorial 41, camp 31, bubble 87, cooler 18, trip line 18, cake 23 and sound, each at its count.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words above and my picks. The box's build, its colours, dents and print, the flaps' angles and springs, the tip with his tugs, the lean and the jolts, the step in, the box trailing him, the `drag_walk` clip, and their numbers, are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: a trip line takes the balloons' place; longer task names
+
+"what abt the ballons go i need to remove that tasks looks and is very cluncky we have a hammock i want some sophisticate tasks we have other tools now as well give me ideas what we can do ?" From Claude Code's five ideas, the trip line: "Yeah, I like this idea. We can implement this, update this for maybe the balloon. We can remove the balloon routine and update this." Then, from its options: "Anyone who walks into it" and "Keep the chair and her sit". And for the list: "the task in the to-do list need to be a little longer ... they don't need to be like complete sentences, but like 4 to 5 words, like maybe 6 to 7 words". As with the cake above, this comes after the `a7` tag.
+
+**What goes:** Let the balloons go, and everything that was only the balloons':
+- `scripts/camp_balloons.gd`, `props/party_balloon.tscn` and `.gd`, `props/balloon_bunch.tscn`, and their clips, `animations/balloon_bob.tres`, `balloon_inflate.tres` and `balloon_float_away.tres`;
+- their tests, `tests/test_balloon_3d.gd` (35 checks) and `tests/test_balloon_task.gd` (71);
+- the girl's balloon step: blowing them up the first time, and minding them after.
+- They're all at the `a7` tag and in history. The girl's call to the others (`camp_person.gd` `call_out`, `called`) stays, unused by the game.
+
+**The girl:** her routine is dance → warm her hands → sit → dance.
+- **Her chair** stands where it was, south-west of the fire, facing it, from the start (`scripts/camp_chair.gd`, the balloons' chair kept as it was).
+- **She sits on it** for 20–30 s, as before (`GIRL_SIT_TIME`, her `sit` clip).
+
+**Trip a camper with the crate's rope** (`scripts/camp_trip.gd`), a camp task in the balloons' place, id `trip`, its hint "Tie the rope across paths." (5 words):
+- **The rope:** a coil on a barrel in the gear corner, north-east (from the fire, 8.7 m east and 5.7 m north), with a crate beside it.
+  - From the ground it's out of his reach. He hops up onto the crate (F, as onto the picnic table's ends) and takes the coil in his mouth (E). It twinkles while it's his to take.
+  - The crate, the barrel and the coil are the camping pack's when it's on disk, made matte; without it, they're built in code. (They were camp_dressing.gd's, which no longer places them.)
+- **Tying it:** with the coil in his mouth, at one of the camp's upright things, holding E for 1.2 s ties its end there, as he tugs at it (his `drag` clip). The places:
+  - the string lights' three poles, the bear bag's tree, the party table's two legs nearest the fire, the speaker, the pot's two posts (once each is up), each log seat's two ends, and the girl's chair;
+  - they were picked from where the campers walk: in a scratch run of their routines (10 minutes), every line between two of these through the middle of the camp was walked across within about 40 s, by whoever's way it lay on.
+  - While he has the coil, the places he could tie at twinkle.
+- **The rope pays out** behind him as he carries the coil off, 5.5 m at most (`ROPE_LEN`). Further, it's pulled out of his mouth, as the speaker's cord is, and lies just back from the end, his to take again.
+- **Across:** at a second place 1.5 to 5.5 m from the first, with the line keeping 0.75 m clear of the fire's middle, holding E ties the line across, 0.15 m up. The coil's left lying at its foot.
+- **The trip:** anyone whose step crosses the line goes over it, forward. That's anyone walking or running, chasing him too; not the camper carrying his cake, nor anyone round it, nor anyone already down.
+  - **Their fall** is heard 8 m round, as his laugh is (`HEAR_FALL`), so the others wonder and come to look.
+  - **The second knot gives:** the rope lies slack from the first, and the coil's his to take and tie again.
+  - **The first trip ticks the task.**
+- **After the fall:** they lie there 1 s after the fall (`STUMBLE_LIE`), get up, and are confused where they fell ("?", a "huh?"), then go back to their routine. One who was chasing him in the cake's chase is after him again.
+- **Untying:** with his mouth empty, holding E for 0.8 s at the knot he tied last unties it, and the coil's in his mouth.
+- **Seen tying,** they react as they always do; nothing new.
+- **Named changes:** the campers' reaction to the line (`camp_person.gd` `trip_over`), the girl's routine, and his grab: something kept up high, the coil on its barrel, is his only once he's up there too (`player.gd`, its `grab_above`).
+
+**Every camper's two new clips** (a named change to their clips; not graded), keyed by `tools/blender/animate_chubby.py` (`stumble_clip`, `stumble_up_clip`) from each one's own measurements (how high their hips are, how long their legs and feet, how far their belly stands out), for the chubby man, the low-poly man and the girl. The fire keeper, a copy of the low-poly man, has them too.
+- **`stumble`:** 30 frames at 25 fps (1.2 s), one-shot. A foot catches behind; a lurching step with the arms flung out; diving forward onto the hands; flat on the front, the feet behind on their toes, the head lifted; a bounce, and lying there.
+- **`stumble_up`:** 55 frames (2.2 s), one-shot. Pushing up on the arms, the knees under, kneeling up, a foot forward, standing, and brushing the legs off.
+- **Re-keyed alone** (`CHUBBY_ONLY`, `LOWPOLY_MAN_ONLY`, `SIMPLE_GIRL_ONLY`) on one thread. Every other clip of the three is key for key the old `.glb`'s (compared clip by clip in Godot: the largest difference in any component is 0.0).
+- **The files** (SHA-256):
+  - `chubby_boy.glb` `018ec1a13bda2d15e55ca9ee810c7cbe8c013a6869901ce9ed1f0d78a5c62831` (3,558,136 bytes), `chubby_boy.blend` `ff1eaf17656e22c3faa8b82f96b57254d9b395df3be3b337213c829e29341824`;
+  - `lowpoly_man.glb` `f904affc1277b0d0a2bcbb2a7b6203a0f6b29341ca5ca8f28df25663fed38f43` (3,925,084 bytes), `lowpoly_man.blend` `dfbe67ef04c4e18d4d4e56290c31a6e68612aca6b23acc8cca7b4ca0179ce04b`;
+  - `simple_girl.glb` `019e64a65969285df0ba7e6a836efcd908d0eb52dbfb0be02aad960a1dd6b3e7` (3,123,516 bytes), `simple_girl.blend` `c25d0a443ab7da8ef0200df6395b2e7563c3fbb54f2d67baee9492c253e25bc4`.
+- **Played only by `camp_person.gd`,** each camper's player's one authority.
+
+**The TO DO list's names,** 4 to 7 words now (camp_tasks.gd, and the cake's in camp_finale.gd); the hints are as they were:
+
+| Was | Now |
+|---|---|
+| Investigate the music | Follow the music through the woods |
+| Steal the marshmallows | Steal the marshmallows from the backpack |
+| Turn the music off | Shut off the party's music |
+| Raid the cooler | Raid the cooler on the picnic table |
+| Dismantle the tent | Bring the camper's tent down |
+| Raid the bear bag | Raid the bear bag in the tree |
+| Let the balloons go | Trip a camper with the crate's rope |
+| Eat the pizza | Eat the pizza off the party table |
+| Scare a camper | Give a camper a nasty scare |
+| Tie his laces | Tie the camper's laces together |
+| Swipe his red beanie | Swipe the camper's red beanie |
+| Get away with it | Get away with the red beanie |
+
+- The longest, "Steal the marshmallows from the backpack", is 495 of the page's 535 px at its size 32, so each fits on its line with its box beside it.
+- They're written out a little longer when one's done, as the writing's timed by its letters (`plan_note.gd` `write_time`).
+
+**The tests:**
+- **`tests/test_trip_line.gd`** (new), 18 checks through real input, passing at 30, 60 and 144 fps:
+  - the task on the list, its name 4–7 words, its hint 5 at most, no balloons;
+  - the gear corner, the coil out of reach from the ground, the hop up, the coil taken;
+  - the twinkles, the first knot, the rope pulling the coil from his mouth, taking it again;
+  - which places the second end may go (too far, or through the fire, refused), the line tied across;
+  - the low-poly man, his routine moved on as tasks_test.gd moves theirs, walking into it: `stumble`, the task done, heard, the knot giving;
+  - lying, `stumble_up`, confused;
+  - untying;
+  - tied again, the camper chasing him (PURSUE) going over it, and after him again once he's up.
+- **Expected values changing with this revision,** each count staying as it was:
+  - `scripts/cones_test.gd`, `scripts/tasks_test.gd` and `scripts/tutorial_test.gd`: their task lists with `trip` in place of `balloons`; cones_test.gd, tasks_test.gd and `scripts/sound_test.gd` tick `trip` on their way to every task done;
+  - `scripts/tasks_test.gd`'s routine check: after warming her hands she goes to sit, not out to the balloons, then dances ("Routines: then to her chair to sit, and round again: she's back dancing");
+  - `tests/test_box_scare.gd`, `tests/test_pizza_task.gd` and `tests/test_cake_finale.gd`: each one's task name, the new one;
+  - `scripts/plan_test.gd` changes how it measures only: it times the writing from the task's own name.
+- **`scripts/camp_test.gd` changes how it measures,** its count staying at 31: it puts him far off once he's down from a shoo's leap, not at 13.5 s whatever he's doing. Without the pack, the new timing had him mid-leap at 13.5 s; a leap carries him on from where it was, so he stayed in their reach and the men kept after him. Its expected values are as they were.
+- **The whole list,** run on 27 Nov 2026 after this change, passes at its counts: the rig 66, pins 26, states 89, edges 239, 238 and 238, moth 22, moths 15, guide 11, tasks 48, camp 31, tutorial 41, plan 22, bubble 87, sound, fire 25, leaf burst 37, smoke 20 and 8, pizza 21, box 18, huh 6, cake 23, cooler 18 and the trip line 18 (each of those four at 30, 60 and 144 fps), cones 43 and the cone shader 93 at all three rates, tent 16, bear bag 41, waves 15, title, and the asset, material and config checks. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+- **With the pack moved aside,** as a fresh clone has it (the crate, the barrel and the coil built in code): the trip line 18 at 30, 60 and 144 fps, cones 43 at all three, tasks 48, camp 31, tutorial 41, plan 22, bubble 87, sound, fire 25, pizza 21, box 18, guide 11, states 89, cake 23, cooler 18 and bear bag 41.
+
+**Seen:**
+- **At the game camera at night,** the campers unseeing, through real input (a scratch capture, not kept): he hops onto the crate and takes the coil off the barrel; ties it at the party table's leg; walks off south with the rope paying out to the west log seat's end, and ties it across. The low-poly man, his routine moved on, walks into it, lurches with his arms flung out and lands flat on his front, the rope going slack; he lies there, kneels up and stands, and the keeper comes over with a "?".
+- **The fall and the get-up** from the side and from above, on all three figures, frame by frame (Blender renders, not kept), before they were exported.
+- **The TO DO page,** at 1280 by 720: all nine names, each on its line beside its box.
+
+(Drafted by Claude Code on 27 Nov 2026 from my words and picks above. The rope's length, the places to tie, the timings, the clips and the names are Claude Code's.)
+
+---
+
+### Revised 27 Nov 2026: the stream is solid and flows; lose the camper's mallet in it
+
+"if you can make flowing water that we have at this point, we can walk over the water in the game. So I don't want that. So update that we can't walk over the water. It's flowing. Some animation, if you can add it to the water, that'll be nice. And then eventually, we want a task in which is like to lose the hammer. So after the third guy is done with the hammer, he puts it down right after he's put up the tent. So let's put the hammer, steal the hammer, and put it into the the water. So it basically floats away." Then, from Claude Code's options for what he does when it's gone, "Looks for it, gives up": "yes and he starts looking for the hammer around and then gives up and then goes to eat pizza"; and, with a picture of someone scratching their head under a thought of what they'd lost, "the huh for the bald guys sould be something like this with the hammer". As with the cake above, this comes after the `a7` tag.
+
+**The stream** (`scripts/forest.gd`).
+- **What it was:** since 23 Oct 2026 ("remove the barriers u have in the game"), it had no wall of its own, and he walked across it as if it were ground. Its water was flat colour.
+- **Solid now:** boxes over the water all along it, 1.08 m either side of its middle (`WATER_SOLID`: the water's widest, with its wobble), 8 m high (`WATER_TALL`), so no jump or hop off a tree lands on top.
+  - They're on a physics layer of their own (`WATER_LAYER`, layer 11), which only he (`player.gd`) and the campers (`camp_person.gd`) collide with. The campers' sight crosses the water, and a thing dropped over it falls through to it.
+  - The campers' walkways keep off it where it runs past the camp's north edge (`campsite.gd` `_bake_walkways`).
+  - Walking at it from the bank, he stops 1.37 m from its middle: his front paws at the water's edge, his mouth over it (0.93 m from the middle).
+- **The footbridges:** the cabin's, as it was, and a second plank footbridge like it where the cake's chase crosses the stream, square to it (`EAST_BRIDGE_X`, x 64.4). Without it the chase couldn't reach the forest's north-east edge (`camp_finale.gd` `CHASE_WAY`). I was asked how the chase should cross and didn't answer; the second bridge is Claude Code's pick. It's 0.4 m east of the chase's line, which clears a birch at its north end.
+- **Nothing else in the forest moves:** the water's built after everything else, with its own random numbers, and the cabin's bridge draws the same numbers as before.
+- **Flowing:** two layers of pale ripple streaks over the water (`props/stream_flow.tscn`).
+  - Each layer is a ribbon along the stream, its texture soft dashes made in code (256 x 64, repeating along the stream), with an unshaded material that adds its colour over the water. Nothing in `shaders/` is touched.
+  - Their textures slide east by a clip saved as a resource, `animations/stream_flow.tres`: 5 s, `step` 1/24 s, `LOOP_LINEAR`, two value tracks on the layers' `material_override:uv1_offset`, linear and continuous, from 0 to -1 tile.
+  - A tile is 3 m on the first layer and 2 m on the second (`FLOW_TILES`): 0.6 and 0.4 m/s, so they drift past each other. The texture repeats every tile, so the wrap doesn't show.
+  - `forest.gd` plays it once, as the level is built, its one authority.
+- **Named changes:** his movement and the campers' (neither can walk onto the water), and the forest's look (the streaks, the second bridge).
+
+**The camper's mallet** (`scripts/camp_mallet.gd`, new).
+- **"The third guy"** is the camper in the red beanie, the only one with a mallet: his `hammer` clip, pegging out his tent's guy rope (`campsite.gd`).
+- **Before,** the mallet lying by the peg while he wasn't hammering was a picture of it, nothing anyone could take.
+- **Now it's the mallet itself.** While he hammers (his peg step, 25–35 s at the start of his routine, or pitching his tent again), it's in his hand. The rest of the time it lies by the peg, where the picture lay (`MALLET_DOWN`). So once his first pegging's done, he's put it down.
+- **Taking it:** lying there, once the tutorial has shown the camp's tasks, it twinkles and E takes it in his mouth, as any loot (`player.gd` `held`, `_carry`). He holds it across his jaws by the handle, turned so its head sticks out ahead of his snout.
+- **Caught with it,** he drops it and the camper who caught him takes it back to the peg, as anything of theirs (`camp_person.gd` TAKE).
+- **Into the stream:** let go of over it, or within 0.35 m of its edge (`IN_REACH`), it falls in.
+  - A splash of rings spreads on the water, and the task's done there and then.
+  - It drifts off east at the water's speed (0.6 m/s, `forest.gd` `FLOW_SPEED`, easing up over 1.5 s), turning slowly and bobbing, a ring spreading round it now and then.
+  - After 10 s it goes under (`FLOAT_TIME`, then 1.4 s), gone for good.
+- **The task:** "Lose the camper's hammer in the stream" (7 words), id `mallet`, its hint "Steal it, drop it in." (5 words), on the camp's list after Give a camper a nasty scare. The name and hint are Claude Code's.
+
+**What the camper does when it's gone** (`camp_person.gd` LOOK).
+- **When:** next at his peg with it not there (in the stream, in the raccoon's mouth, or left lying somewhere else).
+- **He scratches his head** (`confused`) for 2.2 s under a thought of the mallet, with a "huh?".
+  - The thought (`scribbles.gd` "mallet", drawn by `camp_input.gd` in place of the "?"): a filled white bubble with a dark scribbled rim, two small puffs down to his head, and the mallet in it, tilted, its handle wood and its head dark, as in the picture.
+  - Unlike the raccoon's thoughts it's filled, so it reads over the camp at night. It's about 0.55 m across and follows his head as he bends.
+- **He looks round where it lay:** he walks to three places about it (1 to 1.8 m out), and bends over the ground at each for 1.4 s.
+- **He gives up:** he scratches his head again (1.6 s), then goes to have his pizza. About 13.5 s in all.
+- **Gone for good** (in the stream), he leaves his pegging out of his routine from then on: roast, then pizza. And he can't hammer his tent's pegs back in, so pulled down, the tent stays down.
+- **Not gone for good,** he looks again the next time his routine brings him to his peg. Lying loose within 2.5 m of where it goes, he finds it, picks it up, puts it back and hammers again.
+- **Seeing the raccoon** meanwhile is a fright, as at his routine.
+- **Named changes:** the camper's routine and reactions (the look, leaving his pegging out, no pitching his tent without it). No clip is new or changed: he uses `confused`, `bend`, `walk` and `hammer`.
+
+**The tests.**
+- **`tests/test_mallet_stream.gd`** (new), 21 checks through real input, passing at 30, 60 and 144 fps:
+  - the task on the list, its name 4–7 words and its hint 5 at most;
+  - the flow's clip read back (every track resolves, 5 s, `step` 1/24, `LOOP_LINEAR`, linear and continuous), playing, both layers moving east at 0.6 and 0.4 m/s;
+  - the water's layer, and the walkways keeping 1.48 m off its middle;
+  - walking at it, he's stopped on the bank; over each footbridge, he gets across;
+  - the mallet in the camper's hand at first, then down by the peg, twinkling, and E takes it;
+  - left lying near the peg, the camper finds it and puts it back; caught with it, the low-poly man takes it back;
+  - at the water's edge, E lets it fall in: the task's done, the splash; it drifts 2.05 m east in 4 s, on the water; then it's gone;
+  - the camper looks for it (the thought, the head-scratch, a "huh?"), bends in three places round it, gives up after 13.5 s and goes to his pizza; then his pegging's left out and he can't pitch his tent;
+  - chasing the raccoon from across the stream, the camper can't wade it.
+- **Expected values changing with this revision,** each count staying as it was:
+  - `scripts/cones_test.gd`, `scripts/tasks_test.gd` and `scripts/tutorial_test.gd`: their task lists gain `mallet` after `scare`;
+  - `scripts/cones_test.gd`, `scripts/tasks_test.gd` and `scripts/sound_test.gd` tick `mallet` on their way to every task done. Two checks' names follow: "All eight done" becomes "All nine done", and "All nine tasks done" becomes "All ten tasks done".
+- **The whole list,** run on 28 Nov 2026 after this change: every test passes at its count. At 60 fps: the tutorial 41, tasks 48, camp 31, plan 22, bubble 87, sound, fire 25, tent 16, bear bag 41, leaf burst 37, smoke 20 and 8, pizza 21, the rig 71, pins 26, states 89, moth 22, moths 15, and the asset, material and config checks; waves 15 and title in real time; and at 30, 60 and 144 fps, cones 43, the cone shader 93, cake 23, cooler 18, the trip line 18, box scare 20, huh 6, the guide 11 and edges 239, 238 and 238. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**Seen** at the game camera at night (a scratch capture, not kept):
+- the streaks sliding along the stream, half a second apart;
+- him walking at the water and stopping on the bank;
+- the mallet lying by the peg, twinkling, and in his mouth;
+- the splash at the edge, and the mallet drifting off downstream;
+- the camper scratching his head under the mallet's thought, bending over the ground round the peg with it over him, then off to his pizza;
+- him on the chase's footbridge.
+
+**What changes with it:** `scripts/forest.gd`, `props/stream_flow.tscn`, `animations/stream_flow.tres`, `scripts/camp_mallet.gd`, `scripts/campsite.gd`, `scripts/camp_person.gd`, `scripts/camp_tasks.gd`, `scripts/camp_input.gd`, `scripts/scribbles.gd`, one line of `scripts/player.gd` (his collision with the water), the four tests above, the new test, and CLAUDE.md's test list and one-authority lines.
+
+(Drafted by Claude Code on 28 Nov 2026 from my words and picks above. The water's colliders and layer, the second bridge, the streaks and their speeds, the mallet's hold, the drift and its timings, the look's places and timings, the thought's drawing, and the task's name and hint are Claude Code's.)
+
+---
+
+### Revised 28 Nov 2026: the keeper's logs lifted, carried and lobbed on; thoughts of a log and a pizza
+
+"Similar to the hammer of the as the user wants. Identify some other aspects in user routines that we can add in which, for example, the fire, in which the guy needs log, so you can identify, okay, logs are needed. Also, the animation for logs is a little bad. Can you update that to getting and fetching the logs and how he's carrying it? It feels completely off. So we can add that in, and you can identify and let me know, looking at the other routines, how we can add the bubble for specific items. You can add the pizza one to the fat guy as well later on when he walks to the pizza and all." As with the cake above, this comes after the `a7` tag.
+
+**What was off** (seen at the game camera at night, a scratch capture, not kept):
+- At the woodpile he bent with his hands on his knees, peering (`bend`), beside the pile rather than at it.
+- He walked off with a shrunk copy of the whole woodpile, all five logs, in one hand, swinging with his walk.
+- At the fire he peered again (`bend`), and the log vanished as the fire took it.
+
+**The log now** (`scripts/camp_person.gd` `_tend`; `scripts/camp_fire.gd` `log_mesh`, `log_on_pile`, `log_landing`):
+- **One log,** as the pile's are: 0.62 m long and 0.07 m thick (`LOG_LONG`, `LOG_R`).
+- **At the woodpile:** as he gets there, a log lies on the pile's top, across his front.
+  - He steps in the last bit, to 0.6 m from the pile's middle (`PILE_STAND`; it was 0.75 m).
+  - He squats and leans in, both hands onto the log near its ends, palms down, and grips it 0.68 s in (`LIFT_GRIP`).
+  - Turning his palms up under it, he stands with it across his belly. That's his new `lift`, 2 s.
+- **Carrying it:** across his belly in both hands, palms up under it near its ends, his forearms steady as he walks (his new `carry`, a looping walk).
+  - It rides on his palms: it's placed from his two hand bones every frame, in his skeleton's own space, so it's drawn with his hands at any frame rate.
+- **At the fire:** he dips at the knees, swings the log down a little, then up and out in front of him, and lets go 0.68 s in (`TOSS_LET_GO`). He follows through and stands. That's his new `toss`, 1.6 s.
+  - It flies 0.45 s in an arc onto the burning logs (`LOG_FLY`), turning a little.
+  - The fire takes it as it lands (`add_log`, game code, on the physics tick).
+  - Then it burns down into the flames over 1.2 s and is gone (`LOG_BURN`).
+- **Frightened with it in his hands,** it's gone from them, as before. Once it's left his hands, it carries on to the fire.
+- **Setting the pot back up** is as before (`bend`).
+- **Timing:** a log now takes him about 8.8 s, from one going on to the next (the fire test's log times: 13.15, 21.92, 30.70 and 39.60 s). It was about 7.7 s. The fire test's "about 8 s" allows 6.5 to 9.5 s, and its expected value is unchanged.
+
+**His three clips** (a named change to the low-poly man's clips, and so the fire keeper's, a copy of him; not graded), keyed by `tools/blender/animate_lowpoly_man.py` with the chubby man's solver, at 25 fps:
+- **`lift`** (`lift_clip`): 50 frames (2 s), one-shot.
+- **`carry`:** 28 frames (1.12 s), looping, `LOOP_LINEAR` in `lowpoly_man.glb.import`'s per-animation settings, as his other loops are. It's his walk with his arms solved to the log's hold (`_carry_hold`).
+- **`toss`** (`toss_clip`): 40 frames (1.6 s), one-shot.
+- **His hands** miss their marks by 8.4 mm at most. `log_points` prints where each palm's middle is in its hand bone and which way it faces; the game holds the log from those (`LOG_PALMS`).
+- **Re-keyed alone** (`LOWPOLY_MAN_ONLY=lift,carry,toss`) on one thread, twice, byte-identical. His other twelve clips are key for key the old `.glb`'s (compared clip by clip in Godot: the largest difference in any component is 0.0).
+- **The files:**
+  - `lowpoly_man.glb`: SHA-256 `3e9d9704a84cac1e823aca6bdc221853617c3f805285ff1f898f86f2b393b851` (4,044,948 bytes);
+  - `lowpoly_man.blend`: `83a1648ae26f27d737258834a280ffc53756cba16d0936596300298cac590b71`.
+- **Played only by `camp_person.gd`,** each camper's player's one authority.
+
+**Thoughts of what they're going for** (`camp_person.gd` `thought`, drawn by `camp_input.gd`; `scribbles.gd` "log" and "pizza"): the mallet's bubble, filled white with a dark rim, now for what they go for as well as what they've lost.
+- **The keeper's log:** while he heads for the woodpile; gone once he has it.
+- **The camper's pizza:** a slice, its crust and three pepperoni, while he walks to his pizza (`campsite.gd`, his pizza step's `thought`); gone once he's there. Walking to roast, or anywhere else, there's none.
+- **No "huh?"** with these: only looking for something lost has one.
+- **The mallet's thought** is as it was.
+
+**The tests:**
+- **`tests/test_keeper_logs.gd`** (new), 11 checks through the real level, passing at 30, 60 and 144 fps:
+  - the keeper's clips: `lift` 2 s and `toss` 1.6 s once through, `carry` 1.12 s looping; every track resolves;
+  - heading for the woodpile he thinks of a log, nothing in his hands;
+  - there, the log lies on the pile's top as he starts to lift; it's in his hands 0.683 s in, its ends on his palms (2 mm off); the thought's gone;
+  - he carries it to the fire, `carry` on every tick of the walk, its ends on his palms all the way (at most 8 mm off at 30 fps, 4 mm at 60, 2 mm at 144), lying level;
+  - at the fire he lobs it: it leaves his hands 0.683 s in and flies 0.467 s, and the fire gains 0.30 only as it lands;
+  - it lands in the pit's middle, burns down into the fire and is gone after 1.18 s;
+  - frightened with a log in his hands, it's gone from them;
+  - the camper walking to his pizza thinks of it; walking to roast, or there, he doesn't;
+  - the thoughts' drawings: a filled bubble with the log in it, and with the pizza.
+- **No expected value changes.**
+- **The whole list,** run on 28 Nov 2026 after this change: every test passes at its count. At 60 fps: the tutorial 41, tasks 48, camp 31, plan 22, bubble 87, sound, fire 25, tent 16, bear bag 41, leaf burst 37, smoke 20 and 8, pizza 21, the rig 71, pins 26, states 89, moth 22, moths 15, and the asset, material and config checks; waves 15 and title in real time; and at 30, 60 and 144 fps, cones 43, the cone shader 93, cake 23, cooler 18, the trip line 18, box scare 20, huh 6, the guide 11, the mallet 21, the logs 11 and edges 239, 238 and 238. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**Seen** at the game camera at night, the camera following the keeper, then the camper (a scratch capture, not kept):
+- the keeper heading for the woodpile under his log thought;
+- squatting at the pile and gripping the log, standing with it across his belly, and carrying it;
+- at the fire, his dip, the lob, the log in the air over the pot, and the log in the flames;
+- the camper walking past his tent to the table under his pizza thought, and the thought gone at the table.
+
+**What changes with it:** `scripts/camp_person.gd`, `scripts/camp_fire.gd`, `scripts/campsite.gd`, `scripts/camp_input.gd`, `scripts/scribbles.gd`; `tools/blender/animate_lowpoly_man.py`, `assets/characters/lowpoly_man.blend`, `.glb` and `.glb.import`; the new test, and CLAUDE.md's test list and one-authority lines.
+
+(Drafted by Claude Code on 28 Nov 2026 from my words above. The log's size and places, the three clips' poses and timings, the flight and the burning, the thoughts' drawings, and which thoughts go where are Claude Code's.)
+
+---
+
+### Revised 28 Nov 2026: her birthday cake, his plan bent four ways to the cake on his face
+
+"Look at the tie the laces i want more built up to the this task cause its the final act before we initate the transtion to the nxt phase ... sub tasks that build up to something that happens it need not be just the tie the laces ... multiple tasks to evntually something like cake on the face". Then: "It doesn't have to be just one action task like E and something happens. We have aspects of gameplay within the game as like we are able to hide, we are able to move around things ... we are able to drag things around and stuff. Like the hammer". From Claude Code's options, my pick: "Bend his plan". As with the cake above, this comes after the `a7` tag.
+
+**What was thin:** once the cake was out, the finale was one hold. E at his heels for 2.5 s while he stood at his table, and 2.5 s later he walked off and fell by himself. Nothing built up to it.
+
+**Now:** it's the girl's birthday, and the cake is his surprise for her. He has a plan: light its candles, call everyone to her chair, and give it to her while they sing. Each step of the finale bends that plan with something different the raccoon does (taking, dragging, shoving, sneaking, hiding, pouncing), and each leaves the camp changed for the next.
+
+**The tasks,** each added to the list as it comes up, as the cake's are (`camp_tasks.gd` `add_finale`):
+
+| Task (4–7 words) | Hint (5 at most) | On the list when | Ticked when |
+|---|---|---|---|
+| Steal the lighter off his table | Hop up while he's inside. | he puts his lighter down and goes into his tent | he gives up looking for it |
+| Drag the keeper's box by her chair | Drag it, don't be seen. | he sets off for the fire with the cake | the box stands by her chair |
+| Douse the fire while they sing | Tip the pot mid-song. | the candles are lit | the fire's out while they sing |
+| Tie the camper's laces together | Sneak behind him, hold E. | the song starts | his laces are tied |
+| Spring out of the box at him | Hide in it, pounce! | his laces are tied | he falls |
+
+Then Swipe the camper's red beanie and Get away with the red beanie, as now.
+
+**1. The lighter: taking it.**
+- **Unlocked as now:** 5 of the camp's tasks done, then 6 s, the next time he's at his routine.
+- **He walks to his folding table** and puts his lighter down on its corner (1 s, `bend`). Then he goes into his tent for the cake as now: bent in at its door 1.8 s, then out with it in both hands (`carry`).
+- **The lighter:** a small red one, built in code. It twinkles while it's the raccoon's to take.
+- **Getting at it:** it's on the table's top, so he has to be up there too, as for the rope's coil on its barrel (`grab_above`). F at the table hops him up onto it, from any side. The table joins the picnic table's ends and the crate as a hop-up (a named change).
+- **The window:** about 11 s, from the lighter going down to the cake set down beside it (4.3 m each way at his walk, the 1.8 s in the tent, and the 1.2 s to set it down).
+- **Back, he reaches for it.**
+  - **Gone:** he looks for it as he looks for his hammer (`camp_person.gd` LOOK). He scratches his head under a thought of the lighter, with a "huh?". He bends over three places round the table, scratches his head again, and gives up. That's about 12 s, and it ticks the task.
+  - **Lying loose within 2.5 m of where it was** (`LOOK_FIND`), he finds it, as he does the hammer.
+  - **Found, or never taken,** he lights the candles at his table (2.5 s, `bend`) and calls the others. They come round his table (`GATHER_AT`), sing (`SONG_TIME`), and she blows the candles out. Then they go back to their routines. There's no laces task at his table.
+  - **The next go:** 15 s later (`AGAIN_AFTER`), the next time he's at his routine, he puts the lighter down again and goes in for new candles.
+- **Once he's given up,** wherever the raccoon leaves the lighter, it stays there. He doesn't look again.
+
+**2. To the fire: the plan bent.**
+- **With no lighter,** he lights the candles from the fire.
+- **He carries the cake** to the log seat west of the fire (`campsite.gd` `LOGS`, the first, by his roasting place), under a thought of a flame, and sets it down there.
+- **He holds a twig in the flames** (his `roast`, 2 s; the twig in his hand as the mallet is), then lights the candles with it (`bend`, 2.5 s).
+- **The fire out as he gets there:** he waits by the cake till the keeper has it going again. The keeper tends it from his routine, as he does now: the pot set back up, then a log.
+
+**3. The box: dragging it.**
+- **From its place** at the camp's south-east edge (6.5 m east and 8.3 m south of the fire) to her chair is about 9 m.
+- **He drags it as ever:** E held, at 1.4 m/s. Anyone who sees him at it sees him.
+- **It's by her chair** once its middle is within 1.2 m of the chair's (`BOX_NEAR`). Then the camper, standing before her, is within its reach for a pounce (`SCARE_REACH`, 2 m). If it's there already, the task is ticked as it comes up.
+
+**4. The song.**
+- **Candles lit,** he picks the cake up (1.2 s) and calls them.
+  - **The girl** goes to her chair and sits (`sit`).
+  - **The low-poly man and the keeper** come to either side of where he'll stand, at his shoulders, facing the cake.
+  - **Each comes once they're at their routine,** as they come for the cake now.
+- **He stands before her,** 0.8 m in front of her chair with his back to the fire, holding the lit cake out to her (his new `present` clip).
+- **With them all there, they sing** for `SONG_TIME`, 30 s. The men sway (their `dance` at 0.4, as at the pizza).
+- **The song's sound** is one I'll add, as the coin and the "huh?" were. Till then they sing without one, and the party's music plays on.
+- **What they see, singing.** Their eyes are on the candles.
+  - **While the fire burns:** `SONG_SIGHT` (0.5) of their sight, 1.75 m, or 0.96 m while he sneaks.
+  - **With the fire out:** only the candles light them, and they see `SONG_DARK` (0.15) of it, 0.53 m, or 0.29 m sneaking.
+  - **So, at his heels:** the men stand about 0.7 m from them. Sneaking up in the fire's light, he's seen; in the dark, he isn't.
+- **What they hear, singing:** nothing. The hiss, his footfalls and a rustle don't break the song. Seeing him, or a fright, does. Until they're all there and singing, they hear as ever.
+- **The fire stays out:** the keeper, singing, doesn't tend it. Once it's out, it stays out till the song's over.
+
+**5. The fire: shoving at the pot.**
+- **As ever:** E held at the near post for 5 s, the pot over, and the fire out in 0.5 s.
+- **Out of their reach:** the near post is about 3 m from them. That's outside their sight even with the fire lit, and its scrabbling (heard 2 m round) doesn't reach them.
+- **Ticked** when the fire's out while they're singing, whenever it was put out.
+- **Too early,** before the candles are lit: he waits by the cake at the fire while the keeper gets it going again, and they're all about the fire meanwhile.
+
+**6. The laces: sneaking up in the dark.**
+- **As before:** E held at his heels for 2.5 s (`LACE_TIME`), his mouth within 0.75 m of them. Now only while they sing at her chair.
+- **Tied, he no longer moves on by himself** (`LEAVE_AFTER` goes). The song goes round again, and again, till something frightens him.
+
+**7. The pounce: hiding, then out.**
+- **Into the box** beside them (it's a hiding place, as ever), then E bursts out at them. Each within 2 m takes fright, as ever.
+- **He jumps back from it.** His laces catch, and over he goes backwards (his `trip`, as now).
+- **The cake** goes up out of his hands at his grab (`TRIP_GRABS`), and comes down on his face as he hits the ground (`TRIP_LANDS`), its candles out.
+- **His beanie** slips off and lands behind him, as now.
+- **The others:** the men's fright gives way to his fall, and they come round him, as now. The girl, frightened, cowers, as she does.
+- **Anything else** that frightens him with his laces tied (seeing the raccoon, his laugh) sets him off the same way. The task is ticked at his fall, whatever set it off.
+- **From there it's as now:** Swipe the camper's red beanie, then Get away with the red beanie.
+
+**A song missed** (over with his laces untied, or broken off by a fright):
+- She blows the candles out, and they go back to their routines.
+- He takes the cake back to his table. 15 s later (`AGAIN_AFTER`), the next time he's at his routine, he goes into his tent for new candles, then back to the fire to light them.
+- **The douse comes off the list as not done** (`camp_tasks.gd`, a new `undo`), since the fire will be lit again for the next song. The lighter and the box stay done.
+
+**What changes from the cake as it was:**
+- **The others don't come round his table** as he carries the cake out, or while he's at it, since it's a surprise for her. They come only for a song: round his table if he still has his lighter, or round her chair. They're all there for the song and the fall, as asked on 23 Nov 2026: "everyone should be there when it is happening".
+- **His cake step** in his routine (`ADMIRE_TIME`) becomes the next go.
+- **The laces** are tied at her chair, not at his table, and `LEAVE_AFTER` goes.
+- **The developer's cake start** (F1, `--dev-start=cake`) starts the plan at once, as it did the cake.
+- **As before:** the cake's look, the fall, the beanie, the chase and the end.
+
+**New to make:**
+- **Props and thoughts:** the lighter and the twig, and thoughts of the lighter and a flame (`scribbles.gd`, as the hammer's, the log's and the pizza's).
+- **The camper's `present` clip:** standing, holding the cake out at his chest in both hands, swaying a little.
+  - It loops, `LOOP_LINEAR`, in `chubby_boy.glb.import`'s per-animation settings.
+  - It's keyed by `tools/blender/animate_chubby.py`, re-keyed alone on one thread, his other clips key for key as they were.
+  - It's played only by `camp_person.gd`.
+- **The song's sound,** when I add it.
+
+**Named changes:**
+- the camper's routine and his cake (the plan);
+- the others' reaction to his call (the song, what they see and hear singing);
+- his fall from the pounce;
+- the cake's table as a hop-up;
+- the finale's tasks.
+
+No other camper's clip changes. The jump, the pot and the box work as they do.
+
+**The tests:**
+- **`tests/test_cake_finale.gd`** changes with this revision, through real input, at 30, 60 and 144 fps.
+  - **What goes:** its checks of the others round his table as he carries the cake out, the laces at his table, and his moving on by himself.
+  - **What comes in, the plan's:**
+    - the lighter on his table as he goes in, and the task; F hops him onto the table, and E takes it;
+    - he looks for it under its thought with a "huh?", and gives up: the task is done;
+    - left by the table, he finds it. Kept, he lights the candles at his table, they sing round it with no laces task, and 15 s later the lighter goes down again;
+    - without it, to the fire, and the box task. The candles lit from the fire, and the douse task;
+    - the fire out first: he waits till the keeper has it going;
+    - the box by her chair ticks its task;
+    - the song: she sits, the men at his sides, him before her playing `present`, singing; the laces task;
+    - in the fire's light, sneaking to his heels he's seen; with it out, he isn't;
+    - singing, the hiss doesn't break the song, the keeper doesn't tend the fire, and the douse is ticked;
+    - a song missed: the candles out, the douse not done, the cake back on his table, the next go 15 s later;
+    - tied: he stays put, they sing on, and the pounce task;
+    - the pounce: they flinch, he jumps back and falls; the cake from his hands onto his face; the beanie; the men round him.
+  - **What stays:** its checks of the clips, the beanie, the chase and the end.
+- **Every other test** is expected to pass unchanged. If one expects the cake's old steps, the build stops and says which test and line.
+
+(Drafted by Claude Code on 28 Nov 2026 from my words above and my pick from its options, "Bend his plan". The plan's steps, the places, the timings, what they see and hear singing, the tasks' names and hints, and the `present` clip are Claude Code's.)
+
+---
+
+### Revised 28 Nov 2026: the bear bag dropped on the girl, lured under it in her own chair
+
+"the bear bag task is sooo cluncky what even do we nned to do that ?", then "can we come with a better version". Of Claude Code's options, dropping it on someone, but not waiting for them: "We need to have some task in which we can lure someone down there by doing something, and then eventually, when we are up, we can drop it on that person". Then: "Let's forget about the hammer ... We can come up with new routines as well ... Object that is existing, we can use that and then draw them below and drop it on them." From Claude Code's options, my pick: "The girl's chair". As with the cake above, this comes after the `a7` tag.
+
+**What was clunky:** three holds of E in a row, then a trek.
+- **Down:** E held 4 s at the knot on the trunk, out in the open, or 2 s up on the limb over the bag.
+- **Its thump** brought them over just as he had to stand at it.
+- **Open:** E held 2 s at its drawstring, and the three treats spilled out.
+- **Ticked** only once a treat lay in his stash at his tree, about 37 m off. Nothing said so: the hint was "Drop it, grab a treat."
+
+**Now:** he drags the girl's chair under the bag, climbs up and out along the limb, and when she comes to sit, he drops the bag on her head. It bursts, the treats spill, and a treat in his mouth ticks the task.
+
+**1. Her chair: dragging it** (`scripts/camp_chair.gd`).
+- **As the keeper's box is dragged** (`camp_box.gd`): E held at its back or a side takes it in his jaws, and the move keys take him and it, at 1.4 m/s. It trails his mouth, and he plays `drag` and `drag_walk` as with the box.
+- **What stops it:** anything solid in its way, tested as the box's way is. It still isn't solid itself (no collider, as now), so the campers' walkways and their sight are as they are.
+- **What it can't be:** dragged while she's on it, dragged out of the camp (it stops 0.3 m inside `CAMP_ZONE`'s edge), dragged while the trip line is tied to it, or taken while the burst bag lies by it, its treats spilled round it, so that E there is for them.
+- **From her place by the fire to under the bag** is about 8 m, across the open middle of the camp.
+- **While he has it in his jaws,** the ground under the bag twinkles, as the trip line's places do while he has the coil. It shows from 12 m off (`UNDER_GLINT`), from across the camp.
+- **Seen at it,** they react as ever.
+
+**2. Her sitting: wherever it stands.**
+- **Her sit step's place and the way she faces** are read from the chair where it stands, each time she goes to sit, not from its first place (`campsite.gd` `_chair_spot`, `_chair_yaw`). A named change to her routine.
+- **Her routine is as it was:** dance (30–45 s), warm her hands (12–18 s), sit (20–30 s). So a chair moved while she's warming her hands has her in it within 18 s, and one moved as she starts dancing, within about a minute.
+- **Once it's moved, it stays where it's left,** and she sits there from then on.
+- **The trip line's tie place at the chair** follows it (`camp_trip.gd`).
+
+**3. Up the tree: as now.** Walking into the trunk climbs it; W takes him up; the keys pointing out along the limb walk him out over the bag. It gives under him, and up there they can't see him.
+
+**4. The drop.**
+- **Chewing the rope over the bag** is as now: E held 2 s on the limb (`CHEW_LIMB`), with no noise.
+- **On her:** she's under it while her head is within 0.4 m of the bag's line down (`BONK_REACH`).
+  - It lands on her head, rolls off down her front, 0.7 m out from her (`ROLL_OUT`, in 0.3 s), away from the chair, and bursts. The three treats spill round it (`SPILL`).
+  - **She takes fright,** facing the bag, and calls the others (`camp_person.gd` `call_out`, as the balloons' did till 27 Nov 2026). She's up off the chair and away, cowering, as she does. The others come to look round the bag.
+  - **The thump** is heard 9 m round, as now.
+- **On nobody:** it lands with its thump, as now, but shut: its drawstring holds, and no treats come out. The camper hangs it up again once he's at his routine (HANG, as now).
+- **The knot at the trunk** is no longer a way down. It stays, as where the camper ties it off.
+
+**5. The treats.**
+- **E held at one** (0.3 s, as the marshmallow off its plate) takes it in his mouth: that ticks the task, as the cooler's fish does. It's no longer loot to carry off: it's to eat.
+- **Eating it, as the fish:** standing still on his feet, out of any hiding spot, and unseen for 1 s, holding E eats it in 3 bites over 2.4 s. Eaten, it's gone. With the others coming to look, that's usually somewhere else.
+- **Caught with one in his mouth,** he keeps it, as the fish. (Till now a treat was loot, dropped when he was caught and carried back to the bag.)
+- **The camper** hangs the bag up again once he's calm, with the treats lying by it back in, as now.
+
+**The hint:** "Drag her chair beneath it." (5 words), in place of "Drop it, grab a treat.". The task's name stays "Raid the bear bag in the tree".
+
+**What goes** (`scripts/camp_bear_bag.gd`):
+- chewing the knot at the trunk (`CHEW_KNOT`, `KNOT_NOISE`, its twinkle);
+- opening the bag with E (`OPEN_TIME`, `OPEN_NOISE`);
+- the stash: a treat at his tree no longer ticks it (`_stash_check`).
+
+**What stays:** the tree, its limb, the bag and its three treats (the cookies, the chocolate and the trail mix), climbing, the thump, and the camper hanging it up again.
+
+**With the cake revision** (drafted the same day, not yet kept): it brings the cake to her chair, so with both kept, that's wherever the chair stands.
+
+**Named changes:**
+- the girl's chair, dragged, and her sitting wherever it stands;
+- her reaction to the bag landing on her (her fright and her call, reactions she has, with one new cause);
+- the bag's way down, how it opens, and what ticks the task;
+- the trip line's tie place at the chair following it.
+
+No clip is new or changed.
+
+**The tests:**
+- **`scripts/bear_bag_test.gd`** changes with this revision, through real input, at 60 fps (`--bearbag-test 60 300`).
+  - **What goes:** its checks of chewing the knot (before the open world, then it can, its twinkle, half chewed, chewed through, landing, the ropes going with it), opening the bag with E, and the treat in his stash ticking the task.
+  - **What comes in:**
+    - E at her chair takes it in his jaws, and the move keys drag it; not while she's on it; stopped by something solid; and the ground under the bag twinkles meanwhile;
+    - left under the bag, she goes to sit there, facing its way, at her next sit;
+    - up on the limb, the rope chewed through over her: it lands on her head, she takes fright and calls the others, the treats spill, and the thump is heard;
+    - E takes a treat: the task is done. Standing still and unseen, holding E eats it, and it's gone;
+    - dropped on nobody, it lands shut with no treats, and the camper hangs it up again;
+    - the knot at the trunk can't be chewed.
+  - **What stays:** its checks of the start, the limb, a treat taken back, and the camper hanging it up again.
+- **Every other test** is expected to pass unchanged. `cones_test.gd`, `tasks_test.gd` and `sound_test.gd` tick `bearbag` themselves, and `tutorial_test.gd` only reads its id. If one expects the chair or the bag as they were, the build stops and says which test and line.
+- **As built** (28 Nov 2026): `scripts/bear_bag_test.gd` has 43 checks (it had 41), passing at 30, 60 and 144 fps. Dragged by the move keys, the chair came 8.3 m across the camp to 0.03 m from under the bag; sitting in it, her head was 0.06 m off the bag's line down.
+- **The other tests,** run the same day after this change, each at its count: tasks 48, camp 31, sound, tutorial 41, plan 22, bubble 87, fire 25, tent 16, pizza 21, huh 6, the mallet 21, the logs 11, the cooler 18 and the guide 11 at 60 fps; and the trip line 18, cake 23, cones 43 and box scare 20 at 30, 60 and 144 fps. The rig, the jump's pins, states and edges, the moth's, the effects', waves, title and `cost_effects` weren't run: nothing they load changed.
+- **Not yet seen** at the game camera: the drag, her sitting under the bag, the bag landing on her and bursting, and her fright from the chair. That's for my eyes in play.
+
+(Drafted by Claude Code on 28 Nov 2026 from my words above and my pick from its options, "The girl's chair". The chair's dragging, her sitting where it stands, the reach for her head, the bag bursting on her, the tick on taking a treat, and the hint are Claude Code's. Kept by me the same day: "Keep it, build it". As built, Claude Code's too: the bag rolling off down her front, away from the chair; the chair kept put while the burst bag lies by it; and a taken treat being his to eat, kept if he's caught, as the fish.)
+
+---
+
+### Revised 29 Nov 2026: her chair behind the speaker, toward the bear bag's tree
+
+"put the chair she sits on near the tree", then, on a screenshot from the game, "look where i am standing put her chair where the raccoon is". As with the cake above, this comes after the `a7` tag.
+
+**Where he stood:** worked out from the screenshot, not guessed.
+- **The game's camera** (27° down, turned 14°, 15° tall, 19.2 m off, `main.gd`) was fitted to eight things in the screenshot whose places are known: the pot's rim, the speaker's foot, the feet of the string lights' middle and west poles, the party table's two front feet, and the bear bag's top and bottom.
+- **The fit:** it came out at the camera's own zoom (1.0), and puts each of the eight within 0.11 m of where it is.
+- **Through it,** the ground under the middle of him is 0.29 m east and 4.68 m north of the fire: behind the speaker, toward the string lights' middle pole.
+- **A cross-check:** the camera leans toward the camper roasting at the fire (`main.gd` `LEAN`), and with him standing there, that lean puts the camera where the fit has it, to within 0.1 m.
+
+**The chair** (`scripts/camp_chair.gd` `PLACE`):
+- **Its middle is there now,** facing the fire, as ever. Before, it was south-west of the fire, 1.3 m west and 4.3 m south of it.
+- **It's 4.1 m from under the bear bag** (it was 8.3 m), and 1.1 m from the speaker.
+- **She sits there** at her sit step, facing the fire, till it's dragged somewhere else.
+- **The trip line's tie place at the chair** goes with it, as it does when it's dragged.
+- **The ground there:** nothing of the camp's dressing is within 2 m of it, and it's already clear of the forest's small things (the first of `campsite.gd`'s `CLEARINGS`). The old place's clearing stays, so the small things are where they were.
+
+**What follows from it:**
+- **The bear bag:** dragging the chair under the bag is about 4 m, not 8. Everything else in the bear bag revision is as it was.
+- **The cake revision** (drafted 28 Nov 2026, not yet kept): its song at her chair, "his back to the fire" and the pot's post "about 3 m from them" were worked out at the chair's old place. If it's kept, they're worked out again from here when it's built.
+
+**The tests:**
+- **`scripts/bear_bag_test.gd`** changes how it measures, with its count staying at 43 and its expected values as they were: it drags the chair from its new place, round clear of the string lights' middle pole.
+  - It passes at 30, 60 and 144 fps. The chair was dragged 4.1 m to 0.03 m from under the bag, and sitting in it, her head was 0.05–0.06 m off the bag's line down.
+- **Found on the way:** standing right up at the chair, his snout past its edge, E at it was refused. The place he takes it by was beside his mouth, 77° round from his facing, past the 75° allowed.
+  - Which way it is is now judged from his middle, not his mouth, as for the plug and the pot's post (`interactable.gd` `drag`).
+  - That's a named change to how E finds the chair, and nothing else.
+- **The other tests,** run after the move, each at its count at 60 fps: tasks 48, camp 31, tutorial 41, the trip line 18, cake 23, cones 43, sound, bubble 87, box scare 20, pizza 21, huh 6, plan 22 and fire 25. They ran before the fix above, which touches only E at the chair, and none of them takes it.
+- **Not yet seen** at the game camera: her sitting there. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words and screenshot above. The camera fit, and the spot from it, are Claude Code's.)
+
+---
+
+### Revised 29 Nov 2026: her chair is solid to him, and a tug at it with her on it alerts her
+
+"when she sits on the chair we are goin through the object", then "it should alert her if tried to move". As with the cake above, this comes after the `a7` tag.
+
+**What was wrong:** the chair had no collider, so he walked straight through it, with her sitting in it or not.
+
+**Solid to him** (`scripts/camp_chair.gd` `SOLID`; `scripts/player.gd` `PROP_LAYER`):
+- **A box round the chair,** 0.52 m across, 0.5 m deep (its back leaning out behind it), and as high as its back's top, 0.85 m. That's more than his jump, so he can't jump onto it.
+- **On a layer of its own,** which only he runs into (`PROP_LAYER`, layer 12), as the stream's water is on a layer of its own. So it's as it was for everything else:
+  - she still sits in it, and the people walk through it as before;
+  - their sight sees past it;
+  - their walkways (baked on layer 1) are as they were.
+- **Dragging it,** it doesn't stop him (a collision exception while it's in his jaws), and it's solid to him again once he lets go.
+- **The bear bag:** dropping off the limb over it, he still lands on the ground beside it, not on it.
+
+**A tug with her on it** (`camp_chair.gd` `_take`):
+- **E at it while she's sitting in it** alerts her, as being seen does (`camp_person.gd` `alert`). She takes fright, and the others catch it, as ever. The chair stays put, and he doesn't take it in his jaws.
+- **So the E shows there** with her on it, where before it didn't: it's his to try, and to regret.
+- **Without her on it,** E takes it as before.
+
+**Named changes:** his collision (the chair's layer, `PROP_LAYER`), and the girl's reaction to a tug at her chair (her fright, a reaction she has, with one new cause).
+
+**The tests:**
+- **`scripts/bear_bag_test.gd`** changes with this revision, from 43 checks to 44, through real input:
+  - "with her on it, it can't be taken" becomes "with her on it, walking into it from its side, he's stopped at it";
+  - new: "with her sitting on it, E at it alerts her, and it stays put", after the camper's hung the bag up again.
+  - It passes at 30, 60 and 144 fps. Walked into from its side, he's stopped 0.55 m from its middle.
+- **The other tests,** run after this change, each at its count at 60 fps: tasks 48, camp 31, tutorial 41, the trip line 18, cake 23, cones 43, sound, bubble 87, box scare 20, pizza 21, the mallet 21, the logs 11, the cooler 18, the guide 11, pins 26, states 89, edges 238, fire 25, tent 16, huh 6 and plan 22.
+- **Not yet seen** at the game camera: walking into her chair, and her fright at a tug. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. The box's size, its layer, and the E showing with her on it are Claude Code's.)
+
+---
+
+### Revised 29 Nov 2026: the camp's loose things solid to him, the small ones his to pick up
+
+"also many objects there are like that make all solid and interactable for the small ones to pick them". As with the cake above, this comes after the `a7` tag.
+
+**What he walked through:**
+- the string lights' three poles;
+- the pot stand's two posts;
+- the camping pack's lanterns, kettle, mugs, tin can, stove, loaf, apple, split logs, wooden bucket and rolled sleeping bags.
+
+**Solid to him,** on `player.gd` `PROP_LAYER`, which only he runs into, as the girl's chair is:
+- **The poles:** each a post 0.05 m round, the pole's height (`campsite.gd`).
+- **The pot stand's posts:** each while it's up (the keeper puts them up one at a time after the tutorial). The near one isn't while he shoves at it, since he's brought right to it (`camp_fire.gd`).
+- **The pack's bigger loose things:** the split logs, the wooden bucket and the rolled sleeping bags, each with a box round it (`camp_dressing.gd` `SOLID_TO_HIM`).
+- **The people pass through them,** as before. Their sight sees past them, and their walkways (baked on layer 1) are as they were.
+
+**His to pick up** (`camp_dressing.gd` `PICK`, with the pack on disk):
+- **The small things:** the seven lanterns, the loaf, the apple, the stove, the two mugs, the tin can and the kettle, 13 in all.
+- **Loose:** each is a light body (0.25 kg, `PICK_MASS`) in a box round it, no smaller than 0.14 m across (`PICK_LEAST`). A mug's tinier box jittered on the ground and never settled.
+- **Walking into one,** he can't go through it. A light one he shoves; a lantern hardly moves.
+- **E picks one up** in his jaws, as any loot, and E again drops it. A lantern's light goes with it.
+- **Up on a table or a crate** (the loaf, the apple and two lanterns), it's his only once he's up there too, as the rope's coil on its barrel is (`grab_above`).
+- **Nobody's loot:** no task and no twinkle. Caught with one, he drops it, and nobody carries it back.
+- **The people pass through them too** (collision exceptions, since the loose things rest on layer 1, where the people are).
+- **The kettle and the mug by the fire** sit on the log seat there now, 0.34 m up. They'd stood inside it, which showed once they were loose: the log kept pushing them out.
+
+**What stays walk-through:**
+- the plants: the ferns, flowers, grass and mushrooms;
+- the axe, which lies on its solid stump;
+- the hammock's net, between its solid posts.
+
+**Without the pack,** only the poles and the posts change.
+
+**Named changes:**
+- his collision: `PROP_LAYER` on the poles, the posts and the pack's loose things;
+- the pack's small things, his to pick up;
+- the kettle and the mug moved onto the log seat.
+
+**The tests:**
+- **`tests/test_solid_props.gd`** (new), 10 checks through real input:
+  - the poles are on `PROP_LAYER`, which no camper runs into;
+  - walking at the middle pole, and at the pot stand's near post from outside the pit, he's stopped (0.34 m and 0.32 m from each);
+  - with the pack: 13 loose things, his to pick up, on `PROP_LAYER`;
+  - left alone for 2 s, they rest where they're put;
+  - walking into a lantern, he doesn't go through it (his middle no nearer than 0.26 m);
+  - E picks it up, and E again drops it on the ground;
+  - the apple on the picnic table isn't his from the ground;
+  - the wooden bucket stops him (0.49 m from its middle);
+  - without the pack, its checks are skipped, and nothing loose is placed.
+  - It passes at 30, 60 and 144 fps with the pack on disk, and at 60 fps without it (4 checks, the pack's skipped).
+- **The other tests,** run after this change with the pack on disk, each at its count at 60 fps: the bear bag 44, tasks 48, camp 31, tutorial 41, the trip line 18, cake 23, cones 43, sound, bubble 87, box scare 20, pizza 21, the mallet 21, the logs 11, the cooler 18, the guide 11, pins 26, states 89, edges 238, fire 25, tent 16, huh 6, plan 22, smoke 20 and leaf burst 37.
+- **With the pack moved aside,** as a fresh clone has it: camp 31, tasks 48, the bear bag 44 and the trip line 18, at 60 fps.
+- **Not run:** `cost_effects`, which fails as at the baseline (the fire out); the 13 loose things are asleep at rest, and headless draws nothing.
+- **Not yet seen** at the game camera: bumping into them, a lantern carried with its light, and the kettle and the mug on the log seat. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. Which things are solid, which small things are his to pick up, the sizes, and the kettle and the mug moved onto the log seat are Claude Code's. Leaving the plants walk-through is mine, asked the same day: "Keep them walk-through".)
+
+---
+
+### Revised 29 Nov 2026: after him while they can see him; angry, not puzzled, when he gets away
+
+"when caught and chasing if not out of sight the shoing shoulnt stop they just stop currently even if we are not out of sight or maybe we need some work way around if shoed out a range from the camp it should be anger rather than huh". As with the cake above, this comes after the `a7` tag.
+
+**What was wrong** (`scripts/camp_person.gd`):
+- **After a shoo,** a man went after him again only if someone had seen him in the last 0.5 s, and only if he was inside the camp itself (`CAMP_ZONE`, 12.5 m from its middle). A shoo's leap often lands him just past that edge, in plain view. Then they were puzzled ("?", "huh?") and went back.
+- **Chasing him,** they stopped 3 m past the camp's edge and shooed after him, then were puzzled too, though they'd watched him go.
+
+**Now:**
+- **The chase's range** is the camp and 3 m past its edge (`CHASE_OUT`), where the chase already stopped.
+- **After a shoo,** with him seen within the last 2.5 s (`LOSE`, how long they already kept chasing him out of sight) and last seen within the range, they're after him again.
+- **Where he was last seen, not where he is:** slipped out of the range unseen, they keep on to where they last saw him, and lose him there (puzzled). Only seeing him out past it makes them angry.
+- **Seen getting away past the range** (from a chase, a shoo or standing guard), they're angry (`ANGRY`):
+  - where they stopped, they stamp and shoo after him (`shoo`, again and again), facing where he went, for 2.4 s (`ANGRY_TIME`);
+  - a small red anger mark throbs over them (`camp_input.gd` `ANGRY_MARK`; the one over him when he's frustrated, `scribbles.gd` "scribble"). It's drawn at a little over half the "!"'s size (0.9 of `MARK`, the "!"'s 1.6), after play: "the anger mark should be smaller";
+  - no "?", and no "huh?";
+  - then they go back to their routines;
+  - back within the range and in sight meanwhile, they're after him again.
+- **Lost from sight** (hidden, or out of sight for 2.5 s), they're puzzled, as before: "?" and "huh?".
+- **What doesn't change:** the girl (she cowers and calms as before), the cake's chase (`PURSUE`, they never give up), their shooing up a tree (they give up, as before), and the tutorial's lost moment (`lose_him`).
+
+**Where he was last seen** (`scripts/vision_cone.gd` `seen_at`): each camper's eyes now keep where they saw him on the tick they did, and that's what's recorded as where he was last seen (`campsite.gd` `saw`). Before, it was where he was by the time it was read. That's the same in play, where he moves a few centimetres a tick. In a test that puts him somewhere else mid-tick, it recorded a sighting where nobody saw him: 33 m off, it made them angry.
+
+**Named changes:** the men's reaction at a chase's end (a new state, `ANGRY`, from the `shoo` clip they have), and the anger mark over them.
+
+**The tests:**
+- **`tests/test_chase_anger.gd`** (new), 6 checks:
+  - caught after lingering in plain sight, he's shooed, and with him still in sight in the camp, the camper's after him again;
+  - shooed to just past the camp's edge (1.5 m out), in sight, he's after him again, not puzzled;
+  - seen out past the range, the camper stops and is angry;
+  - angry, he's shooing, with no "?";
+  - then he's back to his routine, never puzzled, and with no "huh?" from him;
+  - lost from sight in the camp (in the bush), he's puzzled as before, with a "huh?".
+  - It passes at 30, 60 and 144 fps.
+  - **With the old rule put back for one run** (after a shoo, after him again only if seen in the last 0.5 s and inside the camp itself; chasing, a shoo 3 m past its edge), at 60 fps, 3 of the 6 fail: the second (shooed, then puzzled), the third (shooing, not angry) and the fifth (puzzled). The fourth passes either way, since the old stop past the range played the `shoo` clip too, with no "?" yet.
+- **`scripts/cones_test.gd` and `tests/cone_shader_test.gd`** change how they measure, with their counts and expected values as they were. Each sent him "away, out of the camp and out of everyone's sight" to (20, 6.5), 24 m from the camp's middle, which a man at the camp's west edge can still see with his alarmed sight (14 m). They send him to a trail point 33 m out instead (11.2, 6.9).
+- **`tests/cone_shader_test.gd`** also changes how it stages its last spotting, a camper at work at `time_scale` 2.0, with its count (93) and expected values as they were.
+  - **Before,** it picked the spot as soon as the cones were back. At 30 fps the fire keeper was still walking back to his routine then, and he isn't one of the three it checks the spot against. He walked into seeing it and spotted him again, unstaged, so "spot 5: re-spotted during its red more than a frame later" failed.
+  - **Now** it waits, up to 30 s, until every other camper, the keeper too, is at their activity, and picks a spot none of them sees. If that never comes, it's reported NOT STAGED and fails, as its other cases do.
+  - It passes 93 of 93 at 30, 60 and 144 fps.
+- **The other tests,** run after this change, each at its count: cones 43 at 30, 60 and 144 fps; and at 60 fps camp 31, tasks 48, tutorial 41, sound, bubble 87, huh 6, box scare 20, pizza 21, cake 23, the trip line 18, the mallet 21, the logs 11, the cooler 18, the bear bag 44, fire 25, tent 16, plan 22, solid props 10, the guide 11, pins 26 and states 89.
+- **Not yet seen** at the game camera: the anger, and its mark's size. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. The range kept where the chase stopped, the 2.5 s, going by where he was last seen, the anger's length and its mark are Claude Code's. The mark's size after play is mine: "the anger mark should be smaller".)
+
+---
+
+### Revised 29 Nov 2026: either tent comes down for the task
+
+"for tent task it should be any of the two tents u have built". As with the cake above, this comes after the `a7` tag.
+
+**What it was:** only the camper's tent (`campsite.gd` `CAMPER_TENT`) had the four corner pegs he pulls (`scripts/camp_tent.gd`). The green tent (`OTHER_TENT`, south-east of the fire) was only a prop.
+
+**Now:**
+- **The green tent has its own four corner pegs** (`campsite.gd` `other_tent_pegs`), the same in every way as the camper's tent's:
+  - each twinkles near him, and E held 1 s pulls it out, a little noisily;
+  - each out lets the tent sag, and the fourth out brings it down, with everyone alerted;
+  - seen with pegs out, or with it down, the camper pitches it again once he's calm, with his mallet (and not without it, as for his own tent).
+- **The first of the two tents to fall ticks the task.**
+- **Its name** is "Bring one of the tents down" (6 words), in place of "Bring the camper's tent down". It still has no hint, at my word since 8 Nov 2026.
+
+**Named changes:** the green tent's pegs and its fall, the camper pitching it again, and the task's name.
+
+**The tests:**
+- **`scripts/tent_test.gd`** changes with this revision, from 16 checks to 21, through real input. Before the camper's tent, as before:
+  - the task names either tent;
+  - the green tent has four pegs in, and stands;
+  - its four pegs pulled, it falls flat, every one of them is alerted, and the task's done;
+  - the camper's tent still stands, all its pegs in;
+  - calm again, the camper pitches the green tent again, and it stands.
+  - The camper's tent's 16 checks follow, as they were. Its "the task's done" is already true by then.
+  - It passes at 30, 60 and 144 fps (`--tent-test`, with 300 s).
+- **The other tests that read the task list or the camper's pitching,** run after this change, each at its count at 60 fps: tasks 48, camp 31, tutorial 41, plan 22, cones 43, sound, the mallet 21, cake 23, bubble 87 and the solid props 10.
+- **Not yet seen** at the game camera: the green tent's pegs, its fall, and the camper pitching it again. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. The task's new name is Claude Code's.)
+
+---
+
+### Revised 29 Nov 2026: a fallen tent pitched again puts the task back on the list, quietly
+
+"if the hammer is not thrown the fat guy builts the fallen tent again make it such and also the task becomes available again in the todo list no need for a notification for the same". As with the cake above, this comes after the `a7` tag.
+
+**What was there already:** seen with a tent's pegs out or with it down, the camper, once he's calm, pitches it again with his mallet (`camp_person.gd` `pitch`). With the mallet in the stream he can't (`can_hammer`, since 27 Nov 2026), so the tent stays down. That's as it was, for both tents.
+
+**Now** (`scripts/camp_tent.gd` `peg_back`; `scripts/camp_tasks.gd` `undo`; `scripts/plan_note.gd`):
+- **When a fallen tent stands again,** with no tent down, the task "Bring one of the tents down" is back on the list, not done.
+- **Quietly:** it isn't ticked or written out. There's no coin and no scrap at the bottom. On the page it just shows not crossed off, and any scrap of it still at the bottom goes.
+- **Brought down again,** it's ticked as ever, with its coin and its scrap.
+- **A peg or two hammered back in,** with the tent never down, changes nothing on the list.
+- **The mallet in the stream:** the tent stays down, and the task stays done.
+- **The cake's unlock** (5 of the camp's tasks done, `camp_finale.gd`) counts what's done when it looks. A tent task undone before then is one fewer; once the cake's out, it stays out.
+
+**Named changes:** the task list's undo (`undo`, `reopened`), and the tent task coming back.
+
+**The tests:**
+- **`scripts/tent_test.gd`** changes with this revision, from 21 checks to 23:
+  - new: after the camper pitches the green tent again, the task's back on the list, not done, with no tick and no scrap;
+  - new: the same after he pitches his own tent again;
+  - its "the task's done" for the camper's tent now ticks it again, rather than finding it already done.
+  - It passes at 30, 60 and 144 fps (`--tent-test`, with 300 s).
+- **The other tests that read the task list,** run after this change, each at its count at 60 fps: plan 22, tasks 48, cones 43, sound, tutorial 41, camp 31, the mallet 21, cake 23 and bubble 87.
+- **Not yet seen** in play: the task coming back on the page after the camper's pitched a tent again. That's for my eyes.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. Coming back only when no tent is down, and doing it again ticking as ever, are Claude Code's reading.)
+
+---
+
+### Revised 29 Nov 2026: the one scared out of the box falls over, and the box is taken away into a tent
+
+"update the scare from box task tht when the scare happens tht one person who is scared needs to fall and then he should pick the box up and get it away somewhere else out of access". As with the cake above, this comes after the `a7` tag.
+
+**What it was:** E bursting him out of the keeper's box frightened everyone within 2 m, as on seeing him, and ticked the task. The box stayed where it was, his to hide in and drag about again.
+
+**The fall** (`scripts/camp_box.gd` `_burst`; `scripts/camp_person.gd` `fall_from_fright`):
+- **Who falls:** the one who came to look at the rustle, or the nearest within 2 m if nobody did. The others within 2 m take fright, as before, and the rest catch it, as ever.
+- **The camper** goes over backwards in his `trip` (the cake's), facing the box, so he lands away from it.
+- **The others** have no fall backwards. They whirl round to run (0.3 s, in their `scared` flinch) and go flat on their faces away from the box (`stumble`, the trip line's).
+- **They lie there** 1 s (`STUMBLE_LIE`), then get up (`get_up`, or `stumble_up`).
+- **The girl,** once she's up, flees and cowers, as she does.
+
+**The box is theirs from the fall** (`claimed`):
+- it's no longer a hiding place, and E doesn't take it in his jaws;
+- lying on the ground, it's solid to him alone (`keeper_box.gd` `solid_to_him`, on `player.gd` `PROP_LAYER`), so walking into it he's stopped at it, not dived in.
+
+**Taken away** (`camp_person.gd` STOW):
+- **Who takes it:** the man who fell, as soon as he's up. If it was the girl, the nearest man at his routine comes for it once nobody's taken fright for 4 s (`CALM_FIRST`).
+- **Lifting it:** he stands 0.55 m from its middle on one of its long sides (the other side if that one's blocked).
+  - The low-poly man and the fire keeper lift it in their `lift`, the log's. It's in their hands 0.68 s in, and comes up into their hold by 1.68 s.
+  - The camper bends for it (`bend`, 1.6 s), and it's in his hands.
+- **Carrying it** in both hands (`carry`), its bottom on their palms, to the door of the nearest tent that's standing (the green one, or the camper's).
+  - The low-poly man and the keeper hold it out 0.12 m past their palms, so it's just clear of their bellies; it's about 1 m up.
+  - The camper holds it centred on his hands, where he holds the cake, about 1.25 m up.
+  - It's placed from their hands on the process tick, in their skeleton's space, as the keeper's log is.
+- **Putting it away:** at the door, 1.5 m out from the tent's middle, he bends in (1.8 s). It goes into the tent 0.6 s into that, out of sight and out of his reach for good. Then he goes back to his routine.
+- **While he takes it away** he minds nothing else: his eyes are on the box, so he doesn't see the raccoon.
+- **Interrupted** (frightened, or over the trip line): he puts it down 0.55 m in front of him, still theirs, and a man comes back for it once the camp's calm.
+- **The task** stays done.
+
+**What doesn't change:** the rustle and who comes to look, dragging and hiding in the box before the scare, the frights of the others near, the task and its hint.
+
+**Named changes:**
+- the campers' reaction to the scare (the fall);
+- a new errand of theirs (STOW: lifting, carrying and putting the box away);
+- the box out of his reach (no hiding or dragging, solid to him);
+- `camp_box.gd` placing the box in their hands.
+
+No clip is new or changed: `trip`, `get_up`, `stumble`, `stumble_up`, `lift`, `carry` and `bend` are theirs already.
+
+**The tests:**
+- **`tests/test_box_scare.gd`** changes with this revision, from 20 checks to 30, through real input. It now runs with a 300 s timeout.
+  - "E bursts him out at them: they take fright" becomes "the one who came to look falls over". Here that's the girl.
+  - new: she whirls round and goes flat on her face (`stumble`), away from the box;
+  - new: the box is theirs: walking into it, he's stopped at it, and E at it doesn't take it;
+  - new: she gets up (`stumble_up`) and flees, leaving the box;
+  - new: once the camp's calm, a man at his routine comes and lifts it into his hands;
+  - new: frightened with it in his hands, he puts it down in front of him, and it's still theirs;
+  - new: once it's calm again, a man comes back for it and carries it to a tent in both hands, riding in them all the way;
+  - new: at the tent's door he bends in, it's gone in there for good, he's back at his routine, and the task's still done;
+  - new: a fresh box by the camper, rustled: he comes to look, and E fells him;
+  - new: he goes over backwards (`trip`), facing the box;
+  - new: he gets up and takes it away himself into a tent.
+  - It passes at 30, 60 and 144 fps (with 300 s), the same at each rate: the girl falls; the fire keeper comes for the box and puts it down when frightened; the low-poly man comes back for it, carries it with its bottom 0.97–1.02 m up, and puts it in the tent; then the camper falls over backwards and puts the fresh box away himself.
+- **The other tests,** run after this change, each at its count at 60 fps: tasks 48, camp 31, cones 43, tutorial 41, the trip line 18, cake 23, the bear bag 44, huh 6, chase anger 6, solid props 10, the logs 11, the mallet 21, pizza 21, bubble 87, sound, plan 22, fire 25, tent 23 and the cone shader 93.
+- **Not yet seen** at the game camera: the falls, the lift, the box in their hands, and the tent. That's for my eyes in play.
+
+(Drafted by Claude Code on 29 Nov 2026 from my words above. Who falls, which way and in which clips; the box solid to him; the tent as where it goes; the lift, the hold and their numbers; a man coming for it if the girl fell; and his minding nothing else while he takes it away are Claude Code's.)
+
+---
+
+### Revised 30 Nov 2026: the speaker on a stump, shoved off it; no plug
+
+"move the music speakers location everything is cluter in the same area of the camp for the tasks also the mechinc for the unpluging the wire needs update think of something else for stoping the music rather than unpluging it". Shown a map of the camp's tasks with three open spots for the speaker, and four ways to stop the music, then: "u know what let the postion be". The way to stop it wasn't picked; this is the one Claude Code recommended, "Knock it off its stump". As with the cake above, this comes after the `a7` tag.
+
+**Where it stands:** where it was (`campsite.gd` `SPEAKER`), north of the fire between the party's table and the dancers, facing the fire.
+
+**The stump** (`campsite.gd` `_build_stump`, `SPEAKER_STUMP`):
+- A tree stump under the speaker: 0.28 m high, 0.2 m round at its sawn top and a little wider at its foot, with bark round its sides and a pale ring on top. Built in code, like the camp's other props.
+- **The speaker stands on it,** its foot 0.28 m up.
+- **Solid:** it's built before the walkways are baked, so the people go round it, and he's stopped at it (0.49 m from its middle, walking at it).
+
+**What goes** (`scripts/camp_puzzles.gd`):
+- the plug in the speaker's side, its tug and its jerks;
+- the cord, the power strip under the table, and dragging the plug off;
+- the low-poly man finding the plug and putting it back in.
+
+**Shoving it off** (`camp_puzzles.gd` `_build_shove`, `_knock_off`):
+- **E held at it,** from up to 0.95 m and 120° round, as at the pot's post: he's brought to its foot and shoves at it up on his hind legs, in his `push` clip, for 2 s (`SHOVE_TIME`). It's heard 1.5 m round (`SHOVE_NOISE`).
+- **He's let through the stump and the speaker while he shoves,** as through the pot's post: up on his hind legs, his paws are at its foot, where his body can't otherwise get. That lasts till he's stepped clear of the stump, 0.52 m from its middle (`CLEAR_OF`).
+- **It rocks on the stump** as he shoves: its near edge lifts just after each of his shoves, two a second, up to 6° as the hold fills (`ROCK`).
+- **Let go early,** it drops back down onto the stump, and the music plays on.
+- **Held to the end,** it topples off the far side, away from him. It goes over the far edge of its foot, falling faster as it goes, and lands on the face toward the way he shoved it, 0.03 m clear of the stump (`TOPPLE`, 0.45 s), with a little bounce (`BOUNCE`).
+- **As it lands, the music stops.** That ticks the task. The dancers stop dead, and everyone wonders where the music went, as before (`FREEZE`, `SILENCE_HEARD`).
+- **Lying there,** it isn't his to shove.
+- **It's moved on the physics tick** and drawn between ticks, and nothing else moves it (`camp_puzzles.gd`, its one authority).
+
+**Setting it back up** (`camp_person.gd` FIX, `fix`):
+- **The low-poly man** goes to it 2.5 s after the music stops (`FIX_AFTER`, as before).
+- He stands beside it as it lies, 0.55 m out to one side (`FIX_STAND`), and bends to it (`bend`, 1.6 s).
+- **It swings back up** onto the stump over 0.7 s (`RIGHT_TIME`), to exactly where it stood. Then the music comes on again, from where it stopped, and he goes back to his routine.
+- **Seeing him meanwhile** is a fright, as at his routine.
+
+**The hint:** "Shove it off its stump." (5 words), in place of "Pull the plug, get away.". The task's name stays "Shut off the party's music".
+
+**The trip line:** its tie place at the speaker is round the stump now (`camp_trip.gd`, the stump's radius), not round the speaker.
+
+**Named changes:**
+- the music task's way (the shove, the fall, the stump);
+- his movement while E is held at the speaker (brought to it, let through the stump);
+- the low-poly man's fixing (setting it back up, not the plug);
+- the plug, the cord and the strip coming out;
+- the trip line's tie place there.
+
+No clip is new or changed: `push` and `bend` are theirs already.
+
+**The tests:**
+- **`tests/test_speaker_stump.gd`** (new), 12 checks through real input:
+  - the hint, and no plug or cord left;
+  - the speaker on its stump, and the stump solid;
+  - E held at it, he's brought to its foot and shoves (`push`), and it rocks on the stump and stays on it;
+  - let go early, it sits back down, and the music plays on;
+  - held 2 s, it topples off, the music playing as it falls and stopping as it lands;
+  - it lies on the ground off the stump, on the far side from him;
+  - lying there, it isn't his to shove;
+  - the low-poly man comes and bends to it beside it; it swings back up over 0.7 s to where it stood, and the music's on, the task still done;
+  - he's back at his routine.
+  - Without his being let through the stump, the shove check fails: 0 of 72 ticks shoving, the stump holding him off its foot.
+- **`scripts/tasks_test.gd`** changes with this revision, its count staying at 48:
+  - "the plug comes out in his mouth" becomes "he shoves the speaker off its stump, and it falls";
+  - "he drops the plug away from the socket" becomes "it lies on the ground, off its stump";
+  - "the low-poly man goes to put it back" becomes "… to set it back up";
+  - "he plugs it back in and the music's on" becomes "he sets it back on its stump and the music's on".
+  - Its other music checks (the music stops, the speaker's quiet, the task's done, the dancers stop dead, they don't see him get away, they wonder, the task stays done) are as they were.
+- **`scripts/tutorial_test.gd`** changes how it measures, with its count and expected values as they were: its "no E" check reads the shove's spot, in place of the plug's.
+- **`tests/test_speaker_stump.gd`** passes at 30, 60 and 144 fps.
+- **The other tests,** run after this change, each at its count: tasks 48, tutorial 41, sound, cones 43, camp 31, the trip line 18, the guide 11, box scare 30, the bear bag 44, cake 23, pizza 21, bubble 87, plan 22, chase anger 6, solid props 10, huh 6, fire 25, the logs 11, the mallet 21, tent 23 and the cone shader 93, at 60 fps; and waves 15 and title in real time.
+- **Not yet seen** at the game camera: the stump, the shove, the fall, and the man setting it back up. That's for my eyes in play.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above. The way to stop the music is Claude Code's recommendation, since I left it unpicked. The stump, the shove's timings, the rock, the fall and the setting up are Claude Code's. Kept by me the same day: "Keep the stump".)
+
+**Then** (30 Nov 2026): "make the animation for it better".
+- **What was weak:**
+  - its rocking was a smooth sway;
+  - let go early, it eased down;
+  - it tipped off slowly from rest, so he was back on all fours before it seemed to go;
+  - it landed with one small bounce;
+  - the low-poly man bent with his hands on his knees while it swung back up onto the stump by itself.
+- **Rocking** (`camp_puzzles.gd` `_rock`): each of his shoves kicks its near edge up, up to 6° as the hold fills. Then it drops back onto the stump under its own weight and clacks there, bouncing a little (`ROCK_FALL`, `ROCK_BOUNCE`). Let go early, it drops back the same way.
+- **The topple** (`_topple`, 0.62 s to the ground):
+  - it goes over with what his last shove gave it (`TOPPLE_PUSH`), then falls faster and faster (`TOPPLE_EASE`);
+  - the edge of its foot slips off the stump's rim 0.32 s in (`SLIP_AT`) and drops to the ground as it falls;
+  - it lands flat on its side, and the music stops as it does.
+- **The landing:**
+  - it bounces up off the ground three times, 9°, 3° and 1° (`BOUNCES`);
+  - it slides on 5 cm the way it fell and twists up to 5° (`SLIDE`, `TWIST`);
+  - a puff of 12 tan clods of dirt flies up at its foot, falls back and lies a moment (`DIRT`, flown as the cooler's ice is).
+- **Its light** (the speaker's blue LED) goes out while the music's off.
+- **The low-poly man sets it back up by hand** (`camp_person.gd` `_fix`):
+  - he stands beside it as it lies, 0.68 m from its middle (`LIFT_OFF`);
+  - he lifts it in his `lift` (the keeper's log's). It's in his hands at the clip's grip, 0.68 s in, and up in them as he stands, by 1.68 s;
+  - he carries it in both hands to the stump (`carry`), upright, held by its sides at its middle in front of his chest, his head clear over it (`HOLD_UP`, `HOLD_OUT`). Held by its foot, as the log is, it hid his face at the game camera;
+  - at the stump he plays his `lift` back, from its end. It goes from his hands onto the stump over the same part of the clip and leaves them at its grip, exactly where it stood;
+  - then the music and its light come on, and he stands up and goes back to his routine.
+  - Frightened with it in his hands, he puts it down lying in front of him, and comes back for it.
+- **It's placed in his hands** from his palms on the process tick, in his skeleton's space, as the keeper's log and box are. It isn't solid while he has it.
+- **No clip is new or changed:** `lift` is played backwards for setting it down (`play_backwards`, by `camp_person.gd`, the man's clips' one authority).
+- **Seen** at the game camera at night, zoomed in, at 30 fps, shoved from either side (a scratch capture, not kept):
+  - his last shove and the tip;
+  - the slip off the rim;
+  - the landing, its bounce and the dirt;
+  - the man squatting to it, coming up with it in front of him, walking it to the stump and bending to set it down there.
+- **The tests:**
+  - **`tests/test_speaker_stump.gd`** changes with this, from 12 checks to 13. "the low-poly man comes, stands beside it and bends to it" and "it swings back up over 0.7 s" become three checks:
+    - he lifts it (`lift`), and it's in his hands;
+    - he carries it to the stump upright in both hands (`carry`), by its sides in front of his chest, its foot about 0.7 m up;
+    - he sets it down on the stump, playing his `lift` back, where it stood, the music and its light on again.
+  - Its fall check also asks that its light is out and dirt flew. How it measures: what a lambda sees is kept in a dictionary, since a lambda keeps its own copy of a local.
+  - It passes at 30, 60 and 144 fps.
+  - **The other tests,** run after this, each at its count: tasks 48, tutorial 41, sound, cones 43, camp 31, the trip line 18, box scare 30, the bear bag 44, cake 23, pizza 21, bubble 87, plan 22, chase anger 6, solid props 10, huh 6, fire 25, the logs 11, the mallet 21, tent 23 and the guide 11, at 60 fps; and waves 15 and title in real time.
+- **Not yet seen** in play: how it feels with the keys. That's for my eyes.
+
+---
+
+### Revised 30 Nov 2026: funny names on the TO DO list; the cake's three off it
+
+"clean up the todo list what do we ahve curreently ?", then, with the list pasted back: "make the names of tasks funny", "remove no need to specifically mention 13,12, 11". Shown the names first ("give me the tasks before changing"), then: "Use these names". As with the cake above, this comes after the `a7` tag.
+
+**The names** (`scripts/camp_tasks.gd`), still 4 to 7 words; every hint as it was:
+
+| Was | Now |
+|---|---|
+| Follow the music through the woods | Sniff out the racket next door |
+| Steal the marshmallows from the backpack | Free the marshmallows from backpack jail |
+| Shut off the party's music | Cancel the party's terrible playlist |
+| Raid the cooler on the picnic table | Go ice fishing in the cooler |
+| Bring one of the tents down | Turn a tent into a pancake |
+| Raid the bear bag in the tree | Make the bear bag rain snacks |
+| Trip a camper with the crate's rope | Introduce a camper to the ground |
+| Eat the pizza off the party table | Snatch a slice, act natural |
+| Give a camper a nasty scare | Scare a camper off their feet |
+| Lose the camper's hammer in the stream | Send the hammer for a swim |
+
+- **The ids are as they were,** so everything that ticks a task or reads it ticks and reads the same.
+- **Seen** on the TO DO page at 1280 by 720, with three crossed off (`--plan-test`'s shots, a scratch capture, not kept): all ten sit on their lines, and the longest, "Free the marshmallows from backpack jail", ends clear of the boxes.
+
+**The cake's three come off the list** (`scripts/camp_finale.gd`): Tie the camper's laces together, Swipe the camper's red beanie and Get away with the red beanie.
+- **They're no longer put on the list** (`add_finale`) or ticked. So none of them shows on the page or as the key task at the bottom of the screen, and there's no coin or scrap for them.
+- **The cake plays as before:**
+  - the E at his heels for the laces;
+  - the fall, and the loose beanie twinkling;
+  - E taking it, "RUN!" and the moth leading the way;
+  - the end at the forest's north-east edge.
+- **`all_done()`** never counted them, so it's as it was.
+- **Kept, unused:** their names and hints (`LACES_TASK`, `BEANIE_TASK`, `GETAWAY_TASK`) and `camp_tasks.gd` `add_finale`.
+
+**The tests:**
+- **The names' expected values change with this revision,** each count staying as it was:
+  - `scripts/tent_test.gd`: "The task names either tent" becomes "The task names a tent, any tent", expecting "Turn a tent into a pancake";
+  - `tests/test_box_scare.gd`: its task check expects "Scare a camper off their feet";
+  - `tests/test_pizza_task.gd`: its task check expects "Snatch a slice, act natural".
+- **`tests/test_cake_finale.gd`** changes with this revision, its count staying at 23:
+  - "Tie the camper's laces together is the key task" becomes "the laces aren't on the TO DO list, and there's no key task at the bottom of the screen";
+  - "Swipe his red beanie is the key task" becomes "nothing on the TO DO list for it";
+  - "Get away with it is the key task" becomes "nothing on the TO DO list";
+  - the laces tied, and the end reached, are checked without their tasks' ticks.
+- **The tests,** run after this change, each at its count: cake 23 at 30, 60 and 144 fps; and at 60 fps tent 23, box scare 30, pizza 21, plan 22, tutorial 41, tasks 48, cones 43, sound, camp 31, bubble 87, the trip line 18, the mallet 21, the speaker's stump 13, the bear bag 44 and the guide 11; and title in real time.
+- **Not yet seen** in play: the page as the tasks get done. That's for my eyes.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above. The names are Claude Code's, kept at my word, "Use these names".)
+
+---
+
+### Revised 30 Nov 2026: no grass or flowers on the trail and the paths
+
+"remove grass from the road", then "Noo need to put any grass there just remove flower and grass on the rad". As with the cake above, this comes after the `a7` tag.
+
+**What was there:**
+- **The forest's grass tufts** (`scripts/forest.gd`) kept off the path and its forks only by a coarse mask, with cells 0.5 m across, so some stood on their edges. Nothing at all kept them off the trail to the camp.
+- **Measured in a window** (headless keeps no instance positions): 23 tufts had their middles on a way, or within 0.3 m of its trodden edge, where their blades lie over it.
+- **The camping pack's plants:** Flowers 0.83 m in from the trail's edge at the camp's way in, and a Grass_Tuft on its edge (`scripts/camp_dressing.gd`).
+
+**Now:**
+- **No tuft** has its middle within 0.3 m of the trail's edge or of the path's and its forks' (`forest.gd` `WAY_CLEAR`, `_on_a_way`). The edge is measured on the way's own line, where its widest wobble reaches. The 0.3 m is how far a tuft's blades reach, about 0.2 m, and a little more.
+- **The pack's Flowers and Grass_Tuft on the trail come out.** The dressing is now 69 props, from the same 26 of the pack's models.
+- **Nothing goes in their place,** at my word.
+- **The rest of the forest is as it was.** A tuft is still picked where it would have been, then left out, as in the camp's clearings, so everything after it draws the same random numbers. Measured, every other kind (trees, bushes, rocks, stumps, mushrooms, leaves, reeds) has the same count as before, and only the tufts went, from 821 to 798.
+- **What stays:** the rocks and the stump by the trail, the fallen leaves, and the plants beside the ways.
+
+**Seen** at the game camera at night, before and after, at six spots on the trail and the paths (a scratch capture, not kept). The tufts on the trail and at the path's edge are gone, and so are the flowers and the tuft by the signpost.
+
+**The tests:** every expected value is unchanged.
+- **Run on 30 Nov 2026 after this change,** each at its count at 60 fps: the guide 11 (which walks him along the trail), the tutorial 41, camp 31, tasks 48, cake 23 (its chase through the forest), the mallet 21, solid props 10, states 89, pins 26, cones 43, plan 22, bubble 87, leaf burst 37 and the trip line 18; and title in real time.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above. The 0.3 m is Claude Code's.)
+
+---
+
+### Revised 30 Nov 2026: the repo cleaned up
+
+"clean up the repo now remove the uncessary files". From Claude Code's list of what nothing uses, my picks: the dead game files, the Blender backups, the full loops capture and the two recordings. As with the cake above, this comes after the `a7` tag.
+
+**Out of the repo** (still in history):
+- **`assets/props/cardboard_box/`,** Viktor Sano's CC0 pack (7.1 MB), with its ATTRIBUTION.md. It's been unused since the keeper's box was rebuilt on 27 Nov 2026. This replaces "The CC0 pack's three files stay in the repo, unused" (the revision of 27 Nov, "the keeper's box is a real cardboard box").
+- **`assets/audio/sfx/task-laugh.wav` and `scribble-loop.wav`,** with their imports, unplayed since 22 Nov 2026. This replaces "The old sounds ... stay in the repo, unplayed" (the revision of 22 Nov, "a coin and a pencil scribble"). Their tool, `design/sfx/make_scribble.py`, stays.
+- **`logs/test_balloon_3d_60fps.log` and `logs/test_balloon_task_60fps.log`:** their tests went on 27 Nov 2026. The balloon logs in `logs/a7-*` stay, as Assignment 7's evidence.
+
+**Deleted from disk** (never in GitHub, so gone for good):
+- two scratch logs from probes that aren't kept, `logs/grass_on_ways_60fps.log` and `logs/pack_by_ways_60fps.log`;
+- the four Blender backups, `assets/characters/*.blend1` (7 MB);
+- the loops' full Movie Maker capture, `captures/loops/full/` (241 files, 57 MB). Its strips, in `captures/loops/r0/`, stay;
+- two recordings from 24 Nov 2026, `captures/recording-2.mp4` (43 MB) and `recording -3.mp4` (26 MB);
+- `CC22_Woven_Gathering_Basket.glb.zip`, never used, and its line in `.gitignore`.
+
+**What stays:** everything the game, its tests or the records use. That includes:
+- the earlier assignments' prompts, launchers, asset room and hint experiment;
+- the `logs/a7-*` evidence;
+- the camping pack and its zip;
+- the MP3s in `design/sfx/`;
+- the sessions' transcripts;
+- the pitch film's working media in `pitch/`, at my word ("Keep them").
+
+**SOURCES.md** says what came out and when.
+
+**The tests,** run after the clean-up, each at its count at 60 fps: sound, plan 22, tasks 48, tutorial 41, camp 31, box scare 30, the asset check and the material check. None of them loads a removed file.
+
+**The earlier assignments' names,** at my word the same day: "remove the references and names for previous assignement", then "Wording in docs and code".
+- **Where they came out:** the README, SOURCES.md, CLAUDE.md, the records (TEST-REPORT.md, FRICTIONAL.md, TUNING.md, SUBMISSION.md), the other docs, the launchers and the code's comments. Each one is named by what it was instead: the asset slice, the three Blender assets, the shaders and materials, the particle effects, the animation, the pitch film.
+- **A tag used as a point in time** names its commit and date instead, for example `e21bb3a` (22 Nov 2026). Links pinned to a tag point at its commit.
+- **What stays as it was:** file and folder names (`design/a7/`, `logs/a7-*`, `tests/a3_asset_check.gd`, `Look at the A3 assets.bat`), quotes, this brief's text above, and the tags themselves.
+- **The tests:** the asset check, cones 43, states 89, the rig 71, pins 26, the moth 22, the moths 15 and the normal-map calibration pass after it, at 60 fps. Every link in the docs resolves.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above and my picks.)
+
+---

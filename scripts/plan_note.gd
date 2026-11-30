@@ -97,8 +97,9 @@ const TITLE_FILL := 0.8
 const THIN := -0.35
 const UNDERLINE := [Vector2(381, 134), Vector2(520, 131.5), Vector2(660, 129)]
 ## The tasks: their size, how far the writing sits right of the margin and above its
-## line, and how much a crossed-off one fades.
-const TASK_SIZE := 40
+## line, and how much a crossed-off one fades. Since 27 Nov 2026 32 (the author: "reduce the font size of
+## the tasks we have", "in the tasks panel"); it was 40 from 8 Nov 2026, and 50 before.
+const TASK_SIZE := 32
 const INDENT := 17.0
 const ABOVE_RULE := 4.0
 const DONE_FADE := 0.8
@@ -106,14 +107,15 @@ const DONE_FADE := 0.8
 const CAP_HEIGHT := TitleMenu.CAP_HEIGHT
 ## The box at the end of each line (a square or a circle, by turns, as in the picture):
 ## across the page, how far its middle is above the line, and its size; the paw-and-tick
-## stamp a done task gets in its place; and the chalk paw after the key task.
+## stamp a done task gets in its place; and the chalk paw after the key task (30 since 27 Nov 2026, with the
+## smaller writing; it was 38).
 const BOX_X := 823.0
 const BOX_RISE := 19.0
 const SQUARE := 28.0
 const CIRCLE := 30.0
 const STAMP := 37.0
 const PAW_GAP := 18.0
-const PAW_SIZE := 38.0
+const PAW_SIZE := 30.0
 ## The raccoon's dirty paw prints on the paper (where, and how big), and a scuff.
 const SMUDGES := [Vector3(757, 127, 26), Vector3(213, 392, 30), Vector3(212, 452, 32)]
 const SMUDGE := Color(0.29, 0.19, 0.105, 0.3)
@@ -243,6 +245,7 @@ func _ready() -> void:
 	_page_chalk.material = TitleMenu.chalk()
 	_page.add_child(_page_chalk)
 	tasks.ticked.connect(_on_ticked)
+	tasks.reopened.connect(_on_reopened)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	_scribble = AudioStreamPlayer.new()
@@ -391,6 +394,17 @@ func _task_at(point: Vector2) -> String:
 				and local.x > MARGIN[0].x - 20.0 and local.x < BOX_X + SQUARE:
 			return shown[i].id
 	return ""
+
+
+## Since 29 Nov 2026: a done task's back on the list (camp_tasks.gd `undo`): no longer crossed off on the page, and any
+## scrap of it at the bottom goes at once. Nothing's written, heard or shown for it (the author: "no need for a
+## notification for the same").
+func _on_reopened(id: String) -> void:
+	_struck.erase(id)
+	for scrap in _scraps.duplicate():
+		if scrap.task.id == id and not scrap.key:
+			_scraps.erase(scrap)
+			scrap.queue_free()
 
 
 func _on_ticked(id: String) -> void:

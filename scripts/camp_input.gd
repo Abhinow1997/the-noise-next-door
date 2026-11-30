@@ -11,7 +11,9 @@ extends CanvasLayer
 ##   - over the campers' heads (camp_person.gd): a "?" while one is wondering about a
 ##     noise or confused after he's got away (it was "??" for that till 10 Nov 2026: the
 ##     author, "with the '?' sign over the head"), and the "!" when one has just spotted
-##     him or is chasing him.
+##     him or is chasing him; since 27 Nov 2026, a thought of what they've lost while they
+##     look for it (the camper's mallet: camp_person.gd LOOK, scribbles.gd "mallet"), and since
+##     28 Nov 2026 of what they're going for (the keeper's log, the camper's pizza: `thought`).
 
 const Scribbles := preload("res://scripts/scribbles.gd")
 const Interactable := preload("res://scripts/interactable.gd")
@@ -23,9 +25,16 @@ const FONT := preload("res://assets/fonts/PatrickHand-Regular.ttf")
 ## Sizes, as parts of the screen's height: the E's ring, and the marks.
 const RING := 0.022
 const MARK := 0.03
+## The anger mark over an angry camper (camp_person.gd ANGRY), times MARK: since 29 Nov 2026 a little over half the
+## "!"'s 1.6 (the author: "the anger mark should be smaller").
+const ANGRY_MARK := 0.9
 ## How high over their feet the marks float (m), and how long the "!" stays after a fright.
 const OVER_HEAD := 2.05
 const ALERT_FOR := 1.6
+## A thought of something lost (scribbles.gd "mallet", 27 Nov 2026): where its tail ends, over their head bone (m), so
+## it follows the head as they bend; and how many metres a unit of its drawing is.
+const THOUGHT_UP := 0.2
+const THOUGHT_SIZE := 0.62
 ## The keeper's box's keys: how high over its top they show (m), how far apart their rows are (in
 ## rings), how big their words are against the key, and how faint a key is till it can be used again.
 const BOX_KEYS_UP := 0.35
@@ -121,7 +130,19 @@ func _draw_on(canvas: Control) -> void:
 		if camera.is_position_behind(head):
 			continue
 		var p := camera.unproject_position(head)
-		if person.state in [CampPerson.State.INVESTIGATE, CampPerson.State.SEARCH]:
+		var thought: String = person.thought()
+		if thought != "":
+			# Since 27 Nov 2026 (camp_mallet.gd, camp_person.gd `thought`): looking for something of theirs, or going
+			# for something, a thought of it over their head, in place of the "?", sized to them in the world
+			# (THOUGHT_SIZE): the mallet he's lost, the keeper's log, the camper's pizza.
+			var top: Vector3 = person.head_at(THOUGHT_UP)
+			if not camera.is_position_behind(top):
+				var at := camera.unproject_position(top)
+				var metre := at.distance_to(camera.unproject_position(top + camera.global_basis.x))
+				var bob := sin(_t * 3.0 + person.get_instance_id()) * metre * 0.02
+				Scribbles.draw(canvas, Scribbles.strokes(thought, int(_t * 6.0) % 3, 0), at + Vector2(0, bob),
+					metre * THOUGHT_SIZE)
+		elif person.state in [CampPerson.State.INVESTIGATE, CampPerson.State.SEARCH]:
 			var mark := "?"
 			var size := int(unit * MARK * 1.6)
 			var bob := sin(_t * 4.0 + person.get_instance_id()) * unit * 0.004
@@ -130,6 +151,10 @@ func _draw_on(canvas: Control) -> void:
 			canvas.draw_string_outline(FONT, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, size, int(size * 0.18),
 				Scribbles.DARK)
 			canvas.draw_string(FONT, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Scribbles.WHITE)
+		elif person.state == CampPerson.State.ANGRY:
+			# Since 29 Nov 2026: seen getting away past the chase's range, angry (camp_person.gd ANGRY): the red
+			# anger mark, throbbing (scribbles.gd "scribble", as over him when he's frustrated), not a "?".
+			Scribbles.draw(canvas, Scribbles.strokes("scribble", 0, int(_t * 10.0)), p, unit * MARK * ANGRY_MARK)
 		elif person.alarmed_for() < ALERT_FOR or person.state == CampPerson.State.CHASE:
 			Scribbles.draw(canvas, Scribbles.strokes("alert", int(_t * 8.0) % 3, 0), p, unit * MARK * 1.6)
 

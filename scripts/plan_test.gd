@@ -58,7 +58,8 @@ func _run() -> void:
 
 	# A task done comes up above the key task, its words written out (since 11 Nov 2026),
 	# crossed off, then goes.
-	var writing := PlanNote.write_time("Steal the marshmallows")
+	# (Its name as it's written: since 27 Nov 2026 the names are longer, camp_tasks.gd.)
+	var writing := PlanNote.write_time(level.tasks.list.filter(func(t: Dictionary) -> bool: return t.id == "marshmallows")[0].text)
 	level.tasks.done("marshmallows")
 	await _wait(0.1)
 	_check("Done: its scrap comes up above the key task's", "investigate (key), marshmallows", _scraps())

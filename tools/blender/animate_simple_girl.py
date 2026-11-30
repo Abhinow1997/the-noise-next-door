@@ -162,11 +162,12 @@ def animate(rig, body, only=None, log=print):
     """animate_chubby.animate with her numbers."""
     L["WALK"], L["RUN"], L["clips"], L["DANCE"] = WALK, RUN, clips, DANCE
     L["REACT"] = REACT
-    L["EXTRA_CLIPS"] = {"sit": sit_clip}
+    # Since 27 Nov 2026 the trip line's stumble and stumble_up too (animate_chubby.py TRIP_LINE_CLIPS).
+    L["EXTRA_CLIPS"] = {"sit": sit_clip, **L["TRIP_LINE_CLIPS"]}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
                   ("dance", DANCE["frames"], True)] + [("scared", 30, False), ("cower", 50, True),
                                                                         ("confused", L["CONFUSED_FRAMES"], True),
-                                                                        ("sit", 100, True)]
+                                                                        ("sit", 100, True)] + L["TRIP_LINE_LIST"]
     return L["animate"](rig, body, only=only, log=log)
 
 

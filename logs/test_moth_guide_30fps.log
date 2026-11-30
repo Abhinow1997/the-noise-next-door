@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The moth's guide: the real level at the developer menu's "den" point
+PASS  guiding from the start (before he's been to the camp)  (got true)
+PASS  out of the hollow: the moth shown  (got true)
+PASS  still: it buzzes round his head, within a metre of it (0.25-0.61 m)  (got 0.60668700933456)
+PASS  still: it dips close as if to land, at least once (nearest 0.250 m)  (got 0.24999995529652)
+PASS  still: never within MIN_REACH (0.25 m) of his head  (got 0.24999995529652)
+PASS  walking: ahead of him on the way at least 3 ticks in 4 (412 ahead, 34 behind)  (got 412)
+PASS  walking: now and then it comes back round him (behind him on the way on 34 ticks)  (got 34)
+PASS  walking: not stuck out to one side of the screen (on average 1.15 m right of his head, left of him on 34 ticks)  (got 1.15398635909028)
+PASS  walking: never more than LEASH (4.5 m) from him (at most 2.57 m)  (got 2.57306623458862)
+PASS  at the camp (32.7 m along): Investigate the music ticked, and it stops guiding  (got true)
+PASS  then off to the fire: with the fire out, it's hidden  (got burning false, shown false)
+RESULT: all checks passed (11 checks, 0 failed)

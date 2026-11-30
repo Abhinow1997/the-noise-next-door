@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The cake and the end of level 1: the real level at the developer menu's "cake" point, 60 physics ticks a second
+PASS  his new clips: carry looping, trip and get_up one-shots  (got [1, 0, 0])
+PASS  five of the camp's tasks done: the cake's next (and no cake task on the list yet)  (got 5 done, phase 2)
+PASS  he goes into his tent for it, and carries it out in both hands (carry)  (got state 15, clip carry, cake under @BoneAttachment3D@1627)
+PASS  he sets it down on its table and stands at it, facing it  (got out true, cake under @StaticBody3D@1628, activity cake, 13 degrees off)
+PASS  the laces aren't on the TO DO list, and there's no key task at the bottom of the screen  (got laces listed false, key task (none))
+PASS  the camp's tasks still decide all_done(): the cake's aren't counted  (got false)
+PASS  the cake out, the others come round its table, each at their place, facing it  (got lowpoly_man state 19, 0.07 m from place, 0 degrees off; simple_girl state 19, 0.07 m from place, 0 degrees off; fire_keeper state 19, 0.07 m from place, 15 degrees off)
+PASS  watching it, they see only 1.22 m (CAKE_SIGHT of their sight)  (got 1.22, 1.22, 1.22)
+PASS  he leaves the cake: they go back to their routines  (got camper at peg; lowpoly_man state 5, 0.07 m from place, 0 degrees off; simple_girl state 5, 0.07 m from place, 0 degrees off; fire_keeper state 5, 0.07 m from place, 9 degrees off)
+PASS  back at it, they come round again  (got lowpoly_man state 19, 0.07 m from place, 0 degrees off; simple_girl state 19, 0.06 m from place, 0 degrees off; fire_keeper state 19, 0.07 m from place, 0 degrees off)
+PASS  E held at his heels ties his laces  (got usable true, tied true)
+PASS  he moves on, and falls (trip), the others round him  (got state 16, clip trip; lowpoly_man state 19, 0.07 m from place, 0 degrees off; simple_girl state 19, 0.06 m from place, 0 degrees off; fire_keeper state 19, 0.07 m from place, 0 degrees off)
+PASS  the cake lands on his face (on his head bone), and his beanie slips off: hidden on his head, a loose one thrown off  (got cake under @BoneAttachment3D@1626, worn shown false, loose true)
+PASS  it lies on the ground by his head, nothing on the TO DO list for it  (got 0.10 m up, 0.75 m from his head, key task (none))
+PASS  E takes the beanie, and the chase starts at once: the keys stay his, "RUN!", nothing on the TO DO list, and the moth leads the way  (got held true, phase 5, locked false, card true "RUN!", key task (none), moth true)
+PASS  the camper gets up at once (get_up), bare-headed; the other men stamp at him first; the girl takes fright  (got camper 17 get_up, men stamping true, girl 1)
+PASS  sitting up, the cake slides off his face to the ground  (got cake under @Node3D@1625, 0.12 m up)
+PASS  their stamp over, the other men run after him  (got men running true, held true)
+PASS  once he's up, the camper goes after him too  (got state 18, clip run)
+PASS  they chase him out of the camp and on, not giving up  (got camper 18, 14.2 m off, then 4.1)
+PASS  caught, he drops the beanie (and leaps away)  (got held <null>)
+PASS  the beanie at the forest's north-east edge: away with it, the keys held, the chase over  (got regrabbed true, locked true, stood down true)
+PASS  then the screen fades to "To be continued"  (got card true "To be continued", fade 1.00)
+RESULT: all checks passed (23 checks, 0 failed)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

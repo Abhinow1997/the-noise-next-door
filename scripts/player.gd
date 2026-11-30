@@ -13,9 +13,19 @@ signal chittered
 signal landed
 ## A sound effect started; `id` is its asset ID (SOURCES.md). Counted by the level.
 signal sound_started(id: String)
+## Since 26 Nov 2026: what he's picked up has come into his jaws (GRAB_BITE after E, or at once if
+## it was at his mouth already). Presentation only: thought_bubbles.gd draws lines bursting round it.
+## What he holds is his from the press (`held`), as before.
+signal took(thing: Node3D)
 
 const RaccoonModel := preload("res://scripts/raccoon_model.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
+## The stream's water's physics layer (forest.gd WATER_LAYER, 27 Nov 2026), kept here as a number so player.gd
+## doesn't load the forest.
+const WATER_LAYER := 1 << 10
+## Since 29 Nov 2026: things only he runs into (the girl's chair, camp_chair.gd; the author: "when she sits on the chair
+## we are goin through the object"). The people, their sight and their walkways (baked on layer 1) leave it out.
+const PROP_LAYER := 1 << 11
 
 ## The author's generated sounds (CHANGE-BRIEF.md v2): two loops that play while he
 ## runs or climbs, and take A of the laugh for the chitter.
@@ -92,6 +102,19 @@ const PUSH_PULL := 12.0
 const PUSH_SPEED := 2.0
 ## He rears up to shove once he's this close to where he shoves from (m); short of it, he walks up.
 const PUSH_THERE := 0.08
+## Since 27 Nov 2026: taking something free in his jaws that says where he holds it from (`grip_stand()`,
+## the keeper's box), he steps in to there first, as to a job he shoves at (PUSH_PULL, PUSH_SPEED), till
+## he's this close (m) or for this long at most (s); till then the move keys wait (`grip_ready`).
+const GRIP_THERE := 0.02
+const GRIP_IN_MOST := 0.4
+## Since 27 Nov 2026: holding E at a job he digs at (interactable.gd `dig`, the cooler), he's turned to face
+## along the spot's -Z, into it, and moved so the spot (its rim) is here, in his own space at model scale 1:
+## just ahead of his shoulders, as his `rummage` clip has it (design/character/raccoon_v2/anim.py RIM). He
+## gets there as he does to a job he shoves at (PUSH_PULL, PUSH_SPEED, PUSH_THERE). Up over the rim his
+## front is inside what he digs in, so while he's at it, it doesn't stop him (a collision exception).
+const DIG_AT := Vector3(0.0, 0.0, -0.2)
+## Coming up with a snack (`take_snack`, the cooler's fish): his chin's toss, this long after (s).
+const SNACK_TOSS_AFTER := 0.18
 const DECEL := 14.0
 const GRIP := 30.0
 const SLIP := 0.44
@@ -112,6 +135,53 @@ const JUMP_BUFFER := 0.12
 const JUMP_COYOTE := 0.1
 const AIR_CONTROL := 0.35
 const LAND_TIME := 0.2
+## Since 27 Nov 2026 (the author: "the jump up to the table is also difficult clunky can't do it from the sides"),
+## the hop-up: F on the ground with a ledge ahead of him that's higher than he can jump onto, but not too high
+## (HOP_UP_HIGH over his feet), on a body in the "hop_up" group (the picnic table, campsite.gd), scrambles him up
+## onto it in one go, instead of jumping.
+##   - Only where nothing of the ledge's own is lower on the way: the same day (the author: "from the sides it
+##     shouldnt be able to direrctly go to the top", "the side ones atleast"), from the table's long sides he
+##     jumps onto its bench first (HOP_UP_STEP_UP and over), then up, as before. So he hops straight up at its
+##     ends, where there's no bench.
+##   - It looks ahead along his facing, out to HOP_UP_REACH, and to either side of it (HOP_UP_SIDE), for the
+##     ledge's edge; the first thing on each line he can't simply walk on decides that line.
+##   - He lands HOP_UP_IN onto it past its edge, on the line nearest his facing where he has room (not on the
+##     cooler, say), facing the way he faced.
+##   - It takes HOP_UP_TIME, rising HOP_UP_ARC over the straight line, shown with the jump's clips, and he lands
+##     as from a jump: the landing, and `landed` (heard round, as a jump's is).
+##   - Anywhere else, F jumps as before.
+const HOP_UP_HIGH := Vector2(0.42, 0.85)
+const HOP_UP_STEP_UP := 0.1
+const HOP_UP_REACH := 1.2
+const HOP_UP_STEP := 0.15
+const HOP_UP_SIDE := [0.0, -0.3, 0.3, -0.55, 0.55]
+const HOP_UP_IN := 0.25
+const HOP_UP_TIME := 0.34
+const HOP_UP_ARC := 0.3
+## Since 26 Nov 2026, picking something up (the author: "make it feel the items grabed need to natural
+## motion at this current version it feels very harsh and clunky"). It's his the moment E is pressed,
+## as before (`held`); what changes is how it's drawn getting there, in seconds from the press:
+##   - he bows to it, his mouth coming down to it by GRAB_REACH (raccoon_grab.gd);
+##   - as his mouth gets there (GRAB_PULL), it comes the last of the way to his jaws, never lower than
+##     it lay, and is in them by GRAB_BITE;
+##   - then he lifts his head with it over GRAB_LIFT, and tosses his chin (GRAB_TOSS long) as his head
+##     comes up.
+## Something already at his mouth (the speaker's plug, tugged out) is just in it, as before.
+const GRAB_REACH := 0.16
+const GRAB_PULL := 0.13
+const GRAB_BITE := 0.21
+const GRAB_LIFT := 0.26
+const GRAB_TOSS := 0.24
+## Closer to his mouth than this as he takes it (m), it's simply in his mouth.
+const GRAB_AT_MOUTH := 0.06
+## His mouth never reaches lower than this over the ground under him (m).
+const GRAB_FLOOR := 0.05
+## Letting go: a nod toward the ground ahead as it leaves his mouth, this deep (of a full reach), down
+## by DROP_DOWN and back up by DROP_NOD (s), toward DROP_AT in his own space (m, at his size).
+const DROP_DEPTH := 0.3
+const DROP_DOWN := 0.08
+const DROP_NOD := 0.3
+const DROP_AT := Vector3(0.0, 0.06, -0.55)
 
 @export var walk_speed := 2.0
 @export var run_speed := 4.0
@@ -131,9 +201,18 @@ var model: RaccoonModel
 var held: RigidBody3D
 ## Since 23 Nov 2026: something he's dragging in his jaws (`grip`), or null.
 var gripping: Node = null
+## Since 27 Nov 2026: he's stepped in to what he's gripping (GRIP_THERE), and how long since he took it (s).
+var grip_ready := true
+var _grip_t := 0.0
 ## Since 24 Nov 2026: holding E at a job he shoves at, he's at it (PUSH_THERE) and shoving, not still
 ## walking up to it (_push_process).
 var _push_ready := false
+## Since 27 Nov 2026: holding E at a job he digs at, he's at it (PUSH_THERE) and digging (_dig_process),
+## and the body it's on, which doesn't stop him meanwhile.
+var _dig_ready := false
+var _dig_body: CollisionObject3D = null
+## Since 27 Nov 2026: how long since a snack came into his mouth (`take_snack`), for his chin's toss; -1 if not.
+var _toss_t := -1.0
 ## A snack in his mouth that isn't a body he holds (the tutorial's stolen roasted
 ## marshmallow, roast_plate.gd): while he has it, E doesn't grab or drop; holding E
 ## eats it there (an Interactable), once it's allowed.
@@ -147,6 +226,17 @@ var keep_asleep := false
 ## Set while the camp's tutorial holds the game (camp_tutorial.gd): he doesn't move, and
 ## E, Space and jump do nothing, until it lets go. Added 7 Nov 2026.
 var input_locked := false
+## Since 26 Nov 2026 (the author: "the tuturial is out of wack completely free roam ... make it stricter in
+## terms of what level of frredom user can have interms of actions when he reaches the campsite"): what the
+## camp's tutorial lets him do at its step, on top of `input_locked` (camp_tutorial.gd sets it every frame).
+## Each one set false stops that: "jump" (F), "laugh" (Space), "grab" (E: picking up, dropping, and the
+## camp's jobs, camp_input.gd), "climb" (onto a trunk), "leave_cover" (a move key hopping him out of the
+## bush). Left out, it's allowed; empty, as outside the tutorial, everything is.
+var allowed := {}
+## And how far he may go from `roam_middle` (m, along the ground); 0 for anywhere. At the edge he slides
+## along it rather than going on out.
+var roam_middle := Vector3.ZERO
+var roam_radius := 0.0
 ## Sent running on his own (run_off): which way along the ground, and for how many more
 ## seconds; the move keys do nothing till then. Added 11 Nov 2026 for the tutorial's
 ## "Runnn!" (camp_tutorial.gd).
@@ -227,6 +317,14 @@ var _land_tick := -1
 var _tree_hop := false
 var _land_hard := 0.0
 var _land_pitch := 0.0
+## Picking something up (GRAB_*): seconds since E took it (-1 when he isn't), where it lay, and where
+## his mouth goes for it. Letting go (DROP_*): seconds since (-1 when he isn't nodding), and how far he
+## was still reaching for it when he let go, which eases out.
+var _grab_t := -1.0
+var _grab_from := Transform3D()
+var _grab_at := Vector3.ZERO
+var _drop_t := -1.0
+var _drop_reach := 0.0
 
 
 func _ready() -> void:
@@ -246,6 +344,10 @@ func _ready() -> void:
 	_shape = shape
 	# A closed hiding spot's wall keeps him, and only him, out of it (hide_spot.gd).
 	collision_mask |= HideSpot.CLOSED_LAYER
+	# Since 27 Nov 2026 the stream's water is solid to him (forest.gd WATER_LAYER): he can't walk onto it.
+	collision_mask |= WATER_LAYER
+	# Since 29 Nov 2026 so is the girl's chair (camp_chair.gd), and nobody else runs into it.
+	collision_mask |= PROP_LAYER
 
 	_voice = _sound(CHITTER_SOUND, CHITTER_DB)
 	_run_sfx = _sound(RUN_LOOP, RUN_DB)
@@ -291,8 +393,14 @@ func _physics_process(delta: float) -> void:
 		_drag_process(delta)
 	elif _pushing():
 		_push_process(delta, _pushing())
+	elif _digging():
+		_dig_process(delta, _digging())
 	else:
 		_walk_process(delta)
+	if _dig_body and not _digging():
+		remove_collision_exception_with(_dig_body)
+		_dig_body = null
+		_dig_ready = false
 	# After walking, which may have just taken off, so the model knows it the same tick.
 	model.jumping = jumping or _land_tick >= 0 or (_tree_hop and _hop_t >= 0.0)
 	model.landing = _land_tick >= 0
@@ -307,6 +415,9 @@ func _physics_process(delta: float) -> void:
 		rotation.y = rotate_toward(rotation.y, atan2(-to.x, -to.z), turn_speed * delta)
 	# Since 24 Nov 2026: shoving at something with E held (interactable.gd `push`).
 	model.pushing = _pushing() != null and _push_ready
+	# Since 27 Nov 2026: digging at something with E held, up over its rim (interactable.gd `dig`).
+	model.rummaging = _digging() != null and _dig_ready
+	_reach_process(delta)
 	_loop(_run_sfx, running, "SFX-RUN", delta)
 	_loop(_climb_sfx, climb_moving, "SFX-CLIMB", delta)
 
@@ -336,6 +447,8 @@ func grip(thing: Node) -> void:
 	if held:
 		_drop()
 	gripping = thing
+	grip_ready = not thing.has_method("grip_stand")
+	_grip_t = 0.0
 	_speed = 0.0
 	_yaw_rate = 0.0
 	velocity = Vector3.ZERO
@@ -361,7 +474,18 @@ func _drag_process(delta: float) -> void:
 	var dir := _input_dir(_move_input())
 	var free: bool = gripping.has_method("drag_free") and gripping.call("drag_free")
 	var speed: float = gripping.call("drag_speed") if gripping.has_method("drag_speed") else DRAG_SPEED
-	if free:
+	_grip_t += delta
+	if not grip_ready:
+		# Since 27 Nov 2026: first he steps in to it, his snout to its rim, the move keys waiting.
+		var stand: Vector3 = gripping.call("grip_stand")
+		var gap := Vector3(stand.x - global_position.x, 0.0, stand.z - global_position.z)
+		var step := (gap * PUSH_PULL).limit_length(PUSH_SPEED)
+		grip_ready = gap.length() < GRIP_THERE or _grip_t >= GRIP_IN_MOST
+		if gap.length() < GRIP_THERE:
+			step = gap / delta
+		velocity.x = step.x
+		velocity.z = step.z
+	elif free:
 		var want := Vector3(dir.x, 0.0, dir.z).limit_length(1.0) * speed
 		velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
 		velocity.z = move_toward(velocity.z, want.z, ACCEL * delta)
@@ -381,6 +505,12 @@ func _drag_process(delta: float) -> void:
 	move_and_slide()
 	_speed = Vector2(velocity.x, velocity.z).length()
 	model.speed = _speed
+	# Dragged free (the keeper's box), he steps with it (his `drag_walk` clip): backing off, or easing
+	# forward toward it. Not the tablecloth: it's pulled by how far his mouth goes back in `drag`.
+	if free:
+		model.drag_way = -1.0 if velocity.dot(-global_basis.z) > 0.0 else 1.0
+	else:
+		model.drag_way = 0.0
 	model.walk_amount = 0.0
 	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
 
@@ -405,6 +535,52 @@ func _pushing() -> Node3D:
 		if spot.has_method("pushed_by") and spot.pushed_by(self):
 			return spot as Node3D
 	return null
+
+
+## The job he's holding E at and digging in (interactable.gd `dig`), or null.
+func _digging() -> Node3D:
+	for spot: Node in get_tree().get_nodes_in_group("interactable"):
+		if spot.has_method("dug_by") and spot.dug_by(self):
+			return spot as Node3D
+	return null
+
+
+## Digging in `spot` with E held (27 Nov 2026): up over its rim (his `rummage` clip), turned to face along
+## the spot's -Z and moved so the rim is just ahead of his shoulders (DIG_AT, at his size). The body the
+## spot is on doesn't stop him meanwhile. The move keys and F do nothing; letting go of E ends it.
+func _dig_process(delta: float, spot: Node3D) -> void:
+	if _dig_body == null:
+		var body := spot.get_parent()
+		while body and not body is CollisionObject3D:
+			body = body.get_parent()
+		_dig_body = body as CollisionObject3D
+		if _dig_body:
+			add_collision_exception_with(_dig_body)
+	var into := -spot.global_basis.z
+	var want := atan2(-into.x, -into.z)
+	rotation.y = rotate_toward(rotation.y, want, turn_speed * delta)
+	var at := spot.global_position
+	var stand := Vector3(at.x, global_position.y, at.z) - Basis(Vector3.UP, want) * (DIG_AT * size)
+	var gap := Vector3(stand.x - global_position.x, 0.0, stand.z - global_position.z)
+	var step := (gap * PUSH_PULL).limit_length(PUSH_SPEED)
+	velocity = Vector3(step.x, 0.0 if is_on_floor() else velocity.y - _gravity * delta, step.z)
+	_yaw_rate = 0.0
+	sneaking = false
+	move_and_slide()
+	_dig_ready = gap.length() < PUSH_THERE and absf(angle_difference(rotation.y, want)) < 0.3
+	_speed = 0.0 if _dig_ready else Vector2(velocity.x, velocity.z).length()
+	model.speed = _speed
+	model.walk_amount = clampf(_speed / walk_speed, 0.0, 1.0)
+	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
+
+
+## Since 27 Nov 2026: `thing` is in his mouth as a snack (`snack`: E doesn't drop it; held E may eat it),
+## not a body he holds: the cooler's fish, as he comes up out of it. Whoever gives it puts it in his
+## mouth (model.mouth). The lines burst round it (`took`), and he tosses his chin as his head comes up.
+func take_snack(thing: Node3D) -> void:
+	snack = thing
+	_toss_t = 0.0
+	took.emit(thing)
 
 
 ## Shoving at `spot` with E held (24 Nov 2026): up on his hind legs (his `push` clip), turned and moved
@@ -505,6 +681,15 @@ func _walk_process(delta: float) -> void:
 	# go, down faster still. Each takeoff is a new jump for the model's clips (jump_id).
 	_jump_press = maxf(_jump_press - delta, 0.0)
 	_coyote = JUMP_COYOTE if is_on_floor() and not jumping else maxf(_coyote - delta, 0.0)
+	# Since 27 Nov 2026: by a ledge he can't jump onto (HOP_UP_*), F hops him up onto it instead.
+	if _jump_press > 0.0 and is_on_floor() and not jumping:
+		var up = _hop_up_spot()
+		if up != null:
+			_jump_press = 0.0
+			_coyote = 0.0
+			_hop(global_transform, up, HOP_UP_TIME, HOP_UP_ARC, _end_hop_up)
+			_show_tree_hop()
+			return
 	if _jump_press > 0.0 and _coyote > 0.0:
 		_jump_press = 0.0
 		_coyote = 0.0
@@ -529,6 +714,7 @@ func _walk_process(delta: float) -> void:
 	model.look = want
 	model.accel = (moving - before) / maxf(delta, 0.0001)
 
+	_keep_in_bounds()
 	move_and_slide()
 	_push_bodies(delta)
 	_carry()
@@ -542,9 +728,29 @@ func _walk_process(delta: float) -> void:
 
 	# Pushing into a tree trunk for a moment starts a climb.
 	var tree := _trunk_ahead(dir) if is_on_floor() else {}
-	_climb_push = _climb_push + delta if not tree.is_empty() else 0.0
+	_climb_push = _climb_push + delta if not tree.is_empty() and can("climb") else 0.0
 	if _climb_push > 0.2:
 		_start_climb(tree)
+
+
+## True if the camp's tutorial lets him do `action` now (`allowed`); outside it, always.
+func can(action: String) -> bool:
+	return bool(allowed.get(action, true))
+
+
+## Kept within `roam_radius` of `roam_middle`, if it's set: at the edge, what would take him further out
+## is taken off his velocity, so he slides along it. Already beyond it, he can only come back in.
+func _keep_in_bounds() -> void:
+	if roam_radius <= 0.0:
+		return
+	var out := Vector3(global_position.x - roam_middle.x, 0.0, global_position.z - roam_middle.z)
+	if out.length() < roam_radius - 0.05:
+		return
+	var n := out.normalized()
+	var going_out := velocity.x * n.x + velocity.z * n.z
+	if going_out > 0.0:
+		velocity.x -= n.x * going_out
+		velocity.z -= n.z * going_out
 
 
 func _move_input() -> Vector2:
@@ -633,6 +839,14 @@ func place(pos: Vector3) -> void:
 		_hop_t = -1.0
 		_shape.disabled = false
 	global_position = pos
+	# Put somewhere mid-grab or mid-nod: what he took is straight in his mouth, his head up.
+	_grab_t = -1.0
+	_drop_t = -1.0
+	_toss_t = -1.0
+	model.reach = 0.0
+	model.reach_was = 0.0
+	model.reach_toss = 0.0
+	model.reach_toss_was = 0.0
 	_carry()
 	reset_physics_interpolation()
 	if held:
@@ -739,7 +953,7 @@ func _hide_process(_delta: float) -> void:
 	model.turn = 0.0
 	sneaking = Input.is_action_pressed("sneak") and not input_locked
 	var input := _move_input()
-	if input.length() > 0.3:
+	if input.length() > 0.3 and can("leave_cover"):
 		var dir := Vector3(input.x, 0.0, input.y)
 		if camera:
 			dir = dir.rotated(Vector3.UP, camera.global_rotation.y)
@@ -997,6 +1211,73 @@ func _show_tree_hop() -> void:
 	model.jump_id += 1
 
 
+## Where F would hop him up to (HOP_UP_*), or null: on the line nearest his facing with a ledge of a "hop_up"
+## body within reach, HOP_UP_IN past its edge, where he has room to stand.
+func _hop_up_spot() -> Variant:
+	var forward := -global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 1e-6:
+		return null
+	forward = forward.normalized()
+	var across := Vector3(-forward.z, 0.0, forward.x)
+	var space := get_world_3d().direct_space_state
+	var feet := global_position.y
+	for side: float in HOP_UP_SIDE:
+		var d := HOP_UP_STEP
+		while d <= HOP_UP_REACH + 0.001:
+			var at := global_position + across * side + forward * d
+			d += HOP_UP_STEP
+			var hit := _ground_under(space, at, feet)
+			if hit.is_empty():
+				continue
+			var rise: float = hit.position.y - feet
+			if rise < HOP_UP_HIGH.x:
+				# The ledge's own step (the table's bench): he jumps onto that first, so not on this line.
+				if rise > HOP_UP_STEP_UP and (hit.collider as Node).is_in_group("hop_up"):
+					break
+				# The ground, or a step of something else: look on.
+				continue
+			if rise > HOP_UP_HIGH.y or hit.normal.y < 0.8 or not (hit.collider as Node).is_in_group("hop_up"):
+				# Too high, a wall, or not a ledge to hop up onto: not on this line.
+				break
+			var land: Vector3 = hit.position
+			var further := _ground_under(space, at + forward * HOP_UP_IN, feet)
+			if not further.is_empty() and absf(further.position.y - land.y) < 0.02:
+				land = further.position
+			var there := Transform3D(global_basis, land + Vector3(0, 0.02, 0))
+			if _room_at(space, there):
+				return there
+			break
+	return null
+
+
+## What's under `at` (a point ahead), from well above his head down to his feet.
+func _ground_under(space: PhysicsDirectSpaceState3D, at: Vector3, feet: float) -> Dictionary:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, feet + 1.2, at.z), Vector3(at.x, feet + 0.05, at.z), 1,
+		[get_rid()])
+	return space.intersect_ray(ray)
+
+
+## True if he'd fit standing at `there`, touching nothing but what's under his feet.
+func _room_at(space: PhysicsDirectSpaceState3D, there: Transform3D) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _shape.shape
+	query.transform = Transform3D(there.basis, there.origin + Vector3(0, 0.05, 0)) * _shape.transform
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	return space.intersect_shape(query, 1).is_empty()
+
+
+## Up after a hop-up (HOP_UP_*): solid again, and down as from a jump, with its landing and `landed`.
+func _end_hop_up() -> void:
+	_shape.disabled = false
+	_tree_hop = false
+	_land_tick = 0
+	_land_hard = 0.5
+	_land_pitch = 0.0
+	landed.emit()
+
+
 func _end_climb() -> void:
 	climbing = false
 	_shape.disabled = false
@@ -1188,7 +1469,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("grab"):
-		if snack:
+		if snack or not can("grab"):
 			return
 		if held:
 			_drop()
@@ -1199,8 +1480,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_grab()
 	elif event.is_action_pressed("chitter"):
-		chitter()
-	elif event.is_action_pressed("jump"):
+		if can("laugh"):
+			chitter()
+	elif event.is_action_pressed("jump") and can("jump"):
 		# Up a tree, a jump hops him off, as E does.
 		if climbing and on_limb:
 			_limb_off()
@@ -1223,12 +1505,63 @@ func _push_bodies(delta: float) -> void:
 		body.apply_impulse(impulse, hit.get_position() - body.global_position + Vector3.UP * 0.2)
 
 
+## Where `body` sits in his mouth, from the mouth (its `hold_offset` and `hold_rotation`).
+static func _hold(body: Node3D) -> Transform3D:
+	var offset: Vector3 = body.get_meta("hold_offset", Vector3.ZERO)
+	var rot: Vector3 = body.get_meta("hold_rotation", Vector3.ZERO)
+	return Transform3D(Basis.from_euler(rot), offset)
+
+
 func _carry() -> void:
 	if held == null:
 		return
-	var offset: Vector3 = held.get_meta("hold_offset", Vector3.ZERO)
-	var rot: Vector3 = held.get_meta("hold_rotation", Vector3.ZERO)
-	held.global_transform = model.mouth.global_transform * Transform3D(Basis.from_euler(rot), offset)
+	var hold := model.mouth.global_transform * _hold(held)
+	# Just picked up: from where it lay to his jaws as his mouth gets down to it, and never lower than
+	# it lay, as his mouth comes down round it.
+	if _grab_t >= 0.0:
+		hold = _grab_from.interpolate_with(hold, smoothstep(GRAB_PULL, GRAB_BITE, _grab_t))
+		hold.origin.y = maxf(hold.origin.y, _grab_from.origin.y)
+	held.global_transform = hold
+
+
+## The grab's and the drop's motion, once a physics tick (GRAB_*, DROP_*): how far he reaches and
+## where for, and his chin's toss, for the model (raccoon_grab.gd), which draws them between ticks.
+func _reach_process(delta: float) -> void:
+	model.reach_was = model.reach
+	model.reach_toss_was = model.reach_toss
+	var reach := 0.0
+	var toss := 0.0
+	if _grab_t >= 0.0:
+		var t := _grab_t
+		reach = smoothstep(0.0, GRAB_REACH, t) if t < GRAB_BITE else 1.0 - smoothstep(GRAB_BITE, GRAB_BITE + GRAB_LIFT, t)
+		var toss_from := GRAB_BITE + GRAB_LIFT * 0.5
+		toss = sin(PI * clampf((t - toss_from) / GRAB_TOSS, 0.0, 1.0))
+		model.reach_at = _grab_at
+		if t < GRAB_BITE and t + delta >= GRAB_BITE and held:
+			took.emit(held)
+		_grab_t += delta
+		if _grab_t > toss_from + GRAB_TOSS:
+			_grab_t = -1.0
+	elif _drop_t >= 0.0:
+		var t := _drop_t
+		var nod := smoothstep(0.0, DROP_DOWN, t) * (1.0 - smoothstep(DROP_DOWN, DROP_NOD, t))
+		# Let go of mid-reach: that reach eases out; otherwise, a nod toward the ground ahead.
+		if _drop_reach > 0.0:
+			reach = _drop_reach * (1.0 - smoothstep(0.0, DROP_NOD, t))
+		else:
+			reach = DROP_DEPTH * nod
+			model.reach_at = global_transform * (DROP_AT * size)
+		_drop_t += delta
+		if _drop_t > DROP_NOD:
+			_drop_t = -1.0
+	elif _toss_t >= 0.0:
+		# A snack just come into his mouth (`take_snack`): only the toss, as his head comes up.
+		toss = sin(PI * clampf((_toss_t - SNACK_TOSS_AFTER) / GRAB_TOSS, 0.0, 1.0))
+		_toss_t += delta
+		if _toss_t > SNACK_TOSS_AFTER + GRAB_TOSS:
+			_toss_t = -1.0
+	model.reach = reach
+	model.reach_toss = toss
 
 
 func _grab() -> void:
@@ -1238,6 +1571,10 @@ func _grab() -> void:
 	for node in get_tree().get_nodes_in_group("grabbable"):
 		var body := node as RigidBody3D
 		if absf(body.global_position.y - mouth.y) > 0.9:
+			continue
+		# Since 27 Nov 2026 (camp_trip.gd, the rope coil on its barrel): something kept up high is his only once he's
+		# up there too, his feet no more than its `grab_above` (m) under it.
+		if body.has_meta("grab_above") and global_position.y < body.global_position.y - float(body.get_meta("grab_above")):
 			continue
 		var reach: float = body.get_meta("grab_radius", 0.1)
 		var flat := Vector2(body.global_position.x - mouth.x, body.global_position.z - mouth.z)
@@ -1255,14 +1592,30 @@ func _grab() -> void:
 	held.set_meta("layers", Vector2i(held.collision_layer, held.collision_mask))
 	held.collision_layer = 0
 	held.collision_mask = 0
-	# Straight into his mouth, rather than drawn flying there over a physics tick.
+	# Since 26 Nov 2026: he reaches down for it (GRAB_*), and it comes up into his jaws, unless it's
+	# already at his mouth. Where his mouth goes is where it'd be with the thing in it as it lies, but
+	# never into the ground.
+	_grab_from = held.global_transform
+	_drop_t = -1.0
+	_grab_t = -1.0
+	var hold := _hold(held)
+	if _grab_from.origin.distance_to((model.mouth.global_transform * hold).origin) > GRAB_AT_MOUTH:
+		_grab_t = 0.0
+		_grab_at = (_grab_from * hold.affine_inverse()).origin
+		_grab_at.y = maxf(_grab_at.y, global_position.y + GRAB_FLOOR)
 	_carry()
 	held.reset_physics_interpolation()
+	if _grab_t < 0.0:
+		took.emit(held)
 
 
 func _drop() -> void:
 	var body := held
 	held = null
+	# Since 26 Nov 2026: a nod as it leaves his mouth, or, let go of mid-reach, that reach easing out.
+	_drop_reach = model.reach if _grab_t >= 0.0 else 0.0
+	_grab_t = -1.0
+	_drop_t = 0.0
 	var layers: Vector2i = body.get_meta("layers")
 	body.collision_layer = layers.x
 	body.collision_mask = layers.y

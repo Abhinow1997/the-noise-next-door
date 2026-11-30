@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 7, Step 5 (Step 5 of its plan): the read-back of the moths' `flutter` (CHANGE-BRIEF.md,
+## The animation's Step 5 (Step 5 of its plan): the read-back of the moths' `flutter` (CHANGE-BRIEF.md,
 ## revision of 21 Nov 2026, "The extras' timings and places"; since that day's "the balloons are
 ## 3D, and the moth is the graded sprite clip", the graded sprite clip's read-back; its expected
 ## values since the revision of 22 Nov 2026, "one moth, on my own low-poly sheet, over the fire").

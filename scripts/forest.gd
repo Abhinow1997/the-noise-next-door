@@ -167,6 +167,39 @@ const STREAM_POINTS := [Vector2(-50, -11.4), Vector2(-34, -12.8), Vector2(-20, -
 	Vector2(-2, -12.6), Vector2(4.5, -13.6), Vector2(12, -14.6), Vector2(22, -13.4), Vector2(34, -14.4),
 	Vector2(50, -13.6)]
 
+## Since 27 Nov 2026 the stream is solid to him and to the campers, and flows (the author: "we can walk over the
+## water in the game. So I don't want that. So update that we can't walk over the water. It's flowing. Some
+## animation, if you can add it to the water, that'll be nice"). It flows east, from x = -50 to EAST_END and on.
+##   - Solid: boxes over the water all along it (`water`, _build_water), on their own physics layer, WATER_LAYER,
+##     which only he (player.gd) and the campers (camp_person.gd) collide with, and the campers' walkways go round
+##     (campsite.gd `_bake_walkways`). Nothing else sees it: their sight crosses it, and a thing dropped over it
+##     falls through to the water (camp_mallet.gd). WATER_SOLID either side of the middle: the water's widest, with
+##     its wobble; WATER_TALL high, so no jump or hop off a tree lands on it.
+##   - Crossed only by footbridges: the one where the path crosses it by the cabin, and a second (EAST_BRIDGE_X)
+##     where the cake's chase crosses it on the way to the forest's north-east edge (camp_finale.gd CHASE_WAY; the
+##     author was asked, and the second bridge is Claude Code's pick). BRIDGE_HALF: half the deck's width inside
+##     its rails, and half its length. Boxes along the rails' outsides close the water off up to them.
+##   - Flowing: two layers of pale ripple streaks over it (props/stream_flow.tscn, its clip
+##     animations/stream_flow.tres), their textures sliding east, FLOW_TILES[i] metres to a tile, one tile in the
+##     clip's 5 s: 0.6 and 0.4 m/s. A thing in the water drifts at FLOW_SPEED, as fast as the faster streaks.
+## Built on 27 Nov 2026 by Claude Code, after everything else in the forest, with its own random numbers, so no tree,
+## rock or leaf moved.
+const WATER_LAYER := 1 << 10
+const WATER_HALF := 0.98
+const WATER_SOLID := 1.08
+const WATER_TALL := 8.0
+const EAST_BRIDGE_X := 64.4
+const BRIDGE_HALF := Vector2(0.64, 1.85)
+const FLOW_TILES := [3.0, 2.0]
+const FLOW_SPEED := 0.6
+## The streaks: how wide each layer is either side of the middle (m), how high it lies over the ground, and its
+## colour, added over the water (night, day).
+const FLOW_HALF := [0.86, 0.7]
+const FLOW_Y := [0.011, 0.013]
+const FLOW_NIGHT := [Color(0.5, 0.62, 0.8, 0.42), Color(0.62, 0.72, 0.88, 0.3)]
+const FLOW_DAY := [Color(0.85, 0.92, 1.0, 0.45), Color(0.9, 0.95, 1.0, 0.35)]
+const StreamFlow := preload("res://props/stream_flow.tscn")
+
 ## Trees placed by hand round the home pine, so that from the title screen's camera
 ## (title_screen.gd) they stand as the trees do in the author's title picture
 ## (design/reference/title-screen.webp): kind, position (x, z), and height in metres,
@@ -187,6 +220,9 @@ const HERO_TREES := [
 
 ## Resolution of the masks that say how far a spot is from the path and the stream.
 const MASK := 0.5
+## Since 30 Nov 2026 (the author: "remove grass from the road", then "just remove flower and grass on the rad"): how far
+## past a way's trodden edge a grass tuft's middle keeps (m), its blades reaching about 0.2 m out (_on_a_way).
+const WAY_CLEAR := 0.3
 ## Where the random sequence stood after the old plated ground, which the rest of
 ## the forest was laid out from (see _build_ground).
 const RNG_AFTER_GROUND := 6889569028940052091
@@ -217,12 +253,26 @@ var night := false
 var clearings: Array[Vector3] = []
 ## The grass sheet under everything, so the level can give it a texture.
 var ground: MeshInstance3D
+## Since 27 Nov 2026: the stream's middle, west to east, the way it flows, and how far along it each point is (m);
+## the water's colliders (WATER_LAYER); its footbridges, each [middle, the way its deck runs] (x, z); its flow.
+var stream_line := PackedVector2Array()
+var stream_along := PackedFloat32Array()
+var water: StaticBody3D
+var bridges: Array = []
+var flow: Node3D
 
 var _rng := RandomNumberGenerator.new()
 var _body: StaticBody3D
 var _path: PackedVector2Array
 var _fork: PackedVector2Array
+## Since 30 Nov 2026: the trail's line, and the path's on east from x = 50 (_extend_east's), so grass keeps off them, and
+## how far each mask cell is from any of the four ways (_on_a_way).
+var _trail: PackedVector2Array
+var _fork_east: PackedVector2Array
+var _near_way := {}
 var _stream: PackedVector2Array
+## The stream's part east of x = 50 (_extend_east).
+var _stream_east := PackedVector2Array()
 var _bridge := Vector2.ZERO
 var _bridge_dir := Vector2.UP
 var _near_path := {}
@@ -253,12 +303,17 @@ func _ready() -> void:
 	_rasterize(_path, _near_path)
 	_rasterize(_fork, _near_path)
 	_rasterize(_stream, _near_stream)
+	# Lines only, no random numbers, so nothing after this moves.
+	_trail = _spline(TRAIL_POINTS, 0.35)
+	_fork_east = _from_x(_spline(FORK_EAST, 0.35), FORK_EAST[1].x - 0.3)
+	for line: PackedVector2Array in [_path, _fork, _trail, _fork_east]:
+		_rasterize(line, _near_way, 2.5)
 	_find_bridge()
 
 	_make_variants()
 	_build_ground()
 	_build_path_and_stream()
-	_build_bridge()
+	_build_bridge(_bridge, _bridge_dir)
 	_build_home()
 	_build_cabin()
 	_build_bench()
@@ -272,6 +327,8 @@ func _ready() -> void:
 	_build_trail()
 	_build_edge()
 	_flush()
+	# Since 27 Nov 2026, after everything above and with its own random numbers, so none of that moves.
+	_build_water()
 
 
 # --- Ground, path and stream -------------------------------------------------
@@ -356,19 +413,22 @@ func _ribbon(line: PackedVector2Array, half_width: float, wobble: float, y: floa
 	return LowPoly.commit(st)
 
 
-## A plank footbridge where the path crosses the stream.
-func _build_bridge() -> void:
+## A plank footbridge at `at` (x, z), its deck running along `dir`: where the path crosses the stream, and since
+## 27 Nov 2026 a second where the cake's chase crosses it (_build_water), with its own random numbers (`rng`; the
+## first draws from the forest's, as it always did).
+func _build_bridge(at: Vector2, dir: Vector2, rng: RandomNumberGenerator = null) -> void:
+	var r := rng if rng else _rng
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 9:
-		var plank := Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.03, 0.03)), Vector3(0, 0.014, -1.6 + k * 0.4))
-		LowPoly.add_box(st, plank, Vector3(1.3, 0.028, 0.36), _vary(PLANK, 0.06))
+		var plank := Transform3D(Basis(Vector3.UP, r.randf_range(-0.03, 0.03)), Vector3(0, 0.014, -1.6 + k * 0.4))
+		LowPoly.add_box(st, plank, Vector3(1.3, 0.028, 0.36), _vary(PLANK, 0.06, rng))
 	for x: float in [-0.66, 0.66]:
 		LowPoly.add_box(st, Transform3D(Basis(), Vector3(x, 0.03, 0)), Vector3(0.09, 0.05, 3.7), PLANK.darkened(0.2))
 		for z: float in [-1.6, 0.0, 1.6]:
 			LowPoly.add_box(st, Transform3D(Basis(), Vector3(x, 0.24, z)), Vector3(0.08, 0.44, 0.08), PLANK.darkened(0.12))
 		LowPoly.add_box(st, Transform3D(Basis(), Vector3(x, 0.42, 0)), Vector3(0.06, 0.06, 3.5), PLANK)
-	var xform := Transform3D(Basis(Vector3.UP, atan2(_bridge_dir.x, _bridge_dir.y)), _v3(_bridge))
+	var xform := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), _v3(at))
 	_add_mesh(LowPoly.commit(st), xform)
 	for x: float in [-0.7, 0.7]:
 		var rail := BoxShape3D.new()
@@ -379,8 +439,9 @@ func _build_bridge() -> void:
 ## Invisible walls round the play area and along both banks of the stream.
 ## The edge of the world he can reach (REACH): a thick hedge of bushes all the way
 ## round, solid, with boulders where the stream runs through it, so he sees where it
-## ends; and a fence just outside it, so nothing gets through a gap. The stream has no
-## wall of its own: he wades across it.
+## ends; and a fence just outside it, so nothing gets through a gap. The stream had no
+## wall of its own, and he waded across it, till 27 Nov 2026: since then it's solid
+## (_build_water), crossed by its footbridges.
 func _build_edge() -> void:
 	var r := REACH
 	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
@@ -399,6 +460,235 @@ func _build_edge() -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3(p.distance_to(q) + 0.4, 3.0, 0.4)
 		_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()), _v3((p + q) * 0.5 - inward * 0.2, 1.5)))
+
+
+# --- The water (27 Nov 2026) ----------------------------------------------------
+
+## The stream made solid, its second footbridge, and its flow (see WATER_LAYER). After everything else, with its
+## own random numbers.
+func _build_water() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 29
+	stream_line = _stream_whole()
+	stream_along.resize(stream_line.size())
+	var s := 0.0
+	for i in stream_line.size():
+		if i > 0:
+			s += stream_line[i].distance_to(stream_line[i - 1])
+		stream_along[i] = s
+	# The second footbridge: across the stream where it reaches EAST_BRIDGE_X, square to it.
+	var at := 0
+	for i in stream_line.size():
+		if absf(stream_line[i].x - EAST_BRIDGE_X) < absf(stream_line[at].x - EAST_BRIDGE_X):
+			at = i
+	var along := (stream_line[mini(at + 2, stream_line.size() - 1)] - stream_line[maxi(at - 2, 0)]).normalized()
+	bridges = [[_bridge, _bridge_dir], [stream_line[at], Vector2(-along.y, along.x)]]
+	_build_bridge(stream_line[at], Vector2(-along.y, along.x), rng)
+	water = StaticBody3D.new()
+	water.name = "Water"
+	water.collision_layer = WATER_LAYER
+	water.collision_mask = 0
+	add_child(water)
+	# Boxes along the water, two of its points to a box (one near a bridge), each leaving out any that would reach
+	# onto a bridge's deck; and at each bridge, a box along each rail's outside, over the water, up to the rail.
+	var i := 0
+	while i < stream_line.size() - 1:
+		var near := _near_bridge(stream_line[i], 3.5)
+		var j := mini(i + (1 if near else 2), stream_line.size() - 1)
+		var a := stream_line[i]
+		var b := stream_line[j]
+		var half := a.distance_to(b) * 0.5 + 0.06
+		var xform := Transform2D((b - a).angle(), (a + b) * 0.5)
+		if not _over_deck(xform, Vector2(half, WATER_SOLID)):
+			_water_box(xform, Vector2(half, WATER_SOLID))
+		i = j
+	for bridge: Array in bridges:
+		var middle: Vector2 = bridge[0]
+		var deck: Vector2 = bridge[1]
+		var across := Vector2(-deck.y, deck.x)
+		for side: float in [-1.0, 1.0]:
+			var out := BRIDGE_HALF.x + 0.6
+			_water_box(Transform2D(deck.angle(), middle + across * side * out), Vector2(1.3, 0.6))
+	_build_flow(rng)
+
+
+## The stream's middle, west to east: its first part up to where the part east of x = 50 takes over, then that.
+func _stream_whole() -> PackedVector2Array:
+	var cut: float = STREAM_EAST[1].x - 0.3
+	var out := PackedVector2Array()
+	for p in _stream:
+		if p.x < cut:
+			out.append(p)
+	out.append_array(_stream_east)
+	return out
+
+
+## A box of the water: its footprint `half` either way of `xform` (x along its own x, y along its own y), from 1 m
+## under the ground to WATER_TALL - 1 over it.
+func _water_box(xform: Transform2D, half: Vector2) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(half.x * 2.0, WATER_TALL, half.y * 2.0)
+	var col := CollisionShape3D.new()
+	col.shape = box
+	col.transform = Transform3D(Basis(Vector3.UP, -xform.get_rotation()), _v3(xform.origin, WATER_TALL * 0.5 - 1.0))
+	water.add_child(col)
+
+
+## True within `reach` of a footbridge's middle.
+func _near_bridge(p: Vector2, reach: float) -> bool:
+	for bridge: Array in bridges:
+		if p.distance_to(bridge[0]) < reach:
+			return true
+	return false
+
+
+## True if a footprint `half` either way of `xform` reaches onto a bridge's deck, between its rails.
+func _over_deck(xform: Transform2D, half: Vector2) -> bool:
+	for bridge: Array in bridges:
+		var middle: Vector2 = bridge[0]
+		var deck: Vector2 = bridge[1]
+		var across := Vector2(-deck.y, deck.x)
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var p := xform * (corner * half) - middle
+			var q := Vector2(p.dot(across), p.dot(deck))
+			lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+			hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+		if lo.x < BRIDGE_HALF.x and hi.x > -BRIDGE_HALF.x and lo.y < BRIDGE_HALF.y and hi.y > -BRIDGE_HALF.y:
+			return true
+	return false
+
+
+## The flow: the two layers of streaks (FLOW_TILES), each a ribbon along the stream with its own texture and an
+## unshaded material that adds its colour over the water, and the clip that slides their textures along.
+func _build_flow(rng: RandomNumberGenerator) -> void:
+	flow = StreamFlow.instantiate() as Node3D
+	add_child(flow)
+	var looks: Array = FLOW_NIGHT if night else FLOW_DAY
+	for k in 2:
+		var layer := flow.get_node("FlowA" if k == 0 else "FlowB") as MeshInstance3D
+		layer.mesh = _flow_ribbon(stream_line, FLOW_HALF[k], FLOW_Y[k], FLOW_TILES[k])
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = looks[k]
+		mat.albedo_texture = _streaks(rng, 34 if k == 0 else 22, Vector2(26, 80) if k == 0 else Vector2(14, 44))
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mat.texture_repeat = true
+		layer.material_override = mat
+	(flow.get_node("AnimationPlayer") as AnimationPlayer).play("flow")
+
+
+## A flat strip along `line`, `half` either side of it, `y` up, its texture's u running along it, a tile every `tile`
+## metres, and v across it.
+func _flow_ribbon(line: PackedVector2Array, half: float, y: float, tile: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lefts: Array[Vector3] = []
+	var rights: Array[Vector3] = []
+	var us: Array[float] = []
+	var s := 0.0
+	for i in line.size():
+		if i > 0:
+			s += line[i].distance_to(line[i - 1])
+		var dir := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		lefts.append(_v3(line[i] + side * half, y))
+		rights.append(_v3(line[i] - side * half, y))
+		us.append(s / tile)
+	for i in line.size() - 1:
+		for v: Array in [[lefts[i], us[i], 0.0], [rights[i], us[i], 1.0], [rights[i + 1], us[i + 1], 1.0],
+				[lefts[i], us[i], 0.0], [rights[i + 1], us[i + 1], 1.0], [lefts[i + 1], us[i + 1], 0.0]]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(v[1], v[2]))
+			st.add_vertex(v[0])
+	return st.commit()
+
+
+## A tile of ripple streaks: `count` soft dashes, white, `lengths` pixels long (from, to), lying along u on a
+## 256 x 64 texture that repeats along u; faded out toward its edges across (v), so the strip's edges don't show.
+func _streaks(rng: RandomNumberGenerator, count: int, lengths: Vector2) -> ImageTexture:
+	var w := 256
+	var h := 64
+	var alpha := PackedFloat32Array()
+	alpha.resize(w * h)
+	for n in count:
+		var c := Vector2(rng.randf() * w, rng.randf_range(10.0, h - 10.0))
+		var half_len := rng.randf_range(lengths.x, lengths.y) * 0.5
+		var thick := rng.randf_range(0.9, 2.0)
+		var strength := rng.randf_range(0.35, 1.0)
+		# A little bow across, as a ripple's line has.
+		var bow := rng.randf_range(-2.5, 2.5)
+		for x in range(int(c.x - half_len) - 1, int(c.x + half_len) + 2):
+			var t := (x - c.x) / half_len
+			if absf(t) > 1.0:
+				continue
+			var along := 1.0 - t * t
+			var mid := c.y + bow * along
+			for y in range(maxi(int(mid - thick * 3.0), 0), mini(int(mid + thick * 3.0) + 1, h)):
+				var d := (y - mid) / thick
+				var a := strength * along * exp(-d * d)
+				var k := y * w + posmod(x, w)
+				alpha[k] = maxf(alpha[k], a)
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var edge := smoothstep(0.0, 12.0, float(y)) * smoothstep(0.0, 12.0, float(h - 1 - y))
+		for x in w:
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(alpha[y * w + x] * edge, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## Where `p` (x, z) is against the stream: how far along it from its west end (m), and how far off its middle (m),
+## to the left of the way it flows (north) if positive. INF far off with nothing near.
+func stream_project(p: Vector2) -> Vector2:
+	var best := INF
+	var out := Vector2(INF, INF)
+	for i in stream_line.size() - 1:
+		var a := stream_line[i]
+		var ab := stream_line[i + 1] - a
+		var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := p.distance_squared_to(a + ab * t)
+		if d < best:
+			best = d
+			var side := -1.0 if ab.cross(p - a) > 0.0 else 1.0
+			out = Vector2(stream_along[i] + ab.length() * t, sqrt(d) * side)
+	return out
+
+
+## How far `p` (x, z) is from the stream's middle (m).
+func water_distance(p: Vector2) -> float:
+	if stream_line.is_empty():
+		return INF
+	return absf(stream_project(p).y)
+
+
+## The stream's middle `s` metres along it from its west end (x, z), and which way it flows there.
+func stream_point(s: float) -> Vector2:
+	var i := _along_index(s)
+	var span := stream_along[i + 1] - stream_along[i]
+	return stream_line[i].lerp(stream_line[i + 1], clampf((s - stream_along[i]) / span, 0.0, 1.0))
+
+
+func stream_heading(s: float) -> Vector2:
+	var i := _along_index(s)
+	return (stream_line[i + 1] - stream_line[i]).normalized()
+
+
+## The segment `s` metres along falls in (its first point's index).
+func _along_index(s: float) -> int:
+	var lo := 0
+	var hi := stream_line.size() - 2
+	while lo < hi:
+		var m := (lo + hi + 1) / 2
+		if stream_along[m] <= s:
+			lo = m
+		else:
+			hi = m - 1
+	return lo
 
 
 # --- The home pine -----------------------------------------------------------
@@ -807,6 +1097,7 @@ func _in_play(p: Vector2, margin := 0.0) -> bool:
 func _extend_east() -> void:
 	var off_stream := func(p: Vector2) -> bool: return _stream_dist(p) < 1.45
 	var stream := _from_x(_spline(STREAM_EAST, 0.35), STREAM_EAST[1].x - 0.3)
+	_stream_east = stream
 	var fork := _from_x(_spline(FORK_EAST, 0.35), FORK_EAST[1].x - 0.3)
 	_rasterize(stream, _near_stream)
 	_rasterize(fork, _near_path)
@@ -1234,9 +1525,31 @@ func _place_variant(kind: String, xform: Transform3D, shadow := true, see := fal
 	# trail and in the camp the ground is trodden: no mushrooms or fallen leaves.
 	if kind in ["rock", "mushroom", "tuft", "leaf"] and _in_clearing(_v2(xform.origin)):
 		return
+	# Since 30 Nov 2026 no grass on the trail or the paths, nor over their edges, and nothing in its place.
+	if kind == "tuft" and _on_a_way(_v2(xform.origin)):
+		return
 	if kind in ["mushroom", "leaf"] and _east_open(_v2(xform.origin)):
 		return
 	_place("%s%d" % [kind, pick], list[pick][0], xform, see, shadow)
+
+
+## True where a grass tuft would lie on a way or over its trodden edge: within WAY_CLEAR of the trail's edge
+## (TRAIL_WIDTH.x, and its wobble of 0.12) or of the path's and its forks' (0.88, and 0.1).
+func _on_a_way(p: Vector2) -> bool:
+	# The mask's cells are 0.5 m and its lines sampled every 0.35 m, so it's within 0.6 m of the truth.
+	if _near_way.get(_cell(p, MASK), INF) > 0.98 + WAY_CLEAR + 0.6:
+		return false
+	if _line_dist(p, _trail) < TRAIL_WIDTH.x + 0.12 + WAY_CLEAR:
+		return true
+	return minf(_line_dist(p, _path), minf(_line_dist(p, _fork), _line_dist(p, _fork_east))) < 0.98 + WAY_CLEAR
+
+
+## How far `p` is from the polyline `line`.
+func _line_dist(p: Vector2, line: PackedVector2Array) -> float:
+	var best := INF
+	for i in range(1, line.size()):
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i - 1], line[i])))
+	return best
 
 
 func _in_clearing(p: Vector2) -> bool:

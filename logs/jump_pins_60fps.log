@@ -34,7 +34,3 @@ PASS  the clips in order (re-pinned: jump and jump_land where each jump's run wa
 PASS  the clip shows the held jump the tick after takeoff (re-pinned: `jump`, was `run`)  (got takeoff 301)
 PASS  the clip is back to idle the tick after the landing pose ends  (got land_end 338)
 RESULT: all checks passed (26 checks)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

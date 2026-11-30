@@ -17,6 +17,11 @@ extends Node
 ##     eats it from his paws, held still, and nobody notices; "Yum!";
 ##   - Tab: the TO DO list up to read, the game slowed; Tab again, and the world's open:
 ##     no notes, full speed, and he can move.
+## Since 26 Nov 2026 (the tutorial made stricter: camp_tutorial.gd ROAM and _freedom), it also checks that
+## each step lets him do only what it asks: hiding, F and Space do nothing, E, climbing and the camp's tasks
+## are closed, and walking off the camp stops him at its edge; waiting in the bush, a move key doesn't hop
+## him out; in the getaway he can jump and isn't kept to the camp; after "Yum!", nothing but Tab; and once
+## the list's away, everything's open again.
 ## Run it headless from the project folder:
 ##   bash scripts/run-test.sh --tutorial-test 60
 ## It prints a table and quits with exit code 0 if every check passes, 1 if not. With
@@ -84,6 +89,27 @@ func _run() -> void:
 		"%s %s %s" % [Engine.time_scale, _player.input_locked, _plan.note_showing()])
 	await _wait(1.0)
 	_check("Held: it waits for him to hide", "hide true", "%s %s" % [_tutorial.stage, _tutorial.frozen()])
+	# Since 26 Nov 2026 (the tutorial made stricter): hiding, he can only move, and only within the camp.
+	_tap("jump")
+	_tap("chitter")
+	var jumped := false
+	for i in 18:
+		await get_tree().physics_frame
+		jumped = jumped or _player.jumping
+	_check("Hiding: F and Space do nothing (no jump, no laugh)", "false 0.00",
+		"%s %.2f" % [jumped, _player.model.chitter_time])
+	_check("Hiding: no E or climbing, and the camp's tasks wait for the list", "false false false false false",
+		"%s %s %s %s %s" % [_player.can("grab"), _player.can("climb"), _puzzles._zipper.enabled.call(),
+			_puzzles._shove.enabled.call(), _puzzles._lid_spot.enabled.call()])
+	var middle := Vector3(Forest.CAMP.x, 0.02, Forest.CAMP.y)
+	_player.place(middle + Vector3(0.0, 0.0, CampTutorial.ROAM - 1.0))
+	Input.action_press("move_back")
+	await _wait(1.2)
+	Input.action_release("move_back")
+	await _wait(0.2)
+	var out := Vector2(_player.global_position.x - middle.x, _player.global_position.z - middle.z).length()
+	_check("Hiding: walking off the camp, he's stopped at its edge (%.2f m out, of %.1f)" % [out, CampTutorial.ROAM],
+		true, out <= CampTutorial.ROAM + 0.05 and out >= CampTutorial.ROAM - 0.6)
 
 	# Into the bush. Whoever saw him or took fright is confused where they stand; nobody
 	# comes for him (the author: "dont let the npcs run to him").
@@ -103,6 +129,13 @@ func _run() -> void:
 		"%s %s %s %s" % [_tutorial.frozen(), _player.hiding_in == _camp.bush, _camp.bush.peeking(), _plan.note_showing()])
 	_check("In the bush: the ones who saw him are confused ('??') where they stand", "true true",
 		"%s %s" % [not alarmed.is_empty(), alarmed.all(func(p) -> bool: return p.state == S.SEARCH)])
+	# Since 26 Nov 2026: waiting in the bush, a move key doesn't hop him out yet.
+	Input.action_press("move_left")
+	for i in 20:
+		await get_tree().physics_frame
+		_watch_calm(was)
+	Input.action_release("move_left")
+	_check("Waiting in the bush: a move key doesn't hop him out yet", true, _player.hiding_in == _camp.bush)
 
 	await _until(func() -> bool: return _watch_calm(was) or _tutorial.stage == "lost", 20.0)
 	_shot("04_lost")
@@ -199,6 +232,10 @@ func _run() -> void:
 	var ran := Vector2(_player.global_position.x - ran_from.x, _player.global_position.z - ran_from.z)
 	_check("Then the keys have him again, some way back toward his tree", "false false true",
 		"%s %s %s" % [_player.running_off(), _player.input_locked, ran.dot(home) > 1.0])
+	# Since 26 Nov 2026: the getaway's his to make: he can jump, and he's not kept to the camp; still no
+	# laughing or climbing.
+	_check("The getaway: he can jump, not kept to the camp, no laughing or climbing", "true 0.0 false false",
+		"%s %.1f %s %s" % [_player.can("jump"), _player.roam_radius, _player.can("laugh"), _player.can("climb")])
 	# Into the bush while they chase him: it doesn't take him; he stops at its leaves.
 	await _until(func() -> bool: return not _player.is_hopping(), 3.0)
 	var bush_at: Vector3 = _camp.bush.global_position
@@ -259,14 +296,22 @@ func _run() -> void:
 		"%s %s false false peg roast pizza" % [CampTutorial.YUM_LINE, CampTutorial.OPEN_NOTE],
 		"%s %s %s %s %s" % [_tutorial.spotlight.line(), _plan.note_showing(), _tutorial.roast.carrying(),
 			_player.model.eating, " ".join(_camp.camper.routine.map(func(a: Dictionary) -> String: return a.name))])
+	# Since 26 Nov 2026: after "Yum!", nothing but Tab till he opens the list.
+	var at := _player.global_position
+	Input.action_press("move_right")
+	await _wait(0.5)
+	Input.action_release("move_right")
+	_check("After 'Yum!': nothing but Tab (a move key doesn't move him)", "true true",
+		"%s %s" % [_player.input_locked, _player.global_position.distance_to(at) < 0.05])
 
 	_key(KEY_TAB)
 	await _real(1.0)
 	_shot("09_to_do")
 	# Raid the bear bag joined the list on 10 Nov 2026 (camp_bear_bag.gd), and Pop the
-	# balloons on 21 Nov 2026 (camp_balloons.gd).
+	# balloons on 21 Nov 2026 (camp_balloons.gd), the trip line in their place since 27 Nov 2026 (camp_trip.gd); Lose
+	# the camper's hammer in the stream the same day (camp_mallet.gd).
 	_check("Tab: the TO DO list up to read, the camp's tasks on it, slowed",
-		"true investigate marshmallows music cooler tent bearbag balloons pizza scare true",
+		"true investigate marshmallows music cooler tent bearbag trip pizza scare mallet true",
 		"%s %s %s" % [_plan.open and _plan.up() >= 1.0,
 			" ".join(level.tasks.shown().map(func(t: Dictionary) -> String: return t.id)), Engine.time_scale <= CampTutorial.SLOW + 0.01])
 	_key(KEY_TAB)
@@ -274,6 +319,9 @@ func _run() -> void:
 	_check("Tab again: the world's open (list away, no note, full speed, he can move)", "DONE false  %s false" % 1.0,
 		"%s %s %s %s %s" % [CampTutorial.Step.keys()[_tutorial.step], _plan.open, _plan.note_showing(), Engine.time_scale,
 			_player.input_locked])
+	# Since 26 Nov 2026: and every action is his again, anywhere.
+	_check("Open: every action allowed again, anywhere", "true 0.0",
+		"%s %.1f" % [_player.allowed.is_empty(), _player.roam_radius])
 	# Since 11 Nov 2026 the marshmallow he stole counts.
 	_check("And the stolen marshmallow counts: Steal the marshmallows done, written out at the bottom", "true true",
 		"%s %s" % [level.tasks.is_done("marshmallows"), _plan.written("marshmallows") > 0.0])
@@ -341,6 +389,15 @@ func _press_e(hold: float) -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await _wait(0.05)
+
+
+## An action pressed and let go, through the level's input (since 26 Nov 2026, for the stricter steps).
+func _tap(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
 
 
 func _key(keycode: Key) -> void:

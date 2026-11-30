@@ -142,7 +142,9 @@ func _ready() -> void:
 	_eat.noise = EAT_NOISE
 	_eat.camp = camp
 	_eat.prompt_height = 0.3
-	_eat.enabled = func() -> bool: return down and (slices_left() > 0 or _slice != null)
+	# Since 26 Nov 2026, as pulling the cloth: only once the tutorial has put the tasks on the list.
+	_eat.enabled = func() -> bool: return down and (slices_left() > 0 or _slice != null) \
+		and camp.tasks != null and camp.tasks.revealed
 	_eat.finished.connect(_ate)
 	add_child(_eat)
 	_place_grab()

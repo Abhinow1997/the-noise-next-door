@@ -34,6 +34,7 @@ const LowPoly := preload("res://scripts/lowpoly.gd")
 const Forest := preload("res://scripts/forest.gd")
 const Interactable := preload("res://scripts/interactable.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
+const Player := preload("res://scripts/player.gd")
 
 signal lit
 signal doused
@@ -54,6 +55,13 @@ const DOUSE_TIME := 0.5
 ## the bucket, to one side of the pit as the camera sees it, so its twinkle isn't lost in
 ## the flames.
 const WOODPILE := Vector2(4.1, 2.2)
+## Since 28 Nov 2026, the keeper's log (log_mesh): where he stands from the pile's middle; its length and how thick;
+## lying on the pile, how far ahead of him and how high its middle is; and how high it lands on the burning logs.
+const PILE_STAND := 0.6
+const LOG_LONG := 0.62
+const LOG_R := 0.07
+const LOG_ON_PILE := Vector2(0.55, 0.33)
+const LOG_LANDS := 0.16
 const BUCKET := Vector2(-1.15, 1.25)
 ## Since 23 Nov 2026 the bucket is a pot (the author: "We will replace the bucket which we are using
 ## to douse ... the fire ... three sticks ... the pot"; their pick, "Tip the pot"). It hung from a
@@ -163,6 +171,7 @@ var flare := 0.0
 var bucket_tipped := false
 var bucket: StaticBody3D
 var woodpile: StaticBody3D
+var _log_mesh: Mesh
 ## The posts, the bar and the pot are all up over the pit (23 Nov 2026; then a tripod). They are from
 ## the start, except in the tutorial, where the keeper takes them out of his box and puts them up
 ## (camp_tutorial.gd).
@@ -194,6 +203,10 @@ var _carry_hand: BoneAttachment3D
 var _wet: MeshInstance3D
 var _glint: Node3D
 var _tip: Interactable
+## Since 29 Nov 2026 (the author: "also many objects there are like that make all solid"): the two posts, solid to him
+## alone (player.gd PROP_LAYER) while each is up, so the people and their walkways are as they were. Kept apart from
+## the parts, which are copied into the keeper's hand as he carries one. The near one isn't, while he shoves at it.
+var _post_bodies: Array[StaticBody3D] = []
 
 
 func _ready() -> void:
@@ -287,6 +300,16 @@ func put_up(i: int) -> void:
 	pot_up = _parts.all(func(part: Node3D) -> bool: return part.visible)
 
 
+## Since 27 Nov 2026 (camp_trip.gd, the trip line, tied round a post): the foot of post `i` of PARTS (0 the far
+## one, 1 the near one), on the ground, and whether part `i` is up.
+func post_foot(i: int) -> Vector3:
+	return global_position + _along() * (POST_OUT if PARTS[i] == "near_post" else -POST_OUT)
+
+
+func part_is_up(i: int) -> bool:
+	return _parts[i].visible
+
+
 ## How many of PARTS are up.
 func parts_up() -> int:
 	return _parts.filter(func(part: Node3D) -> bool: return part.visible).size()
@@ -361,10 +384,38 @@ func carrying_part() -> bool:
 	return _carried != null
 
 
-## Where the keeper stands to take a log, and to set the bucket up.
+## Where the keeper stands to take a log, and to set the bucket up. Since 28 Nov 2026 PILE_STAND from the pile's middle
+## (0.75 m till then), near enough that his `lift` reaches the log on its top (log_on_pile).
 func woodpile_spot() -> Vector3:
 	var to_fire := (global_position - woodpile.global_position) * Vector3(1, 0, 1)
-	return woodpile.global_position + to_fire.normalized() * 0.75
+	return woodpile.global_position + to_fire.normalized() * PILE_STAND
+
+
+## Since 28 Nov 2026, the keeper's log (camp_person.gd, its `lift`, `carry` and `toss`; the author: "the animation for
+## logs is a little bad. Can you update that to getting and fetching the logs and how he's carrying it?"). Before, he
+## carried a shrunk copy of the whole woodpile in one hand. One log, as the pile's are: LOG_LONG long, LOG_R across,
+## along its own x.
+func log_mesh() -> Mesh:
+	if _log_mesh == null:
+		var mesh := LowPoly.loft([Vector3(-LOG_LONG * 0.5, 0, 0), Vector3(LOG_LONG * 0.5, 0, 0)], [Vector2(LOG_R, LOG_R),
+			Vector2(LOG_R, LOG_R)], 7,
+			func(segment: int, _side: int, _n: Vector3) -> Color: return Forest.WOOD if segment != 0 else Forest.LOG)
+		_log_mesh = camp.forest.night_mesh(mesh) if camp and camp.forest else mesh
+	return _log_mesh
+
+
+## The log lying on the pile's top for him to lift: across his front as he stands at woodpile_spot, LOG_ON_PILE up and
+## a little on his side of the pile's middle (animate_lowpoly_man.py LOG_AHEAD and LOG_UP, from where he stands).
+func log_on_pile() -> Transform3D:
+	var to_fire := ((global_position - woodpile.global_position) * Vector3(1, 0, 1)).normalized()
+	var across := Vector3.UP.cross(to_fire)
+	return Transform3D(Basis(across, Vector3.UP, across.cross(Vector3.UP)),
+		woodpile.global_position + to_fire * (PILE_STAND - LOG_ON_PILE.x) + Vector3.UP * LOG_ON_PILE.y)
+
+
+## Where a log he lobs on lands: lying across the burning logs, turned `turn` about the upright, a little tipped.
+func log_landing(turn: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.BACK, 0.12), global_position + Vector3(0, LOG_LANDS, 0))
 
 
 func bucket_spot() -> Vector3:
@@ -476,6 +527,10 @@ func _crotch() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	# Each post solid to him while it's up; the near one not while he's shoving at it (he's brought right to it).
+	for i in _post_bodies.size():
+		var solid: bool = _parts[i].visible and not (PARTS[i] == "near_post" and _tip != null and _tip.working)
+		_post_bodies[i].collision_layer = Player.PROP_LAYER if solid else 0
 	flare = move_toward(flare, 0.0, delta / FLARE_TIME)
 	if _dousing:
 		strength = move_toward(strength, 0.0, delta / DOUSE_TIME)
@@ -554,6 +609,19 @@ func _build_bucket() -> void:
 				[Vector2(POST_R * 0.7, POST_R * 0.7), Vector2(POST_R * 0.45, POST_R * 0.45)], 4, LowPoly.solid(STICK),
 				PI / 4), 0, Transform3D.IDENTITY)
 		_add_part(LowPoly.commit(st), along * side * POST_OUT, turn_across)
+		var body := StaticBody3D.new()
+		body.collision_layer = 0
+		body.collision_mask = 0
+		var col := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = POST_R + 0.01
+		cylinder.height = top.y
+		col.shape = cylinder
+		col.position = Vector3(0, top.y * 0.5, 0)
+		body.add_child(col)
+		body.position = along * side * POST_OUT
+		_tripod.add_child(body)
+		_post_bodies.append(body)
 	# The bar, squared too, from past one post to past the other.
 	var half := POST_OUT + BAR_OVER
 	_add_part(LowPoly.loft([Vector3(-half, 0, 0), Vector3(half, 0, 0)], [Vector2(BAR_R, BAR_R), Vector2(BAR_R, BAR_R)],

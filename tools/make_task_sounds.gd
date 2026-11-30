@@ -1,7 +1,7 @@
 extends SceneTree
 ## Makes the game's two task sounds from the author's downloads, the MP3s kept (out of GitHub, as
 ## MP3s are) in design/sfx/ (22 Nov 2026, the author: "use the sound effect when u complete a task
-## replace it with the current vesrion"; SOURCES.md, Assignment 7):
+## replace it with the current vesrion"; SOURCES.md):
 ##   - assets/audio/sfx/task-done-coin.wav, from "Get Coin" by KoiRoylers (Pixabay 351945): played
 ##     as a task is done, in place of the raccoon's laugh (main.gd);
 ##   - assets/audio/sfx/scribble-pencil.wav, from "Scribble" by Tomoyo Ichijouji (Freesound, via

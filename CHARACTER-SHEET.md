@@ -1,6 +1,6 @@
 # Character sheet: the raccoon, the camper and the dogs
 
-`the-noise-next-door` · CSYE 7270 · Assignment 2 · Draft v6, 6 Oct 2026 · first committed as v1 on 5 Oct 2026 (0998c52)
+`the-noise-next-door` · CSYE 7270 · the asset slice · Draft v6, 6 Oct 2026 · first committed as v1 on 5 Oct 2026 (0998c52)
 
 The story has two main characters: the raccoon, whom the player controls, and the camper, whose red beanie he steals and who in the end brings him home. In town, the neighbourhood dogs are the ones who chase him. This sheet is the contract every generated image of them must meet. It was first committed before any new generation, so the poses are a plan for now. The generated images go in `design/character/` once each reference image is accepted, and each one is judged against this sheet.
 

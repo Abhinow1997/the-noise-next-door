@@ -1,6 +1,6 @@
 extends SceneTree
 # Writes the hint experiment's 3x1 PNG: one texel each of grey 64, 128 and 192 (the course's
-# Assignment 5, Step 3; CHANGE-BRIEF.md, "my hint experiment predictions"). Its import is
+# shaders and materials, Step 3; CHANGE-BRIEF.md at `62ee5fb`, "my hint experiment predictions"). Its import is
 # lossless, with no mipmaps (greys_3x1.png.import). Run it once, from the project folder:
 #   godot --headless --path . --script res://hint_experiment/make_greys_png.gd
 # Written by Claude Code on 29 Oct 2026.

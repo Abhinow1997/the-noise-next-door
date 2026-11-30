@@ -1,6 +1,6 @@
 # Blender build scripts
 
-For Assignment 3, every piece of Python that Claude Code runs in Blender through the MCP is copied here, so Git shows how each asset was built.
+For the three Blender assets, every piece of Python that Claude Code runs in Blender through the MCP is copied here, so Git shows how each asset was built.
 
 - **One file per asset:** `build_smore.py`, `build_pizza_slice.py` and `build_cooler.py`; and, beyond the three, `build_camper.py` and `build_beanie_dropped.py`.
 - **Inside each file:** the `execute_blender_code` calls, in the order they ran.
@@ -11,7 +11,7 @@ For Assignment 3, every piece of Python that Claude Code runs in Blender through
 
 The `.blend` sources and the exported `.glb` files live in `assets/props/`.
 
-**After Assignment 3:** `prepare_tent.py`, `prepare_table.py` and `prepare_humans.py` aren't records of MCP calls. They're scripts Claude Code wrote and ran in a background Blender, which turn the author's downloads in `design/downloads/` into the game's `assets/props/tent` and `table_with_laptop`, and `assets/characters/human_male` and `human_female` (`.blend` and `.glb`). How to run each is at the top of its file.
+**After the three Blender assets (`c729e53`, 15 Oct 2026):** `prepare_tent.py`, `prepare_table.py` and `prepare_humans.py` aren't records of MCP calls. They're scripts Claude Code wrote and ran in a background Blender, which turn the author's downloads in `design/downloads/` into the game's `assets/props/tent` and `table_with_laptop`, and `assets/characters/human_male` and `human_female` (`.blend` and `.glb`). How to run each is at the top of its file.
 
 `prepare_chubby.py` is another of them: it makes `assets/characters/chubby_boy` (`.blend` and `.glb`) from `design/downloads/chubby/`. Re-running it gives a byte-identical `.glb`. It ends by running `animate_chubby.py`, which keys his animations (`walk`, `run`, `bend`, `take_away`) the way `animate_human_camper.py` does the rigged camper's; run on its own, it re-keys the saved `chubby_boy.blend` and exports the `.glb`. Its header gives each clip's length and natural speed, and where the raccoon and the item go in `take_away`.
 
@@ -32,6 +32,8 @@ The same day the two men were smoothed the same way ("Yes, both men"): `prepare_
 `build_human_camper.py` is the same kind of script. Claude Code first built the camper on the male human in my Blender through the MCP, then wrote that work up as one background run. It takes `assets/characters/humans.blend` and `camper.blend` and makes `assets/characters/human_camper.blend` and `.glb`. Its rebuild gives a byte-identical `.glb`. His jacket's body, sleeves, hood and hoodie front aren't the camper's: the script's `CLOTHES` stage makes them again for him, and `garment_weights` weights them.
 
 `animate_human_camper.py` gives him his animations (`walk`, `run`, `bend` and `take_away`), keyed on his 62 bones and exported with him. Claude Code wrote it and ran it in a background Blender, and nothing in it came from the MCP. `build_human_camper.py` ends by running it. Run on its own, it re-keys the saved `human_camper.blend`, saves it and exports the `.glb`, a quicker way to change the animations. Both ways give the same byte-identical `.glb`. Its header gives each clip's length and natural speed, and where the raccoon and the item go in `take_away`.
+
+`build_keeper_box.py` (27 Nov 2026) is another background script, not a record of MCP calls. It builds the fire keeper's box from numbers, with nothing downloaded: an open cardboard box, `Walls` (dented card, the cut tape down its ends, a label and "this way up" arrows) and four flaps, each its own object with its origin on its hinge, lying shut, so `scripts/keeper_box.gd` can swing each about its hinge. It saves `assets/props/keeper_box/keeper_box.blend` and exports `keeper_box.glb`. Run it with `-t 1`; re-running gives a byte-identical `.glb`.
 
 ## Running a script without the window
 

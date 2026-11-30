@@ -1,7 +1,7 @@
 extends SceneTree
 ## Makes the moth's sprite sheet, assets/sprites/moth_lowpoly/moth_lowpoly.png, from the author's
 ## generated image beside it, moth_lowpoly_generated.webp, which stays as it is (CHANGE-BRIEF.md,
-## Assignment 7, 22 Nov 2026: the author's low-poly moth replacing the pixel-art one).
+## the animation, 22 Nov 2026: the author's low-poly moth replacing the pixel-art one).
 ## The image is 1024 x 1024: four cells of 512 x 512, 2 across and 2 down, a wing flap read left to
 ## right then down (wings raised, halfway up, spread flat, angled down), on a flat green background
 ## with dark green lines between the cells. This:

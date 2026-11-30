@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 7, Step 6: the jump's edge tests (CHANGE-BRIEF.md, "The evidence split": "Takeoff
+## The animation's Step 6: the jump's edge tests (CHANGE-BRIEF.md, "The evidence split": "Takeoff
 ## ..., a 10-tick landing" and "An interrupt in each phase does what the table says"), against
 ## the phase table of the brief's revision of 21 Nov 2026, "the jump plays as it did before, in
 ## three phases of its own". Ticks are counted from takeoff, the tick F is seen (tick 0):

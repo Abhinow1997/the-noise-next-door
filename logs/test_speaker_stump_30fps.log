@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The speaker on its stump: the real level at the developer menu's "fire" point, 60 physics ticks a second
+PASS  the task's hint is "Shove it off its stump.", 5 words at most; no plug or cord left  (got "Shove it off its stump.", plug <null>)
+PASS  the speaker stands on its stump  (got its foot 0.280 m up (the stump 0.28 m), standing true, music true)
+PASS  the stump is solid: walking at it, he's stopped at it  (got 0.49 m from its middle)
+PASS  E held at it: he's brought to its foot and shoves at it up on his hind legs (`push`)  (got 65 of 72 ticks shoving, his middle 0.18 m from its foot)
+PASS  it rocks on the stump as he shoves, and stays on it  (got leaning up to 2.5°, on the stump true, music true)
+PASS  let go early, it sits back down on the stump, and the music plays on  (got standing true, leaning 0.00°, music true)
+PASS  held for 2.0 s, it topples off: the music plays on as it falls, and stops as it lands  (got landed 0.63 s after it went over, music false, done true)
+PASS  it lies on the ground off the stump, on the far side from him, its light out, dirt kicked up  (got its middle 0.18 m up, 0.58 m from the stump's middle, leaning 90°, light false, 12 clods)
+PASS  lying there, it isn't his to shove  (got open false, shoving false)
+PASS  the low-poly man comes, stands beside it and lifts it (`lift`): it's in his hands  (got in his hands true, playing lift, on his skeleton true)
+PASS  he carries it to the stump upright in both hands (`carry`), by its sides in front of his chest, its foot about 0.7 m up  (got 7 ticks carrying (7 playing carry), upright 1.000, its foot 0.69–0.71 m up)
+PASS  he sets it down on the stump, playing his `lift` back: where it stood, the music and its light on again, the task still done  (got set down true, the lift played back true, standing true, light true, music true, done true)
+PASS  then he stands up and goes back to his routine  (got RETURN)
+RESULT: all checks passed (13 checks, 0 failed)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

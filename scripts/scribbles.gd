@@ -22,6 +22,19 @@ extends RefCounted
 ##   hehehe    his laugh when he chitters: the word written by hand, popping up over his
 ##             head, with a few white marks and no bubble (from the author's mock-up);
 ##             hehehe_left is the same, for when he faces left
+##   grab      short lines bursting out all round a thing as it comes into his jaws, and
+##             fading as they fly out (player.gd `took`; since 26 Nov 2026, from the
+##             screenshot the author shared of lines round a thing being picked up: "also
+##             the lines from the object add that as well when grabed"). (0, 0) is the
+##             thing's middle; it plays once, over GRAB's steps.
+##   mallet    a camper's thought of his lost mallet (camp_input.gd, over him while he looks for it: camp_person.gd
+##             LOOK; since 27 Nov 2026, from the picture the author shared of someone scratching their head under a
+##             thought of what they'd lost: "the huh ... should be something like this with the hammer"): a round
+##             white bubble with a dark scribbled rim, two small puffs down to his head, and the mallet in it,
+##             tilted, its handle wood and its head dark. Unlike the raccoon's thoughts it's filled, as in the
+##             picture, so it reads over the camp at night. (0, 0) is the top of his head.
+##   log, pizza  the same bubble with a log in it (the fire keeper, heading for the woodpile) or a slice of pizza (the
+##             camper, walking to his pizza): since 28 Nov 2026 (camp_person.gd `thought`)
 ##   waves     three wavy lines rolling out from a sound, small to big, the biggest at
 ##             (0, 0), each snaking along an arc about a point to the left and bowing
 ##             right, the way the sound goes (the party's music, sound_waves.gd; from the
@@ -47,6 +60,18 @@ const FLESH := Color("f6eccb")
 const STEM := Color("6b4a2b")
 const LEAF := Color("7fb24a")
 const LEAF_LINE := Color("2f4a1c")
+## The mallet's thought (since 27 Nov 2026): the bubble's fill, and the mallet's wood and head (campsite.gd HANDLE and
+## MALLET_HEAD).
+const BUBBLE := Color(0.984, 0.98, 0.953, 0.95)
+const MALLET_WOOD := Color("c9a26b")
+const MALLET_HEAD := Color("2c2d31")
+## The log's and the pizza's thoughts (28 Nov 2026): bark, its seams, the cut end; the crust, the cheese, the pepperoni.
+const LOG_BARK := Color("7a5a3a")
+const LOG_SEAM := Color("4e3824")
+const LOG_END := Color("e3c99a")
+const PIZZA_CRUST := Color("c98a3e")
+const PIZZA_CHEESE := Color("f2c14e")
+const PIZZA_PEPPERONI := Color("b8382f")
 ## A faint shadow under the white lines, so they still read over pale ground.
 const SHADOW := Color(0.08, 0.1, 0.08, 0.16)
 const SHADOW_OFFSET := Vector2(0.012, 0.016)
@@ -57,10 +82,22 @@ const OVERSHOOT := 0.02
 const STEP := 0.02
 ## The motion's steps a second (see `step`).
 const STEPS := 12.0
-## The glints' twinkle: a cycle of TWINKLE_CYCLE steps; each glint's size on each step
-## of it, from when it pops up until it's gone again.
-const TWINKLE_CYCLE := 24
-const TWINKLE := [0.6, 1.2, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.7, 0.4]
+## The glints' twinkle: a cycle of TWINKLE_CYCLE steps (3 s), each glint starting TWINKLE_APART steps after
+## the last. Since 27 Nov 2026 (the author: "the twinkle for the interactable items is too big make smaller and
+## they should be fade in and out slowly"; each popped up and out over 14 steps, its size 0.6, 1.2, 0.95 ...
+## 0.4): each fades in over TWINKLE_IN steps, holds TWINKLE_HOLD, and fades out over TWINKLE_OUT, swelling
+## from TWINKLE_SMALL of its size as it comes and shrinking back as it goes; then it's gone till its turn
+## comes round. So two of the three are out at a time.
+const TWINKLE_CYCLE := 36
+const TWINKLE_APART := 12
+const TWINKLE_IN := 9
+const TWINKLE_HOLD := 6
+const TWINKLE_OUT := 9
+const TWINKLE_SMALL := 0.8
+## The glints' size beside the reference sheet's, drawn toward the point they hang over, so they sit nearer
+## the thing; and their lines' thickness (since 27 Nov 2026: the biggest was 0.54 x 0.78 of his height).
+const SPARKLE_SIZE := 0.55
+const SPARKLE_LINE := 0.8
 ## The sigh's cycle, in steps: it puffs out of his mouth over SIGH_GROW steps, hangs,
 ## fades as it drifts up from SIGH_FADE, is gone by SIGH_GONE, and comes again. Four
 ## seconds, as long as the bored animation, which starts with him sagging as he sighs
@@ -71,6 +108,11 @@ const SIGH_FADE := 18
 const SIGH_GONE := 30
 ## The laugh's size beside the author's mock-up, which the author asked to be smaller.
 const LAUGH_SIZE := 0.25
+## The bored thought's size beside the mock-up, and its lines' thickness, since 27 Nov 2026 (the author:
+## "reduce the bored bubble size it too big"; it was 1.6 times his height across, now about his height).
+## It shrinks toward the point it hangs over, so its tail still points at his head.
+const BORED_SIZE := 0.6
+const BORED_LINE := 0.85
 ## The z's pop.
 const POP := [0.55, 1.2, 0.92, 1.0]
 ## The anger mark: how wide it is across and where its middle is (units), how thick its
@@ -85,6 +127,14 @@ const THROB := [1.0, 1.0, 1.14, 1.06]
 const SNOOZE_GAP := 12
 const SNOOZE_LIFE := 36
 const SNOOZE_GO := [[0.85, 0.85], [0.6, 0.55], [0.35, 0.25]]
+## The grab's burst, for a thing GRAB_FOR metres across its middle (thought_bubbles.gd sizes
+## it to the thing): GRAB_RAYS lines round it, each at its own turn (GRAB_TURNS, degrees from
+## straight up, a little uneven, as drawn by hand); and on each step (STEPS a second) how far
+## out each line starts and ends and how thick it is (units). It's gone after the last.
+const GRAB_FOR := 0.07
+const GRAB_TURNS := [0.0, 47.0, 106.0, 152.0, 205.0, 258.0, 309.0]
+const GRAB := [[0.15, 0.24, 0.03], [0.17, 0.31, 0.034], [0.21, 0.34, 0.03], [0.26, 0.36, 0.024],
+	[0.3, 0.37, 0.016]]
 ## The sound waves' lines snake this far either side of their arcs (asked for on 25 Oct
 ## 2026: "wavy rather than ((("), in units.
 const WAVE_HEIGHT := 0.045
@@ -110,6 +160,8 @@ static func strokes(icon: String, frame: int, step: int) -> Array:
 			step = step % THROB.size()
 		"sigh":
 			step = step % SIGH_CYCLE
+		"grab":
+			step = mini(step, GRAB.size() - 1)
 		_:
 			step = 0
 	var key := "%s/%d/%d" % [icon, frame, step]
@@ -143,6 +195,10 @@ static func strokes(icon: String, frame: int, step: int) -> Array:
 			_laugh(out, frame, icon == "hehehe_left")
 		"waves":
 			_waves(out)
+		"grab":
+			_grab(out, step)
+		"mallet", "log", "pizza":
+			_camper_thought(out, icon)
 		_:
 			push_warning("There's no thought icon called %s" % icon)
 	_cache[key] = out
@@ -180,23 +236,44 @@ static func _polyline(canvas: CanvasItem, pts: PackedVector2Array, color: Color,
 
 # --- The icons ------------------------------------------------------------------
 
-## Three glints of different sizes, popping up in turn and twinkling out again.
+## Three glints of different sizes, fading in in turn and fading out again (TWINKLE_*), at SPARKLE_SIZE.
 static func _sparkles(out: Array, step: int) -> void:
 	# As on the reference sheet, but 0.45 units lower: from the game's camera, sparkles
 	# as high over the loot as the sheet's look as if they belong to nothing.
-	var glints := [[Vector2(-0.17, -0.98), Vector2(0.27, 0.39), 0], [Vector2(0.17, -1.3), Vector2(0.135, 0.175), 3],
-		[Vector2(0.21, -0.74), Vector2(0.2, 0.215), 6]]
+	var glints := [[Vector2(-0.17, -0.98), Vector2(0.27, 0.39)], [Vector2(0.17, -1.3), Vector2(0.135, 0.175)],
+		[Vector2(0.21, -0.74), Vector2(0.2, 0.215)]]
+	var drawn: Array = []
 	for i in glints.size():
 		var g: Array = glints[i]
-		var at := posmod(step - int(g[2]), TWINKLE_CYCLE)
-		if at >= TWINKLE.size():
+		var lit := twinkle(posmod(step - i * TWINKLE_APART, TWINKLE_CYCLE))
+		if lit <= 0.0:
 			continue
-		_glint(out, g[0], g[1] * float(TWINKLE[at]), i == 0)
+		_glint(drawn, g[0], g[1] * lerpf(TWINKLE_SMALL, 1.0, lit), i == 0, lit)
+	for s: Dictionary in drawn:
+		var pts: PackedVector2Array = s.pts
+		for k in pts.size():
+			pts[k] *= SPARKLE_SIZE
+		s.pts = pts
+		s.width *= SPARKLE_LINE
+		out.append(s)
+
+
+## How lit a glint is (0..1) `at` steps into its turn: eased in, held, eased out, then out.
+static func twinkle(at: int) -> float:
+	if at < TWINKLE_IN:
+		return smoothstep(0.0, float(TWINKLE_IN), at + 1.0)
+	at -= TWINKLE_IN
+	if at < TWINKLE_HOLD:
+		return 1.0
+	at -= TWINKLE_HOLD
+	if at < TWINKLE_OUT:
+		return 1.0 - smoothstep(0.0, float(TWINKLE_OUT), at + 1.0)
+	return 0.0
 
 
 ## One four-pointed glint, its sides curving in, drawn round in one stroke; the big one
 ## gets a second, looser pass over two of its arms.
-static func _glint(out: Array, c: Vector2, half: Vector2, double: bool) -> void:
+static func _glint(out: Array, c: Vector2, half: Vector2, double: bool, lit := 1.0) -> void:
 	var k := 0.08
 	var top := c + Vector2(0, -half.y)
 	var right := c + Vector2(half.x, 0)
@@ -206,11 +283,12 @@ static func _glint(out: Array, c: Vector2, half: Vector2, double: bool) -> void:
 	path.append_array(_quad(right, c + Vector2(k * half.x, k * half.y), bottom).slice(1))
 	path.append_array(_quad(bottom, c + Vector2(-k * half.x, k * half.y), left).slice(1))
 	path.append_array(_quad(left, c + Vector2(-k * half.x, -k * half.y), top).slice(1))
-	_line(out, path, WHITE, 0.024, true)
+	var white := Color(WHITE, lit)
+	_line(out, path, white, 0.024, true)
 	if double:
 		var again := _quad(bottom, c + Vector2(-k * half.x, k * half.y), left)
 		again.append_array(_quad(left, c + Vector2(-k * half.x, -k * half.y), top).slice(1))
-		_line(out, again, WHITE, 0.016, false, WOBBLE * 1.5)
+		_line(out, again, white, 0.016, false, WOBBLE * 1.5)
 
 
 ## A thought: an uneven loop scribbled round two or three times, with a tail down to his
@@ -295,6 +373,91 @@ static func _apple(out: Array, a: Vector2) -> void:
 	leaf.append_array(_quad(a + Vector2(0.14, -0.26), a + Vector2(0.08, -0.22), a + Vector2(0.02, -0.25), 5).slice(1))
 	_fill(out, leaf, LEAF)
 	_line(out, leaf, LEAF_LINE, 0.02)
+
+
+## A camper's thought of something (camp_input.gd): a filled white bubble, its rim scribbled round once and a bit in
+## dark, two puffs down to their head, and `what` in it (since 27 Nov 2026 the log and the pizza beside the mallet).
+static func _camper_thought(out: Array, what: String) -> void:
+	var c := Vector2(0.06, -0.64)
+	var r := Vector2(0.44, 0.37)
+	_fill(out, _ellipse(c, r, 0.0, 360.0, 48), BUBBLE)
+	_line(out, _ellipse(c, r * _rng.randf_range(0.98, 1.02), _rng.randf_range(190.0, 240.0),
+		360.0 + _rng.randf_range(12.0, 35.0), 60), DARK, 0.024, true)
+	for puff: Array in [[Vector2(-0.13, -0.19), 0.065], [Vector2(-0.05, -0.07), 0.038]]:
+		var e := _ellipse(puff[0], Vector2(puff[1], puff[1] * 0.85), 0.0, 360.0, 18)
+		_fill(out, e, BUBBLE)
+		e.append(e[0])
+		_line(out, e, DARK, 0.016, true)
+	match what:
+		"mallet":
+			_lost_mallet(out, c)
+		"log":
+			_a_log(out, c)
+		"pizza":
+			_a_slice(out, c)
+
+
+## The keeper's thought of a log (28 Nov 2026): a log lying on a slant, its bark brown with a darker seam, its near end
+## pale cut wood with two rings.
+static func _a_log(out: Array, c: Vector2) -> void:
+	var place := Transform2D(deg_to_rad(-14.0), c + Vector2(0.02, 0.04))
+	var body := place * PackedVector2Array([Vector2(-0.26, -0.085), Vector2(0.2, -0.085), Vector2(0.2, 0.085),
+		Vector2(-0.26, 0.085)])
+	_fill(out, body, LOG_BARK)
+	body.append(body[0])
+	_line(out, body, DARK, 0.016, false, 0.004)
+	_line(out, place * PackedVector2Array([Vector2(-0.2, -0.015), Vector2(0.14, 0.01)]), LOG_SEAM, 0.014, false, 0.004)
+	_line(out, place * PackedVector2Array([Vector2(-0.12, 0.045), Vector2(0.06, 0.05)]), LOG_SEAM, 0.012, false, 0.004)
+	var end := place * _ellipse(Vector2(0.2, 0.0), Vector2(0.06, 0.085), 0.0, 360.0, 22)
+	_fill(out, end, LOG_END)
+	end.append(end[0])
+	_line(out, end, DARK, 0.016, false, 0.004)
+	for ring: float in [0.55, 0.25]:
+		var rr := place * _ellipse(Vector2(0.2, 0.0), Vector2(0.06, 0.085) * ring, 0.0, 330.0, 16)
+		_line(out, rr, LOG_SEAM, 0.01, false, 0.002)
+
+
+## The camper's thought of his pizza (28 Nov 2026): a slice, its point down to the left, a crust along its far edge,
+## the cheese with three pepperoni on it, outlined dark.
+static func _a_slice(out: Array, c: Vector2) -> void:
+	var place := Transform2D(deg_to_rad(-20.0), c + Vector2(0.0, 0.03))
+	var tip := Vector2(-0.24, 0.17)
+	var crust_a := Vector2(0.12, -0.2)
+	var crust_b := Vector2(0.26, 0.04)
+	var cheese := PackedVector2Array([tip])
+	cheese.append_array(_quad(crust_a, (crust_a + crust_b) * 0.5 + Vector2(0.06, -0.06), crust_b, 10))
+	cheese = place * cheese
+	_fill(out, cheese, PIZZA_CHEESE)
+	var crust := _quad(crust_a, (crust_a + crust_b) * 0.5 + Vector2(0.06, -0.06), crust_b, 10)
+	var inner := _quad(crust_b + (tip - crust_b) * 0.16, (crust_a + crust_b) * 0.5 + Vector2(0.0, -0.01) + (tip - (crust_a + crust_b) * 0.5) * 0.12,
+		crust_a + (tip - crust_a) * 0.16, 10)
+	var band := crust.duplicate()
+	band.append_array(inner)
+	_fill(out, place * band, PIZZA_CRUST)
+	for dot: Array in [[Vector2(-0.06, 0.04), 0.035], [Vector2(0.06, -0.04), 0.03], [Vector2(0.1, 0.06), 0.028]]:
+		var e := place * _ellipse(dot[0], Vector2(dot[1], dot[1]), 0.0, 360.0, 12)
+		_fill(out, e, PIZZA_PEPPERONI)
+	var edge := cheese.duplicate()
+	edge.append(edge[0])
+	_line(out, edge, DARK, 0.016, false, 0.004)
+
+
+## The camper's mallet, in his thought: tilted up to the right, outlined dark.
+static func _lost_mallet(out: Array, c: Vector2) -> void:
+	var place := Transform2D(deg_to_rad(-35.0), c + Vector2(-0.01, 0.03))
+	var handle := place * PackedVector2Array([Vector2(-0.28, -0.03), Vector2(0.12, -0.03), Vector2(0.12, 0.03),
+		Vector2(-0.28, 0.03)])
+	_fill(out, handle, MALLET_WOOD)
+	handle.append(handle[0])
+	_line(out, handle, DARK, 0.016, false, 0.004)
+	var head := place * PackedVector2Array([Vector2(0.1, -0.13), Vector2(0.25, -0.13), Vector2(0.25, 0.13),
+		Vector2(0.1, 0.13)])
+	_fill(out, head, MALLET_HEAD)
+	head.append(head[0])
+	_line(out, head, DARK, 0.016, false, 0.004)
+	# A glint along the head, so it reads as round.
+	_line(out, place * PackedVector2Array([Vector2(0.135, -0.09), Vector2(0.135, 0.09)]), Color(WHITE, 0.55), 0.014,
+		false, 0.003)
 
 
 ## A crooked white "!", wide at the top and narrow at the bottom, with four marks
@@ -402,6 +565,15 @@ static func _bulb(out: Array, frame: int) -> void:
 		_line(out, PackedVector2Array([g + dir * (0.44 + flick), g + dir * (0.6 + flick)]), WHITE, 0.034, true, 0.006)
 
 
+## Taken in his jaws: short white lines all round the thing, flying out and thinning, step
+## by step (GRAB).
+static func _grab(out: Array, step: int) -> void:
+	var s: Array = GRAB[step]
+	for turn: float in GRAB_TURNS:
+		var dir := Vector2.from_angle(deg_to_rad(turn - 90.0))
+		_line(out, PackedVector2Array([dir * float(s[0]), dir * float(s[1])]), WHITE, s[2], true, 0.005)
+
+
 ## Frustrated: a red anger mark, as in the author's picture: four strokes round a middle,
 ## each bowing in toward it with its ends flicking out, turned like a pinwheel, and the
 ## whole mark throbbing (THROB). The top stroke is measured from the picture (pixels
@@ -417,8 +589,10 @@ static func _scribble(out: Array, step: int) -> void:
 
 ## Bored: a round scribbled loop with a short V of a tail down to his head, and a
 ## bored face in it, all in white: heavy lids drawn right across half-moon eyes, the
-## pupils glancing aside under them, and a flat mouth. Measured from the mock-up.
+## pupils glancing aside under them, and a flat mouth. Measured from the mock-up, and drawn at
+## BORED_SIZE of it (since 27 Nov 2026).
 static func _bored(out: Array) -> void:
+	var from := out.size()
 	var c := Vector2(0.12, -1.07)
 	var r := Vector2(0.8, 0.56)
 	# One loop round, starting and ending by the tail, and a second pass down the left.
@@ -434,6 +608,12 @@ static func _bored(out: Array) -> void:
 		_line(out, _ellipse(eye + Vector2(0.0, 0.005), Vector2(0.16, 0.13), 180.0, -180.0, 16), WHITE, 0.038, true)
 		_fill(out, _ellipse(eye + Vector2(0.075, 0.01), Vector2(0.055, 0.055), 0.0, 180.0, 10), WHITE)
 	_line(out, PackedVector2Array([face + Vector2(-0.12, 0.17), face + Vector2(0.14, 0.165)]), WHITE, 0.042, true)
+	# At BORED_SIZE, toward (0, 0), its lines a little thinner (BORED_LINE).
+	var size := Transform2D(0.0, Vector2.ONE * BORED_SIZE, 0.0, Vector2.ZERO)
+	for k in range(from, out.size()):
+		var s: Dictionary = out[k]
+		s.pts = size * (s.pts as PackedVector2Array)
+		s.width = float(s.width) * BORED_LINE
 
 
 ## Three wavy lines along arcs about a point to the left, small to big, the biggest

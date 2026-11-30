@@ -26,6 +26,9 @@ const Campsite := preload("res://scripts/campsite.gd")
 const VisionCone := preload("res://scripts/vision_cone.gd")
 const CampTutorial := preload("res://scripts/camp_tutorial.gd")
 const S := CampPerson.State
+## In plain sight, in front of the camper: halfway between how far he sees him sneaking and standing (m; as
+## camp_test.gd). Since 26 Nov 2026, when their sight was halved; it was 5 m.
+const PLAIN := CampPerson.SIGHT * (1.0 + CampPerson.SNEAK_SIGHT) * 0.5
 ## How far a measured time may be off: a physics tick, and a frame at 30 fps.
 const SLACK := 1.0 / 60.0 + 1.0 / 30.0
 
@@ -82,9 +85,9 @@ func _ready() -> void:
 	_at(0.5, func() -> void:
 		_check("Before the tutorial: no cones", "false false false", _showing())
 		_check("Before the tutorial: only the music's task on the list", "investigate", _shown_ids()))
-	# In plain sight of the camper, 5 m in front of him, at the camp: the music's task
+	# In plain sight of the camper, PLAIN in front of him, at the camp: the music's task
 	# is done, and the tutorial starts a moment later.
-	_at(0.6, func() -> void: _player.place(_in_view(_camper, 5.0)))
+	_at(0.6, func() -> void: _player.place(_in_view(_camper, PLAIN)))
 	_at(1.5, func() -> void:
 		_check("Before the tutorial: in plain sight, nobody sees him", "false false false", _seeing())
 		_check("Before the tutorial: nobody takes fright", "WORK WORK WORK", _states())
@@ -104,10 +107,12 @@ func _ready() -> void:
 	_at(3.4, func() -> void:
 		_check("Tutorial: Tab brings up the TO DO list", true, _plan.open and _plan.up() >= 1.0)
 		# Raid the bear bag joined the list on 10 Nov 2026 (camp_bear_bag.gd), and Pop the
-		# balloons on 21 Nov 2026 (camp_balloons.gd; CHANGE-BRIEF.md's revision of that day).
+		# balloons on 21 Nov 2026 (camp_balloons.gd; CHANGE-BRIEF.md's revision of that day), which gave
+		# way to the trip line on 27 Nov 2026 (camp_trip.gd; the revision of that day). Lose the camper's hammer in the
+		# stream joined it the same day (camp_mallet.gd; the revision "the stream is solid and flows").
 		# Rock the party came out of the list on 22 Nov 2026 (CHANGE-BRIEF.md's revision of that day).
 		_check("Tutorial: the list shows the camp's tasks",
-			"investigate marshmallows music cooler tent bearbag balloons pizza scare", _shown_ids())
+			"investigate marshmallows music cooler tent bearbag trip pizza scare mallet", _shown_ids())
 		_check("Tutorial: the note says to pick one, the marshmallows marked",
 			CampTutorial.PICK_NOTE + " / marshmallows", _plan.note_showing() + " / " + _plan.highlighted())
 		_check("Tutorial: still slowed down while he reads", true, Engine.time_scale <= CampTutorial.SLOW + 0.01)
@@ -158,14 +163,17 @@ func _ready() -> void:
 		_check("Two of its tasks done: not every task is", false, _tasks.all_done())
 		_tasks.done("cooler")
 		# Dismantle the tent, added on 8 Nov 2026, is the fourth; Raid the bear bag, added on
-		# 10 Nov 2026, the fifth; Pop the balloons, added on 21 Nov 2026, the sixth; Eat the pizza,
-		# added on 23 Nov 2026, the seventh; Scare a camper, the same day, the eighth.
+		# 10 Nov 2026, the fifth; Pop the balloons, added on 21 Nov 2026, the sixth (the trip line since
+		# 27 Nov 2026); Eat the pizza, added on 23 Nov 2026, the seventh; Scare a camper, the same day, the eighth.
 		_tasks.done("tent")
 		_tasks.done("bearbag")
-		_tasks.done("balloons")
+		_tasks.done("trip")
 		_tasks.done("pizza")
 		_tasks.done("scare")
-		_check("All eight done: every task is ticked off", true, _tasks.all_done()))
+		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd), the ninth; played through in
+		# tests/test_mallet_stream.gd.
+		_tasks.done("mallet")
+		_check("All nine done: every task is ticked off", true, _tasks.all_done()))
 	_at(45.5, _finish)
 
 
@@ -203,7 +211,7 @@ func _watch() -> void:
 			# turns on when a camper who's already alarmed sees him; it passed only while
 			# none of the others could see where he's put. In the bigger camp the girl,
 			# frightened, turns and sees him, and her cone is still drawn yellow, as the
-			# Assignment 5 rules say (tests/cone_shader_test.gd checks that case too).
+			# cones' rules say (tests/cone_shader_test.gd checks that case too).
 			_others_red = _others_red or person != _camper and _drawn_alarm(person) > 0.0
 			var box: AABB = person.eyes.drawn_box()
 			_off_ground = maxf(_off_ground, maxf(absf(box.position.y), absf(box.end.y)))
@@ -239,7 +247,11 @@ func _send_away() -> void:
 	if _player.is_hopping():
 		_at(_t + 0.1, _send_away)
 	else:
-		_player.place(Vector3(20.0, 0.02, 6.5))
+		# Out of the camp and out of everyone's sight: since 29 Nov 2026 a trail point 33 m west of the camp's middle
+		# (forest.gd TRAIL_POINTS). It was (20, 6.5), 24 m out, which a man at the camp's west edge can still see with
+		# his alarmed sight (camp_person.gd ALERT_SIGHT, 14 m); seen going, they're angry now, not confused (CHANGE-
+		# BRIEF.md's revision of that day). How it measures, not what it expects.
+		_player.place(Vector3(11.2, 0.02, 6.9))
 
 
 ## Presses and lets go of `keycode`, as a player would.

@@ -10,4 +10,4 @@
 | **Import** | `moth_lowpoly.png.import`: lossless, mipmaps on, `detect_3d/compress_to` 0 |
 | **Used in** | `props/moths.tscn` (the moth over the fire), `animations/moth_flutter.tres`, `previews/moth_preview.tscn` |
 
-It replaces madameberry's CC0 "Ambient Pixel Art Insects" moth (SOURCES.md, Assignment 7).
+It replaces madameberry's CC0 "Ambient Pixel Art Insects" moth (SOURCES.md, the animation).

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Look at the Assignment 3 assets in Godot 4.7.2 on macOS or Linux: run `sh look_at_a3_assets.sh` from anywhere.
+# Look at the three Blender assets in Godot 4.7.2 on macOS or Linux: run `sh look_at_a3_assets.sh` from anywhere.
 # It does what "Look at the A3 assets.bat" does on Windows: it imports the models, then opens the asset room
 # (asset_room/asset_room.tscn), where each asset has a label with its size as Godot measures it (W x D x H, metres).
 # Godot is found from the GODOT variable, then `godot` or `godot4` on the PATH, then /Applications/Godot.app.

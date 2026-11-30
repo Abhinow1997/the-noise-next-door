@@ -7,18 +7,25 @@ extends Node3D
 ##     low limb reaching back toward the fire (TREE, LIMB_DIR, LIMB_HEIGHT). The campers'
 ##     food bag hangs from it on a rope that runs over the limb and down to a knot on the
 ##     trunk.
-##   - Two ways to bring it down, once the tutorial's done (camp_tasks.gd `revealed`):
-##     chew through the knot at the trunk (hold E, CHEW_KNOT; a little noisy), on the
-##     ground and in the open; or climb the trunk, walk out along the limb (player.gd
-##     `on_limb`) and chew the rope over the bag (hold E, CHEW_LIMB), up where none of
-##     them looks (vision_cone.gd `hidden`). The limb gives under him.
-##   - It drops with a thump the campers hear (THUMP), and they come to look. Holding E at
-##     its drawstring (OPEN_TIME) opens it: three treats spill out, the camp's best food.
-##   - A treat in his stash at his tree ticks the task off, as the marshmallows do.
-##   - Caught with a treat, he drops it and it's carried back to the bag (camp_person.gd
-##     TAKE). With the bag down and him seen since it fell, or a treat taken back, the
-##     camper, once he's calm, puts the treats lying by it back in, ties it shut and
-##     hoists it up again (camp_person.gd HANG). Treats in the stash stay his.
+##   - Till 28 Nov 2026 there were two ways to bring it down, chewing through the knot at the trunk (E held 4 s, out
+##     in the open) or the rope over the bag from the limb; it dropped with a thump; E held 2 s at its drawstring
+##     opened it; and a treat carried home to his stash at his tree ticked the task. The author, 28 Nov 2026: "the
+##     bear bag task is sooo cluncky what even do we nned to do that ?" (CHANGE-BRIEF.md's revision of that day,
+##     "the bear bag dropped on the girl, lured under it in her own chair").
+##   - Since then, once the tutorial's done (camp_tasks.gd `revealed`), the one way down is from the limb: climb the
+##     trunk, walk out along it (player.gd `on_limb`) and chew the rope over the bag (hold E, CHEW_LIMB), up where none
+##     of them looks (vision_cone.gd `hidden`). The limb gives under him. The knot stays, where the camper ties it off.
+##   - The lure: he drags the girl's chair under it (camp_chair.gd; the ground there twinkles while he has the chair in
+##     his jaws), and she sits wherever it stands (campsite.gd `chair_moved`).
+##   - Whoever's head is within BONK_REACH of its line down as it falls, it lands on (`landed_on`): it rolls off them
+##     to the ground (ROLL_OUT, ROLL_TIME) and bursts, its treats spilling round it (SPILL). They take fright, facing
+##     it, and call the others to look round it (camp_person.gd `call_out`). On nobody, it lands shut, and nothing
+##     comes out. Either way its thump is heard (THUMP).
+##   - A spilled treat twinkles; E held (TAKE_TIME) takes it in his mouth (player.gd `snack`), as the marshmallow is
+##     taken off its plate, and that ticks the task. He eats it as he does the cooler's fish (camp_puzzles.gd): still,
+##     on his feet, unseen for EAT_UNSEEN, E held EAT_FOR, BITES bites. Caught with it, he keeps it, as the fish.
+##   - Down, once he's at his routine, the camper puts the treats lying by it back in, ties it shut and hoists it up
+##     again (camp_person.gd HANG).
 ## The tree is built here, not in forest.gd, and it's given to the raccoon alone
 ## (main.gd: player.trees), so the checks that pick trees from the forest's list pick
 ## the ones they always have. The props are built in code, like the fire pit:
@@ -29,6 +36,7 @@ const LowPoly := preload("res://scripts/lowpoly.gd")
 const Forest := preload("res://scripts/forest.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
 const Player := preload("res://scripts/player.gd")
+const RaccoonEat := preload("res://scripts/raccoon_eat.gd")
 
 ## Where the tree stands, from the fire (x, z), and the way its limb runs out (x, z).
 const TREE := Vector2(5.4, -2.0)
@@ -52,18 +60,31 @@ const HANG_AT := 1.75
 const DROP := 0.55
 const BAG_SIZE := Vector3(0.36, 0.44, 0.3)
 const KNOT_HEIGHT := 0.35
-## Chewing: how long E is held at the knot and up on the limb, and how far the gnawing at
-## the knot is heard (up on the limb it isn't).
-const CHEW_KNOT := 4.0
-const KNOT_NOISE := 1.2
+## Chewing the rope up on the limb: how long E is held (up there it isn't heard). (Chewing the knot, CHEW_KNOT 4 s
+## heard KNOT_NOISE 1.2 m, and opening the bag at its drawstring, OPEN_TIME 2 s heard 1 m, went on 28 Nov 2026.)
 const CHEW_LIMB := 2.0
-## The fall (m/s²) and how far its thump carries; opening it: how long E is held at the
-## drawstring, and how far that's heard. Hoisting it back up takes HOIST_TIME.
+## The fall (m/s²) and how far its thump carries. Hoisting it back up takes HOIST_TIME.
 const FALL := 14.0
 const THUMP := 9.0
-const OPEN_TIME := 2.0
-const OPEN_NOISE := 1.0
 const HOIST_TIME := 1.2
+## Since 28 Nov 2026, falling on someone: their head (camp_person.gd `head_at`, its bone) within BONK_REACH (m) of its
+## line down, it lands HEAD_TOP over the bone; then it rolls off them, ROLL_OUT (m) out from them, in ROLL_TIME (s).
+const BONK_REACH := 0.4
+const HEAD_TOP := 0.18
+const ROLL_OUT := 0.7
+const ROLL_TIME := 0.3
+## A spilled treat: how far off it twinkles (m), and how long E is held to take it (s; the marshmallow's, roast_plate.gd).
+## Eating it, as the cooler's fish (camp_puzzles.gd): E held EAT_FOR (s) in BITES bites, heard EAT_NOISE (m) round;
+## only standing still (under EAT_STILL, m/s) on his feet, out of hiding, where nobody's seen him for EAT_UNSEEN (s).
+const TREAT_GLINT := 4.0
+## How far off the twinkle under it shows while he has her chair in his jaws (m): from across the camp.
+const UNDER_GLINT := 12.0
+const TAKE_TIME := 0.3
+const EAT_FOR := 2.4
+const BITES := 3
+const EAT_NOISE := 0.8
+const EAT_STILL := 0.3
+const EAT_UNSEEN := 1.0
 ## The knot and the fallen bag twinkle within this (thought_bubbles.gd "shiny"); the
 ## camper puts back the treats lying this near the bag.
 const GLINT_RANGE := 2.0
@@ -91,14 +112,16 @@ var forest: Forest
 ## The tree, for his climbing (player.gd `trees`): forest.gd's `climbable` keys, and its
 ## `limb`: {from, to (its tip), r (how high on it he walks), bend}.
 var tree := {}
-## Up in the tree; on the ground (landed); open (spilled).
+## Up in the tree; on the ground (landed); open (burst, spilled).
 var hung := true
 var down := false
 var opened := false
-## Where it was cut: "knot", "limb", or "" while it hangs.
+## Where it was cut: "limb", or "" while it hangs.
 var cut_at := ""
-## The three treats, the camp's loot (camp_puzzles.gd `_loot`), each with "in_bag" meta.
+## The treats still the camp's (camp_puzzles.gd `_loot`), each with "in_bag" meta; one he's taken is gone from here.
 var treats: Array[RigidBody3D] = []
+## Since 28 Nov 2026: who it last landed on as it fell, or null (it landed on nobody, or it hangs).
+var landed_on: Node3D = null
 
 var _player: Player
 var _limb: Node3D
@@ -108,18 +131,25 @@ var _bag: Node3D
 var _bag_mesh: MeshInstance3D
 var _closed_mesh: Mesh
 var _open_mesh: Mesh
-var _knot_spot: Interactable
 var _limb_spot: Interactable
-var _open_spot: Interactable
-var _knot_glint: Node3D
-var _bag_glint: Node3D
+## The twinkle on the ground under it while he has her chair in his jaws.
+var _under_glint: Node3D
+## Each spilled treat's E, by treat.
+var _takes := {}
 var _falling := false
 var _fall_speed := 0.0
+var _rolling := false
+var _roll_t := 0.0
+var _roll_from := Vector3.ZERO
 var _bag_ground := Vector3.ZERO
-var _landed_at := INF
-var _noticed := false
 var _hoist := 1.0
 var _squash := 0.0
+## The treat he's taken (player.gd `snack`), in his mouth or paws, and the E that eats it; how much is eaten (0-1),
+## and whether he sat up to eat last frame.
+var _snack: MeshInstance3D
+var _munch: Interactable
+var _bitten := 0.0
+var _sat := false
 
 
 func _ready() -> void:
@@ -181,10 +211,15 @@ func knot_spot() -> Vector3:
 	return global_position + _run() * (TRUNK_R.x + 0.6)
 
 
-## True while the camper should put it right: it's down, and they've seen him since it
-## fell or taken a treat back.
+## True while the camper should put it right: it's down. (Till 28 Nov 2026, only once they'd seen him since it fell,
+## or taken a treat back; now it's down only after he's dropped it on purpose, and one way or another they know.)
 func needs_hanging() -> bool:
-	return down and _noticed
+	return down
+
+## The ground under it as it hangs, where her chair wants to be (since 28 Nov 2026).
+func under_point() -> Vector3:
+	var at := _hang_point()
+	return Vector3(at.x, global_position.y, at.z)
 
 
 func _open_world() -> bool:
@@ -306,20 +341,16 @@ func _sack_mesh(open: bool) -> Mesh:
 	return LowPoly.commit(st)
 
 
+## Up on the limb, the rope over the bag to chew; and the twinkle under it, for her chair. (The knot's E and its
+## twinkle, and the drawstring's E, went on 28 Nov 2026.)
 func _build_spots() -> void:
-	_knot_spot = _spot(CHEW_KNOT, KNOT_NOISE, 0.6, 0.3, func() -> bool:
-		return _open_world() and hung and _hoist >= 1.0)
-	_knot_spot.position = to_local(knot_at())
-	_knot_spot.finished.connect(_cut.bind("knot"))
 	_limb_spot = _spot(CHEW_LIMB, 0.0, 0.55, 0.25, func() -> bool:
 		return _open_world() and hung and _hoist >= 1.0 and _player != null and is_same(_player.climbing_tree(), tree))
 	_limb_spot.up_tree = true
 	_limb_spot.finished.connect(_cut.bind("limb"))
-	_open_spot = _spot(OPEN_TIME, OPEN_NOISE, 0.6, 0.5, func() -> bool:
-		return _open_world() and down and not opened)
-	_open_spot.finished.connect(_open)
-	_knot_glint = _glint(to_local(knot_at()) + Vector3(0, 0.05, 0))
-	_bag_glint = _glint(Vector3.ZERO)
+	_under_glint = _glint(to_local(under_point()) + Vector3(0, 0.05, 0))
+	# Seen from across the camp, where her chair is.
+	_under_glint.set_meta("bubble_range", UNDER_GLINT)
 
 
 func _spot(hold: float, noise: float, reach: float, prompt: float, enabled: Callable) -> Interactable:
@@ -407,22 +438,34 @@ func _physics_process(delta: float) -> void:
 	elif _falling:
 		_fall_speed += FALL * delta
 		var p := _bag.global_position - Vector3.UP * _fall_speed * delta
-		if p.y <= _bag_ground.y:
-			p = _bag_ground
+		# On someone's head on the way down (since 28 Nov 2026): it stops there and rolls off them.
+		var on := _head_under(_bag.global_position, p)
+		if on:
+			p.y = on.head_at().y + HEAD_TOP
+			_bag.global_position = p
+			_bonk(on)
+		else:
+			if p.y <= _bag_ground.y:
+				p = _bag_ground
+				_land()
+			_bag.global_position = p
+	elif _rolling:
+		_roll_t += delta
+		var k := minf(_roll_t / ROLL_TIME, 1.0)
+		_bag.global_position = _roll_from.lerp(_bag_ground, k) + Vector3.UP * 0.12 * sin(PI * k)
+		if k >= 1.0:
+			_rolling = false
 			_land()
-		_bag.global_position = p
 	_squash = move_toward(_squash, 0.0, delta * 5.0)
 	_bag.scale = Vector3(1.0 + 0.15 * _squash, 1.0 - 0.25 * _squash, 1.0 + 0.15 * _squash)
 	_update_ropes()
-	_open_spot.global_position = _bag.global_position + Vector3.UP * 0.2
-	_bag_glint.global_position = _bag.global_position + Vector3.UP * 0.25
-	_knot_glint.set_meta("found", not (_open_world() and hung and _hoist >= 1.0))
-	_bag_glint.set_meta("found", not (_open_world() and down and not opened))
-	if _player:
-		_stash_check()
-	# Seen since it came down: they'll want it hung up again.
-	if down and camp.last_seen >= _landed_at:
-		_noticed = true
+	# Under it, a twinkle while he has her chair in his jaws: that's where it wants to go.
+	var chair = camp.chair
+	_under_glint.set_meta("found", not (_open_world() and hung and _hoist >= 1.0 and _player != null
+		and chair != null and _player.gripping == chair))
+	for treat: RigidBody3D in _takes:
+		var take: Interactable = _takes[treat]
+		take.global_position = treat.global_position
 	if needs_hanging() and camp.camper and camp.camper.state == CampPerson.State.WORK:
 		camp.camper.hang(self)
 
@@ -447,78 +490,197 @@ func _span(mi: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 	mi.global_transform = Transform3D(Basis(x, y * d.length(), x.cross(y)), (a + b) * 0.5)
 
 
-## Chewed through at the knot or up on the limb: down it comes.
+## Chewed through up on the limb: down it comes.
 func _cut(where: String) -> void:
 	hung = false
 	cut_at = where
+	landed_on = null
 	_falling = true
 	_fall_speed = 0.0
 	_bag_ground = Vector3(_bag.global_position.x, global_position.y, _bag.global_position.z)
 
 
+## Since 28 Nov 2026: the camper whose head it comes down on between `from` and `to` (its bottom, falling), if anyone's:
+## their head within BONK_REACH of its line down, and HEAD_TOP over their head's bone between the two.
+func _head_under(from: Vector3, to: Vector3) -> Node3D:
+	for person in camp.people:
+		var head: Vector3 = person.head_at()
+		var top := head.y + HEAD_TOP
+		if _flat(head - from).length() <= BONK_REACH and from.y >= top and to.y <= top:
+			return person
+	return null
+
+
+## On `person`'s head: it rolls off them, down their front (a person faces their +Z; so, sitting, away from her chair),
+## and they take fright, facing it, and call the others to look round it (camp_person.gd `call_out`). It bursts as it
+## lands (`_land`).
+func _bonk(person: Node3D) -> void:
+	landed_on = person
+	_falling = false
+	_rolling = true
+	_roll_t = 0.0
+	_roll_from = _bag.global_position
+	_squash = 1.0
+	_bag_ground = Vector3(person.global_position.x, global_position.y, person.global_position.z) \
+		+ _flat(person.global_basis.z).normalized() * ROLL_OUT
+	person.call_out(_bag_ground)
+
+
 func _land() -> void:
 	_falling = false
 	down = true
-	_landed_at = camp.clock
 	_squash = 1.0
 	camp.noise(_bag_ground, THUMP)
+	if landed_on:
+		_burst()
 	dropped.emit()
 
 
-## E held at the drawstring: the treats still in it spill out round it.
-func _open() -> void:
+## Landed on someone, it bursts: the treats still in it spill out round it, his to take (since 28 Nov 2026; till then
+## E held at its drawstring opened it, OPEN_TIME). Each twinkles, and has an E to take it.
+func _burst() -> void:
 	opened = true
 	_bag_mesh.mesh = _open_mesh
 	for i in treats.size():
 		var treat := treats[i]
-		if treat.get_meta("in_bag", false):
-			treat.set_meta("in_bag", false)
-			treat.visible = true
-			var spill: Vector2 = SPILL[i % SPILL.size()]
-			camp.put_down(treat, _bag_ground + Vector3(spill.x, 0.0, spill.y))
+		if not treat.get_meta("in_bag", false):
+			continue
+		treat.set_meta("in_bag", false)
+		treat.visible = true
+		var spill: Vector2 = SPILL[i % SPILL.size()]
+		camp.put_down(treat, _bag_ground + Vector3(spill.x, 0.0, spill.y))
+		# Not his to carry off in his jaws, as loot is: taken, it's to eat (player.gd `snack`).
+		treat.remove_from_group("grabbable")
+		treat.add_to_group("shiny")
+		treat.set_meta("bubble_range", TREAT_GLINT)
+		var take := _spot(TAKE_TIME, 0.0, 0.5, 0.2, func() -> bool:
+			return (_open_world() and _player != null and _player.snack == null and _player.held == null
+				and treat in treats and not treat.get_meta("in_bag", false)))
+		take.finished.connect(_take.bind(treat))
+		take.global_position = treat.global_position
+		_takes[treat] = take
+
+
+## E held at a spilled treat: it's in his mouth (player.gd `snack`), and that's the task. Holding E eats it, once he's
+## stood still where nobody's seen him lately (`can_eat`).
+func _take(treat: RigidBody3D) -> void:
+	if _player == null or _player.snack != null or not treat in treats:
+		return
+	_unspot(treat)
+	treats.erase(treat)
+	var mesh: Mesh = null
+	for child in treat.get_children():
+		if child is MeshInstance3D:
+			mesh = child.mesh
+	var hold := Transform3D(Basis.from_euler(treat.get_meta("hold_rotation", Vector3.ZERO)),
+		treat.get_meta("hold_offset", Vector3.ZERO))
+	treat.queue_free()
+	_snack = MeshInstance3D.new()
+	_snack.mesh = mesh
+	_snack.set_meta("hold", hold)
+	_player.model.mouth.add_child(_snack)
+	_snack.transform = hold
+	_player.take_snack(_snack)
+	camp.tasks.done("bearbag")
+	_bitten = 0.0
+	_sat = false
+	_munch = Interactable.new()
+	_munch.hold_time = EAT_FOR
+	_munch.noise = EAT_NOISE
+	_munch.camp = camp
+	_munch.prompt_height = 0.55
+	_munch.enabled = can_eat
+	_munch.finished.connect(_eaten)
+	_player.model.mouth.add_child(_munch)
+
+
+## True while he could eat the treat he has: standing still on his feet, not hiding, and nobody's seen him for
+## EAT_UNSEEN (as the cooler's fish, camp_puzzles.gd `can_eat_fish`).
+func can_eat() -> bool:
+	return _player != null and _snack != null and _player.snack == _snack and _player.hiding_in == null \
+		and _player.is_on_floor() and Vector2(_player.velocity.x, _player.velocity.z).length() < EAT_STILL \
+		and not camp.seen_within(EAT_UNSEEN)
+
+
+## True while he sits eating it, E held (for the tests).
+func eating() -> bool:
+	return _munch != null and _munch.working
+
+
+## Eating it, E held: sat up with it in his paws, bite by bite (raccoon_model.gd `eating`, as the fish and the
+## marshmallow are eaten); in his mouth otherwise. It's smaller after each bite. The model's eating is written only
+## while he's at it, as camp_puzzles.gd does for the fish.
+func _process(_delta: float) -> void:
+	if _munch == null or _player == null or _snack == null or _player.snack != _snack:
+		return
+	var model = _player.model
+	var sitting: bool = _munch.working and model.paws != null
+	_bitten = maxf(_bitten, _munch.progress)
+	_munch.progress = _bitten
+	var f := minf(_bitten * BITES, BITES - 0.001)
+	var phase := f - floorf(f)
+	if sitting or _sat:
+		model.eating = sitting
+		model.eat_bite = phase if sitting else -1.0
+	_sat = sitting
+	var bites := clampi(floori(f - RaccoonEat.CHOMP) + 1, 0, BITES)
+	var left := 1.0 - 0.7 * bites / BITES
+	var hold: Node3D = model.paws if sitting else model.mouth
+	if _snack.get_parent() != hold:
+		_snack.reparent(hold, false)
+	var at: Transform3D = Transform3D() if sitting else _snack.get_meta("hold")
+	_snack.transform = Transform3D(at.basis.scaled_local(Vector3.ONE * left), at.origin)
+
+
+func _eaten() -> void:
+	var model = _player.model
+	model.eating = false
+	model.eat_bite = -1.0
+	_sat = false
+	_player.snack = null
+	if _snack:
+		_snack.queue_free()
+		_snack = null
+	if _munch:
+		_munch.queue_free()
+		_munch = null
+
+
+## A spilled treat's E and twinkle gone (taken, or back in the bag).
+func _unspot(treat: RigidBody3D) -> void:
+	treat.remove_from_group("shiny")
+	if _takes.has(treat):
+		var take: Interactable = _takes[treat]
+		_takes.erase(treat)
+		take.queue_free()
 
 
 ## Into the bag, out of play: frozen, solid to nothing, hidden.
 func _stow(treat: RigidBody3D) -> void:
+	_unspot(treat)
 	camp.lift(treat)
 	treat.visible = false
 	treat.set_meta("in_bag", true)
 	treat.global_position = _bag.global_position + Vector3.UP * BAG_SIZE.y * 0.5
 
 
-## Snatched back from him and carried to the bag (camp_person.gd TAKE): back in it, and
-## they'll want it hung up again.
+## Snatched back from him and carried to the bag (camp_person.gd TAKE): back in it. (Since 28 Nov 2026 a treat he's
+## taken is his to eat, not carried, so this is only for a treat that's somehow loose loot again.)
 func _taken_back(treat: RigidBody3D) -> void:
 	_stow(treat)
-	_noticed = true
-
-
-## A treat lying in his stash at his tree ticks the task off (as camp_puzzles.gd does
-## for the marshmallows), and it's his from then on.
-func _stash_check() -> void:
-	for treat: RigidBody3D in treats:
-		if not treat.has_meta("camp_loot") or treat == _player.held or treat.get_parent() != camp \
-				or treat.get_meta("in_bag", false):
-			continue
-		var p := treat.global_position - Forest.HOME
-		if Vector2(p.x, p.z).length() < Forest.DEN_RADIUS:
-			camp.tasks.done(treat.get_meta("camp_loot"))
-			treat.remove_meta("camp_loot")
 
 
 ## The camper, at the bag (camp_person.gd HANG): the treats lying by it go back in, and
 ## he ties it shut.
 func gather() -> void:
 	for treat: RigidBody3D in treats:
-		if not treat.has_meta("camp_loot") or treat == _player.held or treat.get_parent() != camp \
-				or treat.get_meta("in_bag", false):
+		if treat == _player.held or treat.get_parent() != camp or treat.get_meta("in_bag", false):
 			continue
 		var d := (treat.global_position - _bag_ground) * Vector3(1, 0, 1)
 		if d.length() < GATHER:
 			_stow(treat)
 	opened = false
 	_bag_mesh.mesh = _closed_mesh
-	_open_spot.reset()
 
 
 ## The camper, at the knot (camp_person.gd HANG): a new rope over the limb, and up it goes.
@@ -527,8 +689,10 @@ func hoist() -> void:
 	hung = true
 	down = false
 	cut_at = ""
+	landed_on = null
 	_hoist = 0.0
-	_noticed = false
-	_landed_at = INF
-	_knot_spot.reset()
 	_limb_spot.reset()
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)

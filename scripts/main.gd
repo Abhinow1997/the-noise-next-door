@@ -206,7 +206,7 @@ const MUSIC_FADE_IN := 2.0
 ## out along the trail from the camp; it falls off 6 dB each time the distance doubles,
 ## so at his tree, about 41 m away, it's about 8 dB quieter. Right by the speaker it's
 ## never more than MUSIC_CLOSE_DB over its level, which still dips under the task's chime and
-## fades for a nap as before. It stops while the speaker's unplugged (camp_puzzles.gd).
+## fades for a nap as before. It stops while the speaker's off (camp_puzzles.gd; since 30 Nov 2026, shoved off its stump).
 ## The bubble demo has no camp: there it plays as it always did, the same everywhere.
 ## MUSIC_NEAR was 10 m at first; the same day it went to 16 m, when the author asked for
 ## the music at New Game to be "mild, but it should be audible" at his tree (it was about

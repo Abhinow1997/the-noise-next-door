@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 3's headless asset check. It loads each prop's imported .glb, places it at
+## The three Blender assets' headless check. It loads each prop's imported .glb, places it at
 ## the origin and compares what it measures with CHANGE-BRIEF.md:
 ##   - size: the bounding box along X, Y, Z must match the brief's W, H, D within 5%,
 ##     so the height has to lie along Y (it doesn't just test "the longest side is up":
@@ -35,7 +35,7 @@ var _failures := 0
 
 func _initialize() -> void:
 	var mutate := "--mutate" in OS.get_cmdline_user_args()
-	print("Assignment 3 asset check (%s)" % ("mutation proof" if mutate else "normal run"))
+	print("Blender asset check (%s)" % ("mutation proof" if mutate else "normal run"))
 	if mutate:
 		_mutation_proof()
 	else:

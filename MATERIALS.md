@@ -1,6 +1,6 @@
 # Materials audit
 
-`the-noise-next-door` · CSYE 7270 · Assignment 5 · 29 Oct 2026 · branch `assignment-5`
+`the-noise-next-door` · CSYE 7270 · the shaders and materials · 29 Oct 2026
 
 An audit of the materials named in CHANGE-BRIEF.md: the textured shader's two cooler materials and the hint experiment's one material. Read from the files as committed at `3603922`, before any change. `tests/test_materials.gd` asserts every table here (`bash scripts/run-test.sh test_materials.gd 60`). The vision cone's material is made in code and is checked by `tests/cone_shader_test.gd`, so it isn't audited here.
 
@@ -61,7 +61,7 @@ Nothing here changes a shader, material, scene or `.import` file. The two shader
    - The GPU samples a BC1 copy, whose mean may differ slightly from the PNG's; headless, the test can't sample it the way the GPU does.
 4. **The roughness map spends a three-channel BC1 block on a grey map, and the shader reads its red channel, BC1's 5-bit one.**
    - Evidence: `cooler_paint.gdshader:21`, `texture(roughness_texture, ...).r`; BC1 on read-back (CLAUDE.md, Headless facts); `compress/channel_pack=0` in its `.import`.
-   - BC1's endpoint colours are 5:6:5 bits, so red is one of its two 5-bit channels, and green has 6. It's small for a 1k map on a cooler about 124 × 77 px on screen (the brief's Assignment 3 estimate); a single-channel format, or reading `.g`, would keep more precision. Not wrong, and not mine to change in this task.
+   - BC1's endpoint colours are 5:6:5 bits, so red is one of its two 5-bit channels, and green has 6. It's small for a 1k map on a cooler about 124 × 77 px on screen (the estimate in the Blender assets' brief); a single-channel format, or reading `.g`, would keep more precision. Not wrong, and not mine to change in this task.
 5. **`uv_scale` sits in the `colour` group but scales all three maps.**
    - Evidence: `cooler_paint.gdshader:8` (in `group_uniforms colour;`), used at lines 18, 21 and 22.
    - This matches the brief's uniform table, which puts it in `colour`. In the Inspector it shows under "Colour" only, though it moves the roughness and the scratches too.

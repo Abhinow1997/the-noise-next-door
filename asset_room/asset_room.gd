@@ -1,8 +1,8 @@
 extends Node3D
-## Assignment 3's asset room: my three Blender props at game size, side by side on a
+## The asset room: my three Blender props at game size, side by side on a
 ## floor, with the raccoon (raccoon_v2.glb at the game's size 0.8) beside them for scale.
 ## The light and haze copy the forest level (main.gd), so colours read as they do in play.
-## Assignments 4 and 5 reuse this scene.
+## Later work reuses this scene.
 ##
 ## Controls: drag with either mouse button to orbit, wheel to zoom,
 ##   1 raccoon, 2 cooler, 3 s'more, 4 pizza slice, 5 donut, 6 round pizza, 7 the camper,
@@ -217,7 +217,7 @@ func _add_label(node: Node3D, key: String) -> void:
 func _add_help() -> void:
 	var layer := CanvasLayer.new()
 	var help := Label.new()
-	help.text = ("Assignment 3 asset room. Drag: orbit, wheel: zoom. 1 raccoon, 2 cooler, 3 s'more, 4 pizza, 5 donut, 6 round pizza, 7 camper, 8 beanie, 9 tent, T table, M/F humans, C camper on the male (C again: his next animation), K camper (chubby man; K again: his next animation), P low-poly man (P again: his next animation), W simple girl (W again: her next animation), 0 all.\n"
+	help.text = ("Asset room. Drag: orbit, wheel: zoom. 1 raccoon, 2 cooler, 3 s'more, 4 pizza, 5 donut, 6 round pizza, 7 camper, 8 beanie, 9 tent, T table, M/F humans, C camper on the male (C again: his next animation), K camper (chubby man; K again: his next animation), P low-poly man (P again: his next animation), W simple girl (W again: her next animation), 0 all.\n"
 			+ "G: the game's camera (19.2 m away), B: from below, L: labels, Esc: quit. Sizes are W x D x H as Godot measures them.")
 	help.position = Vector2(12, 10)
 	help.add_theme_color_override("font_color", Color.WHITE)

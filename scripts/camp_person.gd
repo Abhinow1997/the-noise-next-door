@@ -31,7 +31,8 @@ extends CharacterBody3D
 ##     puzzle reset. Should he grab it again first, they're after him. Up a tree, they
 ##     shoo at the foot of it a while, then give up.
 ##   - When the music's plug is pulled, the low-poly man goes to find the plug and puts
-##     it back (FIX).
+##     it back (FIX). Since 30 Nov 2026 there's no plug: the speaker's been shoved off its stump
+##     (camp_puzzles.gd), and he goes and sets it back up on it.
 ##   - In the open world, since 8 Nov 2026, the fire keeper tends the fire (TEND,
 ##     camp_fire.gd): when it burns low or is out he fetches a log from the woodpile and
 ##     puts it on, and if the bucket's been tipped over he sets it back up first.
@@ -67,7 +68,8 @@ extends CharacterBody3D
 ##     who's calm or wondering comes to look (`called`): confused ("?", SEARCH), they walk to
 ##     a spot round where the balloons were tied and search there as after a fright, then go
 ##     back. She does the same once she's calmed down. How they search and what they do on
-##     seeing him are unchanged.
+##     seeing him are unchanged. The balloons went on 27 Nov 2026 (the revision "a trip line takes the
+##     balloons' place"); `call_out` and `called` stay, for whatever calls them to look somewhere.
 ##   - In the tutorial (camp_tutorial.gd), since 7 Nov 2026: as he dives into the bush,
 ##     `lose_him` leaves whoever was after him or frightened confused where they stand;
 ##     as he steals a roasted marshmallow, `alert` has the camper spot him, and
@@ -84,19 +86,27 @@ const Player := preload("res://scripts/player.gd")
 ## putting it on its table), FALLEN (his laces tied, he's gone over backwards and lies there), RISE
 ## (getting up) and PURSUE (after him wherever he goes: the chase out of the camp). Since 23 Nov 2026,
 ## everyone's GATHER: round the cake while the camper's at it, watching it.
+## Since 27 Nov 2026 (camp_mallet.gd), LOOK: at an activity whose tool is gone, looking for it (`_look`).
+## Since 29 Nov 2026 (camp_box.gd), STOW: taking the keeper's box away into a tent after it's been used to scare them
+## (`stow`, `_stow`).
 enum State { WORK, STARTLED, GUARD, CHASE, SHOO, RETURN, FLEE, COWER, INVESTIGATE, TAKE, FIX, SEARCH, TEND, PITCH,
-	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER }
+	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW }
 
 ## His laces tied, he's started to fall (camp_finale.gd).
 signal fell
+## Since 27 Nov 2026: their step caught on his trip line, they've started to fall (camp_trip.gd, `trip_over`).
+signal tripped
 ## A sound effect started (their "huh?": `_say_huh`); `id` is its asset ID (SOURCES.md). Counted by the level.
 signal sound_started(id: String)
 
 ## How far they see while calm (times SNEAK_SIGHT while he sneaks), while wondering
 ## about a noise, and once alarmed, and how wide; where their eyes are.
-const SIGHT := 7.0
+## Since 26 Nov 2026 the calm and the wondering sight are half what they were (7 and 9 m; the author: "the
+## vision cones range too large reduce it to half to what it is currently"). Their cones are drawn as far as
+## these. ALERT_SIGHT isn't drawn (an alarmed one's cone stays as long as it was), so it's as it was.
+const SIGHT := 3.5
 const SNEAK_SIGHT := 0.55
-const CURIOUS_SIGHT := 9.0
+const CURIOUS_SIGHT := 4.5
 const ALERT_SIGHT := 14.0
 const SIGHT_ANGLE := 110.0
 const EYES := Vector3(0, 1.55, 0.12)
@@ -161,7 +171,7 @@ const SHOO_TIME := 1.1
 const TREED_TIME := 4.0
 ## Snatching something back takes as long as `take_away`.
 const TAKE_TIME := 2.9
-## Putting the plug back: bending down for it, and to push it in.
+## Setting the speaker back up (since 30 Nov 2026; putting the plug back till then): bending down for it.
 const FIX_BEND := 1.6
 ## Out of sight this long, they stop chasing. Out of sight this long, or out of the camp
 ## for AWAY, they calm down and go back; the girl takes longer.
@@ -169,6 +179,14 @@ const LOSE := 2.5
 const CALM := 4.0
 const GIRL_CALM := 6.0
 const AWAY := 1.5
+## Since 29 Nov 2026 (the author: "when caught and chasing if not out of sight the shoing shoulnt stop ... if shoed out
+## a range from the camp it should be anger rather than huh"): the men chase him as far as CHASE_OUT past the camp's
+## edge (campsite.gd CAMP_ZONE), as before, and keep at it while they've seen him within LOSE, a shoo too. Got away
+## past that while they can still see him, they're angry (ANGRY): stamping and shooing after him where they stopped,
+## a red anger mark over them (camp_input.gd), no "?" or "huh?", for ANGRY_TIME; then back to their routines. Lost
+## from sight in the camp, they're confused as before (SEARCH).
+const CHASE_OUT := 3.0
+const ANGRY_TIME := 2.4
 ## How near he may come to the girl while she cowers before she runs off again, how far
 ## behind her protector she hides, and how far from her toward him the protector stands.
 const TOO_NEAR := 2.5
@@ -191,6 +209,64 @@ const CAKE_SET := 1.2
 const CARRY := "carry"
 const TRIP := "trip"
 const GET_UP := "get_up"
+## Since 27 Nov 2026, his trip line (camp_trip.gd; the author, "Anyone who walks into it"): the clips anyone falls
+## forward over it in and gets up from (each figure's own, tools/blender/animate_chubby.py `stumble_clip` and
+## `stumble_up_clip`), and how long they lie there between (s). One who hasn't the clips falls in the camper's
+## `trip` and `get_up` if they have those.
+const STUMBLE := "stumble"
+const STUMBLE_UP := "stumble_up"
+const STUMBLE_LIE := 1.0
+## Since 29 Nov 2026, the keeper's box (camp_box.gd; the author: "when the scare happens tht one person who is scared
+## needs to fall and then he should pick the box up and get it away somewhere else out of access"): the one he bursts
+## out at falls (`fall_from_fright`). The camper goes over backwards in his `trip`; the others, who have no fall
+## backwards, whirl round to run (SCARE_WHIRL, in their `scared` flinch) and go flat on their faces (`stumble`). They
+## lie there STUMBLE_LIE and get up (`get_up`, `stumble_up`). Then a man takes the box away (STOW): to it; lifts it (the
+## low-poly man's `lift`, in his hands from LIFT_GRIP and up in them by LIFT_STAND; the others bend for it, FIX_BEND);
+## carries it in both hands (CARRY) to the nearest standing tent's door; bends in there (CAKE_FETCH), and it's put away
+## in the tent STOW_IN into that. He minds nothing else meanwhile: his eyes are on the box (blind, as on the ground).
+## The girl, fallen, gets up and flees as she does; the box waits for a man.
+const SCARE_WHIRL := 0.3
+const LIFT_STAND := 42.0 / 25.0
+const STOW_IN := 0.6
+## Since 27 Nov 2026, the camper's mallet (camp_mallet.gd; the author: "he starts looking for the hammer around and
+## then gives up and then goes to eat pizza", with a thought of the hammer over his head as he scratches it, from a
+## picture they shared). An activity in a routine may have, besides its place and clip:
+##   needs    a Callable: false if what it's done with is gone (the mallet, for his pegging). Getting there and
+##            finding it so, they look for it (LOOK): scratching their head over it (CONFUSED) LOOK_SCRATCH, with a
+##            thought of it over them (camp_input.gd, its icon `missing`) and a "huh?"; then to LOOK_SPOTS places round
+##            `look_at` (LOOK_FAR out), bent over each LOOK_BEND, looking at the ground; then scratching their head
+##            again LOOK_GIVE_UP, and they give up (`give_up`, a Callable) and go on to the activity called `then` (his
+##            pizza). Seeing him meanwhile is a fright, as at their routine.
+##   found    a Callable: where it lies, if it's lying loose within LOOK_FIND of `look_at` (Vector3.INF if not). Then
+##            they go to it, bend for it (FIX_BEND) and `put_back` (a Callable) puts it back; and they're at it again.
+##   skip     a Callable: true while the activity is left out of their routine (his pegging, once he's given up on a
+##            mallet that's gone for good).
+## Since 28 Nov 2026 (the author: "the animation for logs is a little bad. Can you update that to getting and fetching
+## the logs and how he's carrying it? It feels completely off"; till then he bent with his hands on his knees and walked
+## off with a shrunk copy of the whole woodpile in one hand): the fire keeper's log (camp_fire.gd `log_mesh`). At the
+## woodpile it lies on top (`log_on_pile`); he lifts it (LIFT), in both hands from LIFT_GRIP s in; carries it across his
+## belly (CARRY); and at the fire lobs it on (TOSS), letting go TOSS_LET_GO s in. It flies LOG_FLY s onto the burning
+## logs and goes on the fire as it lands (`add_log`, game code, on the physics tick); then it burns down into it over
+## LOG_BURN s. Held, it sits on his palms: where each palm's middle is in its hand bone and which way it faces
+## (LOG_PALMS: mano_L is his right hand, mano_R his left; animate_lowpoly_man.py `log_points` prints them). His three
+## clips are tools/blender/animate_lowpoly_man.py's; the fire keeper is a copy of the low-poly man.
+const LIFT := "lift"
+const TOSS := "toss"
+const LIFT_GRIP := 17.0 / 25.0
+const TOSS_LET_GO := 17.0 / 25.0
+const LOG_FLY := 0.45
+const LOG_BURN := 1.2
+const LOG_PALMS := {"mano_L": [Vector3(0.0174, 0.0869, 0.021), Vector3(-1, 0, 0)],
+	"mano_R": [Vector3(-0.0185, 0.086, 0.0213), Vector3(1, 0, 0)]}
+## Since 28 Nov 2026 a thought of what they're going for, over them as they go (camp_input.gd, as the mallet's while he
+## looks for it): the keeper's log as he heads for the woodpile, and an activity's `thought` while they walk to it (the
+## camper's pizza: the author, "You can add the pizza one to the fat guy as well ... when he walks to the pizza").
+const LOOK_SCRATCH := 2.2
+const LOOK_SPOTS := 3
+const LOOK_FAR := [1.3, 1.8, 1.0]
+const LOOK_BEND := 1.4
+const LOOK_GIVE_UP := 1.6
+const LOOK_FIND := 2.5
 
 ## Set before it's added (campsite.gd).
 var role := "guy"
@@ -218,6 +294,29 @@ var state := State.WORK
 var chase_next := false
 ## The camper's laces, tied together (camp_finale.gd): the next step he takes, he falls (`_go`).
 var laces_tied := false
+## Down over his trip line (`trip_over`), not their laces: they get up by themselves, and then they're after him
+## again if they were (`_rope_chasing`), or confused where they fell.
+var _rope_fall := false
+var _rope_chasing := false
+## Down from a fright at the keeper's box (`fall_from_fright`, since 29 Nov 2026): where the box was, and whether
+## they've whirled round to run yet (stumbling, not the camper's trip). Taking the box away (STOW): the box's task
+## (camp_box.gd), and how far they've got (0 to it, 1 lifting it, 2 carrying it to the tent, 3 putting it in there).
+var _scare_fall := false
+var _scare_from := Vector3.ZERO
+var _whirled := false
+var _stow_box
+var _stow_stage := 0
+## Setting the music's speaker back up (FIX, since 30 Nov 2026): the music task (camp_puzzles.gd).
+var _music_task
+## Since 27 Nov 2026 (camp_mallet.gd): a Callable, true while the camper has his mallet to hammer with (it's in his
+## hand or where he left it); while it's false he doesn't go to pitch his tent again (`pitch`). And while they look
+## for something (LOOK), its icon (camp_input.gd draws the thought of it): "" otherwise.
+var can_hammer := Callable()
+var missing := ""
+var _look_for := {}
+var _look_stage := 0
+var _look_spots: Array[Vector3] = []
+var _look_found := Vector3.INF
 var player: Player
 var anim: AnimationPlayer
 var eyes: VisionCone
@@ -255,10 +354,19 @@ var _frozen := false
 var _treed := false
 var _fix_stage := 0
 var _fix_t := 0.0
-var _plug: Node3D
 ## Tending the fire: the fire (camp_fire.gd), where he's got to, and the log in his hand.
 var _fire
 var _tend_stage := 0
+## The keeper's log (since 28 Nov 2026): where it is (LOG_*), how long since that began, where it flew from and lands,
+## its flight as drawn (on the process tick), and how many he's put on (which way each lands).
+enum Log { NONE, PILE, HELD, FLYING, BURNING }
+var log_at := Log.NONE
+var _log_t := 0.0
+var _log_from := Transform3D()
+var _log_to := Transform3D()
+var _log_drawn := 0.0
+var _logs_on := 0
+var _palms := {}
 ## Taking something of theirs home: the thing, and where they've got to.
 var _take_item: Node3D
 var _take_stage := 0
@@ -301,6 +409,8 @@ var _huh_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	# Since 27 Nov 2026 the stream's water is solid to them too (forest.gd WATER_LAYER): chasing him, they can't wade it.
+	collision_mask |= Player.WATER_LAYER
 	_floor_y = global_position.y
 	_rng.seed = hash(name)
 	var players := find_children("*", "AnimationPlayer", true, false)
@@ -370,10 +480,12 @@ func _physics_process(delta: float) -> void:
 		if player == null:
 			return
 	_t += delta
+	_log_tick(delta)
 	# Flat on his back, or getting up, he sees nothing (the cake, 23 Nov 2026).
-	eyes.blind = not camp.cones_on or state in [State.FALLEN, State.RISE]
+	# Since 29 Nov 2026 taking the keeper's box away too: his eyes on it (STOW).
+	eyes.blind = not camp.cones_on or state in [State.FALLEN, State.RISE, State.STOW]
 	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.CAKE,
-		State.GATHER]
+		State.GATHER, State.LOOK]
 	if calm:
 		eyes.reach = SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
 		if state == State.GATHER and _gathered:
@@ -395,7 +507,8 @@ func _physics_process(delta: float) -> void:
 	eyes.show_on_ground(camp.cones_on and (camp.clock < camp.cones_shown_until()
 		or watching and camp.clock >= _cone_back_at))
 	if eyes.seeing:
-		camp.saw(player.global_position)
+		# Where their eyes saw him (vision_cone.gd `seen_at`, since 29 Nov 2026), not where he is by now.
+		camp.saw(eyes.seen_at)
 	_away = _away + delta if not camp.in_camp(camp.last_seen_at, 3.0) else 0.0
 	velocity = Vector3.ZERO
 	match state:
@@ -420,10 +533,13 @@ func _physics_process(delta: float) -> void:
 					# They give up on him up there, and let him be while he stays.
 					camp.gave_up_on_tree = true
 					_to_state(State.RETURN)
-				elif camp.seen_within(0.5) and camp.in_camp(player.global_position):
-					_to_state(State.CHASE)
 				else:
-					_to_state(State.SEARCH)
+					# Since 29 Nov 2026: still in sight, after him again while he's within the chase's range; seen
+					# past it, angry; out of sight, confused (till then: after him only if seen within 0.5 s and
+					# inside the camp itself, and confused otherwise).
+					_after_him()
+		State.ANGRY:
+			_angry(delta)
 		State.TAKE:
 			_take(delta)
 		State.RETURN:
@@ -456,16 +572,42 @@ func _physics_process(delta: float) -> void:
 		State.CAKE:
 			_cake(delta)
 		State.FALLEN:
-			# Down, as trip ends (a one-shot, held at its last frame), till he's told to get up.
-			pass
+			# Down, as trip ends (a one-shot, held at its last frame), till he's told to get up; over the trip line,
+			# they get up by themselves once they've lain there a moment.
+			velocity = Vector3.ZERO
+			if _scare_fall:
+				_scared_down(delta)
+			elif _rope_fall and _t >= anim_length(_fall_clip()) + STUMBLE_LIE:
+				get_up()
 		State.RISE:
-			if _t >= anim_length(GET_UP):
+			velocity = Vector3.ZERO
+			if _t >= anim_length(_rise_clip()):
 				laces_tied = false
-				_to_state(State.GUARD)
+				if _scare_fall:
+					# Up from the box's fright (since 29 Nov 2026): a man takes it away; the girl flees, as she does.
+					if role != "girl" and _stow_box and _stow_box.carrier == self and not _stow_box.stowed:
+						_stow_stage = 0
+						_fix_t = 0.0
+						_to_state(State.STOW)
+					else:
+						_to_state(State.FLEE if role == "girl" else State.GUARD)
+					_scare_fall = false
+				elif not _rope_fall:
+					_to_state(State.GUARD)
+				elif _rope_chasing:
+					_rope_fall = false
+					pursue()
+				else:
+					_to_state(State.SEARCH)
+					_rope_fall = false
 		State.PURSUE:
 			_pursue(delta)
 		State.GATHER:
 			_gather(delta)
+		State.LOOK:
+			_look(delta)
+		State.STOW:
+			_stow(delta)
 	var meant := velocity.length()
 	move_and_slide()
 	# Sliding along something's slanted side shouldn't lift them off the ground.
@@ -503,7 +645,8 @@ func hear(at: Vector3, freeze := 0.0, sharp := false) -> void:
 			_t = _huh
 			_look_t = -1.0
 		return
-	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.GATHER]
+	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.GATHER,
+		State.LOOK]
 	if calm or sharp and state == State.SEARCH:
 		_frozen = freeze > 0.0 and anim != null and anim.current_animation == "dance"
 		_huh = freeze if _frozen else HUH
@@ -519,7 +662,7 @@ func check(at: Vector3) -> bool:
 	if camp.let_be():
 		return false
 	if state not in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG,
-			State.INVESTIGATE, State.SEARCH]:
+			State.INVESTIGATE, State.SEARCH, State.LOOK]:
 		return false
 	_frozen = false
 	_huh = HUH
@@ -543,7 +686,63 @@ func scareable() -> bool:
 	if player == null or camp.let_be():
 		return false
 	return state not in [State.STARTLED, State.GUARD, State.CHASE, State.SHOO, State.FLEE, State.COWER, State.TAKE,
-		State.CAKE, State.FALLEN, State.RISE, State.PURSUE]
+		State.CAKE, State.FALLEN, State.RISE, State.PURSUE, State.STOW]
+
+
+## True while they've come up to the keeper's box to look at it (`check`), and are on their way or bent over it.
+func checking() -> bool:
+	return state == State.INVESTIGATE and _checking
+
+
+## Since 29 Nov 2026: he bursts out of the keeper's box at them (camp_box.gd), and they're the one it gets: a fright,
+## as `scare`, and over they go (SCARE_WHIRL, the camper's `trip` or their `stumble`), away from the box at `from`. A
+## man then takes it away once he's up (`_stow_box`, if `box_task` keeps it for him: camp_box.gd `carrier`). True if
+## they fell.
+func fall_from_fright(from: Vector3, box_task) -> bool:
+	if not scareable():
+		return false
+	camp.saw(player.global_position)
+	_fright_at = INF
+	_fright_seen = camp.clock
+	_alarmed_at = camp.clock
+	camp.frighten()
+	camp.spot(self)
+	_to_state(State.FALLEN)
+	if state != State.FALLEN:
+		return false
+	_scare_fall = true
+	_scare_from = from
+	_whirled = false
+	_stow_box = box_task
+	velocity = Vector3.ZERO
+	var clip := _fall_clip()
+	if anim and anim.has_animation(clip):
+		# Over backwards at once (his trip), or the flinch as they whirl round to run (`_scared_down`).
+		anim.play(clip if clip == TRIP else "scared", 0.08)
+		anim.speed_scale = 1.0
+	return true
+
+
+## Down from the box's fright: the camper, facing it, goes over backwards (`trip`); the others whirl round, away from
+## it, then go flat on their faces (`stumble`). They lie there STUMBLE_LIE, then get up.
+func _scared_down(delta: float) -> void:
+	var clip := _fall_clip()
+	var from := 0.0
+	if clip == TRIP:
+		if _t < 0.2:
+			_face(_scare_from, delta)
+	else:
+		from = SCARE_WHIRL
+		var away := _flat(global_position - _scare_from)
+		if away.length() > 0.05:
+			rotation.y = rotate_toward(rotation.y, atan2(away.x, away.z), PI / SCARE_WHIRL * 1.15 * delta)
+		if _t >= SCARE_WHIRL and not _whirled:
+			_whirled = true
+			if anim and anim.has_animation(clip):
+				anim.play(clip, 0.08)
+				anim.speed_scale = 1.0
+	if _t >= from + anim_length(clip) + STUMBLE_LIE:
+		get_up()
 
 
 ## The tutorial (camp_tutorial.gd): they see him take a roasted marshmallow off the
@@ -593,14 +792,14 @@ func lose_him() -> void:
 		_to_state(State.SEARCH)
 
 
-## Ends the activity they're at now: they go on to the next one (the girl, once she's blown
-## the balloons up: camp_balloons.gd). Only while they're at it.
+## Ends the activity they're at now: they go on to the next one (the girl, once she'd blown
+## the balloons up, till 27 Nov 2026: camp_balloons.gd). Only while they're at it.
 func finish_activity() -> void:
 	if at_activity():
 		_step_left = 0.0
 
 
-## Something of theirs gone from `at` (the balloons: camp_balloons.gd). They take fright as on
+## Something of theirs gone from `at` (the balloons, till 27 Nov 2026: camp_balloons.gd). They take fright as on
 ## seeing him, facing it (_threat), and call the others, who come to look (`called`).
 func call_out(at: Vector3) -> void:
 	_called_to = at
@@ -615,7 +814,7 @@ func call_out(at: Vector3) -> void:
 ## Called to look round `at`: if they're calm or wondering, they're confused at once (SEARCH),
 ## walk there and search (`_search`), then go back.
 func called(at: Vector3) -> void:
-	if state in [State.WORK, State.RETURN, State.INVESTIGATE, State.SEARCH]:
+	if state in [State.WORK, State.RETURN, State.INVESTIGATE, State.SEARCH, State.LOOK]:
 		_called_to = at
 		_call_spot = Vector3.INF
 		_at_call = false
@@ -630,11 +829,13 @@ func _threat() -> Vector3:
 	return camp.last_seen_at
 
 
-## Goes to put the music's plug back in (campsite.gd), if they're calm.
-func fix(plug: Node3D) -> void:
+## Goes to set the music's speaker back up on its stump (camp_puzzles.gd, `task`; since 30 Nov 2026, in place of
+## putting its plug back in), if they're calm.
+func fix(task = null) -> void:
 	if state in [State.WORK, State.RETURN]:
-		_plug = plug
+		_music_task = task
 		_fix_stage = 0
+		_fix_t = 0.0
 		_to_state(State.FIX)
 
 
@@ -693,7 +894,9 @@ func tend(fire) -> void:
 
 
 ## Tending the fire: to the bucket and down to set it up, if it's over; to the woodpile
-## and down for a log; to the pit, and down to put it on.
+## and down for a log; to the pit, and down to put it on. Since 28 Nov 2026 the log is
+## lifted off the pile's top (LIFT), carried across his belly (CARRY) and lobbed on
+## (TOSS); without those clips he bends for it as before.
 func _tend(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
@@ -705,36 +908,62 @@ func _tend(delta: float) -> void:
 		_fire.global_position][_tend_stage]
 	if _tend_stage % 2 == 0:
 		if _flat(to - global_position).length() > 0.3:
-			_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+			var clip := CARRY if _tend_stage == 4 and log_at == Log.HELD and _has(CARRY) else "walk"
+			_go(to, WALK * 1.2, delta, clip, WALK * 1.2 / walk_natural)
 		else:
 			_tend_stage += 1
 			_fix_t = 0.0
 		return
-	_play("bend", 1.0, 0.15)
 	_face(look, delta)
-	_fix_t += delta
-	if _fix_t < FIX_BEND:
-		return
 	match _tend_stage:
 		1:
-			_fire.set_bucket_upright()
-			_tend_stage = 2
+			_play("bend", 1.0, 0.15)
+			_fix_t += delta
+			if _fix_t >= FIX_BEND:
+				_fire.set_bucket_upright()
+				_tend_stage = 2
 		3:
-			_take_log()
-			_tend_stage = 4
+			# Lifting a log off the pile: it's there on top as he gets there, in his hands from LIFT_GRIP. He steps the
+			# last of the way to his place by it as he starts, so his hands meet it.
+			var off := _flat(to - global_position)
+			if off.length() > 0.02 and _fix_t < LIFT_GRIP:
+				velocity = off.normalized() * minf(0.8, off.length() / delta)
+			var lifts := _has(LIFT)
+			if _fix_t == 0.0:
+				_log_onto_pile()
+				if lifts:
+					_play(LIFT, 1.0, 0.2)
+			if not lifts:
+				_play("bend", 1.0, 0.15)
+			_fix_t += delta
+			if log_at == Log.PILE and _fix_t >= (LIFT_GRIP if lifts else FIX_BEND):
+				log_at = Log.HELD
+			if _fix_t >= (anim_length(LIFT) if lifts else FIX_BEND):
+				_tend_stage = 4
+				_fix_t = 0.0
 		5:
-			_drop_log()
-			_fire.add_log()
-			# Not built up yet: straight back for another; otherwise back to his routine.
-			if _fire.wants_more():
-				_tend_stage = 0 if _fire.bucket_tipped else 2
-			else:
-				_to_state(State.RETURN)
+			# Lobbing it on: it leaves his hands at TOSS_LET_GO, and goes on the fire as it lands (`_log_tick`).
+			var tosses := _has(TOSS)
+			if _fix_t == 0.0 and tosses:
+				_play(TOSS, 1.0, 0.2)
+			if not tosses:
+				_play("bend", 1.0, 0.15)
+			_fix_t += delta
+			if log_at == Log.HELD and _fix_t >= (TOSS_LET_GO if tosses else FIX_BEND):
+				_let_go_of_log(tosses)
+			if _fix_t >= (anim_length(TOSS) if tosses else FIX_BEND):
+				# Not built up yet: straight back for another; otherwise back to his routine.
+				if _fire.wants_more():
+					_tend_stage = 0 if _fire.bucket_tipped else 2
+					_fix_t = 0.0
+				else:
+					_to_state(State.RETURN)
 
 
-## Goes to pitch his tent again (camp_tent.gd), if he's at his routine.
+## Goes to pitch his tent again (camp_tent.gd), if he's at his routine, and (since 27 Nov 2026) has his mallet to
+## hammer with (`can_hammer`).
 func pitch(tent) -> void:
-	if state == State.WORK:
+	if state == State.WORK and (not can_hammer.is_valid() or can_hammer.call()):
 		_tent = tent
 		_peg = tent.next_out()
 		_fix_t = 0.0
@@ -746,7 +975,8 @@ func _pitch(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
 		return
-	if _peg < 0:
+	# His mallet gone meanwhile (camp_mallet.gd, 27 Nov 2026): he can't, and goes back to his routine.
+	if _peg < 0 or can_hammer.is_valid() and not can_hammer.call():
 		_to_state(State.RETURN)
 		return
 	var to: Vector3 = _tent.stand_spot(_peg)
@@ -866,9 +1096,59 @@ func get_up() -> void:
 	if state != State.FALLEN:
 		return
 	_to_state(State.RISE)
-	if anim and anim.has_animation(GET_UP):
-		anim.play(GET_UP, 0.1)
+	var clip := _rise_clip()
+	if anim and anim.has_animation(clip):
+		anim.play(clip, 0.1)
 		anim.speed_scale = 1.0
+
+
+## Since 27 Nov 2026: true if a step over his trip line (camp_trip.gd) would trip them now: on their feet and on the
+## move, not carrying the cake or round it, nor with their laces tied (the cake's, camp_finale.gd).
+func can_trip() -> bool:
+	return not laces_tied and state not in [State.FALLEN, State.RISE, State.CAKE, State.GATHER] 		and _flat(velocity).length() > 0.2
+
+
+## Since 27 Nov 2026 (camp_trip.gd): their step, going `heading`, caught on his trip line. If it trips them
+## (`can_trip`), over they go, forward that way (`stumble`), and lie there STUMBLE_LIE; then up (`stumble_up`), and
+## after him again if they were (PURSUE), or else confused where they fell (SEARCH: "?", a "huh?"), and back to
+## their routine. Anything in their hands is put down, as for any fright. True if they fell.
+func trip_over(heading: Vector3) -> bool:
+	if not can_trip():
+		return false
+	_rope_chasing = state == State.PURSUE
+	_to_state(State.FALLEN)
+	if state != State.FALLEN:
+		return false
+	_rope_fall = true
+	velocity = Vector3.ZERO
+	var way := _flat(heading)
+	if way.length() > 1e-4:
+		rotation.y = atan2(way.x, way.z)
+	var clip := _fall_clip()
+	if anim and anim.has_animation(clip):
+		anim.play(clip, 0.08)
+		anim.speed_scale = 1.0
+	tripped.emit()
+	return true
+
+
+## The clips their fall and their getting up play: over the trip line, their own stumble's (or the camper's trip's,
+## if they've no stumble); over their laces, the trip's.
+## Since 29 Nov 2026, from the box's fright: the camper's trip and get_up, or the others' stumble and stumble_up.
+func _fall_clip() -> String:
+	if _rope_fall and anim and anim.has_animation(STUMBLE):
+		return STUMBLE
+	if _scare_fall and not _has(TRIP) and _has(STUMBLE):
+		return STUMBLE
+	return TRIP
+
+
+func _rise_clip() -> String:
+	if _rope_fall and anim and anim.has_animation(STUMBLE_UP):
+		return STUMBLE_UP
+	if _scare_fall and not _has(TRIP) and _has(STUMBLE_UP):
+		return STUMBLE_UP
+	return GET_UP
 
 
 ## The length of clip `clip` (s), or 0 if they haven't got it.
@@ -965,26 +1245,196 @@ func _pursue(delta: float) -> void:
 	_play("run", chase_speed / run_natural)
 
 
-## A log from the woodpile, in his right hand.
-func _take_log() -> void:
-	if _hand == null:
-		var skeletons := find_children("*", "Skeleton3D", true, false)
-		if skeletons.is_empty():
-			return
-		_hand = BoneAttachment3D.new()
-		_hand.bone_name = "mano_L"
-		skeletons[0].add_child(_hand)
-	_log = MeshInstance3D.new()
-	_log.mesh = _fire.woodpile.get_child(0).mesh
-	_log.scale = Vector3.ONE * 0.45
-	_hand.add_child(_log)
-	_log.position = hand_grip
+## The log on the pile's top, for him to lift (since 28 Nov 2026; camp_fire.gd `log_on_pile`).
+func _log_onto_pile() -> void:
+	if _log == null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _fire.log_mesh()
+		mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		camp.add_child(mi)
+		_log = mi
+	_log.global_transform = _fire.log_on_pile()
+	_log.visible = true
+	log_at = Log.PILE
 
 
+## Out of his hands at the fire: lobbed (`tosses`), it flies on and goes on the fire as it lands; without the clip it
+## goes straight on.
+func _let_go_of_log(tosses: bool) -> void:
+	_logs_on += 1
+	if not tosses:
+		_fire.add_log()
+		_log.visible = false
+		log_at = Log.NONE
+		return
+	_log_from = _log.global_transform
+	_log_to = _fire.log_landing(1.1 + 2.3 * _logs_on)
+	_log_t = 0.0
+	_log_drawn = 0.0
+	log_at = Log.FLYING
+
+
+## Interrupted with a log on the pile or in his hands: it's back on the pile (gone). On its way to the fire, it carries
+## on.
 func _drop_log() -> void:
-	if _log:
-		_log.queue_free()
-		_log = null
+	if _log and log_at in [Log.PILE, Log.HELD]:
+		_log.visible = false
+		log_at = Log.NONE
+
+
+## The log's flight and burning down, on the physics tick, whatever they're doing: it goes on the fire as it lands.
+func _log_tick(delta: float) -> void:
+	if log_at == Log.FLYING:
+		_log_t += delta
+		if _log_t >= LOG_FLY:
+			log_at = Log.BURNING
+			_log_t = 0.0
+			_fire.add_log()
+	elif log_at == Log.BURNING:
+		_log_t += delta
+		if _log_t >= LOG_BURN:
+			_log.visible = false
+			log_at = Log.NONE
+
+
+## Drawing the log (presentation, on the process tick): held, across his two palms, on them; flying, in an arc onto
+## the fire, turning end over end a little; burning, sinking into it as it shrinks.
+func _process(delta: float) -> void:
+	if _log == null or not _log.visible:
+		return
+	# Held, it's his skeleton's, placed in its space, so it's drawn where his hands are drawn whatever the frame rate
+	# (he's drawn between physics ticks); otherwise the camp's.
+	var holder: Node = _skeleton if log_at == Log.HELD and _skeleton else camp
+	if _log.get_parent() != holder:
+		_log.reparent(holder, true)
+		_log.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT if holder == _skeleton \
+			else Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_log.reset_physics_interpolation()
+	match log_at:
+		Log.HELD:
+			var ends := _palm_points()
+			if ends.size() == 2:
+				var a: Vector3 = ends[0]
+				var b: Vector3 = ends[1]
+				var x := (b - a).normalized()
+				var z := x.cross(Vector3.UP).normalized()
+				_log.transform = Transform3D(Basis(x, z.cross(x), z), (a + b) * 0.5)
+		Log.FLYING:
+			_log_drawn = minf(_log_drawn + delta, LOG_FLY)
+			var k := _log_drawn / LOG_FLY
+			var at := _log_from.origin.lerp(_log_to.origin, k) + Vector3.UP * 0.35 * sin(PI * k)
+			var turn := _log_from.basis.get_rotation_quaternion().slerp(_log_to.basis.get_rotation_quaternion(), k)
+			_log.global_transform = Transform3D(Basis(turn) * Basis(Vector3.RIGHT, -0.9 * sin(PI * k)), at)
+		Log.BURNING:
+			var k := clampf(_log_t / LOG_BURN, 0.0, 1.0)
+			var s := 1.0 - k * k
+			_log.global_transform = Transform3D(_log_to.basis.scaled(Vector3(s, maxf(s, 0.01), maxf(s, 0.01))),
+				_log_to.origin - Vector3.UP * 0.08 * k)
+
+
+## Each palm's middle, lifted off it by the log's radius the way the palm faces (LOG_PALMS): where the log's two ends
+## rest, in his skeleton's own space. Empty without the bones.
+func _palm_points() -> Array:
+	if _skeleton == null:
+		_head_turn()
+	if _skeleton == null:
+		return []
+	var out := []
+	for bone: String in ["mano_R", "mano_L"]:
+		if not _palms.has(bone):
+			_palms[bone] = _skeleton.find_bone(bone)
+		var i: int = _palms[bone]
+		if i < 0:
+			return []
+		var pose := _skeleton.get_bone_global_pose(i)
+		var palm: Vector3 = LOG_PALMS[bone][0]
+		var facing: Vector3 = LOG_PALMS[bone][1]
+		out.append(pose * palm + (pose.basis * facing).normalized() * (_fire.LOG_R + 0.012))
+	return out
+
+
+## True if they have clip `clip`.
+func _has(clip: String) -> bool:
+	return anim != null and anim.has_animation(clip)
+
+
+## What they're thinking of going for (since 28 Nov 2026; camp_input.gd draws it as a thought over them): what they've
+## lost while they look for it (LOOK); the keeper's log as he heads for the woodpile; an activity's `thought` while
+## they walk to it. "" for nothing.
+func thought() -> String:
+	if state == State.LOOK:
+		return missing
+	if state == State.TEND and _tend_stage == 2:
+		return "log"
+	if state == State.WORK and not _arrived and not routine.is_empty():
+		return routine[_step].get("thought", "")
+	return ""
+
+
+## Since 29 Nov 2026: goes to take the keeper's box away into a tent (camp_box.gd, once it's been used to scare one of
+## them), if they're at their routine. True if they're going.
+func stow(box_task) -> bool:
+	if state != State.WORK:
+		return false
+	_stow_box = box_task
+	box_task.carrier = self
+	_stow_stage = 0
+	_fix_t = 0.0
+	_to_state(State.STOW)
+	return true
+
+
+## Taking it away: to it, on one of its long sides; lifting it (`lift`, or bent for it); carrying it to the tent's door
+## (CARRY); bent in at the door, where it's put away. Then back to their routine.
+func _stow(delta: float) -> void:
+	var box_task = _stow_box
+	match _stow_stage:
+		0:
+			var to: Vector3 = box_task.lift_spot(global_position)
+			if _flat(to - global_position).length() > 0.12:
+				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+				return
+			_stow_stage = 1
+			_fix_t = 0.0
+		1:
+			# He steps the last of the way to his place by it as he starts, so his hands meet it, as at the woodpile.
+			var to: Vector3 = box_task.lift_spot(global_position)
+			var off := _flat(to - global_position)
+			var lifts := _has(LIFT)
+			if off.length() > 0.02 and _fix_t < LIFT_GRIP:
+				velocity = off.normalized() * minf(0.8, off.length() / delta)
+			_face(box_task.middle(), delta)
+			if _fix_t == 0.0 and lifts:
+				_play(LIFT, 1.0, 0.2)
+			if not lifts:
+				_play("bend", 1.0, 0.15)
+			_fix_t += delta
+			if not box_task.held_by(self) and _fix_t >= (LIFT_GRIP if lifts else FIX_BEND):
+				box_task.take_up(self, LIFT_STAND - LIFT_GRIP if lifts else 0.0)
+			if _fix_t >= (anim_length(LIFT) if lifts else FIX_BEND):
+				_stow_stage = 2
+				_fix_t = 0.0
+		2:
+			var to: Vector3 = box_task.door_stand()
+			if _flat(to - global_position).length() > 0.3:
+				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural)
+				return
+			_stow_stage = 3
+			_fix_t = 0.0
+		3:
+			_face(box_task.door_in(), delta)
+			_play("bend", 1.0, 0.15)
+			_fix_t += delta
+			if not box_task.stowed and _fix_t >= STOW_IN:
+				box_task.stow_away(self)
+			if _fix_t >= CAKE_FETCH:
+				_to_state(State.RETURN)
+
+
+## How far they've got taking the keeper's box away (STOW; for the tests): 0 to it, 1 lifting it, 2 carrying it, 3
+## putting it in the tent; -1 when they aren't.
+func stow_stage() -> int:
+	return _stow_stage if state == State.STOW else -1
 
 
 ## Their routine: to the current activity's place, then at it until its time's up,
@@ -998,6 +1448,11 @@ func _work(delta: float) -> void:
 			if not _arrived:
 				_arrived = true
 				global_position = Vector3(a.at.x, global_position.y, a.at.z)
+				# What it's done with gone (since 27 Nov 2026, the camper's mallet): they look for it.
+				var needs: Callable = a.get("needs", Callable())
+				if needs.is_valid() and not needs.call():
+					_look_start(a)
+					return
 			rotation.y = rotate_toward(rotation.y, a.yaw, TURN * delta)
 			# A clip they don't have yet (`roast`, `idle`): its stand-in. And no dancing
 			# without the music: they stand about instead.
@@ -1012,7 +1467,7 @@ func _work(delta: float) -> void:
 			_play(clip, speed)
 			_step_left -= delta
 			if _step_left <= 0.0:
-				_step = (_step + 1) % routine.size()
+				_step = _next_step(_step)
 				_step_left = _rng.randf_range(routine[_step].time.x, routine[_step].time.y)
 				_arrived = false
 	if eyes.seeing and not camp.let_be():
@@ -1023,6 +1478,116 @@ func _work(delta: float) -> void:
 		_fright_at = camp.clock + _rng.randf_range(CATCH_FRIGHT.x, CATCH_FRIGHT.y)
 	elif camp.clock >= _fright_at:
 		_startle()
+
+
+## The step after `from` in their routine, past any it leaves out now (its `skip`, since 27 Nov 2026).
+func _next_step(from: int) -> int:
+	var to := (from + 1) % routine.size()
+	for k in routine.size():
+		var skip: Callable = routine[to].get("skip", Callable())
+		if not skip.is_valid() or not skip.call():
+			return to
+		to = (to + 1) % routine.size()
+	return to
+
+
+## The index of their routine's activity called `called`, or -1.
+func _step_named(called: String) -> int:
+	for i in routine.size():
+		if routine[i].name == called:
+			return i
+	return -1
+
+
+## Since 27 Nov 2026 (camp_mallet.gd): at activity `a`, what it's done with is gone. They look for it (LOOK), round
+## its `look_at`: LOOK_SPOTS places about it, the first on the far side from where they stand, each where there's room.
+func _look_start(a: Dictionary) -> void:
+	_look_for = a
+	_look_stage = 0
+	_look_found = Vector3.INF
+	_look_spots.clear()
+	var at: Vector3 = a.get("look_at", a.at)
+	var from := _flat(at - global_position)
+	var dir := from.normalized() if from.length() > 0.1 else global_basis.z
+	for k in LOOK_SPOTS:
+		var way := dir.rotated(Vector3.UP, deg_to_rad(125.0 * k))
+		_look_spots.append(_clear_near(at, way, [LOOK_FAR[k], LOOK_FAR[k] * 0.7], at + way * 0.6))
+	_to_state(State.LOOK)
+	missing = a.get("missing", "")
+
+
+## Looking for it: scratching their head over it, to each place round it and bent over it there, then scratching their
+## head again, and giving up: on to their activity `then`. If it turns up meanwhile (`needs` true again: put back where
+## it goes), they're back at it; lying loose near (`found`), they go and pick it up and put it back first.
+func _look(delta: float) -> void:
+	if eyes.seeing and not camp.let_be():
+		_startle(true)
+		return
+	var a := _look_for
+	var needs: Callable = a.get("needs", Callable())
+	if needs.is_valid() and needs.call():
+		_to_state(State.WORK)
+		return
+	var at: Vector3 = a.get("look_at", a.at)
+	if _look_stage >= 0:
+		var found: Callable = a.get("found", Callable())
+		var lying: Vector3 = found.call() if found.is_valid() else Vector3.INF
+		if lying != Vector3.INF and _flat(lying - at).length() < LOOK_FIND:
+			_look_found = lying
+			_look_stage = -1
+			_t = 0.0
+	if _look_stage == -1:
+		# There it is: to it, and down for it.
+		if _flat(_look_found - global_position).length() > 0.6:
+			_go(_look_found, WALK, delta, "walk", WALK / walk_natural)
+			_t = 0.0
+			return
+		_play("bend", 1.0, 0.15)
+		_face(_look_found, delta)
+		if _t >= FIX_BEND:
+			var put_back: Callable = a.get("put_back", Callable())
+			if put_back.is_valid():
+				put_back.call()
+			_to_state(State.WORK)
+		return
+	var spots := _look_spots.size()
+	eyes.rotation.y = PI
+	if _look_stage == 0 or _look_stage == spots * 2 + 1:
+		# Scratching their head over it, the head looking about (their eyes with it), facing where it was.
+		_play(CONFUSED if anim and anim.has_animation(CONFUSED) else _stand(), 1.0, 0.3)
+		_face(at, delta)
+		eyes.rotation.y = PI + _head_turn()
+		if _t < (LOOK_SCRATCH if _look_stage == 0 else LOOK_GIVE_UP):
+			return
+		if _look_stage == 0:
+			_look_stage = 1
+			_t = 0.0
+			return
+		# They give up: on to the next thing.
+		var give_up: Callable = a.get("give_up", Callable())
+		if give_up.is_valid():
+			give_up.call()
+		var then := _step_named(a.get("then", ""))
+		if then >= 0:
+			_step = then
+			_step_left = _rng.randf_range(routine[_step].time.x, routine[_step].time.y)
+		_to_state(State.WORK)
+		return
+	var k := (_look_stage - 1) / 2
+	var spot := _look_spots[k]
+	if _look_stage % 2 == 1:
+		if _flat(spot - global_position).length() > 0.25:
+			_go(spot, WALK, delta, "walk", WALK / walk_natural)
+			return
+		_look_stage += 1
+		_t = 0.0
+		return
+	# Bent over, looking at the ground there, away from where it was.
+	_play("bend", 1.0, 0.2)
+	_face(spot + (spot - at), delta)
+	if _t >= LOOK_BEND:
+		_look_stage += 1
+		_t = 0.0
 
 
 ## A fright: from seeing him themselves (`spotted`), or caught from someone else's.
@@ -1098,6 +1663,9 @@ func _guard(delta: float) -> void:
 		_to_state(State.CHASE)
 	elif camp.let_be():
 		_to_state(State.RETURN)
+	elif _away > AWAY and camp.seen_within(LOSE):
+		# Since 29 Nov 2026: seen getting away past the chase's range, angry rather than confused.
+		_to_state(State.ANGRY)
 	elif _gone(CALM):
 		_to_state(State.SEARCH)
 
@@ -1135,10 +1703,12 @@ func _chase(delta: float) -> void:
 			player.startle(global_position)
 			_to_state(State.SHOO)
 		return
-	if not camp.in_camp(him, 3.0):
-		# Out of the camp: they stop and shoo after him.
+	if not camp.in_camp(him, CHASE_OUT) and camp.seen_within(LOSE) and not camp.in_camp(camp.last_seen_at, CHASE_OUT):
+		# Out past the chase's range, and seen out there: they stop. Since 29 Nov 2026 they're angry (ANGRY) where they
+		# stopped, stamping and shooing after him, rather than shooing then confused. Slipped out unseen, they keep on
+		# to where they saw him last, and lose him there (below).
 		_treed = false
-		_to_state(State.SHOO)
+		_to_state(State.ANGRY)
 		return
 	if not camp.seen_within(LOSE):
 		_to_state(State.SEARCH)
@@ -1149,46 +1719,96 @@ func _chase(delta: float) -> void:
 	_go(target, chase_speed, delta, "run", chase_speed / run_natural)
 
 
-## Putting the music's plug back: to wherever it's got to, down for it, back to the
-## table with it in hand, down to push it in.
+## Since 29 Nov 2026, after a shoo: seen lately (LOSE), last seen within the chase's range, after him again; last seen
+## past it, he's got away in their sight, and they're angry; not seen lately, confused. Where he was last seen, not
+## where he is: slipped out of range unseen, they're after him to where they saw him, and lose him there.
+func _after_him() -> void:
+	if not camp.seen_within(LOSE):
+		_to_state(State.SEARCH)
+	elif camp.in_camp(camp.last_seen_at, CHASE_OUT):
+		_to_state(State.CHASE)
+	else:
+		_to_state(State.ANGRY)
+
+
+## Angry (since 29 Nov 2026): he's got away past the chase's range, and they saw him go. Where they stopped, they
+## stamp and shoo after him, facing where he was last seen, for ANGRY_TIME, a red anger mark over them (camp_input.gd);
+## then back to their routines. Back within the range and in sight meanwhile, they're after him again.
+func _angry(delta: float) -> void:
+	if camp.let_be():
+		_to_state(State.RETURN)
+		return
+	# The shoo again each time it's played through (`_play` restarts a one-shot that's run out), so they keep at it.
+	_play("shoo")
+	_face(camp.last_seen_at, delta)
+	if camp.seen_within(0.5) and camp.in_camp(player.global_position, CHASE_OUT) and _t > SHOO_TIME:
+		_to_state(State.CHASE)
+	elif _t >= ANGRY_TIME:
+		_to_state(State.RETURN)
+
+
+## Setting the speaker back up (since 30 Nov 2026; after the author's "make the animation for it better", he lifts it):
+## to it where it lies off its stump, beside it, so it lies across his front; lifts it (his `lift`: in his hands at
+## LIFT_GRIP, up in them by LIFT_STAND); carries it to the stump (CARRY); and sets it down on it, playing his `lift` back:
+## it leaves his hands at the lift's grip, on the stump where it stood, and the music's on. Then he stands up and goes
+## back to his routine. Without the clips he bends for it, and to set it down. Till then he found the plug wherever it
+## had got to, took it back to the speaker and pushed it in.
 func _fix(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
 		return
+	var task = _music_task
+	if task == null or (not task.lying() and _fix_stage < 3):
+		# Up already (or never down): back to his routine.
+		_to_state(State.RETURN)
+		return
+	var lifts := _has(LIFT)
 	match _fix_stage:
 		0:
-			if _plug == null or _plug == player.held:
-				# Not where he can get at it: he wonders where it went instead.
-				_noise_at = _plug.global_position if _plug else global_position
-				_to_state(State.INVESTIGATE)
-				return
-			if _flat(_plug.global_position - global_position).length() > 0.65:
-				_go(_plug.global_position, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+			var to: Vector3 = task.lift_spot(global_position)
+			if _flat(to - global_position).length() > 0.12:
+				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
 			else:
 				_fix_stage = 1
 				_fix_t = 0.0
 		1:
-			_play("bend", 1.0, 0.15)
-			_face(_plug.global_position, delta)
+			# He steps the last of the way to his place by it as he starts, so his hands meet it, as at the woodpile.
+			if _fix_t < LIFT_GRIP:
+				var off := _flat(task.lift_spot(global_position) - global_position)
+				if off.length() > 0.02:
+					velocity = off.normalized() * minf(0.8, off.length() / delta)
+				_face(task.speaker_middle(), delta)
+			if _fix_t == 0.0 and lifts:
+				_play(LIFT, 1.0, 0.2)
+			if not lifts:
+				_play("bend", 1.0, 0.15)
 			_fix_t += delta
-			if _fix_t >= FIX_BEND:
-				_hold(_plug)
+			if not task.held_by(self) and _fix_t >= (LIFT_GRIP if lifts else FIX_BEND):
+				task.take_up(self)
+			if _fix_t >= (anim_length(LIFT) if lifts else FIX_BEND):
 				_fix_stage = 2
+				_fix_t = 0.0
 		2:
-			var socket: Vector3 = camp.socket_spot()
-			if _flat(socket - global_position).length() > 0.3:
-				_go(socket, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+			var to: Vector3 = task.set_spot(global_position)
+			if _flat(to - global_position).length() > 0.12:
+				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural)
 			else:
 				_fix_stage = 3
 				_fix_t = 0.0
 		3:
-			_play("bend", 1.0, 0.15)
-			_face(camp.socket_at(), delta)
+			_face(task.stump_at(), delta)
+			if _fix_t == 0.0:
+				if lifts and anim:
+					anim.speed_scale = 1.0
+					anim.play_backwards(LIFT, 0.2)
+				task.setting_down(self)
+			if not lifts:
+				_play("bend", 1.0, 0.15)
 			_fix_t += delta
-			if _fix_t >= FIX_BEND:
-				var plug := carrying
-				_let_go()
-				camp.plug_in(plug)
+			var length := anim_length(LIFT) if lifts else FIX_BEND
+			if task.held_by(self) and _fix_t >= (length - LIFT_GRIP if lifts else FIX_BEND):
+				task.put_back(self)
+			if _fix_t >= length:
 				_to_state(State.RETURN)
 
 
@@ -1220,6 +1840,16 @@ func _search(delta: float) -> void:
 	eyes.rotation.y = PI + _head_turn()
 	if _t > SEARCH_TIME:
 		_to_state(State.RETURN)
+
+
+## Since 27 Nov 2026: where their head is now (its bone, in the world), `up` over it; standing height without a
+## skeleton. For the thought of something lost over them (camp_input.gd), which follows the head as they bend.
+func head_at(up := 0.0) -> Vector3:
+	if _skeleton == null:
+		_head_turn()
+	if _skeleton == null or _head < 0:
+		return global_position + Vector3.UP * (EYES.y + 0.25 + up)
+	return (_skeleton.global_transform * _skeleton.get_bone_global_pose(_head)).origin + Vector3.UP * up
 
 
 ## How far their head's turned from straight ahead, about the vertical (radians, as
@@ -1258,8 +1888,20 @@ func _return(delta: float) -> void:
 func _to_state(to: State) -> void:
 	# Down after his fall, he only gets up (`get_up`); getting up, he ends on his feet, on guard, or
 	# goes after him (camp_finale.gd). Nothing else moves him on meanwhile.
-	if state == State.FALLEN and to != State.RISE or state == State.RISE and to not in [State.GUARD, State.PURSUE]:
+	# Since 27 Nov 2026, up from his trip line (`trip_over`), they may be confused where they fell (SEARCH) too.
+	var after_rise := [State.GUARD, State.PURSUE, State.SEARCH] if _rope_fall else [State.GUARD, State.PURSUE]
+	# Since 29 Nov 2026, up from the keeper's box's fright, a man takes it away (STOW) and the girl flees.
+	if _scare_fall:
+		after_rise.append_array([State.STOW, State.FLEE])
+	if state == State.FALLEN and to != State.RISE or state == State.RISE and to not in after_rise:
 		return
+	if state == State.FIX and to != State.FIX and _music_task:
+		# Interrupted with the speaker in his hands (a fright): it's put down in front of him (camp_puzzles.gd).
+		_music_task.let_go_of(self)
+	if state == State.STOW and to != State.STOW and _stow_box:
+		# Interrupted taking the keeper's box away (a fall over the trip line, the cake's chase): it's put down where
+		# they are, and left for a man to come back for (camp_box.gd).
+		_stow_box.let_go_of(self)
 	_checking = false
 	if state == State.CAKE and to != State.CAKE and _finale and _cake_stage in [2, 3]:
 		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd).
@@ -1290,8 +1932,11 @@ func _to_state(to: State) -> void:
 		camp.put_down(item, global_position + global_basis.z * 0.4)
 	# Their eyes look straight ahead again (confused, they follow the head: `_search`).
 	eyes.rotation.y = PI
-	if to in PUZZLED and state not in PUZZLED:
+	# Since 27 Nov 2026 looking for something (LOOK) comes with a "huh?" too, as its thought comes up (camp_input.gd).
+	if (to in PUZZLED or to == State.LOOK) and state not in PUZZLED and state != State.LOOK:
 		_say_huh()
+	if to != State.LOOK:
+		missing = ""
 	state = to
 	_t = 0.0
 	state_changed.emit(to)
@@ -1306,7 +1951,7 @@ func _say_huh() -> void:
 		return
 	_huh_at = camp.clock
 	get_tree().create_timer(_huh_rng.randf_range(HUH_DELAY.x, HUH_DELAY.y), false).timeout.connect(func() -> void:
-		if is_inside_tree() and state in PUZZLED and camp.clock - camp.huh_at >= HUH_TOGETHER:
+		if is_inside_tree() and (state in PUZZLED or state == State.LOOK) and camp.clock - camp.huh_at >= HUH_TOGETHER:
 			camp.huh_at = camp.clock
 			_huh_sfx.play()
 			sound_started.emit("SFX-HUH"))

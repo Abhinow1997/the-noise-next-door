@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 6, the GPU price (8 Nov 2026, Claude Code): GPU render time per frame from the GPU's own timer
+## The particle effects' GPU price (8 Nov 2026, Claude Code): GPU render time per frame from the GPU's own timer
 ## (RenderingServer.viewport_get_measured_render_time_gpu), windowed at 1280 x 720, the
 ## raccoon between the bush and the fire so both effects are on screen. States in rounds,
 ## each followed by "off", so drift (clocks, warm-up) averages out:

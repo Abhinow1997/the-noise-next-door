@@ -10,6 +10,7 @@ extends Node3D
 const LowPoly := preload("res://scripts/lowpoly.gd")
 const RaccoonFlex := preload("res://scripts/raccoon_flex.gd")
 const RaccoonEat := preload("res://scripts/raccoon_eat.gd")
+const RaccoonGrab := preload("res://scripts/raccoon_grab.gd")
 ## Exported from raccoon.blend by assets/characters/export_raccoon.py.
 const MODEL_PATH := "res://assets/characters/raccoon.glb"
 ## Exported from raccoon_v2.blend by assets/characters/export_raccoon_v2.py: one
@@ -44,8 +45,15 @@ const JUMP_BLEND := 0.08
 const ONE_SHOTS := ["jump", "jump_land"]
 ## Every clip _process_rigged() can ask the rig's AnimationPlayer for (the structure test
 ## checks each is in it). `drag` since 23 Nov 2026 (design/character/raccoon_v2/anim_drag.py), `push`
-## since 24 Nov 2026 (anim_push.py).
-const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "push", "jump", "jump_land"]
+## since 24 Nov 2026 (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py,
+## anim_drag_walk.py).
+const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
+	"jump", "jump_land"]
+## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
+## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
+## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:
+## design/character/raccoon_v2/anim.py DRAG_WALK.
+const DRAG_WALK := [0.28, 0.60, 0.6667, 4.0]
 ## Turning on the spot faster than this (rad/s), he steps round rather than gliding.
 const TURN_STEP := 2.5
 ## His weight, on the rigged model. He banks into a turn by LEAN_GAIN of the angle the
@@ -161,11 +169,25 @@ var pitch := 0.0
 var eating := false
 var eat_bite := -1.0
 ## Since 23 Nov 2026: dragging at something, jaws gripping (player.gd, from interactable.gd's
-## `drag`): the `drag` clip.
+## `drag`): the `drag` clip, or `drag_walk` while he moves (`speed`) with something dragged free. Which
+## way he steps in it: 1 backing off, -1 easing forward, 0 not stepping (player.gd, since 27 Nov 2026).
 var dragging := false
+var drag_way := 1.0
 ## Since 24 Nov 2026: shoving at something, up on his hind legs (player.gd, from interactable.gd's
 ## `push`): the `push` clip.
 var pushing := false
+## Since 27 Nov 2026: digging in something, up over its rim (player.gd, from interactable.gd's `dig`): the
+## `rummage` clip.
+var rummaging := false
+## Since 26 Nov 2026: reaching down to take something in his jaws, or nodding as he lets it go
+## (raccoon_grab.gd, from player.gd's grab and drop): how far (0..1) this physics tick and the last,
+## so it's drawn between them; where his mouth reaches for (world space); and his chin's toss once
+## he has it (0..1), this tick and the last.
+var reach := 0.0
+var reach_was := 0.0
+var reach_at := Vector3.ZERO
+var reach_toss := 0.0
+var reach_toss_was := 0.0
 
 var body: Node3D
 var head: Node3D
@@ -202,6 +224,11 @@ var _flex: RaccoonFlex
 ## what he eats; his skeleton, and its hand bones.
 var _eat: RaccoonEat
 var _eat_ik: TwoBoneIK3D
+## The rigged model's reach for what he grabs (raccoon_grab.gd; it plants his front paws with the
+## eating IK), and how much of it is let through (none in the air, up a tree, curled up, eating,
+## dragging or shoving).
+var _grab: RaccoonGrab
+var _reach_gate := 0.0
 var _skeleton: Skeleton3D
 var _hands := PackedInt32Array()
 var _rate := 1.0
@@ -433,6 +460,13 @@ func _build_eating(skeleton: Skeleton3D, rig_to_skeleton: Basis, model_to_skelet
 	# He faces +Z in the file.
 	_eat.setup(rig_to_skeleton.inverse() * Vector3.UP, rig_to_skeleton.inverse() * Vector3.BACK,
 		model_to_skeleton.basis.get_scale().x, mouth.transform.origin)
+	# Reaching for what he grabs (since 26 Nov 2026), after the eating and before the IK, which both share.
+	_grab = RaccoonGrab.new()
+	skeleton.add_child(_grab)
+	_grab.setup(rig_to_skeleton.inverse() * Vector3.UP, rig_to_skeleton.inverse() * Vector3.BACK,
+		model_to_skeleton.basis.get_scale().x, mouth.transform.origin)
+	_grab.targets = _eat.targets
+	_grab.poles = _eat.poles
 	_eat_ik = TwoBoneIK3D.new()
 	_eat_ik.setting_count = 2
 	skeleton.add_child(_eat_ik)
@@ -453,6 +487,9 @@ func _build_eating(skeleton: Skeleton3D, rig_to_skeleton: Basis, model_to_skelet
 		_eat_ik.set_pole_node(i, _eat_ik.get_path_to(pole))
 	_eat_ik.influence = 0.0
 	_eat_ik.active = false
+	# After the IK, his paws kept flat on the ground as he reaches (since 26 Nov 2026).
+	_grab.flat = RaccoonGrab.PawsFlat.new()
+	skeleton.add_child(_grab.flat)
 	_hands = PackedInt32Array([skeleton.find_bone("hand.L"), skeleton.find_bone("hand.R")])
 	paws = Marker3D.new()
 	paws.name = "Paws"
@@ -484,8 +521,20 @@ func _process_rigged(delta: float) -> void:
 	if _eat:
 		_eat.amount = move_toward(_eat.amount, 1.0 if eating and anim_name == "bored" else 0.0, delta / EAT_BLEND)
 		_eat.bite = eat_bite
-		_eat_ik.influence = _eat.amount
-		_eat_ik.active = _eat.amount > 0.0
+		# The reach for what he grabs, drawn between the player's physics ticks as he is, and only
+		# on his feet. His paws are held where they stand from early in it.
+		var free := anim_name in LOCOMOTION or anim_name == "bored"
+		var reaching := free and not climbing and not hopping and not jumping and leap < 0.0 \
+			and _curl <= 0.0 and not eating and forced_animation == ""
+		_reach_gate = move_toward(_reach_gate, 1.0 if reaching else 0.0, delta / EAT_BLEND)
+		var f := Engine.get_physics_interpolation_fraction()
+		_grab.amount = lerpf(reach_was, reach, f) * _reach_gate
+		_grab.toss = lerpf(reach_toss_was, reach_toss, f) * _reach_gate
+		_grab.target = _skeleton.global_transform.affine_inverse() * reach_at
+		var plant := smoothstep(0.0, 0.15, _grab.amount)
+		_grab.flat.amount = plant
+		_eat_ik.influence = maxf(_eat.amount, plant)
+		_eat_ik.active = _eat_ik.influence > 0.0
 	# Against the clip last asked for, not current_animation: a one-shot that has run out
 	# (`jump` held through a long fall) reads "" there, and mustn't be started again. A new
 	# jump (a new jump_id) starts `jump` again even if the last one's is still assigned.
@@ -568,14 +617,19 @@ func _rigged_state(delta: float) -> String:
 	if jumping:
 		_still = 0.0
 		return "jump_land" if landing else "jump"
-	# Since 23 Nov 2026: dragging at something with E held, in place (player.gd `dragging`).
+	# Since 23 Nov 2026: dragging at something with E held, in place (player.gd `dragging`); since 27 Nov
+	# 2026, stepping with it as he moves it.
 	if dragging:
 		_still = 0.0
-		return "drag"
+		return "drag_walk" if speed > 0.15 and drag_way != 0.0 else "drag"
 	# Since 24 Nov 2026: shoving at something with E held, up on his hind legs (player.gd `pushing`).
 	if pushing:
 		_still = 0.0
 		return "push"
+	# Since 27 Nov 2026: digging in something with E held, up over its rim (player.gd `rummaging`).
+	if rummaging:
+		_still = 0.0
+		return "rummage"
 	var still := false
 	var state := "idle"
 	# A leap holds poses from the run; asleep, he's curled up from the moment he
@@ -595,7 +649,8 @@ func _rigged_state(delta: float) -> String:
 	elif speed > 0.15 or absf(yaw_rate) > TURN_STEP:
 		state = "walk"
 	else:
-		still = chitter_time <= 0.0
+		# Reaching for something gets him up out of his bored slump.
+		still = chitter_time <= 0.0 and reach <= 0.0
 	_still = _still + delta if still else 0.0
 	if still and _still > BORED_AFTER:
 		state = "bored"
@@ -606,6 +661,9 @@ func _rigged_state(delta: float) -> String:
 ## paws still at his current speed (capped); 1 for the rest. Sneaking or climbing
 ## on the spot holds the pose.
 func _rigged_rate(anim_name: String) -> float:
+	if anim_name == "drag_walk" and forced_animation == "":
+		var step: float = DRAG_WALK[0] * scale.x / (DRAG_WALK[1] * DRAG_WALK[2])
+		return clampf(speed / step, 0.0, DRAG_WALK[3]) * signf(drag_way)
 	if not GAITS.has(anim_name) or hopping or leap >= 0.0 or forced_animation != "":
 		return 1.0
 	var g: Array = GAITS[anim_name]

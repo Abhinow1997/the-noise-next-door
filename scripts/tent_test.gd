@@ -8,6 +8,10 @@ extends Node
 ##     back in;
 ##   - the fourth out: the tent falls, every one of them is alerted, and the task's done;
 ##     once they're calm, the camper pitches it again.
+## Since 29 Nov 2026 either tent will do (CHANGE-BRIEF.md's revision of that day, "either tent comes down for the
+## task"): first the green one (campsite.gd `other_tent_pegs`), whose fourth peg out brings it down and ticks the task,
+## and which the camper pitches again; then the camper's, as before. Since 29 Nov 2026 too, each fallen tent pitched
+## again puts the task back on the list, not done, with no notice (camp_tasks.gd `undo`).
 ## While he pulls, the campers' cones are off (campsite.gd `cones_on`), so his being seen
 ## doesn't get in the way, except where being seen is the point.
 ## Run it headless from the project folder:
@@ -43,6 +47,33 @@ func _run() -> void:
 	await _wait(0.3)
 	_check("Start: four pegs in, the tent up", "4 0 false", "%d %d %s" % [_tent.pegs.size(), _tent.out_count(), _tent.down])
 	_check("Start: far off, no peg twinkles", false, _tent.pegs.any(func(p) -> bool: return p.glint in level.bubbles.glinting()))
+
+	# Either tent (since 29 Nov 2026): the green one first.
+	var green: CampTent = _camp.other_tent_pegs
+	var task := ""
+	for t: Dictionary in _camp.tasks.list:
+		if t.id == "tent":
+			task = t.text
+	# Since 30 Nov 2026 its name is funny ("make the names of tasks funny"); it was "Bring one of the tents down".
+	_check("The task names a tent, any tent", "Turn a tent into a pancake", task)
+	_check("The green tent: four pegs in, the tent up", "4 0 false", "%d %d %s" % [green.pegs.size(), green.out_count(),
+		green.down])
+	for i in 4:
+		await _pull(i, green)
+	await _wait(0.6)
+	_check("The green tent's fourth peg out: it falls flat, every one of them alerted, and the task's done",
+		"true true true true", "%s %s %s %s" % [green.down, _model_height(green) <= CampTent.FLAT + 0.01,
+		_camp.people.all(func(p) -> bool: return p.state != S.WORK and p.state != S.PITCH), _camp.tasks.is_done("tent")])
+	_check("The camper's tent stands, all its pegs in", "0 false", "%d %s" % [_tent.out_count(), _tent.down])
+	_player.place(Vector3(20.0, 0.02, 6.5))
+	_ticks_seen = level.get("_ticked")
+	await _until(func() -> bool: return not green.down, 120.0)
+	await _wait(0.6)
+	_check("Calm again, the camper pitches the green tent again", "0 false true", "%d %s %s" % [green.out_count(),
+		green.down, _model_height(green) > 0.99])
+	_check("Standing again: the task's back on the list, not done, with no notice (no tick, no scrap)", "false 0 0",
+		_reopened_quietly())
+	await _until(func() -> bool: return _camper.state == S.WORK, 30.0)
 	_player.place(_outside(0, 1.5))
 	await _wait(0.5)
 	_check("Near a peg, it twinkles", true, _tent.pegs[0].glint in level.bubbles.glinting())
@@ -81,28 +112,50 @@ func _run() -> void:
 	_check("Every one of them is alerted", true, _camp.people.all(func(p) -> bool: return p.state != S.WORK and p.state != S.PITCH))
 	_check("The task's done", true, _camp.tasks.is_done("tent"))
 	_player.place(Vector3(20.0, 0.02, 6.5))
+	_ticks_seen = level.get("_ticked")
 	await _until(func() -> bool: return not _tent.down, 120.0)
 	_check("Calm again, the camper pitches it again", "0 false", "%d %s" % [_tent.out_count(), _tent.down])
+	_check("Standing again: the task's back on the list again, not done, with no notice", "false 0 0", _reopened_quietly())
 	await _wait(0.6)
 	_check("It stands", true, _model_height() > 0.99)
 	_finish()
 
 
-## Where he stands to pull peg `i`: `far` metres out from it, away from the tent.
-func _outside(i: int, far := 0.45) -> Vector3:
-	var at: Vector3 = _tent.pegs[i].at
-	var out: Vector3 = (at - _tent.tent.position) * Vector3(1, 0, 1)
+## Since 29 Nov 2026: whether the tent task's done, how many ticks the level's counted since the last call, and how many
+## scraps of it the page has at the bottom ("false 0 0": back on the list, with no notice).
+var _ticks_seen := -1
+
+
+func _reopened_quietly() -> String:
+	var ticks: int = level.get("_ticked")
+	var since := ticks - _ticks_seen
+	var plan = level.get("_plan")
+	var scraps: int = plan._scraps.filter(func(sc) -> bool: return sc.task.id == "tent").size() if plan else 0
+	return "%s %d %d" % [_camp.tasks.is_done("tent"), since, scraps]
+
+
+## Where he stands to pull peg `i` of `tent` (the camper's, unless another's given): `far` metres out from it, away
+## from the tent.
+func _outside(i: int, far := 0.45, tent: CampTent = null) -> Vector3:
+	if tent == null:
+		tent = _tent
+	var at: Vector3 = tent.pegs[i].at
+	var out: Vector3 = (at - tent.tent.position) * Vector3(1, 0, 1)
 	return at + out.normalized() * far + Vector3(0, 0.02, 0)
 
 
-func _pull(i: int) -> void:
-	_stand(_outside(i), _tent.pegs[i].at)
+func _pull(i: int, tent: CampTent = null) -> void:
+	if tent == null:
+		tent = _tent
+	_stand(_outside(i, 0.45, tent), tent.pegs[i].at)
 	await _wait(0.2)
 	await _press_e(CampTent.PULL_TIME + 0.3)
 
 
-func _model_height() -> float:
-	return (_tent.tent.get_child(0) as Node3D).scale.y
+func _model_height(tent: CampTent = null) -> float:
+	if tent == null:
+		tent = _tent
+	return (tent.tent.get_child(0) as Node3D).scale.y
 
 
 func _stand(at: Vector3, look: Vector3) -> void:

@@ -13,6 +13,8 @@ extends Node
 const CampPerson := preload("res://scripts/camp_person.gd")
 const Campsite := preload("res://scripts/campsite.gd")
 const S := CampPerson.State
+## In plain sight, in front of the camper: halfway between how far he sees him sneaking and standing (m).
+const PLAIN := CampPerson.SIGHT * (1.0 + CampPerson.SNEAK_SIGHT) * 0.5
 
 ## Set by the level (main.gd).
 var level: Node
@@ -56,20 +58,21 @@ func _ready() -> void:
 		_check("At first: the two dance", "dance dance", _man.anim.current_animation + " " + _girl.anim.current_animation)
 		_check("At first: the mallet is in his hand", true, _camp._mallet_hand.visible))
 
-	# Sneaking, 5 m in front of the camper: out of his sight, which sneaking shortens.
+	# Sneaking in front of the camper: out of his sight, which sneaking shortens.
 	# Straight ahead of him the other tent's in the way (since 23 Oct 2026 the dancers,
 	# lost in the music, no longer see that far to make up for it), so a little to the
-	# side, where he can see.
+	# side, where he can see. Since 26 Nov 2026 (their sight halved) he's put halfway between how far
+	# they see him sneaking and standing (PLAIN; it was 5 m, with the old sight of 7 m).
 	_at(1.4, func() -> void: Input.action_press("sneak"))
-	_at(1.5, func() -> void: _player.place(_in_view(_camper, 5.0)))
+	_at(1.5, func() -> void: _player.place(_in_view(_camper, PLAIN)))
 	_at(3.0, func() -> void:
-		_check("Sneaking 5 m in front of him: unseen", "WORK WORK WORK", _states()))
+		_check("Sneaking %.1f m in front of him: unseen" % PLAIN, "WORK WORK WORK", _states()))
 	# Standing up there: he's seen.
 	_at(3.1, func() -> void:
 		Input.action_release("sneak")
 		_mark())
 	_at(3.7, func() -> void:
-		_check("In plain sight 5 m off: the camper takes fright", true, S.STARTLED in _seen(_camper)))
+		_check("In plain sight %.1f m off: the camper takes fright" % PLAIN, true, S.STARTLED in _seen(_camper)))
 	_at(4.6, func() -> void:
 		_check("The other two catch his fright", true,
 			S.STARTLED in _seen(_man) and S.STARTLED in _seen(_girl))
@@ -97,7 +100,9 @@ func _ready() -> void:
 
 	# Gone: well out of the camp. They stop, look about confused (since 26 Oct 2026, the
 	# SEARCH state), go back and get on with it.
-	_at(13.5, func() -> void: _player.place(Vector3(20.0, 0.02, 6.5)))
+	# (Since 27 Nov 2026, once he's down from a shoo's leap: put somewhere mid-leap, the leap carries him on from
+	# where it was. How it measures, not what it expects.)
+	_at(13.5, _place_when_down.bind(Vector3(20.0, 0.02, 6.5)))
 	_at(17.0, func() -> void:
 		var back := [S.SHOO, S.SEARCH, S.RETURN, S.WORK]
 		_check("Gone: the men look about, then head back", true, _camper.state in back and _man.state in back))
@@ -170,6 +175,14 @@ func _physics_process(delta: float) -> void:
 	while not _steps.is_empty() and _t >= _steps[0][0]:
 		var step: Callable = _steps.pop_front()[1]
 		step.call()
+
+
+## Puts him at `at` once he isn't leaping (trying again every 0.05 s till then).
+func _place_when_down(at: Vector3) -> void:
+	if _player.is_hopping():
+		_at(_t + 0.05, _place_when_down.bind(at))
+		return
+	_player.place(at)
 
 
 func _at(t: float, step: Callable) -> void:

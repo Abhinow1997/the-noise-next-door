@@ -1,6 +1,6 @@
 extends Node
 ## Sets the camp's cones' shader (shaders/vision_cone.gdshader, the author's) every frame
-## from the game's state, as CHANGE-BRIEF.md's Assignment 5 rules say (with their 28 and
+## from the game's state, as CHANGE-BRIEF.md's shader rules (at `62ee5fb`) say (with their 28 and
 ## 29 Oct revisions). It only reads the camp's `clock`, `spotted_at` and `spotters`, and
 ## whether each cone is drawn, and only writes each cone's `alarm` and `shown`:
 ##   - `alarm` 1 on the cones of whoever has spotted him, from that moment until the

@@ -3,7 +3,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 PASS the rig res://assets/characters/raccoon_v2.glb loads
 PASS the rig has an AnimationPlayer
 PASS every track in every clip resolves to a real node and property, bone or blend shape
-PASS all nine clips exist (idle, walk, run, sneak, bored, sleep, climb, jump, jump_land)
+PASS all thirteen clips exist (idle, walk, run, sneak, bored, sleep, climb, drag, push, rummage, drag_walk, jump, jump_land)
   idle: 26 tracks, length 4.0000000000 s, step 0.0416666679 s, loop_mode 1
 PASS idle: step is 1/24 s
 PASS idle: loop_mode is Animation.LOOP_LINEAR
@@ -39,6 +39,26 @@ PASS climb: step is 1/24 s
 PASS climb: loop_mode is Animation.LOOP_LINEAR
   climb: no value tracks, so no update mode to ask
 PASS climb: update mode asked only of value tracks (0)
+  drag: 26 tracks, length 1.0000000000 s, step 0.0416666679 s, loop_mode 1
+PASS drag: step is 1/24 s
+PASS drag: loop_mode is Animation.LOOP_LINEAR
+  drag: no value tracks, so no update mode to ask
+PASS drag: update mode asked only of value tracks (0)
+  push: 26 tracks, length 1.0000000000 s, step 0.0416666679 s, loop_mode 1
+PASS push: step is 1/24 s
+PASS push: loop_mode is Animation.LOOP_LINEAR
+  push: no value tracks, so no update mode to ask
+PASS push: update mode asked only of value tracks (0)
+  rummage: 26 tracks, length 2.0000000000 s, step 0.0416666679 s, loop_mode 1
+PASS rummage: step is 1/24 s
+PASS rummage: loop_mode is Animation.LOOP_LINEAR
+  rummage: no value tracks, so no update mode to ask
+PASS rummage: update mode asked only of value tracks (0)
+  drag_walk: 26 tracks, length 0.6666666865 s, step 0.0416666679 s, loop_mode 1
+PASS drag_walk: step is 1/24 s
+PASS drag_walk: loop_mode is Animation.LOOP_LINEAR
+  drag_walk: no value tracks, so no update mode to ask
+PASS drag_walk: update mode asked only of value tracks (0)
   jump: 26 tracks, length 0.4166666567 s, step 0.0416666679 s, loop_mode 0
 PASS jump: step is 1/24 s
 PASS jump: loop_mode is Animation.LOOP_NONE
@@ -84,4 +104,16 @@ PASS sleep: the seam: every track's value at 0 matches its value at the length (
 PASS climb: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
   climb seam: 18 tracks keyed at the length, 8 held to it from an earlier key; largest rotation gap 0.000000 rad, largest position or scale gap 0.0000 mm
 PASS climb: the seam: every track's value at 0 matches its value at the length (26 tracks)
-51 passed, 0 failed
+PASS drag: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
+  drag seam: 23 tracks keyed at the length, 3 held to it from an earlier key; largest rotation gap 0.000691 rad, largest position or scale gap 0.0000 mm
+PASS drag: the seam: every track's value at 0 matches its value at the length (26 tracks)
+PASS push: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
+  push seam: 26 tracks keyed at the length, 0 held to it from an earlier key; largest rotation gap 0.000691 rad, largest position or scale gap 0.0000 mm
+PASS push: the seam: every track's value at 0 matches its value at the length (26 tracks)
+PASS rummage: length is its cycle spec's 48/24 s (2.0000 s, within 1/48 s)
+  rummage seam: 24 tracks keyed at the length, 2 held to it from an earlier key; largest rotation gap 0.000691 rad, largest position or scale gap 0.0000 mm
+PASS rummage: the seam: every track's value at 0 matches its value at the length (26 tracks)
+PASS drag_walk: length is its cycle spec's 16/24 s (0.6667 s, within 1/48 s)
+  drag_walk seam: 22 tracks keyed at the length, 4 held to it from an earlier key; largest rotation gap 0.000000 rad, largest position or scale gap 0.0000 mm
+PASS drag_walk: the seam: every track's value at 0 matches its value at the length (26 tracks)
+71 passed, 0 failed

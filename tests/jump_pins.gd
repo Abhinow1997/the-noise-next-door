@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 7, Step 2: the behaviour pins (CHANGE-BRIEF.md, "The evidence split": the pins
+## The animation's Step 2: the behaviour pins (CHANGE-BRIEF.md, "The evidence split": the pins
 ## row). They pinned what the game did before any clip was set up, and must still pass when
 ## the change is done, except where the brief says they change.
 ##

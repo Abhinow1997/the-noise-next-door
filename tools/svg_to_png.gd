@@ -1,7 +1,7 @@
 extends SceneTree
 ## Rasterizes SVG files to PNGs at a set width, with Godot's own SVG reader (ThorVG). Headless:
 ##   godot --headless --path . --script res://tools/svg_to_png.gd -- <width> <out_dir> <file.svg>...
-## Made on 23 Nov 2026 for the Assignment 8 NotebookLM pack's storyboard panels
+## Made on 23 Nov 2026 for the pitch film's NotebookLM pack's storyboard panels
 ## (design/a8/notebooklm/make_images.py); there's no other SVG renderer on this machine.
 
 func _init() -> void:

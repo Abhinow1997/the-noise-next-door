@@ -26,7 +26,8 @@ extends Node3D
 ##   - While he's still, it buzzes round his head and every so often dips as if to land on it,
 ##     then darts off. It never comes within MIN_REACH of his head.
 ##   - As soon as he moves, it flies ahead of him along the trail (forest.gd TRAIL_POINTS) toward
-##     the camp, LEAD metres on from where he is, never more than LEASH from him.
+##     the camp, never more than LEASH from him; since 26 Nov 2026 wandering as it goes, and now and
+##     then coming back round him (LEAD_* and the rest, below).
 ##   - Once he's reached the camp, it flies to the fire and is the fire's moth from then on: over
 ##     the flames while it burns, gone while it's out.
 ## Since 23 Nov 2026 (scripts/camp_finale.gd, the chase out of the camp with the camper's beanie),
@@ -46,11 +47,10 @@ const CIRCLES := [
 const BOB := 0.05
 const BOB_SPEED := 5.0
 
-## The guide: where the way starts (by his tree, x and z; then the trail), how far ahead of him it
-## leads (m), how far from him it lets itself get (m), how close to his head it ever comes (m),
-## where his head is (m above his feet), and how fast it can fly (m/s; he runs at 4).
+## The guide: where the way starts (by his tree, x and z; then the trail), how far from him it lets
+## itself get (m), how close to his head it ever comes (m), where his head is (m above his feet), and
+## how fast it can fly (m/s; he runs at 4).
 const WAY_START := Vector2(0.0, 3.4)
-const LEAD := 3.0
 const LEASH := 4.5
 const MIN_REACH := 0.25
 const HEAD := 0.42
@@ -63,9 +63,40 @@ const BUZZ_SPIN := 3.2
 const DIP_EVERY := 2.4
 const DIP_TIME := 0.45
 const DART_RADIUS := 0.8
-## Leading: how high over the ground (m). He counts as moving above MOVING m/s.
-const LEAD_HIGH := 0.95
+## He counts as moving above MOVING m/s.
 const MOVING := 0.4
+## Leading him, since 26 Nov 2026 (the author: "the moth that shows us the line to the campsite is very
+## straight line. It needs to do a little bit more, like feel a bit natural, like a moth in terms of
+## going randomly here or there, but eventually, sort of going coming to or guiding the user. It feels
+## all very much on the right hand side, always on the screen"). Before, it sat 3 m on along the trail
+## and 0.95 m up, give or take 5 cm, so with the trail running east it stayed 2.6 m right of him on the
+## screen. Now it wanders, and the way to the camp is only where it drifts on the whole:
+##   - how far ahead of him on the way it is drifts, slowly, between LEAD_NEAR and LEAD_FAR (m);
+##   - it strays off the way to either side, up to STRAY (m), and drifts between LEAD_LOW and
+##     LEAD_HIGH over the ground (m);
+##   - each of those three drifts on two slow waves of its own (WAVES, rad/s), so they never line up;
+##   - it flits: every FLIT_EVERY seconds (a range) it darts to a new spot up to FLIT (m) off;
+##   - every VISIT_EVERY seconds (a range) it comes back to him and goes once round his head
+##     (VISIT_TIME, VISIT_RADIUS out, VISIT_HIGH over it), and flies on ahead again;
+##   - it swings after all that on a softer spring than it buzzes him on (LEAD_STIFF, LEAD_DAMP), so it
+##     swoops and overshoots a little, as a moth does; it aims on ahead by as much as that spring would
+##     lag behind him, so running he's still led, not caught up with.
+## Its own random numbers (SEED), so nothing else in the game draws different ones.
+const LEAD_NEAR := 0.5
+const LEAD_FAR := 2.2
+const STRAY := 1.2
+const LEAD_LOW := 0.55
+const LEAD_HIGH := 1.3
+const WAVES := [Vector2(0.57, 1.43), Vector2(0.47, 1.13), Vector2(0.59, 1.37)]
+const FLIT := 0.35
+const FLIT_EVERY := Vector2(0.25, 0.7)
+const VISIT_EVERY := Vector2(3.0, 5.5)
+const VISIT_TIME := 1.6
+const VISIT_RADIUS := 0.55
+const VISIT_HIGH := 0.2
+const LEAD_STIFF := 7.0
+const LEAD_DAMP := 0.6
+const SEED := 2611
 ## Where it flutters in from, off to the side in the trees (m from him).
 const COMES_FROM := Vector3(2.5, 1.6, -3.0)
 
@@ -91,6 +122,19 @@ var _moving := false
 var _since := 0.0
 var _orbit := 0.0
 var _dip_clock := 0.0
+## Leading him (LEAD_* and the rest above): its random numbers, its waves' phases, its flit (where to
+## and how long till the next), and its visits back to him (how long till the next, how far through
+## one, where round his head it started and which way it goes).
+var _rng := RandomNumberGenerator.new()
+var _phases := PackedFloat32Array()
+var _flit := Vector3.ZERO
+var _flit_left := 0.0
+var _visit_left := 0.0
+var _visit_t := -1.0
+var _visit_from := 0.0
+var _visit_way := 1.0
+## How fast and which way he's going over the ground (m/s), smoothed.
+var _going := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -141,6 +185,7 @@ func guide(player: Node3D, tasks: Object) -> void:
 	_mode = Mode.GUIDE
 	_out = false
 	visible = false
+	_start_wander()
 
 
 ## Since 23 Nov 2026 (camp_finale.gd): guides him as guide() does, along `way` (points on the ground,
@@ -153,6 +198,20 @@ func guide_along(player: Node3D, way: PackedVector2Array, done: Callable) -> voi
 	_out = false
 	_moving = false
 	_speed = 0.0
+	_start_wander()
+
+
+## Its wandering as it leads him, from the start: its own random numbers, its waves' phases, and the
+## first flit and visit to come.
+func _start_wander() -> void:
+	_rng.seed = SEED
+	_phases = PackedFloat32Array()
+	for i in WAVES.size() * 2:
+		_phases.append(_rng.randf() * TAU)
+	_flit = Vector3.ZERO
+	_flit_left = 0.0
+	_visit_left = _rng.randf_range(VISIT_EVERY.x, VISIT_EVERY.y)
+	_visit_t = -1.0
 
 
 ## True while it's guiding him (waiting for him to leave the hollow, or out with him).
@@ -178,6 +237,8 @@ func _guide(delta: float) -> void:
 		_last_at = at
 	# How fast he's going, from where he's been (so a raccoon put somewhere counts as moving).
 	var step := Vector2(at.x - _last_at.x, at.z - _last_at.z).length() / maxf(delta, 0.0001)
+	var went := Vector3(at.x - _last_at.x, 0.0, at.z - _last_at.z) / maxf(delta, 0.0001)
+	_going = _going.lerp(went, 1.0 - exp(-8.0 * delta))
 	_last_at = at
 	_speed = lerpf(_speed, step, 1.0 - exp(-8.0 * delta))
 	var now_moving := _speed > (MOVING * 0.5 if _moving else MOVING)
@@ -188,9 +249,11 @@ func _guide(delta: float) -> void:
 	var head := at + Vector3.UP * HEAD
 	var target: Vector3
 	var stiff := 14.0
+	var damp := 1.0
 	if _moving:
-		target = _ahead(at)
-		stiff = 18.0
+		target = _lead(at, head, delta)
+		stiff = LEAD_STIFF
+		damp = LEAD_DAMP
 	else:
 		_orbit += BUZZ_SPIN * delta
 		_dip_clock += delta
@@ -207,7 +270,7 @@ func _guide(delta: float) -> void:
 		target = head + Vector3(cos(_orbit) * radius, high, sin(_orbit) * radius)
 	# A moth's wobble.
 	target += Vector3(sin(_t * 7.3) * 0.05, sin(_t * 9.1) * 0.04, cos(_t * 6.7) * 0.05)
-	_steer(target, stiff, delta)
+	_steer(target, stiff, delta, damp)
 	# Never within reach of his head.
 	var off := _pos - head
 	if off.length() < MIN_REACH:
@@ -215,9 +278,57 @@ func _guide(delta: float) -> void:
 	_place_alone()
 
 
-## The point on the way LEAD metres on from the nearest point to him, never more than LEASH from him.
-func _ahead(at: Vector3) -> Vector3:
+## Where it heads for as it leads him (LEAD_* and the rest, above): somewhere on ahead of him on the
+## way, strayed to a side of it and up or down, with its flit; or, on a visit back to him, round his
+## head. Never more than LEASH from him.
+func _lead(at: Vector3, head: Vector3, delta: float) -> Vector3:
 	var here := Vector2(at.x, at.z)
+	var s := _along(here)
+	var lead := lerpf(LEAD_NEAR, LEAD_FAR, 0.5 + 0.5 * _wave(0))
+	var goal := _at_length(s + lead)
+	var on := _at_length(s + lead + 0.5) - _at_length(maxf(s + lead - 0.5, 0.0))
+	var side := Vector2(-on.y, on.x).normalized() if on.length() > 0.001 else Vector2.ZERO
+	goal += side * STRAY * _wave(1)
+	var to := goal - here
+	if to.length() > LEASH:
+		goal = here + to.normalized() * LEASH
+	var high := lerpf(LEAD_LOW, LEAD_HIGH, 0.5 + 0.5 * _wave(2))
+	# On by as much as its spring lags behind something going his speed.
+	var target := Vector3(goal.x, at.y + high, goal.y) + _going * (2.0 * LEAD_DAMP / LEAD_STIFF)
+	# Flitting: a dart to somewhere new near there, every so often.
+	_flit_left -= delta
+	if _flit_left <= 0.0:
+		_flit_left = _rng.randf_range(FLIT_EVERY.x, FLIT_EVERY.y)
+		var dir := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.6, 0.6), _rng.randf_range(-1.0, 1.0))
+		_flit = dir.normalized() * FLIT * _rng.randf_range(0.4, 1.0) if dir.length() > 0.01 else Vector3.ZERO
+	target += _flit
+	# A visit: back to him, once round his head, and on again.
+	_visit_left -= delta
+	if _visit_t < 0.0 and _visit_left <= 0.0:
+		_visit_t = 0.0
+		_visit_from = atan2(_pos.z - head.z, _pos.x - head.x)
+		_visit_way = 1.0 if _rng.randf() < 0.5 else -1.0
+	if _visit_t >= 0.0:
+		var a := _visit_from + _visit_way * TAU * smoothstep(0.0, 1.0, _visit_t / VISIT_TIME)
+		var round_him := head + Vector3(cos(a) * VISIT_RADIUS, VISIT_HIGH, sin(a) * VISIT_RADIUS) \
+			+ _going * (2.0 * LEAD_DAMP / LEAD_STIFF)
+		var w := smoothstep(0.0, 0.35, _visit_t) * (1.0 - smoothstep(VISIT_TIME - 0.35, VISIT_TIME, _visit_t))
+		target = target.lerp(round_him, w)
+		_visit_t += delta
+		if _visit_t >= VISIT_TIME:
+			_visit_t = -1.0
+			_visit_left = _rng.randf_range(VISIT_EVERY.x, VISIT_EVERY.y)
+	return target
+
+
+## One of its slow drifts (WAVES), -1 to 1: two waves of its own, out of step with the others'.
+func _wave(i: int) -> float:
+	var w: Vector2 = WAVES[i]
+	return 0.6 * sin(_t * w.x + _phases[i * 2]) + 0.4 * sin(_t * w.y + _phases[i * 2 + 1])
+
+
+## How far along the way (m) the nearest point on it to `here` is.
+func _along(here: Vector2) -> float:
 	var best := INF
 	var best_s := 0.0
 	var run := 0.0
@@ -230,11 +341,7 @@ func _ahead(at: Vector3) -> Vector3:
 			best = d
 			best_s = run + ab.length() * f
 		run += ab.length()
-	var goal := _at_length(best_s + LEAD)
-	var to := goal - here
-	if to.length() > LEASH:
-		goal = here + to.normalized() * LEASH
-	return Vector3(goal.x, at.y + LEAD_HIGH + 0.08 * sin(_t * 4.0), goal.y)
+	return best_s
 
 
 ## The point s metres along the way (its end, beyond its length).
@@ -248,9 +355,10 @@ func _at_length(s: float) -> Vector2:
 	return _way[-1]
 
 
-## A damped spring toward `target`, no faster than MAX_SPEED.
-func _steer(target: Vector3, stiff: float, delta: float) -> void:
-	_vel += ((target - _pos) * stiff * stiff - _vel * 2.0 * stiff) * delta
+## A damped spring toward `target` (`damp` 1 for none past it, less to swing past and back), no
+## faster than MAX_SPEED.
+func _steer(target: Vector3, stiff: float, delta: float, damp := 1.0) -> void:
+	_vel += ((target - _pos) * stiff * stiff - _vel * 2.0 * damp * stiff) * delta
 	if _vel.length() > MAX_SPEED:
 		_vel = _vel.normalized() * MAX_SPEED
 	_pos += _vel * delta

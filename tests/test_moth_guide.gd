@@ -8,7 +8,11 @@ extends SceneTree
 ##   - while he stands still (6 s): it stays round his head (within a metre), dips close at
 ##     least once, and never comes within MIN_REACH of his head;
 ##   - while he's walked along the way to the camp (2 m/s, put there each tick): it's ahead of him
-##     on the way on every tick, and never more than LEASH (and its wobble) from him;
+##     on the way at least 3 ticks in 4, and comes back round him now and then (behind him on the way
+##     on some ticks); it isn't stuck out to one side of the screen (across it, under 1.6 m right of
+##     his head on average, and left of him at times); and it's never more than LEASH (and its
+##     wobble) from him. (Since 26 Nov 2026, as it wanders: CHANGE-BRIEF.md, "the moth wanders as it
+##     leads him". Before, it was ahead on every tick, 2.6 m right of him across the screen.)
 ##   - once he's reached the camp ("Investigate the music" ticked by main.gd): it stops guiding,
 ##     flies to the fire, and with the fire out there (the tutorial's to come) it's hidden.
 ## A headless run draws nothing: this checks where the moth is, not how it looks.
@@ -126,6 +130,10 @@ func _run() -> void:
 	var ahead := 0
 	var most := 0.0
 	var walked_ticks := 0
+	# Across the screen: how far right of his head it is, the way the game's camera looks (m).
+	var camera: Camera3D = level.get("camera")
+	var across := 0.0
+	var left := 0
 	while bool(moths.call("guiding")) and walked_ticks < 60 * 60:
 		await sampled
 		walked_ticks += 1
@@ -139,8 +147,17 @@ func _run() -> void:
 			else:
 				behind += 1
 			most = maxf(most, Vector2(m.x, m.z).distance_to(p))
-	_check("walking: ahead of him on the way on every tick (%d ahead, %d behind)" % [ahead, behind], behind == 0 and ahead > 0,
-		behind)
+			var x := camera.global_basis.x.dot(m - _head())
+			across += x
+			if x < 0.0:
+				left += 1
+	var ticks := maxi(ahead + behind, 1)
+	across /= ticks
+	_check("walking: ahead of him on the way at least 3 ticks in 4 (%d ahead, %d behind)" % [ahead, behind],
+		ahead >= 0.75 * ticks, ahead)
+	_check("walking: now and then it comes back round him (behind him on the way on %d ticks)" % behind, behind > 0, behind)
+	_check("walking: not stuck out to one side of the screen (on average %.2f m right of his head, left of him on %d ticks)"
+		% [across, left], across < 1.6 and left > 0, across)
 	_check("walking: never more than LEASH (%.1f m) from him (at most %.2f m)" % [Moths.LEASH, most], most <= Moths.LEASH + 0.2, most)
 
 	# At the camp.

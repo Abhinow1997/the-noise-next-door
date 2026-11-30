@@ -1,5 +1,5 @@
 # The s'more: every execute_blender_code body Claude Code ran in my Blender through the MCP,
-# in the order it ran, for Assignment 3 (see ASSET-PLAN.md section 1 and CHANGE-BRIEF.md v1).
+# in the order it ran, for the three Blender assets (see ASSET-PLAN.md section 1 and CHANGE-BRIEF.md v1).
 # Built on 14 Oct 2026. Calls that failed are kept, commented out and marked.
 #
 # To rebuild without the window (Git Bash, from the repo root):

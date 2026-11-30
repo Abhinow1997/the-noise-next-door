@@ -1,5 +1,5 @@
 # The cooler: every execute_blender_code body Claude Code ran in my Blender through the MCP,
-# in the order it ran, for Assignment 3 (see ASSET-PLAN.md section 3, CHANGE-BRIEF.md v1 and v4).
+# in the order it ran, for the three Blender assets (see ASSET-PLAN.md section 3, CHANGE-BRIEF.md v1 and v4).
 # Built on 14 Oct 2026, from about 17:29.
 #
 # Don't run this file directly: call 3 saves over assets/props/cooler.blend. To test that it

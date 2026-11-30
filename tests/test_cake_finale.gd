@@ -1,7 +1,7 @@
 extends SceneTree
 ## The cake and the end of level 1 at the camp (scripts/camp_finale.gd, 23 Nov 2026): the camper fetches
 ## a cake, his laces are tied, he falls, the cake lands on him, his beanie slips off, the raccoon grabs
-## it, the cutscene, the chase and "To be continued".
+## it, the chase and "To be continued".
 ##
 ## In the real level (main.tscn at the developer menu's "cake" point: five of the camp's tasks done, the
 ## fire burning), with the campers blind to him (campsite.gd `cones_on` off, as `--dev-unseen` has them);
@@ -13,12 +13,14 @@ extends SceneTree
 ##   - (23 Nov 2026) everyone's there: the others come round the table, facing the cake, watching it
 ##     (their sight CAKE_SIGHT); they go back to their routines when he leaves it, and come again when he's
 ##     back at it;
-##   - "Tie his laces" is the key task, its hint 5 words at most; E held at his heels ties them;
+##   - since 30 Nov 2026 (the author: "no need to specifically mention" them) the cake's three tasks aren't on the TO DO
+##     list, and none of them shows as the key task at the bottom of the screen; E held at his heels ties his laces;
 ##   - he moves on, and falls (`trip`), the others round him; the cake lands on his face; his beanie is hidden on his head and
-##     a loose one lies behind him; "Swipe his red beanie" is the key task;
-##   - E takes the beanie: the cutscene (the keys held, between 10 and 20 s): he gets up (`get_up`),
-##     stamps and goes after him; the girl takes fright; the men go after him; the raccoon runs off on
-##     his own; then the keys are his, "Get away with it" is the key task and the moth leads the way;
+##     a loose one lies behind him, nothing on the list for it;
+##   - E takes the beanie, and the chase starts at once (24 Nov 2026; till then a cutscene came first):
+##     the keys stay his, "RUN!", nothing on the list, and the moth leads the way; the
+##     camper gets up (`get_up`) and the cake slides off his face; the other men stamp first, then go
+##     after him; the girl takes fright; once he's up, the camper goes after him too;
 ##   - they chase him out of the camp, never giving up; caught, he drops the beanie;
 ##   - with the beanie at the forest's north-east edge: "To be continued", the keys held, the chase over.
 ## Run it from the project folder:
@@ -226,11 +228,11 @@ func _run() -> void:
 		and camper.activity() == "cake" and camper.at_activity() and facing < 15.0,
 		"out %s, cake under %s, activity %s, %.0f degrees off" % [out, finale.cake.get_parent().name,
 			camper.activity(), facing])
-	var laces_task := _task("laces")
-	_check("\"Tie his laces\" is the key task, its hint 5 words at most: \"%s\"" % laces_task.get("hint", ""),
-		laces_task.get("text", "") == "Tie his laces" and _key_task_is("laces") and _hint_ok(laces_task)
-		and level.tasks.shown().has(laces_task),
-		"key task %s" % level.tasks.key_task().get("id", "(none)"))
+	# Since 30 Nov 2026 the cake's tasks aren't on the list ("no need to specifically mention" them): this was "Tie the
+	# camper's laces together", the key task, its hint 5 words at most.
+	_check("the laces aren't on the TO DO list, and there's no key task at the bottom of the screen",
+		_task("laces").is_empty() and level.tasks.key_task().is_empty(),
+		"laces listed %s, key task %s" % [not _task("laces").is_empty(), level.tasks.key_task().get("id", "(none)")])
 	_check("the camp's tasks still decide all_done(): the cake's aren't counted",
 		level.tasks.all_done() == level.tasks.list.all(func(t: Dictionary) -> bool: return t.done \
 			or t.get("finale", false)), level.tasks.all_done())
@@ -273,8 +275,7 @@ func _run() -> void:
 	_key(KEY_E, true)
 	var tied := await _until(func() -> bool: return camper.laces_tied, _secs(CampFinale.LACE_TIME + 1.0))
 	_key(KEY_E, false)
-	_check("E held at his heels ties his laces: Tie his laces is done", usable and tied
-		and level.tasks.is_done("laces"), "usable %s, tied %s, done %s" % [usable, tied, level.tasks.is_done("laces")])
+	_check("E held at his heels ties his laces", usable and tied, "usable %s, tied %s" % [usable, tied])
 	_stand(camper.global_position + back * 2.4 + camper.global_basis.x * 1.2, camper.global_position)
 	await _wait(2)
 
@@ -293,48 +294,54 @@ func _run() -> void:
 	await _wait(_secs(1.5))
 	var head := camper.model.global_transform * CampFinale.CAKE_FACE_LANDED
 	var off := _flat(beanie.global_position, head) if beanie else INF
-	var beanie_task := _task("beanie")
-	_check("it lies on the ground by his head; \"Swipe his red beanie\" is the key task, its hint 5 words at most",
-		beanie != null and beanie.global_position.y < 0.3 and off < 1.5 and _key_task_is("beanie")
-		and _hint_ok(beanie_task), "%.2f m up, %.2f m from his head, key task %s" % [
+	_check("it lies on the ground by his head, nothing on the TO DO list for it",
+		beanie != null and beanie.global_position.y < 0.3 and off < 1.5 and _task("beanie").is_empty()
+		and level.tasks.key_task().is_empty(), "%.2f m up, %.2f m from his head, key task %s" % [
 			beanie.global_position.y if beanie else -1.0, off, level.tasks.key_task().get("id", "(none)")])
 
-	# E takes it: the cutscene.
+	# E takes it: the chase starts at once.
 	var by := beanie.global_position + (beanie.global_position - head).normalized() * 0.32
 	_stand(by, beanie.global_position)
 	await _wait(3)
-	var cut_from := _tick
+	var grab_at := _tick
 	await _tap(KEY_E)
-	_check("E takes the beanie in his mouth: Swipe his red beanie is done, and the cutscene starts, the keys held",
-		player.get("held") == beanie and level.tasks.is_done("beanie") and finale.phase == CampFinale.Phase.CUTSCENE
-		and player.get("input_locked"), "held %s, done %s, phase %d, locked %s" % [player.get("held") == beanie,
-			level.tasks.is_done("beanie"), finale.phase, player.get("input_locked")])
-	await _wait(_secs(CampFinale.CUT_GET_UP + 0.3) - (_tick - cut_from))
-	_check("he gets up (get_up)", camper.state == S.RISE and _clip() == "get_up", "state %d, clip %s" % [
-		camper.state, _clip()])
-	await _wait(_secs(CampFinale.CUT_OTHERS + 0.4) - (_tick - cut_from))
+	var card: Label = finale.get("_card")
+	_check("E takes the beanie, and the chase starts at once: the keys stay his, \"RUN!\", nothing on the TO DO list, "
+		+ "and the moth leads the way", player.get("held") == beanie
+		and finale.phase == CampFinale.Phase.CHASE and not player.get("input_locked")
+		and card.visible and card.text == "RUN!" and _task("getaway").is_empty() and level.tasks.key_task().is_empty()
+		and level.moths.call("guiding"), "held %s, phase %d, locked %s, card %s \"%s\", key task %s, moth %s"
+		% [player.get("held") == beanie, finale.phase, player.get("input_locked"),
+			card.visible, card.text, level.tasks.key_task().get("id", "(none)"), level.moths.call("guiding")])
+	await _wait(_secs(0.3) - (_tick - grab_at))
 	var girl: CampPerson = null
-	var men_after := true
-	for person: CampPerson in camp.people:
+	var men_stamp := true
+	for person: CampPerson in _others():
 		if person.role == "girl":
 			girl = person
-		elif person.state != S.PURSUE:
-			men_after = false
-	_check("up, bare-headed, he stamps and goes after him; so do the other men; the girl takes fright",
-		camper.state == S.PURSUE and worn and not worn.visible and men_after and girl != null
-		and girl.state in [S.STARTLED, S.FLEE, S.COWER], "camper %d, men after %s, girl %d" % [camper.state,
-			men_after, girl.state if girl else -1])
-	await _wait(_secs(CampFinale.CUT_RUN + 0.5) - (_tick - cut_from))
-	_check("the raccoon runs off on his own, the beanie in his mouth", player.call("running_off")
-		and player.get("held") == beanie, "running off %s" % player.call("running_off"))
-	await _until(func() -> bool: return finale.phase == CampFinale.Phase.CHASE, _secs(12.0))
-	var cut_len := float(_tick - cut_from) / Engine.physics_ticks_per_second
-	var getaway := _task("getaway")
-	_check("after the cutscene (between 10 and 20 s): the keys are his, \"Get away with it\" is the key task, "
-		+ "and the moth leads the way", finale.phase == CampFinale.Phase.CHASE and cut_len >= 10.0 and cut_len <= 20.0
-		and not player.get("input_locked") and _key_task_is("getaway") and _hint_ok(getaway)
-		and level.moths.call("guiding"), "%.1f s, locked %s, key task %s, moth guiding %s" % [cut_len,
-			player.get("input_locked"), level.tasks.key_task().get("id", "(none)"), level.moths.call("guiding")])
+		elif person.state != S.PURSUE or (person.anim and person.anim.current_animation != "shoo"):
+			men_stamp = false
+	_check("the camper gets up at once (get_up), bare-headed; the other men stamp at him first; the girl takes "
+		+ "fright", camper.state == S.RISE and _clip() == "get_up" and worn and not worn.visible and men_stamp
+		and girl != null and girl.state in [S.STARTLED, S.FLEE, S.COWER], "camper %d %s, men stamping %s, girl %d"
+		% [camper.state, _clip(), men_stamp, girl.state if girl else -1])
+	await _wait(_secs(CampFinale.CAKE_OFF_AFTER + 0.2) - (_tick - grab_at))
+	_check("sitting up, the cake slides off his face to the ground", finale.cake.get_parent() == finale
+		and finale.cake.global_position.y < 0.3, "cake under %s, %.2f m up" % [finale.cake.get_parent().name,
+			finale.cake.global_position.y])
+	# Off he goes, ahead of them.
+	_stand(Vector3(58.0, 0.0, -2.0), Vector3(CampFinale.EXIT.x, 0, CampFinale.EXIT.y))
+	await _wait(_secs(CampFinale.MEN_STAMP.y + 0.4) - (_tick - grab_at))
+	var men_run := true
+	for person: CampPerson in _others():
+		if person.role != "girl" and (person.state != S.PURSUE or person.get_real_velocity().length() < 1.0):
+			men_run = false
+	_check("their stamp over, the other men run after him", men_run and player.get("held") == beanie,
+		"men running %s, held %s" % [men_run, player.get("held") == beanie])
+	var up := await _until(func() -> bool: return camper.state == S.PURSUE and camper.anim.current_animation == "run",
+		_secs(camper.anim_length("get_up") + 1.5))
+	_check("once he's up, the camper goes after him too", up, "state %d, clip %s" % [camper.state,
+		camper.anim.current_animation])
 
 	# The chase: out of the camp, and on.
 	var outside := Vector3(62.0, 0.0, -8.0)
@@ -370,12 +377,11 @@ func _run() -> void:
 	for person: CampPerson in camp.people:
 		if person.state == S.PURSUE:
 			stood_down = false
-	_check("the beanie at the forest's north-east edge: Get away with it is done, the keys held, the chase over",
-		regrabbed and away and level.tasks.is_done("getaway") and player.get("input_locked") and stood_down,
-		"regrabbed %s, done %s, locked %s, stood down %s" % [regrabbed, level.tasks.is_done("getaway"),
-			player.get("input_locked"), stood_down])
+	_check("the beanie at the forest's north-east edge: away with it, the keys held, the chase over",
+		regrabbed and away and player.get("input_locked") and stood_down,
+		"regrabbed %s, locked %s, stood down %s" % [regrabbed, player.get("input_locked"), stood_down])
 	await _wait(_secs(CampFinale.FADE_TIME + 0.3))
-	var card: Label = finale.get("_card")
+	card = finale.get("_card")
 	var fade: ColorRect = finale.get("_fade")
 	_check("then the screen fades to \"To be continued\"", card.visible and card.text == "To be continued"
 		and fade.color.a > 0.99, "card %s \"%s\", fade %.2f" % [card.visible, card.text, fade.color.a])

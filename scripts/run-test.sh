@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/run-test.sh <test-file.gd | --flag-test> <fps|realtime> [timeout-seconds]
-# The course's Assignment 7 wrapper, merged with this repository's by Claude Code (21 Nov 2026).
+# The course's wrapper for the animation work, merged with this repository's by Claude Code (21 Nov 2026).
 # As the course's:
 # - <fps> runs with --fixed-fps <fps>; `realtime` runs without it, for tests that wait on audio;
 # - the third argument is the timeout in seconds, 120 by default;

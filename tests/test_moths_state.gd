@@ -1,5 +1,5 @@
 extends SceneTree
-## Assignment 7, Step 5 (Step 5 of its plan): the moth over the campfire through the real level
+## The animation's Step 5 (Step 5 of its plan): the moth over the campfire through the real level
 ## (CHANGE-BRIEF.md, revision of 21 Nov 2026, "The extras' timings and places"; its expected values
 ## since the revision of 22 Nov 2026, "one moth, on my own low-poly sheet, over the fire").
 ## main.tscn at the developer menu's "fire" point (the fire burning at load, as

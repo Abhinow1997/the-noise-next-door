@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Leaf burst state check, 2026-11-21T21:16:20
+Leaf burst state check, 2026-11-30T17:11:40
   pass  Scene load: no burst, no event (never on load)                                 expected 0 0            got 0 0
   pass  Set down outside the bush: not hidden, no burst                                expected false 0        got false 0
   pass  Walking in: no burst before he lands (never before the event)                  expected true 0         got true 0

@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Jump states: the real level at the developer menu's "free" point, 60 physics ticks a second
-PASS  every clip in RM.CLIPS (idle, walk, run, sneak, bored, sleep, climb, jump, jump_land) is in the rig's AnimationPlayer  (got missing [])
+PASS  every clip in RM.CLIPS (idle, walk, run, sneak, bored, sleep, climb, drag, drag_walk, push, rummage, jump, jump_land) is in the rig's AnimationPlayer  (got missing [])
 PASS  idle: loop_mode LOOP_LINEAR as the game has it  (got 1)
 PASS  walk: loop_mode LOOP_LINEAR as the game has it  (got 1)
 PASS  run: loop_mode LOOP_LINEAR as the game has it  (got 1)
@@ -16,7 +16,7 @@ PASS  no other game script reaches the rig's player (_anim)  (got [])
 PASS  player.gd has no AnimationPlayer and no _anim (it writes the model's inputs only)  (got )
 PASS  raccoon_model.gd: no loop_mode =, Animation.new(), add_track() or track_insert_key()  (got [])
 PASS  player.gd: no loop_mode =, Animation.new(), add_track() or track_insert_key()  (got [])
-INFO  res://scripts/camp_person.gd:245 builds or loops a clip in code (not this change's): anim.get_animation(CONFUSED).loop_mode = Animation.LOOP_LINEAR
+INFO  res://scripts/camp_person.gd:420 builds or loops a clip in code (not this change's): anim.get_animation(CONFUSED).loop_mode = Animation.LOOP_LINEAR
 PASS  the idle state (standing, no key held): current_animation is `idle`  (got idle)
 PASS  idle loops: standing still, it wraps past its 4.0 s and plays on  (got )
 PASS  standing still: bored after BORED_AFTER  (got bored)

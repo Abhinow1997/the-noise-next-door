@@ -28,11 +28,11 @@ extends Node3D
 ##     marshmallows by the fire with his back to his backpack, then has some pizza at
 ##     the table; the low-poly man dances and gets a drink from the cooler; the girl
 ##     dances and warms her hands at the fire.
-##   - Level 1's first puzzles (camp_puzzles.gd): the backpack, the speaker's plug and
-##     the cooler; E at them goes through camp_input.gd. Since 10 Nov 2026, the bear bag
+##   - Level 1's first puzzles (camp_puzzles.gd): the backpack, the speaker's plug (since 30 Nov 2026, the
+##     speaker on its stump, shoved off) and the cooler; E at them goes through camp_input.gd. Since 10 Nov 2026, the bear bag
 ##     hung in a tree east of the fire (camp_bear_bag.gd).
 ##   - Built here: the fire pit (a ring of stones, burning logs, flickering flames,
-##     sparks and the fire's light), the logs to sit on, the speaker and its cable, the
+##     sparks and the fire's light), the logs to sit on, the speaker and its stump (its cable till 30 Nov 2026), the
 ##     string lights, the mallet and the tent pegs. The tents, the table with the
 ##     laptop, the cooler, the s'mores, the pizza and the donut are the assets in
 ##     assets/props and assets/practice.
@@ -49,7 +49,9 @@ const CampPuzzles := preload("res://scripts/camp_puzzles.gd")
 const CampFire := preload("res://scripts/camp_fire.gd")
 const CampTent := preload("res://scripts/camp_tent.gd")
 const CampBearBag := preload("res://scripts/camp_bear_bag.gd")
-const CampBalloons := preload("res://scripts/camp_balloons.gd")
+const CampChair := preload("res://scripts/camp_chair.gd")
+const CampTrip := preload("res://scripts/camp_trip.gd")
+const CampMallet := preload("res://scripts/camp_mallet.gd")
 const CampPizza := preload("res://scripts/camp_pizza.gd")
 const KeeperBox := preload("res://scripts/keeper_box.gd")
 const CampBox := preload("res://scripts/camp_box.gd")
@@ -57,6 +59,7 @@ const CampInput := preload("res://scripts/camp_input.gd")
 const SoundWaves := preload("res://scripts/sound_waves.gd")
 const ConeDriver := preload("res://scripts/cone_driver.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
+const CampDressing := preload("res://scripts/camp_dressing.gd")
 
 const TENT := "res://assets/props/tent.glb"
 const TABLE_WITH_LAPTOP := "res://assets/props/table_with_laptop.glb"
@@ -87,7 +90,12 @@ const TABLE := [FIRE + Vector2(-1.95, -4.2), 0.0]
 ## fire (the author marked the place on a screenshot: "update the postion of the music syatem where i
 ## have inidcated along with the same the wire"). Its cord runs to the power strip under the table
 ## (camp_puzzles.gd), and since 24 Nov 2026 the plug he pulls is in its side. Before: beside the table, (-0.75, -4.3), turned 10 degrees.
+## Since 30 Nov 2026 (the author: "the mechinc for the unpluging the wire needs update think of something else for stoping
+## the music rather than unpluging it"; its place kept: "let the postion be") it stands on a tree stump there (SPEAKER_STUMP:
+## its radius at the top, how much wider at its foot, its height), with no cord: he shoves it off (camp_puzzles.gd).
 const SPEAKER := [FIRE + Vector2(1.0, -3.45), -15.0]
+const SPEAKER_SIZE := Vector3(0.36, 0.6, 0.3)
+const SPEAKER_STUMP := Vector3(0.2, 0.04, 0.28)
 ## Since 24 Nov 2026 the cooler stands on a picnic table of its own (the author: "check out the zip i have
 ## added it has another table in it use it and put the coller over it"): saarta's MIT picnic table from
 ## the YALFA pack (assets/props/picnic_table/, ATTRIBUTION.md there), at PICNIC_SCALE of its size, at the
@@ -165,11 +173,12 @@ const PIZZA_TIME := Vector2(12, 18)
 const DANCE_TIME := Vector2(35, 55)
 const DRINK_TIME := Vector2(3.0, 3.4)
 const GIRL_DANCE_TIME := Vector2(30, 45)
-## How long the girl sits on the balloons' chair (22 Nov 2026: "make the girl dance and come and sit on
+## How long the girl sits on her chair (camp_chair.gd; 22 Nov 2026: "make the girl dance and come and sit on
 ## the chair for some time").
 const GIRL_SIT_TIME := Vector2(20, 30)
 const WARM_TIME := Vector2(12, 18)
-## The camper's mallet, put down by the peg while he's away from it (in his own space).
+## The camper's mallet, put down by the peg while he's away from it (in his own space). Since 27 Nov 2026 it's one he
+## can take (camp_mallet.gd: Lose the camper's hammer in the stream).
 const MALLET_DOWN := Vector3(0.25, 0.04, 0.45)
 ## The string lights' poles, in the order the string runs (1.6 times as far from the
 ## fire as before 7 Nov 2026).
@@ -179,8 +188,10 @@ const TABLE_TOP := 0.74
 const TABLE_LEGS := Vector2(0.59, 0.36)
 ## Ground the forest keeps clear of rocks and tufts (x, z, radius): the fire and the
 ## party's corner, each tent, the camper's peg, the cooler's picnic table (the cooler alone till 24 Nov 2026) and (since 10 Nov 2026) the foot
-## of the bear bag's tree (camp_bear_bag.gd TREE), and (since 24 Nov 2026) under the balloons' chair
-## (camp_balloons.gd PLACE: its middle 1.3 m west and 4.3 m south of the fire).
+## of the bear bag's tree (camp_bear_bag.gd TREE), and (since 24 Nov 2026) under the girl's chair
+## (camp_chair.gd PLACE: its middle 1.3 m west and 4.3 m south of the fire; the balloons' chair till 27 Nov 2026). Since
+## 29 Nov 2026 the chair stands north of the fire, inside the first clearing; this last one is kept as it was, so the
+## forest's small things are where they were.
 const CLEARINGS: Array[Vector3] = [Vector3(FIRE.x - 0.5, FIRE.y - 1.5, 4.8), Vector3(FIRE.x + 8.2, FIRE.y - 0.6, 1.6),
 	Vector3(FIRE.x + 3.6, FIRE.y + 5.8, 1.6), Vector3(FIRE.x + 8.6, FIRE.y + 1.5, 0.7),
 	Vector3(FIRE.x - 5.6, FIRE.y - 1.2, 2.2), Vector3(FIRE.x + 5.4, FIRE.y - 2.0, 0.8),
@@ -285,6 +296,9 @@ const SPEAKER_BODY := Color("2d2f34")
 const SPEAKER_CONE := Color("1c1d20")
 const SPEAKER_RIM := Color("4c5058")
 const LED := Color("62e0ff")
+const STUMP_BARK := Color("5a4632")
+const STUMP_WOOD := Color("b8915f")
+const STUMP_RING := Color("8f6b43")
 const HANDLE := Color("c9a26b")
 const MALLET_HEAD := Color("2c2d31")
 const PEG := Color("b9bcc0")
@@ -317,6 +331,8 @@ var pizza: CampPizza
 var keeper_box: KeeperBox
 ## The box as a hiding place he drags about, and Scare a camper (camp_box.gd, 23 Nov 2026).
 var box_task: CampBox
+## Since 26 Nov 2026: the camp's props and plants from the camping pack (camp_dressing.gd), when it's on disk.
+var dressing: CampDressing
 var people: Array[CampPerson] = []
 ## What the people know between them: the clock (s), when and where he was last seen,
 ## and when someone last took fright.
@@ -350,13 +366,20 @@ var puzzles: CampPuzzles
 var campfire: CampFire
 ## Dismantle the tent: the camper's tent's four pegs (camp_tent.gd, 8 Nov 2026).
 var tent_pegs: CampTent
+## Since 29 Nov 2026: the green tent's four pegs, the same task (camp_tent.gd).
+var other_tent_pegs: CampTent
 ## Raid the bear bag: the food bag hung in the tree east of the fire (camp_bear_bag.gd,
 ## 10 Nov 2026).
 var bear_bag: CampBearBag
-## Let the balloons go: the girl's balloons, tied to a chair just outside the camp
-## (camp_balloons.gd, 21 Nov 2026).
-var balloons: CampBalloons
-## True while the speaker's plugged in (the party's music can play).
+## The girl's chair by the fire (camp_chair.gd; the balloons' till 27 Nov 2026), where she sits.
+var chair: CampChair
+## Trip a camper with the crate's rope (camp_trip.gd, 27 Nov 2026): the coil, its tie spots and the line.
+var trip: CampTrip
+## Lose the camper's hammer in the stream (camp_mallet.gd, 27 Nov 2026): his mallet, down by his peg when he's done.
+var mallet: CampMallet
+## The stump the speaker stands on (since 30 Nov 2026, `_build_stump`).
+var speaker_stump: StaticBody3D
+## True while the speaker's playing (the party's music can play): since 30 Nov 2026, while it's up on its stump.
 var music_on: bool:
 	get:
 		return puzzles == null or puzzles.music_on
@@ -370,7 +393,6 @@ var _flames: Array[Dictionary] = []
 var _dance_players: Array[AnimationPlayer] = []
 var _woofer: MeshInstance3D
 var _mallet_hand: MeshInstance3D
-var _mallet_down: MeshInstance3D
 var _player: Player
 var _input: CampInput
 var _waves: SoundWaves
@@ -431,6 +453,7 @@ func _ready() -> void:
 	puzzles.fire = FIRE
 	puzzles.cooler = cooler
 	puzzles.speaker = speaker
+	puzzles.stump = speaker_stump
 	puzzles.table = table
 	add_child(puzzles)
 	# Before the walkways are baked, so the people go round the woodpile and the bucket.
@@ -444,21 +467,36 @@ func _ready() -> void:
 	tent_pegs.tent = tent
 	tent_pegs.peg_mesh = _peg_mesh()
 	add_child(tent_pegs)
+	# Since 29 Nov 2026 the green tent comes down the same way (the author: "for tent task it should be any of the two
+	# tents u have built"): its own four pegs; the first of the two to fall ticks the task.
+	other_tent_pegs = CampTent.new()
+	other_tent_pegs.camp = self
+	other_tent_pegs.tent = other
+	other_tent_pegs.peg_mesh = tent_pegs.peg_mesh
+	add_child(other_tent_pegs)
 	# Before the walkways are baked, so the people go round its trunk.
 	bear_bag = CampBearBag.new()
 	bear_bag.camp = self
 	bear_bag.forest = forest
 	bear_bag.position = _v3(FIRE + CampBearBag.TREE)
 	add_child(bear_bag)
-	# Let the balloons go: by the table since 22 Nov 2026, where the girl's step takes her
-	# (camp_balloons.gd). The first time she's there she sets out a chair and blows them up; after,
-	# she sits on the chair for a while. The chair faces the fire.
-	balloons = CampBalloons.new()
-	balloons.camp = self
-	balloons.minder = dancers[1]
-	balloons.position = _v3(Forest.CAMP + CampBalloons.PLACE)
-	balloons.rotation.y = _balloons_yaw()
-	add_child(balloons)
+	# The girl's chair (camp_chair.gd): Let the balloons go's chair, standing there from the start since
+	# 27 Nov 2026, when the balloons went. She sits on it for a while. It faces the fire.
+	chair = CampChair.new()
+	chair.camp = self
+	chair.position = _v3(Forest.CAMP + CampChair.PLACE)
+	chair.rotation.y = _chair_yaw()
+	add_child(chair)
+	# Trip a camper with the crate's rope (27 Nov 2026, camp_trip.gd), after the fire, the bear bag's tree and the
+	# chair, whose places it ties to; before the walkways are baked, so the people go round its crate and barrel.
+	trip = CampTrip.new()
+	trip.camp = self
+	add_child(trip)
+	# Lose the camper's hammer in the stream (27 Nov 2026, camp_mallet.gd): the mallet he puts down by his peg once
+	# he's done hammering, and what he does when it's gone.
+	mallet = CampMallet.new()
+	mallet.camp = self
+	add_child(mallet)
 	# Eat the pizza (23 Nov 2026): a cloth over the table's pizza end, the boxes on it, to pull off.
 	pizza = CampPizza.new()
 	pizza.camp = self
@@ -476,6 +514,13 @@ func _ready() -> void:
 	box_task.camp = self
 	box_task.box = keeper_box
 	add_child(box_task)
+	# The camp dressed with props and plants from the camping pack (26 Nov 2026: "it feels really empty"),
+	# those whose files are on disk; before the walkways are baked, so they go round the solid ones.
+	dressing = CampDressing.new()
+	dressing.fire = FIRE
+	add_child(dressing)
+	# Its small loose things (since 29 Nov 2026) are solid to him alone: the people pass through them too.
+	dressing.pass_through(people)
 	# Sets the people's cones' shader from the above (cone_driver.gd).
 	var driver := ConeDriver.new()
 	driver.camp = self
@@ -505,42 +550,56 @@ func _routines(peg: Vector3, cooler: Node3D) -> Array:
 	var man_at: Vector2 = DANCERS[0][1]
 	var girl_at: Vector2 = DANCERS[1][1]
 	# Since 21 Nov 2026 (CHANGE-BRIEF.md, "out of the camp with the girl", and "the girl's new
-	# step comes after warming her hands"): after warming her hands she walks out to mind the
-	# balloons (camp_balloons.gd), facing them, about as long as a dance, then back to dancing.
-	# Her first time there she blows them up instead, and goes back once they're tied
-	# (camp_balloons.gd, "Let the balloons go").
-	# Since 22 Nov 2026 the balloons are by the table, the chair facing the fire, and after them she
-	# sits on the chair (her `sit` clip) for a while before she dances again.
-	var minding := _balloon_spot(CampBalloons.MINDER)
-	var to_balloons := _balloon_spot(Vector2.ZERO) - minding
-	var seat := _balloon_spot(CampBalloons.SIT)
+	# step comes after warming her hands") she minded the balloons after warming her hands
+	# (camp_balloons.gd); since 22 Nov 2026 she sat on their chair after that (her `sit` clip). Since
+	# 27 Nov 2026, with the balloons gone (the revision "a trip line takes the balloons' place"), she
+	# goes from warming her hands straight to her chair (camp_chair.gd), then dances again.
+	var seat := _chair_spot(CampChair.SIT)
 	# She faces the chair's way (its -Z); a person faces their +Z, so half a turn on from its yaw.
-	var facing := _balloons_yaw() + PI
+	var facing := _chair_yaw() + PI
+	# Since 28 Nov 2026 the camper thinks of his pizza as he walks over to it (camp_person.gd `thought`; the author:
+	# "You can add the pizza one to the fat guy as well ... when he walks to the pizza").
+	var pizza_step := _activity("pizza", _v3(FIRE + PIZZA), PI, "idle", 1.0, PIZZA_TIME, "dance", 0.4)
+	pizza_step["thought"] = "pizza"
 	return [
 		[_activity("peg", peg, deg_to_rad(CAMPER_FACING), "hammer", 1.0, PEG_TIME),
 			_activity("roast", _v3(FIRE + ROAST), toward_fire.call(FIRE + ROAST), "roast", 1.0, ROAST_TIME, "bend"),
-			_activity("pizza", _v3(FIRE + PIZZA), PI, "idle", 1.0, PIZZA_TIME, "dance", 0.4)],
+			pizza_step],
 		[_activity("dance", _v3(man_at), toward_fire.call(man_at), "dance", dance, DANCE_TIME),
 			_activity("drink", Vector3(drink.x, 0, drink.z), atan2(-front.x, -front.z), "drink", 1.0, DRINK_TIME)],
 		[_activity("dance", _v3(girl_at), toward_fire.call(girl_at), "dance", dance, GIRL_DANCE_TIME),
 			_activity("warm", _v3(FIRE + WARM), toward_fire.call(FIRE + WARM), "idle", 1.0, WARM_TIME, "dance", 0.4),
-			_activity("balloons", _v3(minding), atan2(to_balloons.x, to_balloons.y), "idle", 1.0, GIRL_DANCE_TIME, "dance", 0.4),
 			_activity("sit", _v3(seat), facing, "sit", 1.0, GIRL_SIT_TIME, "idle")],
 		[_activity("eat", _v3(FIRE + KEEPER_EAT), 0.0, "idle", 1.0, KEEPER_EAT_TIME, "dance", 0.4),
 			_activity("stoke", _v3(FIRE + STOKE), toward_fire.call(FIRE + STOKE), "bend", 1.0, STOKE_TIME)],
 	]
 
 
-## The way the balloons' chair faces (its -Z, camp_balloons.gd), as a yaw: toward the fire.
-func _balloons_yaw() -> float:
-	var to_fire: Vector2 = FIRE - (Forest.CAMP + CampBalloons.PLACE)
+## The way the girl's chair faces (its -Z, camp_chair.gd), as a yaw: toward the fire.
+func _chair_yaw() -> float:
+	var to_fire: Vector2 = FIRE - (Forest.CAMP + CampChair.PLACE)
 	return atan2(-to_fire.x, -to_fire.y)
 
 
-## A place given from the balloons' PLACE in their own (turned) space, in the camp (x, z).
-func _balloon_spot(local: Vector2) -> Vector2:
-	var turned := Basis(Vector3.UP, _balloons_yaw()) * Vector3(local.x, 0.0, local.y)
-	return Forest.CAMP + CampBalloons.PLACE + Vector2(turned.x, turned.z)
+## Since 28 Nov 2026 (CHANGE-BRIEF.md, "the bear bag dropped on the girl, lured under it in her own chair"): the girl's
+## chair has been dragged (camp_chair.gd). Her sit step's place and the way she faces there follow it, from where it
+## stands now, and so does the trip line's tie place at it (camp_trip.gd `move_spot`).
+func chair_moved() -> void:
+	for person in people:
+		if person.role != "girl":
+			continue
+		for step: Dictionary in person.routine:
+			if step.name == "sit":
+				step.at = chair.sit_spot()
+				step.yaw = chair.sit_yaw()
+	if trip:
+		trip.move_spot("chair", chair.middle())
+
+
+## A place given from the chair's PLACE in its own (turned) space, in the camp (x, z).
+func _chair_spot(local: Vector2) -> Vector2:
+	var turned := Basis(Vector3.UP, _chair_yaw()) * Vector3(local.x, 0.0, local.y)
+	return Forest.CAMP + CampChair.PLACE + Vector2(turned.x, turned.z)
 
 
 func _activity(name: String, at: Vector3, yaw: float, clip: String, speed: float, time: Vector2,
@@ -674,19 +733,12 @@ func take_back(item: RigidBody3D) -> void:
 func home_of(item: Node3D) -> Vector3:
 	if bear_bag and item in bear_bag.treats:
 		return bear_bag.bag_at()
+	# Since 27 Nov 2026: the camper's mallet goes back by his peg (camp_mallet.gd).
+	if mallet and item == mallet.body:
+		return mallet.home()
 	return puzzles.home_of(item)
 
 
-func plug_in(item: RigidBody3D) -> void:
-	puzzles.plug_in(item)
-
-
-func socket_spot() -> Vector3:
-	return puzzles.socket_spot()
-
-
-func socket_at() -> Vector3:
-	return puzzles.socket_at()
 
 
 func _process(delta: float) -> void:
@@ -711,9 +763,9 @@ func _process(delta: float) -> void:
 		node.rotation = Vector3(0.14 * sin(_t * 3.1 + ph), flame.yaw, 0.14 * sin(_t * 2.7 + ph * 1.3))
 	_keep_the_beat()
 	if _mallet_hand:
-		# In his hand while he's hammering, down by the peg while he's not.
+		# In his hand while he's hammering. Down by the peg while he's not: since 27 Nov 2026 that's the mallet he can
+		# take (camp_mallet.gd), not a picture of it.
 		_mallet_hand.visible = camper.anim.current_animation == "hammer"
-		_mallet_down.visible = not _mallet_hand.visible
 
 
 ## Keeps the party's music on the level music's beat, the dancers on that beat, and
@@ -896,6 +948,8 @@ func _build_picnic_table() -> void:
 	var body := StaticBody3D.new()
 	body.position = _v3(PICNIC_AT[0])
 	body.rotation.y = deg_to_rad(PICNIC_AT[1])
+	# Since 27 Nov 2026: F by it hops him up onto its top from any side (player.gd HOP_UP_*).
+	body.add_to_group("hop_up")
 	add_child(body)
 	var model := _model(PICNIC, body)
 	model.scale = Vector3.ONE * PICNIC_SCALE
@@ -1041,7 +1095,8 @@ func _bake_walkways() -> void:
 	nav.agent_height = WALK_CELL.y * 35.0
 	nav.agent_max_climb = WALK_CELL.y * 2.0
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nav.geometry_collision_mask = 1
+	# Since 27 Nov 2026 the stream's water too (forest.gd WATER_LAYER), where it runs past the camp's north edge.
+	nav.geometry_collision_mask = 1 | Forest.WATER_LAYER
 	var reach := CAMP_ZONE + 6.0
 	nav.filter_baking_aabb = AABB(Vector3(Forest.CAMP.x - reach, -1.0, Forest.CAMP.y - reach),
 		Vector3(reach * 2.0, 4.0, reach * 2.0))
@@ -1105,24 +1160,22 @@ func _give_mallet(person: Node3D) -> void:
 	var half: Vector3 = MALLET_ACROSS * MALLET.head * 0.5
 	st.append_from(LowPoly.loft([tip - half, tip + half], [Vector2(MALLET.head_r, MALLET.head_r),
 		Vector2(MALLET.head_r, MALLET.head_r)], 8, LowPoly.solid(MALLET_HEAD)), 0, Transform3D.IDENTITY)
-	var mallet := LowPoly.commit(st)
-	_mallet_hand = _mesh(mallet, hand)
-	# And lying by the peg, for while he's away from it: its handle along the ground.
-	_mallet_down = _mesh(mallet, self)
-	_mallet_down.transform = person.transform * Transform3D(Basis.from_euler(Vector3(0, 0.4, PI / 2)), MALLET_DOWN)
-	_mallet_down.visible = false
+	_mallet_hand = _mesh(LowPoly.commit(st), hand)
+	# Lying by the peg while he's away from it: since 27 Nov 2026 that's camp_mallet.gd's, which he can take.
 
 
 # --- The music corner and the lights --------------------------------------------
 
-## The speaker (SPEAKER), its woofer thumping on the beat. (Its cord to the
-## power strip under the table, and the plug in its side he pulls, are camp_puzzles.gd's.)
+## The speaker (SPEAKER), its woofer thumping on the beat. Since 30 Nov 2026 it stands on a tree stump
+## (`_build_stump`), and shoving it off that is camp_puzzles.gd's; till then its cord ran to a power strip
+## under the table, and he pulled the plug in its side.
 func _build_speaker() -> StaticBody3D:
+	speaker_stump = _build_stump()
 	var body := StaticBody3D.new()
-	body.position = _v3(SPEAKER[0])
+	body.position = _v3(SPEAKER[0], SPEAKER_STUMP.z)
 	body.rotation.y = deg_to_rad(SPEAKER[1])
 	add_child(body)
-	var size := Vector3(0.36, 0.6, 0.3)
+	var size := SPEAKER_SIZE
 	_mesh(LowPoly.box(size, SPEAKER_BODY), body).position = Vector3(0, size.y * 0.5, 0)
 	for ring: Array in [[0.21, 0.12], [0.47, 0.055]]:
 		_mesh(LowPoly.loft([Vector3(0, 0, 0), Vector3(0, 0, 0.012)], [Vector2(ring[1], ring[1]),
@@ -1141,6 +1194,8 @@ func _build_speaker() -> StaticBody3D:
 	led.mesh = dot
 	led.position = Vector3(0.13, 0.56, size.z * 0.5)
 	body.add_child(led)
+	# Since 30 Nov 2026 it goes out while the music's off (camp_puzzles.gd).
+	body.set_meta("led", led)
 	if ResourceLoader.exists(PARTY_MUSIC):
 		party = AudioStreamPlayer3D.new()
 		party.stream = load(PARTY_MUSIC)
@@ -1166,6 +1221,33 @@ func _build_speaker() -> StaticBody3D:
 	return body
 
 
+## Since 30 Nov 2026: the tree stump the speaker stands on, at SPEAKER (SPEAKER_STUMP): bark round its sides, a
+## little wider at its foot, its sawn top pale with a ring. Solid, before the walkways are baked, so the people
+## go round it, and he's stopped at it (but not while he shoves at the speaker: camp_puzzles.gd).
+func _build_stump() -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = _v3(SPEAKER[0])
+	body.rotation.y = deg_to_rad(SPEAKER[1]) + 0.4
+	add_child(body)
+	var r := SPEAKER_STUMP.x
+	var foot := r + SPEAKER_STUMP.y
+	var tall := SPEAKER_STUMP.z
+	_mesh(LowPoly.loft([Vector3(0, 0, 0), Vector3(0, 0.07, 0), Vector3(0, tall, 0)],
+		[Vector2(foot, foot), Vector2(r + 0.01, r + 0.01), Vector2(r, r)], 9, LowPoly.solid(STUMP_BARK)), body)
+	_mesh(LowPoly.loft([Vector3(0, tall - 0.004, 0), Vector3(0, tall + 0.004, 0)], [Vector2(r - 0.008, r - 0.008),
+		Vector2(r - 0.008, r - 0.008)], 9, LowPoly.solid(STUMP_WOOD)), body)
+	_mesh(LowPoly.loft([Vector3(0, tall + 0.004, 0), Vector3(0, tall + 0.006, 0)], [Vector2(r * 0.55, r * 0.55),
+		Vector2(r * 0.55, r * 0.55)], 9, LowPoly.solid(STUMP_RING)), body)
+	var col := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = r
+	shape.height = tall
+	col.shape = shape
+	col.position = Vector3(0, tall * 0.5, 0)
+	body.add_child(col)
+	return body
+
+
 ## String lights at the back: a wire sagging between wooden poles, with warm bulbs
 ## hanging from it that glow, and a soft light under each span.
 func _build_string_lights() -> void:
@@ -1184,6 +1266,20 @@ func _build_string_lights() -> void:
 		var p := _v3(POLES[i])
 		_mesh(LowPoly.loft([p, p + Vector3(0, top + 0.08, 0)], [Vector2(0.04, 0.04), Vector2(0.035, 0.035)], 6,
 			LowPoly.solid(Forest.LOG)), self, true)
+		# Since 29 Nov 2026 solid to him alone (player.gd PROP_LAYER; the author: "also many objects there are like
+		# that make all solid"), so the people, their sight and their walkways are as they were.
+		var pole := StaticBody3D.new()
+		pole.collision_layer = Player.PROP_LAYER
+		pole.collision_mask = 0
+		var col := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = 0.05
+		cylinder.height = top + 0.08
+		col.shape = cylinder
+		col.position = Vector3(0, cylinder.height * 0.5, 0)
+		pole.add_child(col)
+		pole.position = p
+		add_child(pole)
 		if i == POLES.size() - 1:
 			break
 		var a := p + Vector3(0, top, 0)

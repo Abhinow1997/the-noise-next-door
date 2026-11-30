@@ -27,7 +27,13 @@ const SHAKE := 0.022
 const SHAKE_TURN := 3.0
 ## Icons that move by themselves rather than bobbing: the glints twinkle in place over
 ## the loot, the z's float up, and the sigh puffs out of his mouth.
-const STILL := ["sparkles", "zzz", "snooze", "sigh"]
+const STILL := ["sparkles", "zzz", "snooze", "sigh", "grab"]
+## Icons that play through once, steps long, at their own size, and are gone (since 26 Nov
+## 2026, the grab's burst of lines round a thing he takes: scribbles.gd GRAB, its 5 steps).
+const ONCE := {"grab": 5}
+## Icons that fade in and out over this long (s), in place of the pop and the shrinking away (since 27 Nov
+## 2026, the glints over loot and the things he can use: the author, "they should be fade in and out slowly").
+const FADES := {"sparkles": 0.6}
 
 enum Phase { HIDDEN, UP, LEAVING }
 
@@ -100,13 +106,20 @@ func _process(delta: float) -> void:
 	if _phase == Phase.HIDDEN:
 		return
 	_age += delta
+	if ONCE.has(_icon) and _age * Scribbles.STEPS >= float(ONCE[_icon]):
+		_phase = Phase.HIDDEN
+		queue_redraw()
+		if free_when_gone:
+			queue_free()
+		return
 	if _bump >= 0.0:
 		_bump += delta
 		if _bump * Scribbles.STEPS >= POP.size() - 1:
 			_bump = -1.0
 	if _phase == Phase.LEAVING:
 		_gone += delta
-		if _gone * Scribbles.STEPS >= GO.size():
+		var gone := _gone >= float(FADES[_icon]) if FADES.has(_icon) else _gone * Scribbles.STEPS >= GO.size()
+		if gone:
 			_phase = Phase.HIDDEN
 			queue_redraw()
 			if free_when_gone:
@@ -121,11 +134,17 @@ func _draw() -> void:
 	var step := int(_age * Scribbles.STEPS)
 	var held := step / Scribbles.STEPS
 	var list := Scribbles.strokes(_icon, int(_age * BOIL) % BOILS, step)
-	var grow: float = POP[step] if step < POP.size() else 1.0
+	var grow: float = POP[step] if step < POP.size() and not ONCE.has(_icon) else 1.0
 	var alpha := 1.0
 	if _bump >= 0.0:
 		grow *= float(POP[mini(int(_bump * Scribbles.STEPS) + 1, POP.size() - 1)])
-	if _phase == Phase.LEAVING:
+	if FADES.has(_icon):
+		var fade := float(FADES[_icon])
+		grow = 1.0
+		alpha = smoothstep(0.0, fade, _age)
+		if _phase == Phase.LEAVING:
+			alpha *= 1.0 - smoothstep(0.0, fade, _gone)
+	elif _phase == Phase.LEAVING:
 		var go: Array = GO[mini(int(_gone * Scribbles.STEPS), GO.size() - 1)]
 		grow *= go[0]
 		alpha = go[1]

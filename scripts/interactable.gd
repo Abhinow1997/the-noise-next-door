@@ -47,6 +47,12 @@ const NOISE_EVERY := 0.5
 ## closing) stops him: how far and which way it is from his mouth no longer count, since rearing up
 ## moves his head.
 @export var push := false
+## Since 27 Nov 2026: a job he digs at, up over its rim with his head and front paws down inside (the cooler,
+## camp_puzzles.gd; the author: "make sure the animation of searching is done better"). While he holds E
+## at it he plays his `rummage` clip, and player.gd turns and moves him so its rim is at his front paws
+## (player.gd DIG_AT), facing along the spot's -Z, into it. As with `push`, once he's at it only letting go
+## of E (or the job closing) stops him.
+@export var dig := false
 
 var enabled := Callable()
 var camp
@@ -68,6 +74,9 @@ func usable_by(player: Player) -> bool:
 		return false
 	if player.resting or player.is_hopping():
 		return false
+	# Since 26 Nov 2026: the camp's tutorial lets E be used only at its steps that need it (player.gd `allowed`).
+	if not player.can("grab"):
+		return false
 	# Hidden (since 23 Nov 2026), E is his to burst out of the keeper's box with (camp_box.gd).
 	if player.hiding_in:
 		return false
@@ -79,7 +88,7 @@ func usable_by(player: Player) -> bool:
 		return false
 	if needs != "" and (held == null or not held.is_in_group(needs)):
 		return false
-	if pushed_by(player):
+	if pushed_by(player) or dug_by(player):
 		return true
 	var mouth: Vector3 = player.model.mouth.global_position
 	var to := global_position - mouth
@@ -88,9 +97,9 @@ func usable_by(player: Player) -> bool:
 		return false
 	var nose := -player.global_basis.z
 	nose.y = 0.0
-	if push or drag:
-		# A job he shoves or tugs at (24 Nov 2026): which way it is is judged from his middle, not his
-		# mouth. Right up at it his snout is past it, so from his mouth it's behind him.
+	if push or drag or dig:
+		# A job he shoves, tugs or digs at (24 and 27 Nov 2026): which way it is is judged from his middle,
+		# not his mouth. Right up at it his snout is past it, so from his mouth it's behind him.
 		var from_body := global_position - player.global_position
 		from_body.y = 0.0
 		return from_body.length() < 0.15 or rad_to_deg(nose.angle_to(from_body)) <= facing
@@ -105,6 +114,11 @@ func dragged_by(player: Player) -> bool:
 ## True while `player` is holding E at it and it's a job he shoves at (`push`).
 func pushed_by(player: Player) -> bool:
 	return push and working and _player == player
+
+
+## True while `player` is holding E at it and it's a job he digs at (`dig`).
+func dug_by(player: Player) -> bool:
+	return dig and working and _player == player
 
 
 ## E pressed at it (camp_input.gd).

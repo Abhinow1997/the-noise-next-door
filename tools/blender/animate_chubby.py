@@ -852,11 +852,118 @@ def cake_points(body, log=print):
     return held, face_bone, face
 
 
+# --- stumble and stumble_up: the trip line (27 Nov 2026) --------------------------------------------------------------
+# Asked for on 27 Nov 2026 with the raccoon's trip line (scripts/camp_trip.gd): "Tie it across a walkway ... The next
+# camper to walk that way falls", then "Anyone who walks into it". Two clips each of the three figures keys (the
+# fire keeper is a copy of the low-poly man), in place like the rest, worked out from each one's own measurements
+# (prone below): how high his hips are, how long his legs and feet, how far his belly and chest stand out:
+#   stumble     30 frames: walking, a foot catches behind him; he lurches forward a step, flings his arms out, pitches
+#               over, catches himself on his hands and lands flat on his front, his feet behind him on their toes, his
+#               head lifted off the ground; a bounce, and he lies there (he ends there; the game holds it a moment)
+#   stumble_up  55 frames: from lying as stumble ends: pushes up on his arms, gets his knees under him, kneels up,
+#               brings one foot forward and stands, and brushes the front of his legs off
+STUMBLE_FRAMES, STUMBLE_UP_FRAMES = 30, 55
+
+
+def prone(body):
+    """Where things go for him lying on his front: his root moved (lying), his left hand on the ground beside his head
+    (rig space; his right mirrors it), his toes' tip and how far up that lifts his heel, and his root moved for
+    kneeling on all fours."""
+    sd = body.side["l"]
+    H = body.head("bacino").z
+    sh = body.head(sd["arm"])
+    hip, ankle = body.head(sd["thigh"]), sd["ankle"]
+    leg = (ankle - hip).length
+    front = -min(body.front(0.0, H + 0.10), body.front(0.0, sh.z - 0.12))      # how far his front stands out
+    foot = sd["heel"].y - sd["toe"].y
+    lying = Vector((0.0, -(leg * 0.92), -(H - front - 0.015)))
+    shoulder_y = lying.y - (sh.z - H)
+    hand = Vector((sh.x + 0.16, shoulder_y - 0.10, 0.03))
+    kneel = Vector((0.0, -(body.B[sd["shin"]].length * 0.85), -(H - body.B[sd["thigh"]].length - 0.06)))
+    return dict(lying=lying, hand=hand, toe=-62.0, lift=foot * math.sin(math.radians(62.0)), kneel=kneel)
+
+
+def _palms_down(body, at):
+    """Both hands flat on the ground at `at` (his left's; his right's mirrored), fingers forward."""
+    out = {}
+    for k, sd in body.side.items():
+        out[k] = ("world", Vector((sd["s"] * at.x, at.y, at.z)), (Vector((sd["s"] * 0.15, -1.0, 0.0)), Vector((0, 0, -1))))
+    return out
+
+
+def _lying_pose(pr, flat, head_p):
+    """Flat on his front (prone), his hands at `flat`, his elbows up and out, his head lifted head_p."""
+    return dict(pel=pr["lying"], hips_p=88.0, tum_p=89.0, chest_p=0.0, neck_p=-6.0, head_p=head_p, head_y=0.0,
+                l_toe=pr["toe"], r_toe=pr["toe"], l_lift=pr["lift"], r_lift=pr["lift"], l_fy=0.10, r_fy=0.14,
+                knee_out=6.0, l_ik=1.0, r_ik=1.0, l_pole_w=0.0, r_pole_w=0.0, l_at=flat["l"], r_at=flat["r"],
+                l_pole=Vector((0.8, 0.4, 2.0)), r_pole=Vector((-0.8, 0.4, 2.0)))
+
+
+def stumble_clip(body):
+    """stumble (see above), as Keys."""
+    V = Vector
+    pr = prone(body)
+    ly, hand, toe, lift = pr["lying"], pr["hand"], pr["toe"], pr["lift"]
+    first = dict(REST, l_fy=0.0, r_fy=0.0)
+    catch = _palms_down(body, hand + V((0, -0.04, 0.10)))
+    flat = _palms_down(body, hand)
+    down = _lying_pose(pr, flat, 62.0)
+    return Keys(first, [
+        (0, {}),
+        (3, dict(pel=V((0, -0.05, -0.01)), hips_p=6.0, tum_p=12.0, head_p=8.0, r_fy=0.12, r_lift=0.05, r_toe=-30.0,
+                 l_fy=-0.08, l_lift=0.06, l_sw=-40.0, r_sw=-25.0, l_out=22.0, r_out=26.0, l_el=25.0, r_el=20.0)),  # caught
+        (7, dict(pel=V((0, -0.26, -0.10)), hips_p=24.0, tum_p=34.0, head_p=16.0, l_fy=-0.30, l_lift=0.0,
+                 r_fy=0.20, r_lift=0.20, r_toe=-50.0, l_sw=-100.0, r_sw=-85.0, l_out=14.0, r_out=18.0,
+                 l_el=18.0, r_el=18.0)),                                                   # lurches, flinging his arms
+        (11, dict(pel=V((0, ly.y * 0.78, ly.z * 0.55)), hips_p=56.0, tum_p=64.0, head_p=36.0, l_fy=-0.26, l_toe=-35.0,
+                  l_lift=0.07, r_fy=0.18, r_lift=0.30, r_toe=-62.0, l_ik=1.0, r_ik=1.0, l_at=catch["l"],
+                  r_at=catch["r"], l_pole=down["l_pole"], r_pole=down["r_pole"])),         # diving for the ground
+        (14, dict(pel=V((0, ly.y * 0.95, ly.z * 0.88)), hips_p=78.0, tum_p=82.0, head_p=50.0, l_fy=0.0,
+                  l_toe=toe, l_lift=lift, r_fy=0.10, r_toe=toe, r_lift=lift, l_at=flat["l"], r_at=flat["r"])),  # hands down
+        (17, dict(down, head_p=70.0)),                                                     # flat on his front
+        (20, dict(pel=ly + V((0, 0, 0.025)), head_p=56.0)),                                # a bounce
+        (24, dict(down)),
+        (STUMBLE_FRAMES, dict(down, head_p=60.0)),
+    ])
+
+
+def stumble_up_clip(body):
+    """stumble_up (see above), as Keys."""
+    V = Vector
+    pr = prone(body)
+    ly, hand, kn = pr["lying"], pr["hand"], pr["kneel"]
+    first = dict(REST, l_fy=0.0, r_fy=0.0)
+    flat = _palms_down(body, hand)
+    back = _palms_down(body, hand + V((-0.04, 0.22, 0.0)))
+    down = _lying_pose(pr, flat, 60.0)
+    return Keys(first, [
+        (0, dict(down)),
+        (9, dict(pel=ly + V((0, 0.02, 0.14)), hips_p=84.0, tum_p=70.0, head_p=28.0)),     # pushes up on his arms
+        (18, dict(pel=kn, hips_p=70.0, tum_p=74.0, head_p=24.0, knee_out=10.0, l_fy=0.04, r_fy=0.04,
+                  l_at=back["l"], r_at=back["r"])),                                       # knees under him
+        (27, dict(pel=kn + V((0, 0.06, 0.04)), hips_p=12.0, tum_p=8.0, chest_p=2.0, neck_p=0.0, head_p=6.0,
+                  l_ik=0.0, r_ik=0.0, l_at=("fk",), r_at=("fk",), l_sw=-20.0, r_sw=-20.0, l_el=35.0, r_el=35.0,
+                  l_out=10.0, r_out=10.0, l_pole=V(), r_pole=V())),                       # kneels up
+        (36, dict(pel=V((0, -0.14, kn.z * 0.62)), hips_p=22.0, tum_p=26.0, head_p=10.0, l_fy=-0.36, l_toe=0.0,
+                  l_lift=0.0, l_sw=-35.0, l_el=55.0)),                                    # a foot forward
+        (44, dict(pel=V((0, -0.12, -0.05)), hips_p=6.0, tum_p=8.0, head_p=2.0, l_fy=-0.18, r_fy=-0.06, r_toe=0.0,
+                  r_lift=0.0, knee_out=2.0, l_sw=-15.0, r_sw=-15.0, l_el=30.0, r_el=30.0)),  # stands
+        (48, dict(pel=V((0, -0.04, -0.03)), tum_p=14.0, head_p=18.0, l_fy=-0.05, r_fy=0.0, l_sw=-28.0, r_sw=-12.0,
+                  l_el=60.0, r_el=40.0, l_out=4.0, r_out=4.0)),                           # brushes himself off
+        (51, dict(l_sw=-12.0, r_sw=-28.0, l_el=40.0, r_el=60.0)),
+        (STUMBLE_UP_FRAMES, dict(first)),
+    ])
+
+
 # Extra key-posed clips, from a character's own script (see animate()). For him (23 Nov 2026): the cake's trip and
 # get_up, and carry, a gait (EXTRA_GAITS). The low-poly man and the girl set their own CLIPS, so they key none of these.
-EXTRA_CLIPS = {"trip": trip_clip, "get_up": get_up_clip}
+# Since 27 Nov 2026 all three key stumble and stumble_up (TRIP_LINE_CLIPS), the other two's scripts adding them to theirs.
+TRIP_LINE_CLIPS = {"stumble": stumble_clip, "stumble_up": stumble_up_clip}
+TRIP_LINE_LIST = [("stumble", STUMBLE_FRAMES, False), ("stumble_up", STUMBLE_UP_FRAMES, False)]
+EXTRA_CLIPS = {"trip": trip_clip, "get_up": get_up_clip, **TRIP_LINE_CLIPS}
 EXTRA_GAITS = {"carry": CARRY}
-CLIPS += [("carry", CARRY["frames"], True), ("trip", TRIP_FRAMES, False), ("get_up", GET_UP_FRAMES, False)]
+CLIPS += [("carry", CARRY["frames"], True), ("trip", TRIP_FRAMES, False), ("get_up", GET_UP_FRAMES, False)] + TRIP_LINE_LIST
+
 
 
 def animate(rig, body, only=None, log=print):

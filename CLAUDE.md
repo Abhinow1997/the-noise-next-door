@@ -3,7 +3,7 @@
 - **Engine:** Godot 4.7.2 stable, GDScript; `config/features` `"4.7"`, `"Forward Plus"`; 1280 × 720, physics interpolation
   on (`project.godot`). The wrapper looks for `Godot_v4.7.2-stable_win64_console.exe` (`scripts/run-test.sh:18`). The
   project is the repo root, so the course's `godot/shaders/`, `animations/`, `tests/` are `shaders/`, `animations/`
-  (the moth's and balloons' clips; the raccoon's are in his `.glb`), `tests/`.
+  (the moth's clip; the raccoon's are in his `.glb`, the campers' in theirs), `tests/`.
 - **Scene:** `res://main.tscn` (`run/main_scene`), one `Node3D` running `scripts/main.gd`, which adds `Campsite.new()`.
 
 ### The jump: imported 3D rig (`CHANGE-BRIEF.md`, "The two clips"; its phases from "the jump plays as it did before")
@@ -27,8 +27,9 @@
   `animations/moth_flutter.tres` (0, 1, 2, 3, 2, 1); one moth, `props/moths.tscn`, driver `props/moths.gd`.
 - **Its job** ("he helps user navigate to the main area"): on a New Game it guides him from his tree to the camp
   (`guide()`, from `main.gd`, until "Investigate the music"), then it's over the fire while it's `burning()`.
-- **Balloons (not graded):** 3D, `props/party_balloon.tscn`/`.gd` (`bob`, `inflate`), `props/balloon_bunch.tscn`
-  (`float_away`), clips in `animations/`; chair, knot (E) and release in `scripts/camp_balloons.gd`; task `balloons`.
+- **Balloons:** gone since 27 Nov 2026 (still at `e21bb3a`, 22 Nov). In their place the trip line, `scripts/camp_trip.gd` (task
+  `trip`): the coil on the gear corner's barrel, tie spots (E held), the line, `camp_person.gd` `trip_over()` and
+  each figure's `stumble`/`stumble_up`. The girl's chair and her `sit` stay, `scripts/camp_chair.gd`.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -40,16 +41,18 @@
 ```
 bash scripts/run-test.sh <test> 60  # each: a3_asset_check.gd normal_map_calibration.gd test_materials.gd test_raccoon_rig.gd
   # test_leaf_burst_config.gd test_campfire_smoke_config.gd jump_pins.gd test_jump_states.gd test_moth_flutter.gd
-  # test_moths_state.gd test_moth_guide.gd test_balloon_3d.gd test_balloon_task.gd --sound-test --bubble-test --camp-test
+  # test_moths_state.gd test_moth_guide.gd --sound-test --bubble-test --camp-test
   # --tasks-test --plan-test --tutorial-test --fire-test --leaf-burst-test --smoke-test --smoke-load-test
-  # test_pizza_task.gd test_box_scare.gd test_camper_huh.gd (after the a7 tag); test_cake_finale.gd and
-  # test_cooler_table.gd also at 30 and 144
-bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test and --bearbag-test, with 300
+  # test_pizza_task.gd test_camper_huh.gd (after `e21bb3a`); test_cake_finale.gd,
+  # test_cooler_table.gd, test_trip_line.gd, test_mallet_stream.gd, test_keeper_logs.gd, test_solid_props.gd and
+  # test_chase_anger.gd and test_speaker_stump.gd also at 30 and 144
+bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-test and test_box_scare.gd (also at
+  # 30 and 144), with 300
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
-  3/4 (fire out; open). A7: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
+  3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
 ## Headless facts
 - Headless is a dummy renderer: no GPU particle process (a GPU effect's CPU price is near zero), and on 4.7.2 a one-shot
   `GPUParticles3D` never emits `finished` (7 Nov 2026): free a burst on a timer.
@@ -77,17 +80,31 @@ bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fi
 - Clips live as resources: in `animations/` (`.tres`/`.res`), in the scene that owns them, or, for the rig, as actions
   in `raccoon_v2.glb` with import settings in its `.import`. Never built in code at runtime: no `Animation.new()`,
   `add_track()`, `track_insert_key()` or `loop_mode =` in game scripts.
-- Assignment 6's effect settings stay in `effects/` scenes. The brief's tables are the source of every timing; a change
+- The camping pack's models (`assets/props/camping_pack/`, GGiedrius, since 26 Nov 2026) are on disk only: its
+  licence forbids redistributing the raw files and the repo is public. Never commit them, copy them to a tracked
+  path or add them to a zip. The game (`scripts/camp_dressing.gd`) and every test must work without them.
+- The particle effects' settings stay in `effects/` scenes. The brief's tables are the source of every timing; a change
   starts as a dated revision of `CHANGE-BRIEF.md`, made by the human.
 
 ## One authority
 Exactly one node writes to each animated node. Never add a second writer to one that already has one.
-- **The rig's `AnimationPlayer`:** `scripts/raccoon_model.gd` only (`play()` :416, :551; `seek()` :498, :555;
-  `speed_scale` :493). `player.gd` writes the model's inputs (`jumping`, `landing`, `jump_id`, `leap`, `squash`,
-  `pitch`), never the player. In `jump` and `jump_land` the leap `seek()` (:496-498, `not jumping`) doesn't run.
-  `raccoon_flex.gd`, `raccoon_eat.gd` and the `TwoBoneIK3D` write bones after it as `SkeletonModifier3D`s, by design.
-- **Each balloon's:** its own script (`props/party_balloon.gd`). **The bunch's:** `scripts/camp_balloons.gd`
-  (`float_away`, once). **The moth's:** `props/moths.gd`: plays `flutter`, seeks it half a frame in, writes no game state.
+- **The rig's `AnimationPlayer`:** `scripts/raccoon_model.gd` only (`play()` :438, :595; `seek()` :542, :599;
+  `speed_scale` :537). `player.gd` writes the model's inputs (`jumping`, `landing`, `jump_id`, `leap`, `squash`,
+  `pitch`, `reach`, `dragging`, `pushing`, `rummaging` and `drag_way` since 27 Nov), never the player. In `jump` and `jump_land` the
+  leap `seek()` (:540-542, `not jumping`) doesn't run. `raccoon_flex.gd`, `raccoon_eat.gd`, `raccoon_grab.gd` (his
+  reach for what he grabs, since 26 Nov), the `TwoBoneIK3D` and `raccoon_grab.gd`'s `PawsFlat` write bones after it
+  as `SkeletonModifier3D`s, in that order, by design. A held thing is placed only by `player.gd` `_carry()`; a snack
+  (`snack`: the tutorial's marshmallow, the cooler's fish, a bear bag treat) by what gave it (`roast_plate.gd`,
+  `camp_puzzles.gd`, `camp_bear_bag.gd`). The girl's chair is placed only by `camp_chair.gd` (dragged, since 28 Nov).
+  The keeper's box is placed only by `camp_box.gd`: dragged, and since 29 Nov in a camper's hands as he takes it away.
+  The speaker is moved only by `camp_puzzles.gd` (since 30 Nov: rocked, toppled off its stump, set back up).
+- **The moth's:** `props/moths.gd`: plays `flutter`, seeks it half a frame in, writes no game state.
+- **The stream's flow** (since 27 Nov 2026): `props/stream_flow.tscn`'s player, its clip `animations/stream_flow.tres`, played
+  once by `scripts/forest.gd`. The camper's mallet is placed by `scripts/camp_mallet.gd`, except in his mouth (`_carry()`)
+  or in a camper's hand (`camp_person.gd` TAKE). The keeper's log is placed only by `camp_person.gd` (`_process`).
+- **The low-poly man's `lift`, `carry`, `toss`** (since 28 Nov 2026, the keeper's logs): played by `camp_person.gd`, as his others.
+- **Each camper's:** `scripts/camp_person.gd` (`_play()`; `trip_over()` and `get_up()` play `stumble`, `stumble_up`).
+  The rope's coil, when it isn't in his mouth, is placed only by `scripts/camp_trip.gd`.
 - **Not this change's, already two writers:** the dancers' players, played by `scripts/camp_person.gd` (`_play()`
   :1080) and sought and sped by `scripts/campsite.gd` (:361-362, :665) for the beat. Leave as is; don't copy.
 
@@ -107,9 +124,9 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
 - Movement, collision, input and keys. The jump moves as the game's own (`dc8ff17`): takeoff on the tick F is seen, a
   12-tick landing (`LAND_TIME` 0.2 s). The one input change: F wakes him in the hollow into the leap out. The other leaps
   and hops keep the run clip; only a hop off a tree shows `jump` and `jump_land`.
-- The campers, except the brief's named changes (the girl's balloon step after warming her hands, then her `sit` on the
-  chair; the balloons gone as a trigger for reactions they already have). The tutorial, the other tasks, the fire's life;
-  `shaders/`, Assignment 6's effects, every other look except the named ones (the moth's guide, the waves' bursts); the
+- The campers, except the brief's named changes (the girl's `sit` on her chair after warming her hands; falling over
+  his trip line, since 27 Nov). The tutorial, the other tasks, the fire's life;
+  `shaders/`, the particle effects, every other look except the named ones (the moth's guide, the waves' bursts); the
   renderer, `project.godot`; the seven raccoon clips' keys (only their loop mode moved, into the `.import`).
 - What any existing test expects, unless a revision of the brief names the change. A test may change how it measures
   only with the same expected value.

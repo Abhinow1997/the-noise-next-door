@@ -4,18 +4,18 @@ A raccoon just wants a quiet night in his tree. Then a party starts right undern
 
 He sneaks down to prank the partiers, gets chased into town wearing a camper's red beanie, becomes the neighbourhood's masked bandit, and is finally driven home by that same camper, just in time for the next party. It's slapstick with no dialogue: the story is told through what the player does and how people react.
 
-Made for CSYE 7270 (Fall 2026): one game, built up one assignment at a time.
+Made for CSYE 7270 (Fall 2026): one game, built up one part at a time.
 
-| Assignment | What it added | Submitted as |
+| Part | What it added | Submitted as |
 |---|---|---|
-| [Assignment 8: Final Project Pitch Film](pitch/README.md) | In progress: a short film pitching the whole game, made with Brutalist's godot-gdd route, in [pitch/](pitch/) | `pitch/`, to be tagged `a8` |
-| [Assignment 7: Doing Animation with Claude and Godot](#assignment-7-animation) | The raccoon's jump on his rig and the moth's sprite flutter, the moth guiding him to the camp, his seven loops brought up to the same standard, and the balloon task | tag `a7` |
-| [Assignment 6: Creating Particle Effects with Godot and Claude](#assignment-6-particle-effects) | Two particle effects, the leaves bursting out of the bush and the campfire's smoke, and the campfire's life that drives the smoke | tag `a6` |
-| [Assignment 5: Shaders, Materials, and the Godot Shading Language](#assignment-5-shaders-and-materials) | Hand-written shaders and materials, for the campers' vision cones and a textured 3D object | tag `a5` |
-| [Assignment 3: Your First 3D Game Assets with Claude, the Blender MCP, and Blender](#assignment-3-the-three-blender-assets) | Three props built in Blender through the Blender MCP, a Godot asset room and a headless check | tag `a3` |
-| [Assignment 2: Generate Art, Sound, and Music for Your Game](#assignment-2-the-asset-slice) | The asset slice: the forest clearing with the generated poses, sounds and music | tag `a2` |
+| [The pitch film](pitch/README.md) | A short film pitching the whole game, made with Brutalist's godot-gdd route, in [pitch/](pitch/) | `pitch/`, commit `f7f52f3`, 24 Nov 2026 |
+| [The animation](#the-animation) | The raccoon's jump on his rig and the moth's sprite flutter, the moth guiding him to the camp, his seven loops brought up to the same standard, and the balloon task | commit `e21bb3a`, 22 Nov 2026 |
+| [The particle effects](#the-particle-effects) | Two particle effects, the leaves bursting out of the bush and the campfire's smoke, and the campfire's life that drives the smoke | commit `1578035`, 8 Nov 2026 |
+| [The shaders and materials](#the-shaders-and-materials) | Hand-written shaders and materials, for the campers' vision cones and a textured 3D object | commit `62ee5fb`, 1 Nov 2026 |
+| [The three Blender assets](#the-three-blender-assets) | Three props built in Blender through the Blender MCP, a Godot asset room and a headless check | commit `c729e53`, 15 Oct 2026 |
+| [The asset slice](#the-asset-slice) | The asset slice: the forest clearing with the generated poses, sounds and music | commit `2da6991`, 7 Oct 2026 |
 
-After Assignment 3, the game also got its title screen, the night, the humans, level 1's camp, THE PLAN and the party's sound waves. [Run it](#run-it) covers them.
+After the three Blender assets, the game also got its title screen, the night, the humans, level 1's camp, THE PLAN and the party's sound waves. [Run it](#run-it) covers them.
 
 ![The storyboard](design/storyboard/storyboard-sheet.svg)
 
@@ -40,7 +40,7 @@ You need Godot 4.7.2. The project uses the Forward+ renderer.
 
 There's no ending yet. Pictures are in [design/level1/tasks/](design/level1/tasks/).
 
-**The tutorial at the camp and the campers' cones** (26 Oct 2026, `scripts/camp_tutorial.gd`, `scripts/camp_person.gd`, `scripts/vision_cone.gd`): on the way there, the only task is to investigate the music. When he reaches the camp, the game pauses and a note at the bottom says to press Tab. THE PLAN opens with the camp's three tasks on it, under one main task, Rock the party (since 8 Nov 2026 not shown, and since 22 Nov 2026 gone: the tasks are a plain list), and the note says to sneak past them; Tab again, and the game carries on. Only then can the campers see him, and their cones show on the ground: pale yellow while they watch, shorter while he sneaks. The moment one spots him, that one's cone turns red for 2 seconds, and then all the cones go while they guard, chase and shoo as before. Once he's got away, they look about, confused, with "??" over their heads, then walk back; each one's cone comes back 5 seconds after they start back. The fades on the cones are still to come, with the cone shader for Assignment 5.
+**The tutorial at the camp and the campers' cones** (26 Oct 2026, `scripts/camp_tutorial.gd`, `scripts/camp_person.gd`, `scripts/vision_cone.gd`): on the way there, the only task is to investigate the music. When he reaches the camp, the game pauses and a note at the bottom says to press Tab. THE PLAN opens with the camp's three tasks on it, under one main task, Rock the party (since 8 Nov 2026 not shown, and since 22 Nov 2026 gone: the tasks are a plain list), and the note says to sneak past them; Tab again, and the game carries on. Only then can the campers see him, and their cones show on the ground: pale yellow while they watch, shorter while he sneaks. The moment one spots him, that one's cone turns red for 2 seconds, and then all the cones go while they guard, chase and shoo as before. Once he's got away, they look about, confused, with "??" over their heads, then walk back; each one's cone comes back 5 seconds after they start back. The fades on the cones are still to come, with the cone shader.
 
 **The tutorial, remade** (7 Nov 2026, `scripts/camp_tutorial.gd`, `scripts/spotlight.gd`): THE PLAN is now called **TO DO**, and the tutorial plays as a short scene with as few words as possible.
 - **The pan:** once he can see the party (its speaker on the screen, or him well into the clearing), the game slows right down behind a dark layer and the camera pans over the campers, the marshmallows and the cooler, a word or two on each.
@@ -53,7 +53,7 @@ There's no ending yet. Pictures are in [design/level1/tasks/](design/level1/task
 
 **Controls:** WASD or the arrow keys to move, Shift to run, Ctrl or C to sneak, F to jump (tap it for a small hop, hold it for a full jump), E or a click to grab or drop, Space to chitter, and the mouse wheel to zoom. Walk into a tree to climb it. Then W and S climb up and down, A and D go round the trunk, and E or F lets go. Climb to the top of the home pine to get into the hollow. Esc pauses. M turns the music on and off (since 7 Nov 2026 it starts off), and N does the same for the sound effects. Tab brings up the TO DO list (THE PLAN until 7 Nov 2026), the level's tasks on a torn notebook page, crossed off as they're done (the camp's tasks appear on it with the tutorial at the camp); the task to follow now waits at the bottom of the screen, and a task just done comes up there crossed off. V opens a panel for trying out camera views live; its "Copy numbers" button copies the settings.
 
-**Developer keys** (debug runs only, which include runs from the editor; added 8 Nov 2026): **F1** opens the developer menu (`scripts/dev_menu.gd`). It restarts the level at a point: from the den, arriving at the camp, the tutorial's roasting, or free play with the campfire out or burning. It shows the fire's strength and what the fire keeper is doing, and it can put the fire out or set it burning. The same points start a run from the command line with `-- --dev-start=<den|camp|roast|free|fire>`; add `--dev-unseen` with `free` or `fire` and the campers can't see him (22 Nov 2026). **F9** turns vsync off and on, for Assignment 6's frame-rate comparison; the window's title says which. Neither key is used by the game.
+**Developer keys** (debug runs only, which include runs from the editor; added 8 Nov 2026): **F1** opens the developer menu (`scripts/dev_menu.gd`). It restarts the level at a point: from the den, arriving at the camp, the tutorial's roasting, or free play with the campfire out or burning. It shows the fire's strength and what the fire keeper is doing, and it can put the fire out or set it burning. The same points start a run from the command line with `-- --dev-start=<den|camp|roast|free|fire>`; add `--dev-unseen` with `free` or `fire` and the campers can't see him (22 Nov 2026). **F9** turns vsync off and on, for the particle effects' frame-rate comparison; the window's title says which. Neither key is used by the game.
 
 **The automated sound check:** run `godot --headless --path . -- --sound-test`. It plays a scripted input sequence, counts how often each sound effect starts, and checks the music's pause, mute, loop and end behaviour. It prints a table, and its exit code is 0 only if every check passes (`scripts/sound_test.gd`).
 
@@ -80,31 +80,31 @@ To redraw the storyboard after editing it, run `python design/storyboard/make_th
 | [CONCEPT.md](CONCEPT.md) | The one-page concept: story, core loop, pillars, art and audio direction |
 | [STORYBOARD.md](STORYBOARD.md) | The whole story in 15 panels, with each panel's shot, sounds and assets |
 | [CHARACTER-SHEET.md](CHARACTER-SHEET.md) | The cast: the raccoon and the camper (the two main characters) and the town's dogs, with looks, palettes, poses and the Gemini prompts |
-| [CHANGE-BRIEF.md](CHANGE-BRIEF.md) | The plan for each assignment's change, written before the work, one section per assignment |
-| [SOURCES.md](SOURCES.md) | The generative models, every generation, other people's assets and the tools, one section per assignment |
-| [TEST-REPORT.md](TEST-REPORT.md) | How Assignment 8's work is tested (the pitch film, and the game since `a7`) and what happened; each earlier report is at its assignment's tag |
-| [TUNING.md](TUNING.md) | Assignment 8's tuning (none yet); Assignment 7's (the jump's r1, the loops' strips) is at tag `a7`, Assignment 6's at `a6` |
-| [FRICTIONAL.md](FRICTIONAL.md) | The dated log for Assignment 8 (the game since `a7`; the pitch film's own log is [pitch/FRICTIONAL.md](pitch/FRICTIONAL.md)); each earlier log is at its assignment's tag |
+| [CHANGE-BRIEF.md](CHANGE-BRIEF.md) | The plan for each change, written before the work, one section per change |
+| [SOURCES.md](SOURCES.md) | The generative models, every generation, other people's assets and the tools, one section per topic |
+| [TEST-REPORT.md](TEST-REPORT.md) | How the current work is tested (the pitch film, and the game since `e21bb3a`, 22 Nov 2026) and what happened; each earlier report is at the commit its work was submitted at |
+| [TUNING.md](TUNING.md) | The current tuning (none yet); the animation's (the jump's r1, the loops' strips) is at `e21bb3a` (22 Nov 2026), the particle effects' at `1578035` (8 Nov 2026) |
+| [FRICTIONAL.md](FRICTIONAL.md) | The current dated log (the game since `e21bb3a`, 22 Nov 2026; the pitch film's own log is [pitch/FRICTIONAL.md](pitch/FRICTIONAL.md)); each earlier log is at the commit its work was submitted at |
 | [design/storyboard/](design/storyboard/) | The storyboard thumbnails, and `make_thumbnails.py`, which draws them |
 | [design/test-report/](design/test-report/) | The test report's screenshots and comparison sheets |
 | [design/character/](design/character/) | The character sheet's images: the silhouette test, the labelled pose sheet, the collision overlay and the cut-out poses, made from the generated poses by `make_character_sheet.gd` |
 | [design/reference/](design/reference/) | The generated reference images: the raccoon's style target and poses, the camper, the dogs, the forest, the den, the rejected ground texture and the stump |
-| [assets/characters/](assets/characters/) | The raccoon model: `raccoon.blend`, the `raccoon.glb` the game loads, and `export_raccoon.py`, which makes the .glb from the .blend. For Assignment 3, also the camper (`camper.blend` and `camper.glb`) |
-| [assets/props/](assets/props/) | Assignment 3's props: the s'more, the pizza slice and the cooler, and the camper's dropped beanie. Each has its `.blend` source and the `.glb` Godot loads. |
-| [asset_room/](asset_room/), `Look at the A3 assets.bat`, `look_at_a3_assets.sh` | Assignment 3's asset room, with every asset at game size and its measured size, and the launchers for Windows and for macOS or Linux. See [For the grader](#for-the-grader-the-assets-in-godot-with-their-sizes). |
-| [tests/a3_asset_check.gd](tests/a3_asset_check.gd) | Assignment 3's headless check of the three assets against the brief |
-| [effects/](effects/), [previews/](previews/), `captures/` | Assignment 6's two particle effects as scene files; the preview scenes (Assignment 6's and Assignment 7's: the jump, the raccoon's loops, the moth) and the frame strips from them |
-| [animations/](animations/), [props/](props/) | Assignment 7's clips as resources (the moth's flutter, the balloons' bob, inflate and float away), the moth's and the balloons' scenes and scripts |
+| [assets/characters/](assets/characters/) | The raccoon model: `raccoon.blend`, the `raccoon.glb` the game loads, and `export_raccoon.py`, which makes the .glb from the .blend. With the Blender assets, also the camper (`camper.blend` and `camper.glb`) |
+| [assets/props/](assets/props/) | The Blender props: the s'more, the pizza slice and the cooler, and the camper's dropped beanie. Each has its `.blend` source and the `.glb` Godot loads. |
+| [asset_room/](asset_room/), `Look at the A3 assets.bat`, `look_at_a3_assets.sh` | The asset room, with every asset at game size and its measured size, and the launchers for Windows and for macOS or Linux. See [For the grader](#for-the-grader-the-assets-in-godot-with-their-sizes). |
+| [tests/a3_asset_check.gd](tests/a3_asset_check.gd) | The headless check of the three Blender assets against the brief |
+| [effects/](effects/), [previews/](previews/), `captures/` | The two particle effects as scene files; the preview scenes (the particle effects' and the animation's: the jump, the raccoon's loops, the moth) and the frame strips from them |
+| [animations/](animations/), [props/](props/) | The animation's clips as resources (the moth's flutter; the balloons' bob, inflate and float away until 27 Nov 2026, at `e21bb3a`, 22 Nov 2026), the moth's scene and script |
 | [assets/sprites/moth_lowpoly/](assets/sprites/moth_lowpoly/), [tools/](tools/) | The moth's sheet (my Gemini image as pasted, the sheet made from it, its credits) and the tool scripts that make sheets and cut strips |
-| [design/a7/](design/a7/) | Assignment 7's `claude -p` prompts and transcripts (excerpts where a transcript is over 1 MB), and the prompts for the generated images |
-| [design/a6/](design/a6/) | Assignment 6's `claude -p` prompts and transcripts (excerpts where a transcript is over 1 MB) |
+| [design/a7/](design/a7/) | The animation's `claude -p` prompts and transcripts (excerpts where a transcript is over 1 MB), and the prompts for the generated images |
+| [design/a6/](design/a6/) | The particle effects' `claude -p` prompts and transcripts (excerpts where a transcript is over 1 MB) |
 | `project.godot`, `main.tscn`, `raccoon_model.tscn`, `scripts/` | The Godot project. It opens on the title screen, shown over the level itself (`main.tscn`), and New Game starts play in the same scene. |
 
-## Assignment 7: animation
+## The animation
 
-*Doing Animation with Claude and Godot*, on the branch `assignment-7`, to be submitted as the tag `a7`. Godot 4.7.2, Forward+.
+Submitted at `e21bb3a` (22 Nov 2026); the work since then is on `main`. Godot 4.7.2, Forward+.
 
-### What this assignment added
+### What it added
 
 **The two clips:**
 
@@ -141,19 +141,19 @@ To redraw the storyboard after editing it, run `python design/storyboard/make_th
   - [previews/jump_preview.tscn](previews/jump_preview.tscn), 30 fps, with its strips `captures/jump/r0/` and `r1/`;
   - [previews/raccoon_loops_preview.tscn](previews/raccoon_loops_preview.tscn), 24 fps, cut by [tools/crop_loop_strips.gd](tools/crop_loop_strips.gd) into `captures/loops/r0/`;
   - [previews/moth_preview.tscn](previews/moth_preview.tscn), the moth close up.
-- **Tuning:** one revision, kept after play ([TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/TUNING.md)). From my play, "the hind legs don't particularly move", so the jump's push-off key now starts with the hind legs bunched under his hips.
+- **Tuning:** one revision, kept after play ([TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/TUNING.md)). From my play, "the hind legs don't particularly move", so the jump's push-off key now starts with the hind legs bunched under his hips.
 - **The checks:**
   - **Read-backs:** [tests/test_raccoon_rig.gd](tests/test_raccoon_rig.gd) (every bone track, step, loop mode, the jump's keys, the loops' seams) and [tests/test_moth_flutter.gd](tests/test_moth_flutter.gd) (the frame track: discrete, every key a cell of the sheet, its seam).
   - **Pins:** [tests/jump_pins.gd](tests/jump_pins.gd), committed before the change and re-pinned in its own commit.
   - **State and edges:** [tests/test_jump_states.gd](tests/test_jump_states.gd) and [tests/test_jump_edges.gd](tests/test_jump_edges.gd), driven by real input. The edges run at 30, 60 and 144 fps.
-  - **The moth and the balloons:** [tests/test_moths_state.gd](tests/test_moths_state.gd), [tests/test_moth_guide.gd](tests/test_moth_guide.gd), [tests/test_balloon_3d.gd](tests/test_balloon_3d.gd) and [tests/test_balloon_task.gd](tests/test_balloon_task.gd).
-  - **Mutations and baseline:** the course's four mutations, each in its own git worktree; every one makes its test fail. The baseline was rerun before and after the change, from empty import caches. All of it is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/TEST-REPORT.md).
+  - **The moth and the balloons:** [tests/test_moths_state.gd](tests/test_moths_state.gd), [tests/test_moth_guide.gd](tests/test_moth_guide.gd), [tests/test_balloon_3d.gd](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/tests/test_balloon_3d.gd) and [tests/test_balloon_task.gd](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/tests/test_balloon_task.gd) (at `e21bb3a`, 22 Nov 2026).
+  - **Mutations and baseline:** the course's four mutations, each in its own git worktree; every one makes its test fail. The baseline was rerun before and after the change, from empty import caches. All of it is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/TEST-REPORT.md).
 
 ### For the grader: seeing it
 
 - **The jump and the moth's guide:** run `godot --path .` and choose New Game. W, A, S or D wakes him, and the moth comes in as he lands. Follow it to the camp, and press F to jump, tapped or held. To skip the title, run `godot --path . -- --dev-start=den`.
 - **The moth over the fire:** run `godot --path . -- --dev-start=fire`. Add `--dev-unseen` after it, so the campers don't get in the way.
-- **The balloons:** in free play (`-- --dev-start=free`), wait for the girl's balloon step after she warms her hands, by the table. Once she's blown them up and is sitting, creep to the back of her chair and press E at the knot. Add `--dev-unseen` to keep her from seeing you.
+- **The balloons** (at `e21bb3a`, 22 Nov 2026; on `main` they gave way to a trip line on 27 Nov 2026): in free play (`-- --dev-start=free`), wait for the girl's balloon step after she warms her hands, by the table. Once she's blown them up and is sitting, creep to the back of her chair and press E at the knot. Add `--dev-unseen` to keep her from seeing you.
 - **The previews,** windowed. Make each folder first.
   - `godot --path . --resolution 1280x720 res://previews/jump_preview.tscn --write-movie captures/jump/new/frame.png --fixed-fps 30 --quit-after 60 -- --dev-start=free`
   - `godot --path . --resolution 1280x720 res://previews/raccoon_loops_preview.tscn --write-movie captures/loops/full/frame.png --fixed-fps 24 --quit-after 240 -- --raccoon-loops-preview`, then `godot --headless --path . --script res://tools/crop_loop_strips.gd -- --frames=captures/loops/full`
@@ -166,38 +166,38 @@ To redraw the storyboard after editing it, run `python design/storyboard/make_th
   - `bash scripts/run-test.sh test_jump_edges.gd 30`, then the same at 60 and 144
   - `bash scripts/run-test.sh test_moths_state.gd 60`
   - `bash scripts/run-test.sh test_moth_guide.gd 60`
-  - `bash scripts/run-test.sh test_balloon_task.gd 60`
+  - `bash scripts/run-test.sh test_balloon_task.gd 60` (at `e21bb3a`, 22 Nov 2026)
 
-  Every test, with its count, is in [CLAUDE.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/CLAUDE.md) and [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/TEST-REPORT.md).
+  Every test, with its count, is in [CLAUDE.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/CLAUDE.md) and [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/TEST-REPORT.md).
 
-### Known limitations (Assignment 7)
+### Known limitations (the animation)
 
-- **`tests/cost_effects.gd` fails 1 of its 4 checks:** its smoke case finds the fire out. It failed the same way before this assignment's first change, so it isn't this change's, and it's still open.
+- **`tests/cost_effects.gd` fails 1 of its 4 checks:** its smoke case finds the fire out. It failed the same way before the animation's first change, so it isn't this change's, and it's still open.
 - **Climb needs more work, in my view:** "Maybe we'll need to work on climb in the future". In the loops preview it plays on flat ground, so it's best judged up a tree.
-- **The jump's distance:** "Maybe we can increase the distance for the jump, like, a little bit ... Or maybe keep it." It's noted, not changed: the jump's movement is outside this assignment.
+- **The jump's distance:** "Maybe we can increase the distance for the jump, like, a little bit ... Or maybe keep it." It's noted, not changed: the jump's movement is outside this change.
 - **The sleep clip holds one pose,** with no breathing. I kept it.
 - **At an exact wrap Godot shows the moth's last cell,** an engine quirk. The moth starts half a frame in to avoid it at 24, 30 and 60 fps. At 144 fps it still drops one frame of the wings-raised pose in 48.
 - **No headless run can show the look.** How the clips read is checked by the strips and my eyes in play, including both clips over the darkest and lightest ground and the new moth's registration (22 Nov).
 - **Two earlier checks fail under `--fixed-fps`,** as before: waves and title. Both pass in realtime.
 
-The docs, each with its Assignment 7 work:
+The docs, each with its animation work:
 - the plan and its dated revisions, [CHANGE-BRIEF.md](CHANGE-BRIEF.md);
-- the tuning and the strips' readings, [TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/TUNING.md);
-- the checks and my checks in play, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/TEST-REPORT.md);
-- the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/FRICTIONAL.md);
-- the provenance, [SOURCES.md](SOURCES.md#assignment-7-animation).
+- the tuning and the strips' readings, [TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/TUNING.md);
+- the checks and my checks in play, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/TEST-REPORT.md);
+- the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/e21bb3a95f398fd0b6207ed77c7beddab7224ac0/FRICTIONAL.md);
+- the provenance, [SOURCES.md](SOURCES.md#the-animation).
 
 The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
 
 - **The films,** both showing the game at `8bf28c9` (filenames and SHA-256s in [SUBMISSION.md](SUBMISSION.md)):
   - [my film](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQDh3g9v5CjdSoc_wf69fjn1AfPQL-eozaA0xLDam-3FWho?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=5xesxV), 2 min 56 s;
-  - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC4lwa9p-i1QrWaftKZpkMzAeOxTeK8lDKBQIsIRVsB0tc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=7TudRp), 8 min 15 s, a NotebookLM Video Overview made from this repo's Assignment 7 docs. It may simplify or misstate details; the repo is the record.
+  - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC4lwa9p-i1QrWaftKZpkMzAeOxTeK8lDKBQIsIRVsB0tc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=7TudRp), 8 min 15 s, a NotebookLM Video Overview made from this repo's docs for the animation. It may simplify or misstate details; the repo is the record.
 
-## Assignment 6: particle effects
+## The particle effects
 
-*Creating Particle Effects with Godot and Claude*, submitted as the tag `a6`. Godot 4.7.2, Forward+.
+Submitted at `1578035` (8 Nov 2026). Godot 4.7.2, Forward+.
 
-### What this assignment added
+### What it added
 
 - **Effect A, the leaf burst** ([effects/leaf_burst.tscn](effects/leaf_burst.tscn)): leaves and a puff of flecks burst out of the camp's bush when he dives in, and a burst half the size when he hops out. Its job is to tell you you're hidden, out of sight of whoever's after you, and then that you're out and can be seen again.
   - Two `GPUParticles3D`, **Leaves** and **Puff**, under one `Node3D`, each with a `ParticleProcessMaterial` and a `StandardMaterial3D`.
@@ -211,11 +211,11 @@ The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
   - The fire is out at the start. The fire keeper builds it a log at a time from the woodpile, and it burns down by itself.
   - E at the bucket douses it.
   - While it burns, he's spotted walking or running upright near it, and standing in its light he's seen half as far again. Crouch.
-  - The other game work this assignment brought (the tent, the tutorial's pan and its "You've been caught!", dropping what he's caught with) is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp).
+  - The other game work that came with the particle effects (the tent, the tutorial's pan and its "You've been caught!", dropping what he's caught with) is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp).
 - **The previews and their frame strips** (fixture captures, Movie Maker at 30 fps, 1280 × 720):
   - [previews/leaf_burst_preview.tscn](previews/leaf_burst_preview.tscn), with its strips in `captures/leaf_burst/`;
   - [previews/campfire_smoke_preview.tscn](previews/campfire_smoke_preview.tscn), with its strips in `captures/campfire_smoke/`.
-- **Tuning:** one revision for each effect, both kept ([TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TUNING.md)):
+- **Tuning:** one revision for each effect, both kept ([TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TUNING.md)):
   - the leaves' gravity went from −3.5 to −6.0, so they flutter down after the burst;
   - the smoke's peak alpha went from 0.45 to 0.25, so it reads as haze, not a glowing cloud.
 - **The checks:**
@@ -224,7 +224,7 @@ The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
   - **Price:** [tests/cost_effects.gd](tests/cost_effects.gd), the headless CPU price against an empty-scene control.
 - **The price:**
   - **Headless CPU:** 0.005 ms a frame for the empty scene, 1.016 for the game with both effects off, 1.018 with Effect A at its peak and 1.008 with Effect B at its heaviest. The two effects can't be told apart from "off", as predicted: a headless run draws nothing and runs no GPU particle process.
-  - **GPU, on an NVIDIA GeForce RTX 4050 Laptop GPU at 1280 × 720:** Effect A added +0.05 ms (budget 0.2 ms) and Effect B +0.03 ms (budget 0.3 ms), both within the noise. These were read with [tools/gpu_time_effects.gd](tools/gpu_time_effects.gd), a windowed script that reads the GPU timer the Visual Profiler shows. In the Visual Profiler itself, one frame I read shows 2.96 ms of GPU time in all, with 0.01 ms for "Update GPUParticles", the particles' process step ([TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TEST-REPORT.md#the-gpu-price-8-nov-2026)).
+  - **GPU, on an NVIDIA GeForce RTX 4050 Laptop GPU at 1280 × 720:** Effect A added +0.05 ms (budget 0.2 ms) and Effect B +0.03 ms (budget 0.3 ms), both within the noise. These were read with [tools/gpu_time_effects.gd](tools/gpu_time_effects.gd), a windowed script that reads the GPU timer the Visual Profiler shows. In the Visual Profiler itself, one frame I read shows 2.96 ms of GPU time in all, with 0.01 ms for "Update GPUParticles", the particles' process step ([TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TEST-REPORT.md#the-gpu-price-8-nov-2026)).
 - **The shader Godot generates for a `ParticleProcessMaterial`:** [shaders/particles_generated.gdshader](shaders/particles_generated.gdshader), converted in the editor from a copy of the smoke's process material. Nothing in the game uses it.
 
 ### For the grader: seeing it
@@ -245,9 +245,9 @@ The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
   - `bash scripts/run-test.sh --smoke-load-test 60`
   - `bash scripts/run-test.sh cost_effects.gd 60 300`
 
-  The rest, with their counts, are in [CLAUDE.md](CLAUDE.md) and [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp).
+  The rest, with their counts, are in [CLAUDE.md](CLAUDE.md) and [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp).
 
-### Known limitations (Assignment 6)
+### Known limitations (the particle effects)
 
 - **Effect B needs more work, in my view:** "I don't think the second effects has been created or designed well. I will need to rework on the same for some time." Since its tuning, the top half of the column is too faint to see, so it reads about half as tall as the brief's 2 m.
 - **The GPU price, effect by effect, came from a script** that reads the Visual Profiler's GPU timer. From the Visual Profiler itself I read one frame, whose effect state wasn't recorded. The AMD Radeon 740M and FPS with vsync off weren't measured.
@@ -256,20 +256,20 @@ The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
   - whether a hidden `GPUParticles3D` keeps simulating.
 - **Two earlier checks fail under `--fixed-fps`,** as recorded before: waves (12 of 13) and title (51 of 52). Both pass in realtime.
 
-The docs, each with an Assignment 6 section:
+The docs, each with a section on the particle effects:
 - the plan and its dated revisions, [CHANGE-BRIEF.md](CHANGE-BRIEF.md);
-- the tuning, [TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TUNING.md);
-- the checks and my checks in play, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp);
-- the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/FRICTIONAL.md#assignment-6-particle-effects-and-the-bigger-camp);
-- the provenance, [SOURCES.md](SOURCES.md#assignment-6-the-bigger-camp-and-particle-effects).
+- the tuning, [TUNING.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TUNING.md);
+- the checks and my checks in play, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/TEST-REPORT.md#assignment-6-particle-effects-and-the-bigger-camp);
+- the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/FRICTIONAL.md#assignment-6-particle-effects-and-the-bigger-camp);
+- the provenance, [SOURCES.md](SOURCES.md#the-bigger-camp-and-particle-effects).
 
 The `claude -p` prompts and transcripts are in [design/a6/](design/a6/). The films, mine and a NotebookLM explainer, are linked in [SUBMISSION.md](SUBMISSION.md). Neither effect uses a sourced or generated texture: the smoke's soft disc is a `GradientTexture2D` written in its scene file.
 
-## Assignment 5: shaders and materials
+## The shaders and materials
 
-*Shaders, Materials, and the Godot Shading Language*, on the branch `assignment-5`, submitted as the tag `a5`.
+Submitted at `62ee5fb` (1 Nov 2026).
 
-### What this assignment added
+### What it added
 
 - **The campers' vision cones, coloured by my shader** ([shaders/vision_cone.gdshader](shaders/vision_cone.gdshader)):
   - pale yellow while a camper watches;
@@ -290,7 +290,7 @@ The `claude -p` prompts and transcripts are in [design/a6/](design/a6/). The fil
 - **My language notes:** [LANGUAGE-NOTES.md](LANGUAGE-NOTES.md), the generated shader read line by line and the course's eight questions, each with line references to my shaders.
 - **The films,** both showing the game at fab87d0:
   - [my film](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQCnzYL7ey7LT7zVEVrO0jFmAbKyXsnhUe-laTWk6OFZZLM?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=K6LDBs);
-  - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBgIvE33j6oSbSy8me5VXouATxUTQ1MJgl4lw_25iPwa88?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=JOdeRB), a NotebookLM Video Overview made from this repo's Assignment 5 docs.
+  - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBgIvE33j6oSbSy8me5VXouATxUTQ1MJgl4lw_25iPwa88?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=JOdeRB), a NotebookLM Video Overview made from this repo's docs for the shaders and materials.
 
   Their filenames and SHA-256 are in [SUBMISSION.md](SUBMISSION.md).
 
@@ -299,34 +299,34 @@ The `claude -p` prompts and transcripts are in [design/a6/](design/a6/). The fil
 - **The cones:** start a New Game and follow the music east to the camp; the tutorial there has a camper spot him straight away (the list was THE PLAN until 7 Nov 2026).
 - **The cooler:** by the camp's fire, or in the asset room (`Look at the A3 assets.bat`, then key 2).
 - **The hint experiment:** `godot --path . res://hint_experiment/hint_experiment.tscn`.
-- **The checks,** from this folder in Git Bash, after `godot --headless --path . --import` once: `bash scripts/run-test.sh --cone-shader-test 60` (also at 30 and 144) and `bash scripts/run-test.sh test_materials.gd 60`. The earlier checks and their counts are in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a5/TEST-REPORT.md#assignment-5-shaders-and-materials).
+- **The checks,** from this folder in Git Bash, after `godot --headless --path . --import` once: `bash scripts/run-test.sh --cone-shader-test 60` (also at 30 and 144) and `bash scripts/run-test.sh test_materials.gd 60`. The earlier checks and their counts are in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/62ee5fb5be6ac312871a1953abf9ed9116799c9b/TEST-REPORT.md#assignment-5-shaders-and-materials).
 
-### Known limitations (Assignment 5)
+### Known limitations (the shaders and materials)
 
 - **The hint experiment** is one quad split in two, not the course's bool uniform with two materials on two quads. That was my decision ([CHANGE-BRIEF.md](CHANGE-BRIEF.md), "Revised 29 Oct 2026: the hint experiment, on one quad split in two").
 - **No headless run can show the look.** The colours, the fades and the cooler's surface are checked only by my eyes.
 - **The cooler's colour line can take `ALBEDO` above 1** at the diffuse's brightest texels, and its `DIFFUSE_MEAN_LUMINANCE` fits only this diffuse ([MATERIALS.md](MATERIALS.md), findings).
-- **Two earlier checks fail under `--fixed-fps`,** as recorded before this assignment: waves (12 of 13) and title (51 of 52).
+- **Two earlier checks fail under `--fixed-fps`,** as recorded before the shaders and materials: waves (12 of 13) and title (51 of 52).
 
-The docs, each with an Assignment 5 section: the plan, [CHANGE-BRIEF.md](CHANGE-BRIEF.md#assignment-5-shaders-and-materials); the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a5/FRICTIONAL.md#assignment-5-shaders-and-materials); the checks, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a5/TEST-REPORT.md#assignment-5-shaders-and-materials); the tools and provenance, [SOURCES.md](SOURCES.md#assignment-5-tools-and-provenance).
+The docs, each with a section on the shaders and materials: the plan, [CHANGE-BRIEF.md](https://github.com/Abhinow1997/the-noise-next-door/blob/62ee5fb5be6ac312871a1953abf9ed9116799c9b/CHANGE-BRIEF.md#assignment-5-shaders-and-materials); the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/62ee5fb5be6ac312871a1953abf9ed9116799c9b/FRICTIONAL.md#assignment-5-shaders-and-materials); the checks, [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/62ee5fb5be6ac312871a1953abf9ed9116799c9b/TEST-REPORT.md#assignment-5-shaders-and-materials); the tools and provenance, [SOURCES.md](SOURCES.md#the-shaders-and-materials-tools-and-provenance).
 
-## Assignment 3: the three Blender assets
+## The three Blender assets
 
-*Your First 3D Game Assets with Claude, the Blender MCP, and Blender*, on the branch `assignment-3`. The Assignment 2 submission is tagged `a2`.
+Submitted at `c729e53` (15 Oct 2026). The asset slice was submitted at `2da6991` (7 Oct 2026).
 
 **To see the assets and their sizes in Godot,** go to [For the grader](#for-the-grader-the-assets-in-godot-with-their-sizes) below.
 
 - **The three assets:** a s'more, a pizza slice and a cooler, for the raccoon to steal and raid at the campsite. Each is built in Blender through the Blender MCP, exported as a `.glb`, and shown in a small Godot 3D scene beside the raccoon.
 - **Versions:** Godot 4.7.2 stable, Blender 5.2.2 LTS, the mcp-for-blender server 2.1.9 with the MCP for Blender add-on 1.8, on Windows 11.
-- **The docs:** each of these has an Assignment 3 section:
+- **The docs:** each of these has a section on the Blender assets:
   - the plan: [CHANGE-BRIEF.md](CHANGE-BRIEF.md);
-  - the log: [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a3/FRICTIONAL.md#assignment-3-the-three-blender-assets);
-  - the checks: [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a3/TEST-REPORT.md#assignment-3-the-three-blender-assets);
+  - the log: [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/c729e539c0b07f771da495921ea3eacd575c4c0f/FRICTIONAL.md#assignment-3-the-three-blender-assets);
+  - the checks: [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/c729e539c0b07f771da495921ea3eacd575c4c0f/TEST-REPORT.md#assignment-3-the-three-blender-assets);
   - the tools: [SOURCES.md](SOURCES.md).
 
   [BLENDER-NOTES.md](BLENDER-NOTES.md) is new, and the Blender build scripts go in [tools/blender/](tools/blender/).
 
-### What this assignment added
+### What it added
 
 **Three props for the campsite,** in [assets/props/](assets/props/). Each has its `.blend` source, the `.glb` Godot loads, and their `.import` files:
 
@@ -347,7 +347,7 @@ The docs, each with an Assignment 5 section: the plan, [CHANGE-BRIEF.md](CHANGE-
 **A Godot scene to show them:** [asset_room/asset_room.tscn](asset_room/asset_room.tscn).
 - It has a floor, the forest level's light and haze, and an orbit camera.
 - The three props stand at game size beside the raccoon, each labelled with its size as Godot measures it. Key **G** shows them from the game's own camera.
-- It opens with `Look at the A3 assets.bat` on Windows or `look_at_a3_assets.sh` on macOS and Linux. Assignments 4 and 5 reuse it.
+- It opens with `Look at the A3 assets.bat` on Windows or `look_at_a3_assets.sh` on macOS and Linux. Later work, such as the shaders and materials, reuses it.
 
 **A headless check:** [tests/a3_asset_check.gd](tests/a3_asset_check.gd).
 - It compares each prop with the brief: its size, height axis, floor contact, scale, triangles, resting parts and facing.
@@ -392,7 +392,7 @@ The asset room, `asset_room/asset_room.tscn`, shows every asset at game size on 
 
 **Controls:**
 - Drag to orbit and use the wheel to zoom.
-- **1** raccoon, **2** cooler, **3** s'more, **4** pizza slice, **5** donut, **6** round pizza, **7** camper, **8** his dropped beanie, **9** the tent, **T** the table with a laptop, and **M** and **F** the male and female humans (downloads made game-ready on 21 Oct 2026, after Assignment 3; see SOURCES.md), **C** the male human dressed as the camper and rigged, **K** the game's camper, the chubby man, walking (TiZeta's download, made game-ready and chosen as the main NPC on 22 Oct 2026), **P** the low-poly man and **W** the simple girl (TiZeta's too, made game-ready the same way on 23 Oct 2026), **0** all of them.
+- **1** raccoon, **2** cooler, **3** s'more, **4** pizza slice, **5** donut, **6** round pizza, **7** camper, **8** his dropped beanie, **9** the tent, **T** the table with a laptop, and **M** and **F** the male and female humans (downloads made game-ready on 21 Oct 2026, after the Blender assets; see SOURCES.md), **C** the male human dressed as the camper and rigged, **K** the game's camper, the chubby man, walking (TiZeta's download, made game-ready and chosen as the main NPC on 22 Oct 2026), **P** the low-poly man and **W** the simple girl (TiZeta's too, made game-ready the same way on 23 Oct 2026), **0** all of them.
 - **G** shows the game's own camera, **B** looks from below, **L** turns the labels on and off, and **Esc** quits.
 
 **What the labels should read:**
@@ -409,7 +409,7 @@ The asset room, `asset_room/asset_room.tscn`, shows every asset at game size on 
 | 8 | Beanie (dropped) | 0.278 × 0.291 × 0.108 | It's turned in the room, so W and D are its turned footprint. |
 
 - The labels measure each model's vertices where it stands in the room, to the millimetre.
-- The s'more, the pizza slice and the cooler are the three assets this assignment asks for. The rest are extras.
+- The s'more, the pizza slice and the cooler are the three assets the brief asks for. The rest are extras.
 - If Godot won't run, Claude's pictures of the room are in [design/a3/build/godot/](design/a3/build/godot/). [01_all_by-claude.png](design/a3/build/godot/01_all_by-claude.png) shows every label.
 
 **Check the sizes without looking:** run these headless, from this folder.
@@ -427,11 +427,11 @@ timeout 120 godot --headless --path . --script res://tests/a3_asset_check.gd --f
   - The first imports.
   - The second checks the three assets against the brief: the size, the height axis, the floor, the scale, the triangles, the resting parts and the facing. It should end `PASS: 0 check(s) failed`.
   - The third breaks each asset in memory to prove the check can fail. It should end `PASS: 7 of 7 breaks caught`.
-- What the check doesn't show is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a3/TEST-REPORT.md#assignment-3-the-three-blender-assets).
+- What the check doesn't show is in [TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/c729e539c0b07f771da495921ea3eacd575c4c0f/TEST-REPORT.md#assignment-3-the-three-blender-assets).
 
 **Rebuilding an asset in Blender:** `tools/blender/build_<asset>.py` holds every piece of code Claude ran, in order. **Don't run one directly:** each saves over its own `assets/props/<asset>.blend`. To test that one rebuilds the asset, run a copy that saves somewhere else.
 
-### Known limitations (Assignment 3)
+### Known limitations (the Blender assets)
 
 - **Not in the game yet.** The props are only in the asset room. The forest level has no campfire, picnic bench or tent for them yet, and the raccoon can't pick them up.
 - **The s'more is tiny from the game's camera:** about 15 px from 19.2 m ([picture 02](design/a3/build/godot/02_game_by-claude.png)). I judged it fine size-wise, but whether it reads in play isn't tested.
@@ -453,16 +453,16 @@ timeout 120 godot --headless --path . --script res://tests/a3_asset_check.gd --f
   - In my words, I "still dont exact love how it has came out".
 - **The donut** keeps its smoothing, so it has 35,144 triangles.
 - **The macOS and Linux launcher** hasn't been tried on a Mac or on Linux.
-- **Large files, taken out of the repo** Assignment 2's four music WAVs over 25 MB and its two laugh MP3s.
-  - See [Known limitations (Assignment 2)](#known-limitations-assignment-2).
+- **Large files, taken out of the repo** The asset slice's four music WAVs over 25 MB and its two laugh MP3s.
+  - See [Known limitations (the asset slice)](#known-limitations-the-asset-slice).
   [Game Music has been saved here](https://northeastern-my.sharepoint.com/:f:/g/personal/gangurde_a_northeastern_edu/IgAs1hom_6aoRJwhvn-RBtXfAehRAI8b3WRlDmVkZf0z6dw?e=Cqbvz0)
 
-### The Assignment 3 film
-[Watch Assignment 3 explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC3xt_YqEIIRKm1kHmIXIVgAUVl3dB4lVUKLrHAG-6cByo?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=uhHctc)
+### The Blender assets' film
+[Watch the Blender assets' explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC3xt_YqEIIRKm1kHmIXIVgAUVl3dB4lVUKLrHAG-6cByo?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=uhHctc)
 
-## Assignment 2: the asset slice
+## The asset slice
 
-*Generate Art, Sound, and Music for Your Game*. Submitted as the tag `a2`.
+Submitted at `2da6991` (7 Oct 2026).
 
 ### What the slice demonstrates
 
@@ -472,9 +472,9 @@ The slice is the prototype's forest clearing, with its five-task to-do list, dre
 - **Four generated sound effects, each tied to an event:** running (a loop while Shift-running), climbing (a loop while moving on a trunk), his chitter (Space) and a laugh when a task is ticked off.
 - **A seamless generated music loop:** it's muffled and quieter while paused, dips under the task laugh, and fades out when every task is done. M and N mute the music and the effects.
 
-[TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a2/TEST-REPORT.md) shows each of these in the game, and [SOURCES.md](SOURCES.md) logs how each asset was made.
+[TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/2da6991bb13dff8c692009967d1ea5a10738a84a/TEST-REPORT.md) shows each of these in the game, and [SOURCES.md](SOURCES.md) logs how each asset was made.
 
-### Known limitations (Assignment 2)
+### Known limitations (the asset slice)
 
 - **Static images:** each state is one picture, so his changes of state snap. The author found the animation "a bit blovcky".
 - **No back views:** walking away from the camera still shows his front.
@@ -488,9 +488,9 @@ The slice is the prototype's forest clearing, with its five-task to-do list, dre
   - They're in the course media storage: **link to add**.
   - The game doesn't load any of them: it plays the cut loops in `assets/audio/`. The source ZIP leaves them out.
 
-[TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/a2/TEST-REPORT.md) has the details and the next steps.
+[TEST-REPORT.md](https://github.com/Abhinow1997/the-noise-next-door/blob/2da6991bb13dff8c692009967d1ea5a10738a84a/TEST-REPORT.md) has the details and the next steps.
 
-### The Assignment 2 film
+### The asset slice's film
 
 [Watch the explainer film](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQDAxd9bCxK_S6b1LqkoG0c7AeyrrSNWzPpb9ba5uei4V4Q?e=itjuN3&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D).
 
@@ -516,7 +516,7 @@ Two changes were made with Claude Code on 4 Oct 2026, before this repo existed:
 - **Other people's work, downloaded by the author** (logged under "Third-party assets" in SOURCES.md, with the changes Claude Code made to each):
   - "Human Basic Shapes: male and female basemesh" by **Josephbburg** ([Blend Swap 72307](http://www.blendswap.com/blends/view/72307)), under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). This credit is required.
   - "chubby boy" by **TiZeta** ([Blend Swap 66415](http://www.blendswap.com/blends/view/66415)), under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). This credit is required.
-  - "Lowpoly man" by **TiZeta** ([Blend Swap 66412](http://www.blendswap.com/blends/view/66412)), under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). This credit is required. The fire keeper (added 7 Nov 2026) is a second copy of it, wearing a recoloured copy of its texture (changed by Claude Code; see SOURCES.md, Assignment 6).
+  - "Lowpoly man" by **TiZeta** ([Blend Swap 66412](http://www.blendswap.com/blends/view/66412)), under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). This credit is required. The fire keeper (added 7 Nov 2026) is a second copy of it, wearing a recoloured copy of its texture (changed by Claude Code; see SOURCES.md, the particle effects).
   - "Simple girl" by **TiZeta** ([Blend Swap 66413](http://www.blendswap.com/blends/view/66413)), under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). This credit is required.
   - The Patrick Hand font by Patrick Wagesreiter, under the SIL Open Font License 1.1 (`assets/fonts/PatrickHand-OFL.txt`).
   - "Tent" by SSimpossible ([Blend Swap 5010](http://www.blendswap.com/blends/view/5010)), CC0.

@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Campfire smoke state check (load), 2026-11-22T15:30:04
+Campfire smoke state check (load), 2026-11-28T16:48:49
   pass  #2 At load: emitting, amount_ratio, amount, strength                           expected true 1.00 40 1.00 got true 1.00 40 1.00
   pass  #2 At load: preprocess on the copy (s)                                         expected 3.50           got 3.50
   pass  #5 Burning at load: amount_ratio = strength = 1.00                             expected 1.00 1.00      got 1.00 1.00

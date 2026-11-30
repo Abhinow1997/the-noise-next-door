@@ -1,6 +1,6 @@
 # Language notes
 
-`the-noise-next-door` · CSYE 7270 · Assignment 5 · branch `assignment-5`
+`the-noise-next-door` · CSYE 7270 · the shaders and materials
 
 Project-based draft notes on the Godot shading language: the shader Godot generates for a StandardMaterial3D, read line by line, and the course's eight questions, with line references to the project shaders.
 
