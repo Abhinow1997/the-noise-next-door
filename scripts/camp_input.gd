@@ -8,6 +8,8 @@ extends CanvasLayer
 ##     holds E at it (and running back while he doesn't);
 ##   - since 23 Nov 2026, while he's in the keeper's box, its two keys over it, each a chalk key in a
 ##     ring with what it does beside it (camp_box.gd `prompts`): F to make a noise, E to jump out;
+##   - since 30 Nov 2026, near the broken board in the chase's lane (chase_lane.gd, its "squeeze" marker), its key
+##     the same way: Ctrl, "Sneak under" (SQUEEZE_*);
 ##   - over the campers' heads (camp_person.gd): a "?" while one is wondering about a
 ##     noise or confused after he's got away (it was "??" for that till 10 Nov 2026: the
 ##     author, "with the '?' sign over the head"), and the "!" when one has just spotted
@@ -41,6 +43,12 @@ const BOX_KEYS_UP := 0.35
 const BOX_KEY_ROWS := 2.7
 const BOX_KEY_WORDS := 1.05
 const BOX_KEY_DIM := 0.4
+## The broken board's key (since 30 Nov 2026): how near it he has to be (m, chase_lane.gd PROMPT_NEAR), how high over
+## it it shows (m), and what it says (5 words at most, as every hint).
+const SQUEEZE_NEAR := 2.2
+const SQUEEZE_UP := 0.75
+const SQUEEZE_KEY := "Ctrl"
+const SQUEEZE_TEXT := "Sneak under"
 
 ## Set before it's added.
 var camp: Node
@@ -125,6 +133,7 @@ func _draw_on(canvas: Control) -> void:
 	if camp == null:
 		return
 	_draw_box_keys(canvas, camera, unit)
+	_draw_squeeze(canvas, camera, unit)
 	for person: CampPerson in camp.people:
 		var head := person.global_position + Vector3.UP * OVER_HEAD
 		if camera.is_position_behind(head):
@@ -190,3 +199,35 @@ func _draw_box_keys(canvas: Control, camera: Camera3D, unit: float) -> void:
 		canvas.draw_string_outline(FONT, word_at, row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
 			int(word_size * 0.18), Color(Scribbles.DARK, fade))
 		canvas.draw_string(FONT, word_at, row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Color(Scribbles.WHITE, fade))
+
+
+## Since 30 Nov 2026: near the broken board in the chase's lane (chase_lane.gd), and not sneaking yet, its key over
+## it, as the box's are: Ctrl in a ring, its letters sized to fit, and "Sneak under" beside it.
+func _draw_squeeze(canvas: Control, camera: Camera3D, unit: float) -> void:
+	if player.sneaking or player.input_locked:
+		return
+	for node in get_tree().get_nodes_in_group("squeeze"):
+		var spot := node as Node3D
+		var off := spot.global_position - player.global_position
+		if Vector2(off.x, off.z).length() > SQUEEZE_NEAR:
+			continue
+		var at := spot.global_position + Vector3.UP * SQUEEZE_UP
+		if camera.is_position_behind(at):
+			continue
+		var r := unit * RING
+		var word_size := int(r * 1.4 * BOX_KEY_WORDS)
+		var key_size := int(r * 1.4)
+		var key := FONT.get_string_size(SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
+		if key.x > r * 1.6:
+			key_size = int(key_size * r * 1.6 / key.x)
+			key = FONT.get_string_size(SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
+		var words := FONT.get_string_size(SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size)
+		var p := camera.unproject_position(at) + Vector2(-(r * 2.6 + words.x) * 0.5 + r, 0.0)
+		canvas.draw_circle(p, r * 1.15, Scribbles.SHADOW)
+		canvas.draw_circle(p, r, Color(Scribbles.DARK, 0.75))
+		canvas.draw_string(FONT, p + Vector2(-key.x * 0.5, key_size * 0.33), SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			key_size, Scribbles.WHITE)
+		var word_at := p + Vector2(r * 1.6, word_size * 0.33)
+		canvas.draw_string_outline(FONT, word_at, SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
+			int(word_size * 0.18), Scribbles.DARK)
+		canvas.draw_string(FONT, word_at, SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Scribbles.WHITE)

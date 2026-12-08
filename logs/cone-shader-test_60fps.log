@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Cone shader check at 60 fps, 2026-11-30T13:12:47
+Cone shader check at 60 fps, 2026-12-07T21:02:43
   pass  Uniform list: not empty (the shader parses)                                    expected true                 got true
   pass  Uniform list: exactly alarm, shown, watch_color, alarm_color                   expected alarm alarm_color shown watch_color got alarm alarm_color shown watch_color
   pass  Uniform list: alarm is a float                                                 expected float                got float
@@ -64,7 +64,7 @@ Cone shader check at 60 fps, 2026-11-30T13:12:47
   pass  spot 4: the red lasts 2N/s frames at time_scale 0.5, within 1                  expected 240                  got 240
   pass  spot 4: gone (shown 0), first changed frame within a frame or a tick           expected ok                   got ok
   pass  spot 4: once gone: every cone hidden, shown 0, alarm 0                         expected [false, false, false] [0.0, 0.0, 0.0] [0.0, 0.0, 0.0] got [false, false, false] [0.0, 0.0, 0.0] [0.0, 0.0, 0.0]
-  pass  spot 5: the snap, the frame it happens: alarm on the spotters' cones only      expected [1.0, 0.0, 0.0]      got [1.0, 0.0, 0.0]
+  pass  spot 5: the snap, the frame it happens: alarm on the spotters' cones only      expected [1.0, 0.0, 1.0]      got [1.0, 0.0, 1.0]
   pass  spot 5: the spotter's cone went 0 to 1 within one frame                        expected 0.0 -> 1.0           got 0.0 -> 1.0
   pass  spot 5: shown 1 on every cone, the frame it happens                            expected [1.0, 1.0, 1.0]      got [1.0, 1.0, 1.0]
   pass  spot 5: every cone drawn, first changed frame within a frame or a tick         expected ok                   got ok
@@ -113,12 +113,12 @@ Timings (game time; one frame is the frame period times time_scale):
   spot 4   fade start                       want  39.9139  first frame  39.9222  off   +8.33 ms (allowed 0 to 8.33 ms)
   spot 4   red, in frames at 60 fps and time_scale 0.5: 241 (2N/s = 240, within 1)
   spot 4   gone (shown 0)                   want  40.4139  first frame  40.4222  off   +8.33 ms (allowed 0 to 8.33 ms)
-  spot 5   every cone drawn                 want  64.3222  first frame  64.3222  off   +0.00 ms (allowed 0 to 33.33 ms)
-  spot 5   fade start, off the slope        want  66.3222  got  66.3222  off   +0.00 ms (one frame 33.33 ms)
-  spot 5   fade end, off the slope          want  66.8222  got  66.8222  off   +0.00 ms (one frame 33.33 ms)
-  spot 5   fade start                       want  66.3222  first frame  66.3555  off  +33.33 ms (allowed 0 to 33.33 ms)
+  spot 5   every cone drawn                 want  52.6555  first frame  52.6555  off   +0.00 ms (allowed 0 to 33.33 ms)
+  spot 5   fade start, off the slope        want  54.6555  got  54.6555  off   +0.00 ms (one frame 33.33 ms)
+  spot 5   fade end, off the slope          want  55.1555  got  55.1555  off   +0.00 ms (one frame 33.33 ms)
+  spot 5   fade start                       want  54.6555  first frame  54.6889  off  +33.33 ms (allowed 0 to 33.33 ms)
   spot 5   red, in frames at 60 fps and time_scale 2.0: 61 (2N/s = 60, within 1)
-  spot 5   gone (shown 0)                   want  66.8222  first frame  66.8555  off  +33.33 ms (allowed 0 to 33.33 ms)
+  spot 5   gone (shown 0)                   want  55.1555  first frame  55.1889  off  +33.33 ms (allowed 0 to 33.33 ms)
   the camper's cone back shown again at  48.5639, +16.67 ms from 5 s after walking back ( 48.5472): the game's timing
   the camper's cone back fade-in start, off the slope     want  48.5639  got  48.5639  off   +0.00 ms (one frame 8.33 ms)
   the camper's cone back fade-in end (shown 1)            want  49.0639  first frame  49.0722  off   +8.33 ms (allowed 0 to 8.33 ms)

@@ -15,7 +15,3 @@ PASS  he carries it to the stump upright in both hands (`carry`), by its sides i
 PASS  he sets it down on the stump, playing his `lift` back: where it stood, the music and its light on again, the task still done  (got set down true, the lift played back true, standing true, light true, music true, done true)
 PASS  then he stands up and goes back to his routine  (got RETURN)
 RESULT: all checks passed (13 checks, 0 failed)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

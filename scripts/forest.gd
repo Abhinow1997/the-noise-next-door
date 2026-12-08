@@ -8,6 +8,7 @@ extends Node3D
 ## for the moonlit game.
 
 const LowPoly := preload("res://scripts/lowpoly.gd")
+const ChaseLane := preload("res://scripts/chase_lane.gd")
 
 # Albedo colours. Lighting changes them on screen, so they were tuned until
 # screenshots matched colours sampled from the reference images.
@@ -119,6 +120,9 @@ const GROUND_BEYOND := 30.0
 ## How far apart the bushes of the hedge round REACH stand (m): close enough that they
 ## make a solid hedge.
 const EDGE_SPACING := 1.2
+## How far past each of the lane's gate's posts the hedge's bushes are left out (m), so none stands in its gap: a bush
+## reaches about 0.95 m round its middle.
+const GATE_GAP_CLEAR := 1.5
 ## The stream and the path east of x = 50, where they stopped before: each drawn on
 ## from there along these points (the first two are their own last two).
 const STREAM_EAST := [Vector2(34, -14.4), Vector2(50, -13.6), Vector2(64, -14.6), Vector2(76, -13.9),
@@ -176,8 +180,8 @@ const STREAM_POINTS := [Vector2(-50, -11.4), Vector2(-34, -12.8), Vector2(-20, -
 ##     falls through to the water (camp_mallet.gd). WATER_SOLID either side of the middle: the water's widest, with
 ##     its wobble; WATER_TALL high, so no jump or hop off a tree lands on it.
 ##   - Crossed only by footbridges: the one where the path crosses it by the cabin, and a second (EAST_BRIDGE_X)
-##     where the cake's chase crosses it on the way to the forest's north-east edge (camp_finale.gd CHASE_WAY; the
-##     author was asked, and the second bridge is Claude Code's pick). BRIDGE_HALF: half the deck's width inside
+##     where the cake's chase crosses it on the way to the forest's north-east edge (since 30 Nov 2026 down the
+##     chase's fenced lane, chase_lane.gd; the author was asked, and the second bridge is Claude Code's pick). BRIDGE_HALF: half the deck's width inside
 ##     its rails, and half its length. Boxes along the rails' outsides close the water off up to them.
 ##   - Flowing: two layers of pale ripple streaks over it (props/stream_flow.tscn, its clip
 ##     animations/stream_flow.tres), their textures sliding east, FLOW_TILES[i] metres to a tile, one tile in the
@@ -260,6 +264,9 @@ var stream_along := PackedFloat32Array()
 var water: StaticBody3D
 var bridges: Array = []
 var flow: Node3D
+## Since 30 Nov 2026: the cake's chase's fenced lane (chase_lane.gd), from the camp's east edge over the east footbridge
+## to the forest's north-east edge.
+var lane: ChaseLane
 
 var _rng := RandomNumberGenerator.new()
 var _body: StaticBody3D
@@ -322,6 +329,12 @@ func _ready() -> void:
 	# Out east, after everything above, so none of that moves.
 	_rng.seed = 13
 	_extend_east()
+	# Since 30 Nov 2026 the chase's lane, laid out from the east footbridge (no random numbers) before the trees out
+	# here grow, so none grows in it and nothing small lies in it (chase_lane.gd `no_tree`, `covers`).
+	lane = ChaseLane.new()
+	lane.name = "ChaseLane"
+	var east_bridge := _east_bridge(_stream_whole())
+	lane.lay_out(east_bridge[0], east_bridge[1])
 	_plant_east()
 	_scatter_east()
 	_build_trail()
@@ -329,6 +342,9 @@ func _ready() -> void:
 	_flush()
 	# Since 27 Nov 2026, after everything above and with its own random numbers, so none of that moves.
 	_build_water()
+	# Since 30 Nov 2026 the chase's lane's fences, gates and track, after the water, with their own random numbers.
+	add_child(lane)
+	lane.build(self, _fork_east)
 
 
 # --- Ground, path and stream -------------------------------------------------
@@ -439,7 +455,8 @@ func _build_bridge(at: Vector2, dir: Vector2, rng: RandomNumberGenerator = null)
 ## Invisible walls round the play area and along both banks of the stream.
 ## The edge of the world he can reach (REACH): a thick hedge of bushes all the way
 ## round, solid, with boulders where the stream runs through it, so he sees where it
-## ends; and a fence just outside it, so nothing gets through a gap. The stream had no
+## ends; and a fence just outside it, so nothing gets through a gap. Since 30 Nov 2026 there's one gap, at the end of
+## the chase's lane, for its farm gate (chase_lane.gd), which stands shut but in the cake's chase. The stream had no
 ## wall of its own, and he waded across it, till 27 Nov 2026: since then it's solid
 ## (_build_water), crossed by its footbridges.
 func _build_edge() -> void:
@@ -450,16 +467,43 @@ func _build_edge() -> void:
 		var q: Vector2 = corners[(i + 1) % corners.size()]
 		var along := (q - p).normalized()
 		var inward := Vector2(-along.y, along.x)
-		var count := int(p.distance_to(q) / EDGE_SPACING)
+		var length := p.distance_to(q)
+		# Since 30 Nov 2026 a gap in the hedge where the chase's lane meets it, for its gate (chase_lane.gd): from s0
+		# to s1 along this side, if the gate stands on it.
+		var gap := false
+		var s0 := 0.0
+		var s1 := 0.0
+		if lane:
+			var posts: Array = lane.gate_posts()
+			var mid: Vector2 = (posts[0] + posts[1]) * 0.5
+			if absf((mid - p).dot(inward)) < 1.0:
+				gap = true
+				s0 = minf((posts[0] - p).dot(along), (posts[1] - p).dot(along))
+				s1 = maxf((posts[0] - p).dot(along), (posts[1] - p).dot(along))
+		var count := int(length / EDGE_SPACING)
 		for k in count:
-			var at := p + along * (k + 0.5) * EDGE_SPACING + inward * (0.6 + _rng.randf_range(-0.2, 0.2))
+			var s := (k + 0.5) * EDGE_SPACING
+			var at := p + along * s + inward * (0.6 + _rng.randf_range(-0.2, 0.2))
 			if _stream_dist(at) < 1.6:
 				_add_rock(at, _rng.randf_range(0.8, 1.0))
+			elif gap and s > s0 - GATE_GAP_CLEAR and s < s1 + GATE_GAP_CLEAR:
+				# In the gate's gap: worked out all the same (its size, its turn, its kind), so nothing after it moves,
+				# but left out.
+				_rng.randf_range(0.95, 1.35)
+				_rng.randf()
+				_rng.randi()
+				_remember(at)
 			else:
 				_add_bush(at, _rng.randf_range(0.95, 1.35))
-		var box := BoxShape3D.new()
-		box.size = Vector3(p.distance_to(q) + 0.4, 3.0, 0.4)
-		_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()), _v3((p + q) * 0.5 - inward * 0.2, 1.5)))
+		# The wall behind the bushes, in two pieces either side of the gap, each reaching a little past the gate's posts.
+		var spans := [Vector2(-0.2, length + 0.2)]
+		if gap:
+			spans = [Vector2(-0.2, s0 + 0.1), Vector2(s1 - 0.1, length + 0.2)]
+		for span: Vector2 in spans:
+			var box := BoxShape3D.new()
+			box.size = Vector3(span.y - span.x, 3.0, 0.4)
+			_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()),
+				_v3(p + along * (span.x + span.y) * 0.5 - inward * 0.2, 1.5)))
 
 
 # --- The water (27 Nov 2026) ----------------------------------------------------
@@ -477,13 +521,9 @@ func _build_water() -> void:
 			s += stream_line[i].distance_to(stream_line[i - 1])
 		stream_along[i] = s
 	# The second footbridge: across the stream where it reaches EAST_BRIDGE_X, square to it.
-	var at := 0
-	for i in stream_line.size():
-		if absf(stream_line[i].x - EAST_BRIDGE_X) < absf(stream_line[at].x - EAST_BRIDGE_X):
-			at = i
-	var along := (stream_line[mini(at + 2, stream_line.size() - 1)] - stream_line[maxi(at - 2, 0)]).normalized()
-	bridges = [[_bridge, _bridge_dir], [stream_line[at], Vector2(-along.y, along.x)]]
-	_build_bridge(stream_line[at], Vector2(-along.y, along.x), rng)
+	var east_bridge := _east_bridge(stream_line)
+	bridges = [[_bridge, _bridge_dir], east_bridge]
+	_build_bridge(east_bridge[0], east_bridge[1], rng)
 	water = StaticBody3D.new()
 	water.name = "Water"
 	water.collision_layer = WATER_LAYER
@@ -510,6 +550,17 @@ func _build_water() -> void:
 			var out := BRIDGE_HALF.x + 0.6
 			_water_box(Transform2D(deck.angle(), middle + across * side * out), Vector2(1.3, 0.6))
 	_build_flow(rng)
+
+
+## The second footbridge on the stream's middle `line`: [its middle where the stream reaches EAST_BRIDGE_X, the way
+## its deck runs, square to the stream] (x, z).
+func _east_bridge(line: PackedVector2Array) -> Array:
+	var at := 0
+	for i in line.size():
+		if absf(line[i].x - EAST_BRIDGE_X) < absf(line[at].x - EAST_BRIDGE_X):
+			at = i
+	var along := (line[mini(at + 2, line.size() - 1)] - line[maxi(at - 2, 0)]).normalized()
+	return [line[at], Vector2(-along.y, along.x)]
 
 
 ## The stream's middle, west to east: its first part up to where the part east of x = 50 takes over, then that.
@@ -1124,7 +1175,9 @@ func _plant_east() -> void:
 		var p := Vector2(_rng.randf_range(area.position.x, area.end.x), _rng.randf_range(area.position.y, area.end.y))
 		if _is_open(p) or _east_open(p) or _too_close(p, 2.6):
 			continue
-		_add_tree(_random_kind(), p)
+		# Since 30 Nov 2026, in the chase's lane: worked out all the same, so every tree after it grows where it did,
+		# but not there.
+		_add_tree(_random_kind(), p, 1.0, 0.0, not lane.no_tree(p))
 
 
 # --- Small things ------------------------------------------------------------
@@ -1553,6 +1606,9 @@ func _line_dist(p: Vector2, line: PackedVector2Array) -> float:
 
 
 func _in_clearing(p: Vector2) -> bool:
+	# Since 30 Nov 2026 the chase's lane's trodden ground too (chase_lane.gd).
+	if lane != null and lane.covers(p):
+		return true
 	for c: Vector3 in clearings:
 		if p.distance_to(Vector2(c.x, c.y)) < c.z:
 			return true

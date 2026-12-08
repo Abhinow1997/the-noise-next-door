@@ -3,7 +3,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 PASS the rig res://assets/characters/raccoon_v2.glb loads
 PASS the rig has an AnimationPlayer
 PASS every track in every clip resolves to a real node and property, bone or blend shape
-PASS all thirteen clips exist (idle, walk, run, sneak, bored, sleep, climb, drag, push, rummage, drag_walk, jump, jump_land)
+PASS all fourteen clips exist (idle, walk, run, sneak, bored, sleep, climb, drag, push, rummage, drag_walk, tie, jump, jump_land)
   idle: 26 tracks, length 4.0000000000 s, step 0.0416666679 s, loop_mode 1
 PASS idle: step is 1/24 s
 PASS idle: loop_mode is Animation.LOOP_LINEAR
@@ -59,6 +59,11 @@ PASS drag_walk: step is 1/24 s
 PASS drag_walk: loop_mode is Animation.LOOP_LINEAR
   drag_walk: no value tracks, so no update mode to ask
 PASS drag_walk: update mode asked only of value tracks (0)
+  tie: 26 tracks, length 1.0000000000 s, step 0.0416666679 s, loop_mode 1
+PASS tie: step is 1/24 s
+PASS tie: loop_mode is Animation.LOOP_LINEAR
+  tie: no value tracks, so no update mode to ask
+PASS tie: update mode asked only of value tracks (0)
   jump: 26 tracks, length 0.4166666567 s, step 0.0416666679 s, loop_mode 0
 PASS jump: step is 1/24 s
 PASS jump: loop_mode is Animation.LOOP_NONE
@@ -116,4 +121,7 @@ PASS rummage: the seam: every track's value at 0 matches its value at the length
 PASS drag_walk: length is its cycle spec's 16/24 s (0.6667 s, within 1/48 s)
   drag_walk seam: 22 tracks keyed at the length, 4 held to it from an earlier key; largest rotation gap 0.000000 rad, largest position or scale gap 0.0000 mm
 PASS drag_walk: the seam: every track's value at 0 matches its value at the length (26 tracks)
-71 passed, 0 failed
+PASS tie: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
+  tie seam: 25 tracks keyed at the length, 1 held to it from an earlier key; largest rotation gap 0.000691 rad, largest position or scale gap 0.0000 mm
+PASS tie: the seam: every track's value at 0 matches its value at the length (26 tracks)
+76 passed, 0 failed

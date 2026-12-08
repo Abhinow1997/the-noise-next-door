@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Raid the bear bag check, 2026-11-30T16:27:10
+Raid the bear bag check, 2026-12-07T21:04:18
   pass  Start: it hangs, its three treats in it                            expected true false 3     got true false 3
   pass  Start: out of his reach (its bottom over 1.2 m up)                 expected true             got true
   pass  Start: the tree's his to climb, with its limb                      expected true             got true
@@ -47,7 +47,7 @@ Raid the bear bag check, 2026-11-30T16:27:10
   pass  With her sitting on it, E at it alerts her, and it stays put       expected true false true  got true false true
   pass  On nobody, it lands shut: nothing comes out                        expected true true false 2 got true true false 2
 RESULT: all checks passed (44 checks)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

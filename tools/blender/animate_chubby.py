@@ -955,14 +955,114 @@ def stumble_up_clip(body):
     ])
 
 
+# --- present: her birthday cake (7 Dec 2026) --------------------------------------------------------------------------
+# For the song at the girl's chair (CHANGE-BRIEF.md, the revision of 7 Dec 2026, "the cake waits on the picnic table, and
+# his laces are tied while they sing to her"): "He stands 1 m in front of her chair, facing her, holding the lit cake out
+# to her (his new present clip)".
+# For him alone, in place like the rest:
+#   present  50 frames, looping (2 s): standing, his feet planted where they stand at rest and his knees soft, the cake
+#            held at his chest exactly as in carry; he sways with the song, his weight over his left foot and then his
+#            right once a loop, his hips and body rolling a few degrees with it, and gives at the knees on each of four
+#            beats; his chest up, his head tilted down toward the cake and her, rolling with the sway and nodding on
+#            the beats.
+# His hands: carry's hold without its walk's arm swing, carried by his chest bone (schiena), which the game puts the
+# cake on (CAKE_HELD). Each arm is solved to its hand's place and turn there, its elbow swung as carry's is, so the
+# hands ride the chest through the sway and stay on the cake. present_hold prints how far they miss.
+PRESENT_FRAMES = 50
+PRESENT = dict(beats=4, sway=0.036, drop=-0.008, bob=0.010, fwd=-0.004, hips_roll=3.5, body_roll=3.0, twist=1.5,
+               hips_p=-2.0, tum_p=0.5, chest_p=-2.5, neck_p=0.0, head_p=12.0, head_roll=5.0, head_lag=0.06,
+               nod=2.5, knee_out=5.0)
+
+
+def _carry_hold(body):
+    """carry's hold with no swing of the arms: for each hand, (its palm's middle, in schiena's rest space; its turn from
+    rest, relative to schiena's; its elbow's way out from the line shoulder to wrist, in schiena's turned space), and the
+    middle of the two palms in schiena's own space (the cake's place)."""
+    P, _ = body.solve(cycle_pose(body, 0.0, dict(CARRY, arm_swing=0.0)))
+    Ds = body.delta(P, "schiena")
+    Rs = Ds.to_3x3()
+    out, palms = {}, []
+    for k, sd in body.side.items():
+        Dh = body.delta(P, sd["hand"])
+        palm = Dh @ sd["palm"]
+        palms.append(palm)
+        S, E, W = P[sd["arm"]].translation, P[sd["fore"]].translation, P[sd["hand"]].translation
+        Dn = (W - S).normalized(); Q = (E - S) - Dn * (E - S).dot(Dn)
+        out[k] = (Ds.inverted() @ palm, Rs.inverted() @ Dh.to_3x3(), Rs.inverted() @ Q.normalized())
+    return out, P["schiena"].inverted() @ ((palms[0] + palms[1]) / 2)
+
+
+def _present_body(u, p):
+    """present's body at loop phase u (no arms): see PRESENT."""
+    V = Vector
+    ph = math.tau * u
+    s = math.sin(ph)                                         # +1: his weight over his left foot (+X), at u = 0.25
+    beat = ((1 + math.cos(p["beats"] * ph)) / 2) ** 2        # 1 on each beat, the knees giving
+    lag = math.sin(ph - math.tau * p["head_lag"])
+    return dict(pel=V((p["sway"] * s, p["fwd"], p["drop"] - p["bob"] * beat)),
+                hips_p=p["hips_p"], hips_r=-p["hips_roll"] * s,       # the hip over the unweighted leg dips
+                tum_p=p["tum_p"], tum_r=p["body_roll"] * s,           # his body rolls over the weighted one
+                tum_y=p["twist"] * s, chest_p=p["chest_p"], neck_p=p["neck_p"],
+                head_p=p["head_p"] + p["nod"] * beat, head_r=p["head_roll"] * lag, head_y=0.0,
+                knee_out=p["knee_out"])
+
+
+def present_clip(body, p=None):
+    """present (see above), as Keys, keyed on every frame, so frame PRESENT_FRAMES is frame 0 again."""
+    p = dict(PRESENT, **(p or {}))
+    hold, _ = _carry_hold(body)
+    keys = []
+    for f in range(PRESENT_FRAMES + 1):
+        d = _present_body(f / PRESENT_FRAMES, p)
+        P, _ = body.solve(keyed_pose(body, Keys(REST, [(0, d)]), 0))     # where his chest is on this frame
+        Rs = body.delta(P, "schiena").to_3x3()
+        for k, sd in body.side.items():
+            pt, Rh, q = hold[k]
+            y0 = body.rest[sd["hand"]].to_3x3().col[1].normalized()
+            d[k + "_at"] = ("schiena", pt, (Rh @ y0, Rh @ sd["palm_n"]))
+            d[k + "_ik"], d[k + "_pole_w"] = 1.0, 0.0
+            d[k + "_pole"] = Rs @ q - sd["arm_q"]               # keyed_pose adds arm_q back: the elbow as carry's
+        keys.append((f, d))
+    return Keys(REST, keys)
+
+
+def present_hold(body, keys, log=print):
+    """How far present's hands miss their marks on his chest (carry's hold), and the middle of his palms is off the
+    cake's place in carry (cake_points' CAKE_HELD), over the loop; and how far its last frame is from its first (the
+    seam: animate keys the last frame as the first anyway)."""
+    hold, _ = _carry_hold(body)
+    P0, _ = body.solve(cycle_pose(body, 0.0, CARRY))
+    cake = P0["schiena"].inverted() @ (sum((body.delta(P0, sd["hand"]) @ sd["palm"] for sd in body.side.values()),
+                                           Vector()) / 2)
+    miss = mid = short = 0.0
+    first = None
+    for f in range(PRESENT_FRAMES + 1):
+        P, sh = body.solve(keyed_pose(body, keys, f))
+        first = first or P
+        short = max(short, sh)
+        Ds = body.delta(P, "schiena")
+        palms = []
+        for k, sd in body.side.items():
+            at = body.delta(P, sd["hand"]) @ sd["palm"]
+            miss = max(miss, (at - Ds @ hold[k][0]).length)
+            palms.append(at)
+        mid = max(mid, (P["schiena"].inverted() @ ((palms[0] + palms[1]) / 2) - cake).length)
+    seam = max(max(abs(a - b) for ra, rb in zip(first[n], P[n]) for a, b in zip(ra, rb)) for n in P)
+    log("present: hands off their marks by at most %.2f mm, their middle off the cake's place (%.4f, %.4f, %.4f) by at "
+        "most %.2f mm, arms short by %.2f mm; frame %d off frame 0 by at most %.1e" % (
+            (miss * 1000,) + tuple(cake) + (mid * 1000, short * 1000, PRESENT_FRAMES, seam)))
+
+
 # Extra key-posed clips, from a character's own script (see animate()). For him (23 Nov 2026): the cake's trip and
 # get_up, and carry, a gait (EXTRA_GAITS). The low-poly man and the girl set their own CLIPS, so they key none of these.
 # Since 27 Nov 2026 all three key stumble and stumble_up (TRIP_LINE_CLIPS), the other two's scripts adding them to theirs.
+# Since 7 Dec 2026, his present (the birthday song).
 TRIP_LINE_CLIPS = {"stumble": stumble_clip, "stumble_up": stumble_up_clip}
 TRIP_LINE_LIST = [("stumble", STUMBLE_FRAMES, False), ("stumble_up", STUMBLE_UP_FRAMES, False)]
-EXTRA_CLIPS = {"trip": trip_clip, "get_up": get_up_clip, **TRIP_LINE_CLIPS}
+EXTRA_CLIPS = {"trip": trip_clip, "get_up": get_up_clip, **TRIP_LINE_CLIPS, "present": present_clip}
 EXTRA_GAITS = {"carry": CARRY}
-CLIPS += [("carry", CARRY["frames"], True), ("trip", TRIP_FRAMES, False), ("get_up", GET_UP_FRAMES, False)] + TRIP_LINE_LIST
+CLIPS += [("carry", CARRY["frames"], True), ("trip", TRIP_FRAMES, False), ("get_up", GET_UP_FRAMES, False)] + TRIP_LINE_LIST \
+    + [("present", PRESENT_FRAMES, True)]
 
 
 
@@ -980,9 +1080,12 @@ def animate(rig, body, only=None, log=print):
         poses[name] = lambda f, n, keys=keys: keyed_pose(b, keys, f)
     # Extra key-posed clips a character's own script adds (EXTRA_CLIPS, name -> a function of the body that returns
     # its Keys); none here. Added on 22 Nov 2026 for the girl's sit (animate_simple_girl.py).
+    built = {}
     for name, make in EXTRA_CLIPS.items():
-        keys = make(b)
+        keys = built[name] = make(b)
         poses[name] = lambda f, n, keys=keys: keyed_pose(b, keys, f)
+    if "present" in built and (not only or "present" in only):
+        present_hold(b, built["present"], log)
     # Extra gaits (EXTRA_GAITS, name -> a gait like WALK), looping as walk does: his carry (23 Nov 2026).
     for name, g in EXTRA_GAITS.items():
         poses[name] = lambda f, n, g=g: cycle_pose(b, f / n, g)

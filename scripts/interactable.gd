@@ -53,6 +53,13 @@ const NOISE_EVERY := 0.5
 ## (player.gd DIG_AT), facing along the spot's -Z, into it. As with `push`, once he's at it only letting go
 ## of E (or the job closing) stops him.
 @export var dig := false
+## Since 7 Dec 2026: a job he ties at, crouched low with his front paws and snout at it (the camper's laces,
+## camp_finale.gd; the author: "update the animations for the lace tying"). While he holds E at it he plays his
+## `tie` clip, and player.gd turns and moves him so it's just ahead of his mouth (player.gd TIE_AT), facing along
+## the spot's -Z. As with `push`, once he's at it only letting go of E (or the job closing) stops him. `through` is
+## a body he's let through meanwhile (the camper's, whose heels he's at), or null.
+@export var tie := false
+var through: CollisionObject3D
 
 var enabled := Callable()
 var camp
@@ -88,16 +95,20 @@ func usable_by(player: Player) -> bool:
 		return false
 	if needs != "" and (held == null or not held.is_in_group(needs)):
 		return false
-	if pushed_by(player) or dug_by(player):
+	if pushed_by(player) or dug_by(player) or tied_by(player):
 		return true
 	var mouth: Vector3 = player.model.mouth.global_position
+	if tie:
+		# A job he ties at (7 Dec 2026): reached from where his mouth will be once he's crouched at it (player.gd TIE_AT),
+		# not where it is: slumped bored, or sat up, it's back over his rump.
+		mouth = player.global_position + player.global_basis * (Player.TIE_AT * player.size)
 	var to := global_position - mouth
 	to.y = 0.0
 	if to.length() > reach:
 		return false
 	var nose := -player.global_basis.z
 	nose.y = 0.0
-	if push or drag or dig:
+	if push or drag or dig or tie:
 		# A job he shoves, tugs or digs at (24 and 27 Nov 2026): which way it is is judged from his middle,
 		# not his mouth. Right up at it his snout is past it, so from his mouth it's behind him.
 		var from_body := global_position - player.global_position
@@ -119,6 +130,16 @@ func pushed_by(player: Player) -> bool:
 ## True while `player` is holding E at it and it's a job he digs at (`dig`).
 func dug_by(player: Player) -> bool:
 	return dig and working and _player == player
+
+
+## True while `player` is holding E at it and it's a job he ties at (`tie`).
+func tied_by(player: Player) -> bool:
+	return tie and working and _player == player
+
+
+## True while `player` is holding E at it, any job (since 7 Dec 2026: he doesn't slump into `bored` at one).
+func worked_by(player: Player) -> bool:
+	return working and _player == player
 
 
 ## E pressed at it (camp_input.gd).

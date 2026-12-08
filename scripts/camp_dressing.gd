@@ -77,8 +77,9 @@ const PROPS := [
 	{"m": "Berry_Bush", "at": Vector2(-9.8, -3.2), "turn": 200.0, "scale": 1.3, "solid": BUSH_SOLID},
 	{"m": "Fern", "at": Vector2(-7.4, -4.6), "turn": 80.0, "scale": 1.4},
 	{"m": "Grass_Tall", "at": Vector2(-9.8, 0.2), "turn": 40.0, "scale": 1.3},
-	# The picnic table's north end, away from the cooler: a lantern, a loaf and an apple.
-	{"m": "Lantern", "at": Vector2(-5.6, -2.5), "turn": 0.0, "y": 0.638},
+	# The picnic table's north end, away from the cooler: a lantern, a loaf and an apple. Since 7 Dec 2026 the camper's
+	# cake stands at its very end (camp_finale.gd CAKE_ON), so the lantern stands nearer the middle (it was at -2.5).
+	{"m": "Lantern", "at": Vector2(-5.4, -1.45), "turn": 0.0, "y": 0.638},
 	{"m": "Bread_Loaf", "at": Vector2(-5.4, -2.0), "turn": 80.0, "y": 0.638},
 	{"m": "Apple", "at": Vector2(-5.8, -1.85), "turn": 0.0, "y": 0.638},
 	# The gear corner, north-east. (Its blue tarp came out on 27 Nov 2026, after play: "remove the tent u added

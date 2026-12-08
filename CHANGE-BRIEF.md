@@ -2864,3 +2864,405 @@ No clip is new or changed: `push` and `bend` are theirs already.
 (Drafted by Claude Code on 30 Nov 2026 from my words above and my picks.)
 
 ---
+
+### Revised 30 Nov 2026: the cake's chase runs down a fenced lane
+
+"for the final chase not very specific player can run anywhere design it better do we have boards railing items ??". From Claude Code's options, my picks: "Fenced lane", and of its beats, "Gap under a fence". As with the cake above, this comes after `e21bb3a` (22 Nov 2026).
+
+**What it was:** with the beanie, he ran from the camp to the glow at the forest's north-east edge over open forest. The moth led along five points, and he could go any way. The men ran straight at him.
+
+**The lane** (`scripts/chase_lane.gd`, new; built by `scripts/forest.gd`):
+- **A trodden track 3 m wide** (`HALF`, 1.5 m either side of its middle), about 41 m long. It runs from just past the camp's east edge by the cake's table (its mouth, 1.6 m out), over the east footbridge, to the chase's end, where it ends in a gateway (`camp_finale.gd` EXIT, where it was).
+- **Plank fences on both sides:** posts every 2 m and three boards, 0.9 m high, in the footbridges' planks' colour, built in code like their rails.
+  - At the mouth they flare out a little each side, toward the camp.
+  - At the footbridge they close in to its rails, over 2.5 m.
+  - Where the forest's path crosses the lane, each fence has a shut field gate: the path is cut there.
+  - They're drawn see-through round him, as the trees are, so he's seen behind them.
+- **Solid:** a collider along each bay, 1.4 m high, over his best jump (0.51 m). They're on the stream's water's layer, so he and the campers run into them, and the campers' sight sees over them.
+- **Nothing grows or lies in it.** The trees in it are worked out as before but left out, as on the trail; the rocks, mushrooms, tufts and leaves are left out as in the camp's clearings. Every other tree, rock and leaf in the forest is where it was.
+
+**The paddock and the broken board:**
+- **The paddock:** halfway along the lane's north half, off its west side, 6 m out and 8.2 m long. A fence runs across the lane and the paddock both.
+- **The broken board:** on the lane's middle, that fence's bottom board is broken out, 0.9 m wide, a stub hanging from each end and a piece lying past it.
+  - Upright, he's stopped at it.
+  - Sneaking (Ctrl held), he squeezes under it: 0.88 s through, measured.
+  - Near it (2.2 m), and not sneaking yet, its key shows over it, as the keeper's box's do: Ctrl, "Sneak under" (2 words).
+  - Its gap is on a physics layer of its own (layer 13, `player.gd` GAP_LAYER). The campers always run into it; he does only while he isn't sneaking.
+- **The gate:** the campers can't get under. They go round by the gate at the paddock's far end, standing open: 14.2 m from one side of the board to the other, against 3 m straight.
+
+**The chase down it:**
+- **The moth** leads him down the lane's middle, through the gap (`chase_lane.gd` `way_from`), in place of the five points.
+- **The men** chase him along the campers' walkways (`camp_person.gd` PURSUE), round its fences, and round by the gate when he's under the board. Before, they ran straight at him. Off the walkways, out in the trees, they still run straight at him.
+- **The walkways** run down the lane now. They're baked with the camp's (`campsite.gd` `_bake_walkways`; a scratch bake of that size took 78 ms, against 44 for the camp's alone), from the camp's middle to the lane's end, 60.7 m.
+- **No catch across a fence:** they can't catch him through one, or while he's under the board.
+- **The end** is where it was: with the beanie, near the gateway, "To be continued".
+- **In free play** the lane is there too, so the east footbridge is reached only through it.
+
+**Named changes:**
+- the forest's look: the lane, and the trees and small things left out of it;
+- his movement and the campers': the fences and the broken board;
+- the chase's route and the moth's way;
+- the men's chase along the walkways.
+
+No clip is new or changed.
+
+**The tests:**
+- **`tests/test_chase_lane.gd`** (new), 14 checks through real input, passing at 30, 60 and 144 fps:
+  - where it runs, from just past the camp's edge over the footbridge to EXIT;
+  - nothing solid in it but the footbridge's rails, and no trunk;
+  - its fences on the water's layer, its gap on its own;
+  - walking at its fence, he's stopped in it; running and jumping at it (F held, up to 0.51 m), he doesn't get over;
+  - the two shut gates where the path crosses, and walking along the path at the lane from outside, he's stopped;
+  - upright, the board stops him; sneaking, he's through it in 0.88 s;
+  - its Ctrl's marker at the gap;
+  - the walkways down the lane from the camp to its end, and round by the gate across the board;
+  - a man chasing him from right across the board, 0.8 m off, doesn't catch him through it, goes round by the gate and catches him on the far side 4.1 s on;
+  - the moth's way from the camp runs down the lane.
+- **Broken on purpose, for one run each, at 60 fps:**
+  - the fences' colliders 0.3 m high: the jump check fails (he jumped over);
+  - catches allowed through the fence: the two chase checks fail.
+- **Every other test passes unchanged,** the whole list run on 30 Nov 2026 after this change, each at its count:
+  - at 60 fps: the rig 71, pins 26, states 89, moth 22, moths 15, guide 11, sound, bubble 87, camp 31, tasks 48, plan 22, tutorial 41, fire 25, leaf burst 37, smoke 20 and 8, pizza 21, huh 6, tent 23, bear bag 44, and the asset, material and config checks;
+  - in real time: waves 15 and title;
+  - at 30, 60 and 144 fps: cake 23, cooler 18, the trip line 18, the mallet 21, the logs 11, solid props 10, chase anger 6, the speaker's stump 13, cones 43, the cone shader 93, edges 239, 238 and 238, and box scare 30.
+  - `cost_effects` fails as at the baseline (3 of 4, the fire out).
+
+**Seen** at the game camera at night (a scratch capture, not kept):
+- the lane's fences and track, the shut gates on the path, the fences closing in to the footbridge;
+- the broken board with its Ctrl over it, and him squeezing under it;
+- the paddock, and a man heading off west from the board, toward its gate;
+- the end's gateway, with the glow past it.
+- **Not changed, for me to decide:** from the cake's table, two trees at the camp's south-east edge, at (54.9, 5.9) and (54.7, 10.0), hold their crowns over the lane's mouth on the screen. They're the camp's, so they're as they were.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above and my picks. The lane's route, its sizes, the fences, the paddock, the gate, the gap's width, its key and words, and the men's chase along the walkways are Claude Code's.)
+
+---
+
+### Revised 30 Nov 2026: a playable highway from the forest to the city (a plan, not built)
+
+"we are moving into a city so plan the same as we go forward rathern than just a cutscene for the chase maybe we can do a playable highhways section for the transtion and then onto the new section of the city". From Claude Code's options, my picks: "Cross the traffic", "One continuous world", "Kenney's CC0 kits" and "Highway first". As with the cake above, this comes after `e21bb3a` (22 Nov 2026).
+
+**What changes in the GDD:** §3's step 4 and §7.4 say "The chase and the highway play as a cutscene". This makes them playable, with no cut from the chase to the city. It's a change to a design decision, so when this is kept, the GDD gets a minor version and an entry in GDD-CHANGELOG.md.
+
+**What it is now:** with the beanie, he runs down the fenced lane to its gateway at the forest's north-east (`camp_finale.gd` EXIT). The screen fades to "To be continued", and the game goes back to the title. Past the gateway the hedge closes the world off at x = 78 (`forest.gd` REACH), and the ground runs on 30 m further with nothing on it.
+
+**The plan: one run in three beats, in one continuous world, with no fade.**
+
+**1. Out of the forest: the gate slams behind him.**
+- **A gap in the hedge** opens at the lane's end, and the lane's gateway gets a farm gate, standing open. The hedge's collider is split round the gap, so nothing invisible stands in it.
+- **The men stop at the gate:** they chase him down the lane as now (PURSUE), and as he's through they pull up there, angry. They stamp and shoo after him (`camp_person.gd` ANGRY, since 29 Nov 2026), with the anger mark over them.
+- **The camper slams the gate shut behind him.** That's the GDD's "no going back": the forest is closed. Level 1 is done there, with no fade.
+
+**2. The highway: crossing the traffic** (the GDD's Level 2 task "Cross the road", scaled up).
+- **Where:** just past the forest's east edge, running north and south, so that crossing it is left to right on the screen. A car coming up or down the screen is seen over more ground than one crossing it sideways: about 11 m deep, against 9 m wide.
+- **Its shape** (each size Claude Code's, to tune in play):
+  - a grass verge from the gate;
+  - a shoulder, 2.5 m;
+  - two lanes south-bound, 3.5 m each;
+  - a median 2 m wide, with a concrete barrier he can crouch behind;
+  - two lanes north-bound, another shoulder, and a verge on the town side.
+  - That's about 21 m across, and about 40 m long between two tunnel mouths through low hills, north and south.
+- **The traffic:** cars, vans and trucks from Kenney's Car Kit on the four lanes.
+  - Each lane has its own speed, 8–12 m/s (slower than real cars, so they read at the game's camera), with gaps of 2–5 s between them. Trucks are slower and longer.
+  - The traffic follows a fixed timetable from its own random numbers, moved on the physics tick, so it's the same at every frame rate.
+  - Running at 4 m/s, a half of the road (7 m) takes him 1.75 s.
+- **The warnings:**
+  - each car's headlights throw a pool of light on the road well ahead of it;
+  - before it's on the screen, a mark shows at the edge it's coming from, as the music's waves show at the edge;
+  - its engine is heard from where it is.
+- **Hit, he isn't hurt** (the GDD's §7.5: there's no losing):
+  - the car honks, and its gust tumbles him back onto the last strip he stood on (a shoulder, or the median), as a shoo's leap does;
+  - he keeps the beanie, and only the crossing starts again.
+- **The drain, the slow way that's safe:**
+  - a culvert's mouth in the verge on the forest side;
+  - he sneaks into it (as under the broken board), and he's out of sight inside;
+  - his eyes peek out of a grate in the median;
+  - he comes out on the town side's verge, about 6 s after he went in.
+- **The ends:**
+  - the shoulders end at the tunnels' portal walls;
+  - a step onto a lane toward a tunnel is a honk and a tumble back, not an invisible wall.
+- **The camera** pulls back a little on the highway (about 1.4 times as far), so a car is seen sooner. That's a named change to the camera, for the highway only.
+
+**3. Onto the town's first street: the edge of town** (storyboard panel 9).
+- **The way down:** past the far shoulder, a frontage road and the off-ramp lead down to the first suburban street, built from Kenney's City Kit (Suburban) and (Roads): houses, a streetlight, trash bags and a bin by the kerb.
+- **The arrival beat:**
+  - he stops dead;
+  - the forest's crickets fade under the town's traffic and a distant siren;
+  - a smell trail rises from the nearest bags to his nose, and he grins.
+- **Then control stays his,** and Level 2's TO DO list comes up.
+- **"To be continued"** moves here, after the arrival, until Level 2's tasks are built.
+
+**Open, for me to decide when this is kept:**
+- **"Cross the road":** whether the highway *is* Level 2's "Cross the road", its first task, ticked as he reaches the far shoulder (Claude Code's recommendation), or the town keeps a street crossing of its own as well.
+- **Level 2's other tasks** stay as the GDD has them, to be planned on their own: the diner's dumpster, the raccoon-proof bin, Steal a slice, and Shake off the dogs.
+- **The town's music** (`design/music/cities-unknown-roads.wav`, "Not yet" in the GDD) isn't made yet. Till then the forest's loop plays on.
+
+**The kits** (checked on Kenney's site on 30 Nov 2026; each is CC0, so it can be committed, unlike the camping pack):
+- [Car Kit](https://kenney.nl/assets/car-kit): 45 files.
+- [City Kit (Roads)](https://kenney.nl/assets/city-kit-roads): 90 pieces, with road signs and traffic lights since its v2.1.
+- [City Kit (Suburban)](https://kenney.nl/assets/city-kit-suburban): 40 pieces.
+- **Each download is asked for first,** with its file name, where it's from and its size. Each is kept as downloaded, with an ATTRIBUTION.md, and SOURCES.md gets their hashes.
+- **Listed in SOURCES.md** ("After the animation", its candidates for the highway and the town) since 30 Nov 2026, at my word: "add the sources in the references".
+- **Their look:** they're made matte like the camping pack (rough, no specular). Whether they sit right beside the code-built forest at night is for my eyes at the game camera.
+
+**The order** ("Highway first"; the export comes after, with the highway in it), each phase played and kept by me before the next starts:
+1. **The hand-over:** the gap in the hedge, the gate, the men stopping at it angry, the slam. "To be continued" goes, for now, to the far side of the bare ground past the gate.
+2. **The highway, standing still:** the kits downloaded; the road, the shoulders, the median's barrier, the lamps, the signs, the tunnel mouths and the drain.
+3. **The traffic:** the cars on their timetable, their headlights, the edge marks, the honk and the tumble back, and the camera pulled back.
+4. **The far side:** the off-ramp, the first street, the arrival beat, and Level 2's list.
+5. **The export:** a Windows build of the game so far, from the title to the town's edge.
+
+**Named changes, when it's built:**
+- the forest's edge: the gap in the hedge and the gate;
+- the men's reaction at the gate (ANGRY, a reaction they have, with one new place for it), and the camper's slam;
+- the end of the chase, with no fade and no "To be continued" at the forest's edge;
+- the highway, its traffic and the drain, his tumble back, and the camera on the highway;
+- the town's first street and the arrival.
+
+**The tests** (planned):
+- **`tests/test_highway.gd`** (new), through real input, at 30, 60 and 144 fps:
+  - through the gate onto the verge, the men stop at it angry, and it's shut behind him;
+  - the traffic is the same at every frame rate (the same cars at the same places on the same ticks);
+  - running across in a gap reaches the far shoulder;
+  - stepping in front of a car: a honk, back on the last strip, the beanie still his;
+  - the drain: sneaking in, out of sight, his eyes at the median's grate, out on the far verge;
+  - at a tunnel's mouth: a tumble back, never a dead stop;
+  - down the off-ramp: the arrival, and Level 2's list.
+- **`tests/test_cake_finale.gd`** changes with it: its last two checks ("To be continued" at the forest's north-east edge) become the gate and the highway.
+- **Every other test** is expected to pass unchanged. If one doesn't, the build stops and says which test and line.
+- **The cost of one bigger world:** every test loads it, so the start-up time and the headless frame cost are measured at each phase, against the camp's +1.60 ms over an empty scene (26 Nov 2026). The campers' walkways don't need the highway, since the men stop at the gate.
+
+**Risks:**
+- **The cars' speed** against what the camera shows: at 8–12 m/s a car crosses the 11 m of ground in view in about a second. The headlight pools and the edge marks are the warning, tuned in play.
+- **One continuous world:** if the start-up or the frame cost grows too much, the town's street can be built only as he nears the far shoulder.
+- **The kits' look** beside the forest's: if they don't sit right, the road and the barriers can be built in code instead, keeping only the cars.
+
+(Drafted by Claude Code on 30 Nov 2026 from my words above and my picks. The three beats, the gate's slam, the highway's sizes, the traffic's speeds and gaps, the warnings, the tumble back, the drain, the tunnel mouths, the camera, the arrival beat, the order, the tests and the risks are Claude Code's. Kept by me the same day: "looks good". Nothing of it is built yet.)
+
+**Phase 1, the hand-over, built** (30 Nov 2026): "Start phase 1".
+- **The lane's end moves to the hedge.** It ended in a gateway at (73, −36), 5 m short of the east hedge. Its last 5 m now run on east to the hedge's line, x 78.2 (`chase_lane.gd` `END`; `camp_finale.gd` EXIT moves with it).
+- **The gap in the hedge** (`forest.gd` `_build_edge`):
+  - the hedge's bushes from 1.5 m past one of the gate's posts to 1.5 m past the other are left out (`GATE_GAP_CLEAR`). They're worked out all the same, so nothing after them moves;
+  - its wall behind them is in two pieces either side of the gap, each reaching 0.1 m past a post. So nothing invisible stands in the gap.
+- **The farm gate** (`chase_lane.gd` `_build_gate`): four bars, a stile at each end and a brace, in the fences' planks, hung on the north post.
+  - **Shut outside the cake's chase:** it's solid then (a box on the water's layer, as the fences are). So in free play the forest is closed, as before.
+  - **Open for the chase:** it swings open outward in 1.2 s as the chase starts (`open_gate`), and nothing stands in the gap.
+  - **Slammed:** it swings shut in 0.25 s, falling faster as it goes, and bounces back a little off the post (`slam_gate`). It's solid again, for good.
+  - **Its swing is presentation.** The game reads only whether it's open, and its body.
+  - **No sound yet:** there's no sound file for the slam.
+- **The chase ends at the gate** (`camp_finale.gd` AWAY):
+  - **Through it with the beanie,** the chase is over. Each man still after him goes to the gate (`camp_person.gd` GATE, `to_gate`): the camper to its middle, 0.9 m inside it, the other two either side of him, 1.4 m in.
+  - **The camper slams it** once he's there and the raccoon is clear of its leaf's swing (3.4 m from its hinge, `clear_of_gate`). He shoos as he does it, and it shuts 0.35 s in.
+  - **Then they're angry at it:** each stamps and shoos out through it, with the anger mark over them (ANGRY, facing out), for 2.4 s, then goes back to their routine. None of them comes through.
+  - **Back through before it's slammed,** the chase is on again.
+  - **If one can't get to the gate,** he stops where he is after 60 s (`GATE_STUCK`). From the far end of the lane the camper takes about 20 s, round by the paddock's gate.
+- **"To be continued"** comes 22 m past the gate, out on the bare ground (`AWAY_PAST`), with the beanie in his mouth. The moth leads him on there. Till then it came at the lane's end.
+- **The tests:**
+  - **`tests/test_chase_lane.gd`** gains 3 checks (14 become 17), passing at 30, 60 and 144 fps:
+    - its end is a farm gate in the hedge's line, shut outside the chase: walking at it, he's stopped;
+    - opened, as for the chase, he walks out through the gap, nothing in it;
+    - slammed shut, he can't come back in.
+  - **`tests/test_cake_finale.gd`** changes with this, from 23 checks to 25, passing at 30, 60 and 144 fps. "The beanie at the forest's north-east edge: away with it" becomes three checks:
+    - through the lane's gate with the beanie, the chase is over: the camper comes and slams it shut behind him, angry at it, and none of them comes through;
+    - no going back: walking at the shut gate from outside, he's stopped;
+    - on across the bare ground past it, away with it: the keys held, the chase over.
+  - **Broken on purpose, for one run each, at 60 fps:**
+    - the hedge's wall left whole across the gap: the lane test's two open-gate checks fail;
+    - the slam doing nothing: the cake test's last four checks fail.
+  - **Every other test passes unchanged,** the whole list run on 30 Nov 2026 after this change, each at its count:
+    - at 60 fps: the rig 71, pins 26, states 89, moth 22, moths 15, guide 11, sound, bubble 87, camp 31, tasks 48, plan 22, tutorial 41, fire 25, leaf burst 37, smoke 20 and 8, pizza 21, huh 6, tent 23, bear bag 44, and the asset, material and config checks;
+    - in real time: waves 15 and title;
+    - at 30, 60 and 144 fps: cooler 18, the trip line 18, the mallet 21, the logs 11, solid props 10, chase anger 6, the speaker's stump 13, cones 43, the cone shader 93, edges 239, 238 and 238, and box scare 30.
+    - `cost_effects` fails as at the baseline (3 of 4, the fire out).
+- **Seen** at the game camera at night (a scratch capture, not kept):
+  - the gate shut across the lane's end;
+  - standing open, swung outward from the north post;
+  - the camper at it, shooing, as it swings shut behind the raccoon;
+  - the bare ground past the hedge, empty, as it stays till phase 2.
+  - How the slam feels in play is for my eyes.
+
+---
+
+### Revised 7 Dec 2026: the cake waits on the picnic table, and his laces are tied while they sing to her
+
+"the final tasks feels sooo cluncky tie the laces its like suddenly something happens they go to the cake soo werid it feels". From Claude Code's options, my pick: "Laces during her song". Then: "let's bring the cake out after a couple of tasks. Put it on the big table that we have. The table for the cake as well is like so far away ... It needs to be in the camp only ... Somebody puts the cake on the big table, and then eventually when we want to trigger it, everybody sort of comes in and yeah, starts with the cake task. And then also update the animations for the lace tying. If the raccoon is like taking a long time, he goes into the board state again when he's tying". As with the cake above, this comes after `e21bb3a` (22 Nov 2026).
+
+**What's clunky** (as built, `scripts/camp_finale.gd`):
+- **Nothing warns you.** 6 s after the fifth task, the camper goes into his tent and comes out with a cake. Since 30 Nov nothing shows on the screen for it.
+- **The others have no reason to go.** They drop their routines, walk to his little folding table out at the camp's east edge (11.6 m from the fire, behind his tent), and lean in at it again and again.
+- **The fall isn't yours.** Once his laces are tied, he walks off within 2.5 s on his own and falls.
+- **Tying, the raccoon just stands at his heels.** If he's stood still more than 5 s (`raccoon_model.gd` BORED_AFTER), counting the wait before it, he slumps into his bored pose as he ties.
+
+**The plan: it's the girl's birthday.**
+
+**1. The cake comes out early, onto the picnic table.**
+- **When:** once 3 of the camp's tasks are done (the tutorial's marshmallows count, so two after the tutorial), 6 s later, the next time he's at his routine (`CAKE_OUT_AFTER`).
+- **The fetch:** he goes to his tent under a thought of the cake (`scribbles.gd` "cake", as the pizza's). He bends in at its door (1.8 s), and comes out with the cake in both hands (`carry`).
+- **On the table:** he sets it down on the picnic table's north end, from the table's end (1.2 s, `bend`). Its candles are unlit. The camping pack's lantern, loaf and apple there move aside to make room.
+- **Then** he goes back to his routine, and the cake waits there, in the camp. It isn't the raccoon's: no E and no twinkle.
+- **"The big table":** I've taken it as the picnic table, the cooler's: 3.2 m long, the camp's biggest, 5.7 m west of the fire. The party table, 1.28 by 0.83 m, is the other.
+- **The folding table** behind his tent goes.
+
+**2. The song.**
+- **When:** once 5 of the camp's tasks are done, as now (`UNLOCK_AFTER`), 6 s later, the next time he's at his routine.
+- **He lights the candles** at the picnic table (2.5 s, `bend`), a flame catching on each.
+- **He picks the cake up** (1.2 s) and carries it to the girl's chair, wherever it stands (it can be dragged, since 28 Nov 2026).
+- **Everyone comes,** as he lifts it, each once they're at their routine, as for any interruption:
+  - the girl to her chair, where she sits (`sit`);
+  - the low-poly man and the keeper to either side of where he'll stand, a step back from his shoulders, facing her.
+- **He stands 1 m in front of her chair,** facing her, holding the lit cake out to her (his new `present` clip).
+- **With them all there, they sing** for 25 s (`SONG_TIME`). The men sway (`dance` at 0.4, as at the pizza), and she sits. The party's music plays on: there's no song sound yet. One I'll add.
+- **The hint** shows at the bottom of the screen while they sing: "Sneak behind him, hold E." (5 words), as the tutorial's notes show. It isn't put on the TO DO list.
+- **What they see, singing:** their eyes are on the candles, so they see 0.3 of their sight (`SONG_SIGHT`): 1.05 m, or 0.58 m while he sneaks. The men face her, so the camper's heels are behind them. Sneaking up there, nobody sees him; walking up in the firelight, where they see half as far again (1.58 m), the girl may.
+
+**3. The laces, mid-song.**
+- **E held at the camper's heels** for 2.5 s (`LACE_TIME`), as now, but only while they sing.
+- **He ties them** (his new `tie` clip). He's brought to the heels and turned to face them, as he's brought to the pot's post (`player.gd`). Crouched low, his front paws work at the laces by turns, his snout in among them, with a tug of his jaws to pull the knot tight.
+- **No bored slump:** while he holds E at any job, he doesn't slump into `bored`. `raccoon_model.gd`'s still timer stays at 0.
+- **Tied, the camper doesn't move off on his own** (`LEAVE_AFTER` goes). The song ends 4 s later (`SONG_LAST`), or at its own end if that's sooner.
+
+**4. The song's end: he steps forward to hand her the cake.**
+- **Tied:** at his first step he goes over backwards (his `trip`, as now).
+  - The cake flies up out of his hands as he goes, and lands upside down on his face as he hits the ground (TRIP_LANDS). Its candles go out.
+  - His beanie slips off behind him. They're all round him, and the girl stays in her chair.
+  - Then it's as now: Swipe the camper's red beanie, the chase down the lane, and the gate.
+- **Not tied:** he hands her the cake, she blows the candles out, and they go back to their routines.
+  - He takes the cake back to the picnic table.
+  - 40 s later (`AGAIN_AFTER`), the next time he's at his routine, he lights new candles and they sing again.
+- **Seen mid-song:** a fright breaks it off, as anywhere. With his laces untied, it's as if the song had ended untied. With them tied, his first step trips him, as now.
+
+**The two new clips** (named changes; not graded):
+- **The raccoon's `tie`:**
+  - keyed by `design/character/raccoon_v2/anim.py` (`tie`), built alone by `anim_tie.py`, as `rummage` is by `anim_rummage.py`, and exported by `export_raccoon_v2.py`;
+  - 24 frames at 24 fps (1 s), `step` 1/24, looping, `LOOP_LINEAR` in `raccoon_v2.glb.import`'s per-animation settings. Its seam: every track's first key matches its last;
+  - his other thirteen clips unchanged key for key;
+  - played only by `raccoon_model.gd`, the rig's one authority, from a new input, `tying`, which `player.gd` sets.
+- **The camper's `present`:**
+  - keyed by `tools/blender/animate_chubby.py` (`EXTRA_CLIPS`), re-keyed alone (`CHUBBY_ONLY`) on one thread;
+  - standing, holding the cake out at his chest in both hands, swaying a little;
+  - looping, `LOOP_LINEAR` in `chubby_boy.glb.import`'s per-animation settings;
+  - his other clips unchanged key for key;
+  - played only by `camp_person.gd`.
+
+**What goes:**
+- the folding table (`TABLE_AT`, `_build_table`);
+- the gathering round it (`GATHER_AT`);
+- the cake step in his routine (`ADMIRE_TIME`);
+- his moving on by himself once tied (`LEAVE_AFTER`).
+
+**This replaces** the draft of 28 Nov 2026, "her birthday cake, his plan bent four ways", which was never kept. Its lighter, box, douse and pounce don't come in.
+
+**What stays:**
+- the cake's look;
+- the fall and its clip;
+- the beanie;
+- the chase down the lane, and the gate.
+- **The developer's cake start** (F1, `--dev-start=cake`) now starts with the cake on the picnic table, and the song starts at once.
+
+**Named changes:**
+- the camper's routine: the cake out, the song, and again;
+- the others' reaction to the song: coming, and what they see;
+- the girl's sit for the song;
+- his fall at the song's end;
+- the raccoon's movement while he ties (brought to the heels);
+- the two new clips;
+- no bored slump during a job.
+
+**The tests:**
+- **`tests/test_cake_finale.gd`** changes with it, through real input, at 30, 60 and 144 fps.
+  - **What goes:** its checks of the folding table, the others round it, and his moving on by himself.
+  - **What comes in:**
+    - the cake out after 3 tasks, under its thought, onto the picnic table's north end, unlit, not the raccoon's to take;
+    - the song after 5: the candles lit, the cake carried to her chair, all of them there, singing, him playing `present`;
+    - the hint at the bottom of the screen, and nothing on the list;
+    - sneaking to his heels, unseen;
+    - tying, with `tie`, and no `bored` however long he waited;
+    - tied: the song ends within 4 s, he steps and falls, the cake on his face, the beanie off;
+    - untied: she blows the candles out, the cake goes back on the table, and they sing again 40 s later.
+  - **What stays:** its checks of the clips, the beanie, the chase, the gate and the end.
+- **`tests/test_raccoon_rig.gd`** gains `tie` among its loops, so 71 checks become 76.
+- **Every other test** is expected to pass unchanged. The tests that tick every task (tasks, cones, sound) now bring the cake out sooner. If one expects the camper somewhere else then, the build stops and says which test and line.
+
+(Drafted by Claude Code on 7 Dec 2026 from my words above and my pick from its options, "Laces during her song". Reading "the big table" as the picnic table and "a couple of tasks" as two after the tutorial is Claude Code's. So are the places, the timings, the hint's place and the two clips. Kept by me the same day: "Yes, build it".)
+
+**Built** (7 Dec 2026): "Yes, build it". It's as the plan has it, with these specifics.
+
+**The cake out:**
+- **Where it goes:** 6 s after the third task, he goes into his tent under the cake's thought. He sets it down on the picnic table's north end, 1.35 m north of the table's middle (`camp_finale.gd` `CAKE_ON`). He stands off the table's end to do it, 2 m from its middle (`STAND_OUT`). Then he goes back to his routine.
+- **The thought** (`scribbles.gd` "cake") is the camper's filled bubble, as the pizza's. In it is a round cake from the side: its sponge under white frosting that drips over its edge, a cherry, and a lit candle. It shows while he heads for his tent, and while he heads for the table to light it.
+- **The table's things:** the camping pack's lantern stood where the cake goes, so it moves about 1 m nearer the table's middle (`camp_dressing.gd`). The loaf and the apple stay where they were, beside the cake.
+
+**The song:**
+- **Where they stand:**
+  - her place is her chair's, read where it stands (`camp_chair.gd` `sit_yaw`);
+  - he stands 1 m in front of its middle, facing it (`PRESENT_OUT`);
+  - the men stand 0.75 m to either side of him (`MEN_SIDE`) and 0.55 m behind him (`MEN_BACK`), facing it.
+- **The men's step back is 0.55 m, not 0.35 m.** At 0.35 m, with her chair where it stands now, the keeper's place was right by the speaker's stump. He was held up 0.31 m short of it and kept walking at it, so he still saw as far as ever. He saw the raccoon and broke the song off.
+- **Held up short:** someone stopped within 0.45 m of their place, moving under 0.15 m/s for 0.5 s, counts as there (`camp_person.gd` `GATHER_NEAR`, `GATHER_STUCK`). They stop and play their clip there. Measured, everyone is within 0.14 m of their place.
+- **Someone who doesn't come** (scared off, say): they sing anyway after 20 s (`GATHER_WAIT`).
+- **What they see:** 0.3 of their sight while they sing. That goes for him too, while he holds the cake out.
+
+**The laces:**
+- **The job:** E held at his heels is a new kind of job, `tie` (`interactable.gd`), like `push` and `dig`. His mouth may be up to 0.75 m from the laces (`LACE_REACH`).
+- **He's brought to them:** turned to face them, and moved till they're 0.46 m ahead of his middle at his scale 1 (`player.gd` `TIE_AT`). That's where his paws work in the clip (0.31–0.40 m) and his mouth is over them (0.48–0.52 m). The camper's body doesn't stop him meanwhile (a collision exception).
+- **The reach is measured from where he'll be brought,** not from his mouth as it is. Slumped bored, his mouth was back over his rump, 0.8 m from the laces, so E wasn't his.
+- **Measured:** tied in 2.50 s (2.52 s at 30 fps). His mouth is 0.055–0.065 m from the laces, and he plays `tie` on every tick of it, never `bored`.
+- **No bored slump at any job:** `raccoon_model.gd`'s still timer stays at 0 while E is held at one (`working`, which `player.gd` sets).
+- **Tied:** the song ends 4 s later (measured 4.03 s). He steps forward and goes over backwards. The cake leaves his hands as he goes over, at frame 5 of his `trip` (`TRIP_LETS_GO`). Till now it was frame 21, his grab at the folding table.
+
+**The developer's cake start:** checked in a scratch run, not kept. The cake is on the table on the run's third tick, he goes off to light it, and they're singing 22.6 s in.
+
+**The raccoon's `tie`:**
+- **The pose:** he's crouched low behind the heels, his belly about 6 cm off the ground, his front paws on the ground either side of his snout.
+- **The movement:**
+  - the left paw pulls a lace back toward him and across (frames 0–8), then the right (8–16);
+  - then a tug in his jaws (16–21): his head goes 3.4 cm back and 2 cm up;
+  - a blink near the loop's end, and a flick of the tail's tip after the tug.
+- **Read back:** 26 tracks, 1.0 s, `step` 1/24, `LOOP_LINEAR`, every track a real bone. At the seam, 25 tracks are keyed at the length and 1 is held; the largest rotation gap is 0.000691 rad, with 0 mm.
+- **His other thirteen clips are unchanged.** Compared in a scratch Godot project, old `.glb` against new: 13 clips, 338 tracks, 6,523 keys, and the largest difference in any component is 0.0.
+- **The exporter:** `export_raccoon_v2.py` gains `tie` in its list. The clip was first exported with a scratch copy of the exporter. Rebuilt with the real one from the `.blend` to a scratch copy, the `.glb` is byte for byte the one in the repo.
+- **The files:**
+  - `raccoon_v2.glb`: SHA-256 `8249d9b6f4e09e5e4d339b021174cefb0ac2830ea4c912e065b0e62c9527121e` (970,220 bytes);
+  - `raccoon_v2.blend`: `915f108b62de8796103e0db92b27b9d640ed0ec4041ec44e54d30329c5829db6` (523,036 bytes).
+
+**The camper's `present`:**
+- **Its timing:** 50 frames at 25 fps (2 s), looping, keyed on every frame.
+- **The sway:** his weight goes over his left foot, then his right, once a loop (3.6 cm). His hips roll 3.5°, his body 3° and his head 5° with it.
+- **The beat:** four beats a loop, his knees giving about 1 cm and his head nodding 2.5° on each. His head is tilted 12° down toward the cake.
+- **His hands:** on `carry`'s hold, carried by his chest bone, 0.00 mm off their marks. The middle of his palms is within 0.15 mm of where the game puts the cake (`CAKE_HELD`).
+- **Its seam:** frame 50 is frame 0. In Godot the first and last keys differ by at most 6e-8.
+- **His other fifteen clips are unchanged** key for key (compared in a scratch Godot project, the largest difference 0.0), and so are his meshes, his 20 skin binds and his bones' rests.
+- **Built twice on one thread,** byte-identical.
+- **The files:**
+  - `chubby_boy.glb`: SHA-256 `5f541292e5fea47152922931f5bac2674af4cfd748c379e0e0cf7e90596e39c9` (3,610,600 bytes);
+  - `chubby_boy.blend`: `13133e91e86f461cdd4fc127061ee84d36fd7cc371f1d2cc426394f635dd8aa6` (2,237,338 bytes).
+- **Found in passing:** his `confused` is keyed as a loop, but it has no entry in his `.glb.import`, so it imports as `LOOP_NONE`. That was so before this change, and it's left as it is.
+
+**The tests:**
+- **`tests/test_cake_finale.gd`** changes with this revision, from 25 checks to 30, passing at 30, 60 and 144 fps.
+  - **What comes in:**
+    - his clips, `present` among them;
+    - two tasks done and no cake. A third: the fetch under its thought, and the cake on the picnic table's north end, unlit, with nobody gathering. It isn't his to take, and nothing's on the list for it;
+    - four done, the cake waits. Five: the candles lit, the cake carried to her chair and held out to her (`present`). Everyone comes, and they sing;
+    - their sight while they sing, 1.05 m, which is 0.3 of their sight. The hint at the bottom of the screen, and nothing on the list;
+    - untied at the song's end: the candles out, the hint gone, everyone back to their routines, and the cake back on the table. Then again 40 s later, not sooner;
+    - sneaking at his heels while they sing, with their sight on, nobody sees him;
+    - stood still behind him till he's bored, E held: he's brought to the laces and ties them in 2.5 s, playing `tie`, never `bored`;
+    - tied, the song ends 4 s later and he goes over backwards, with all of them round him.
+  - **What stays:** the cake on his face, the beanie, the chase, the gate and the end.
+  - **How it measures:**
+    - it ticks the camp's tasks one by one from the developer menu's "fire" start;
+    - it cuts the first song short by setting `_song_t` 0.5 s before its end, and waits out the 40 s in full;
+    - it checks the sight against the brief's 0.3, not the code's constant.
+- **Broken on purpose, for one run each, at 60 fps:**
+  - **`SONG_SIGHT` at 1.0:** the sight check fails (1.05 m expected, 3.50 m read).
+    - Written first against the code's constant, that check passed with it.
+    - The sneak check passes either way: the men face her, so his heels are behind every one of them. It rests on where they stand, not on how far they see.
+  - **No `tie` clip** (run before it was built): he played `walk` at the heels, and the tie check failed.
+  - **`TIE_AT` at 0.32 m:** his mouth ended 0.157–0.198 m from the laces, and the tie check failed (0.12 m at most).
+- **`tests/test_raccoon_rig.gd`** gains `tie` among its loops, so 71 checks become 76.
+- **The whole list,** run on 7 Dec 2026 after this change: every test at its count. At 60 fps: the rig 76, pins 26, states 89, moth 22, moths 15, guide 11, sound, tasks 48, bubble 87, camp 31, plan 22, tutorial 41, fire 25, leaf burst 37, smoke 20 and 8, pizza 21, tent 23, bear bag 44, and the asset, material and config checks. In real time: waves 15 and title. At 30, 60 and 144 fps: cake 30, cooler 18, the trip line 18, the mallet 21, the logs 11, solid props 10, chase anger 6, huh 6, the speaker's stump 13, the chase lane 17, cones 43, the cone shader 93, edges 239, 238 and 238, and box scare 30. `cost_effects` fails as at the baseline (3 of 4, the fire out).
+- **Not checked:** "walking up in the firelight, the girl may [see him]" isn't tested.
+- **In play:** I played it the same day, from the developer menu's cake start with the campers unseeing: "Feels right". That start has the cake already on the picnic table, so the fetch and its thought weren't in it.
+
+---

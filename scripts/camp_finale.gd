@@ -7,21 +7,30 @@ extends Node3D
 ## a quick like 10 seconds or 20 seconds cutscene, and then eventually we'll start a chase that will lead
 ## on to a new location". The beats are the author's; where things stand, how long each beat takes and
 ## the words are Claude Code's (CHANGE-BRIEF.md, the revision of that day).
-##   1. Unlocked: once UNLOCK_AFTER of the camp's tasks are done (the tutorial's marshmallows count),
-##      FETCH_AFTER seconds later, the next time he's at his routine, the camper goes into his tent for a
-##      cake (camp_person.gd CAKE): bent in at its door, then out with it in both hands (his `carry`
-##      clip) to a little folding table of his own by the tent (TABLE_AT), and sets it down. From then
-##      his routine has a step by the cake (ADMIRE_TIME), standing at the table, facing it.
-##      Since 23 Nov 2026 everyone's there for it (`_gather_others`): as he carries it out, and whenever he's
-##      at it, the others come round the table (GATHER_AT), leaning in to look at it (camp_person.gd GATHER);
-##      they go back to their routines once he leaves it. Watching it, they see only CAKE_SIGHT as far.
-##   2. Tie his laces (a key task, at the bottom of the screen): while he stands at the cake, holding E
-##      at his heels for LACE_TIME (interactable.gd) ties his laces together. Then he moves on within
-##      LEAVE_AFTER, or sooner if anything sets him moving (a fright: seeing the raccoon, his laugh).
-##   3. His first step, he falls (camp_person.gd `_fall`, his `trip` clip): back over his heels, a grab
-##      at the table that takes the cake with him, and flat on his back. The cake flies off the table and
-##      lands on his face (TRIP_LANDS), and his red beanie slips off his head and lands behind him: the
-##      one on his head is hidden, and a loose one, its own mesh, lies on the ground.
+## Since 7 Dec 2026 it's the girl's birthday (CHANGE-BRIEF.md, "the cake waits on the picnic table, and his laces are
+## tied while they sing to her"; the author: "the final tasks feels sooo cluncky ... suddenly something happens they
+## go to the cake soo werid", then "bring the cake out after a couple of tasks. Put it on the big table"):
+##   1. The cake out: once CAKE_OUT_AFTER of the camp's tasks are done (the tutorial's marshmallows count),
+##      FETCH_AFTER seconds later, the next time he's at his routine, the camper goes into his tent for it under a
+##      thought of it (camp_person.gd CAKE): bent in at its door, then out with it in both hands (his `carry` clip) to
+##      the picnic table's north end (campsite.gd PICNIC_AT, CAKE_ON), where he sets it down, unlit, and goes back to
+##      his routine. It waits there. (Till then, once UNLOCK_AFTER were done, he took it to a little folding table of
+##      his own at the camp's east edge, and everyone came round it.)
+##   2. The song: once UNLOCK_AFTER are done, FETCH_AFTER later (AGAIN_AFTER after a song missed), the next time he's
+##      at his routine, he goes to the cake, lights its candles, picks it up and carries it to the girl's chair, wherever
+##      it stands (camp_chair.gd), and holds it out to her (his `present` clip). As he lifts it, the others come
+##      (`_gather_others`): she sits in her chair, the men stand either side of him, a step back. With them all there
+##      (or after GATHER_WAIT), they sing for SONG_TIME, the men swaying; their eyes on the candles, they see only
+##      camp_person.gd SONG_SIGHT as far. The laces' hint shows at the bottom of the screen meanwhile (plan_note.gd
+##      `note`), not on the list.
+##   3. The laces: while they sing, holding E at his heels for LACE_TIME (interactable.gd `tie`: the raccoon brought to
+##      them, playing his `tie` clip) ties them together. Tied, the song ends SONG_LAST later. At its end he steps
+##      forward to hand her the cake, and his first step trips him (camp_person.gd `_fall`, his `trip` clip): back
+##      over his heels, the cake flying up out of his hands (TRIP_LETS_GO) to land on his face (TRIP_LANDS), and his
+##      red beanie slipping off his head to land behind him: the one on his head is hidden, and a loose one, its own
+##      mesh, lies on the ground. Frightened with them tied, he goes over at once. Untied at the song's end, she
+##      blows the candles out, he takes the cake back to the picnic table, and they go back to their routines; a
+##      fright breaks the song off the same way.
 ##   4. Swipe his red beanie (the next key task): E takes it in the raccoon's mouth, and the chase starts
 ##      at once (24 Nov 2026, the author: "for the cake sequence just start the chase sequence u do the
 ##      benie swap and start the run"; till then a 10 s cutscene came first). "RUN!", and the keys stay
@@ -31,8 +40,14 @@ extends Node3D
 ##      out of the camp and on through the forest (camp_person.gd PURSUE), never giving up; caught, he's
 ##      shooed, drops the beanie and leaps away, as in the camp. The moth flies ahead of him, leading the
 ##      way (props/moths.gd `guide_along`) toward a warm glow at the forest's north-east edge (EXIT), the
-##      way to the new location. Reaching it with the beanie: the screen fades to "To be continued",
-##      and the game goes back to the title. The new location isn't built yet.
+##      way to the new location; since 30 Nov 2026 down a fenced lane (chase_lane.gd) from the camp's east edge,
+##      over the east footbridge, and under a broken board the men can't get under, round by a gate.
+##      Since 30 Nov 2026 (the highway's phase 1) the lane ends at a farm gate in the forest's east hedge, open
+##      for the chase (chase_lane.gd `open_gate`). Through it with the beanie, the chase is over (AWAY): the men
+##      stop at the gate, angry, and the camper slams it behind him (camp_person.gd GATE), so there's no going
+##      back. Back through before it's slammed, the chase is on again. On across the bare ground past it
+##      (AWAY_PAST), the screen fades to "To be continued", and the game goes back to the title. Till then
+##      that came at the lane's end. The new location isn't built yet.
 ## It's game code: the task, the laces, the fall, the beanie and the chase. It writes no animation: the
 ## camper's clips are camp_person.gd's to play; the cake and the beanie are moved here, in code, as props.
 
@@ -40,38 +55,44 @@ const Interactable := preload("res://scripts/interactable.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
 const Campsite := preload("res://scripts/campsite.gd")
 const LowPoly := preload("res://scripts/lowpoly.gd")
+const ChaseLane := preload("res://scripts/chase_lane.gd")
 const S := CampPerson.State
 
-enum Phase { WAIT, READY, FETCHING, OUT, DOWN, CHASE, DONE }
+enum Phase { WAIT, READY, FETCHING, OUT, LIGHTING, SONG, DOWN, CHASE, AWAY, DONE }
 
-## The camp's tasks done before the cake comes out, and how long after that (s) the camper goes for it.
+## The camp's tasks done before the cake comes out onto the picnic table (since 7 Dec 2026: the author, "after a
+## couple of tasks"), and before the song (UNLOCK_AFTER, as the cake was till then); how long after each (s) the
+## camper goes, and how long after a song missed he goes again.
+const CAKE_OUT_AFTER := 3
 const UNLOCK_AFTER := 5
 const FETCH_AFTER := 6.0
-## Where things are, from the fire (x, z): the cake's folding table, out behind his tent at the camp's
-## east edge, clear of the walkways round it (its top, x by z, and its height); where the camper stands at
-## it, facing it (east, his back to his tent); in front of his tent's door (campsite.gd CAMPER_TENT, its
-## front facing west), facing it.
-const TABLE_AT := Vector2(11.62, -0.6)
-const TABLE_TOP := Vector2(0.52, 0.8)
-const TABLE_HIGH := 0.72
-const STAND_AT := Vector2(11.0, -0.6)
+const AGAIN_AFTER := 40.0
+## Where things are, from the fire (x, z): in front of his tent's door (campsite.gd CAMPER_TENT, its front facing
+## west). Since 7 Dec 2026 the cake waits on the picnic table (campsite.gd PICNIC_AT, its length running north and
+## south, the cooler on its south end): CAKE_ON along it from its middle, north, and the camper stands STAND_OUT
+## from its middle, off its north end, facing south to the cake. (Till then a folding table of his own stood at
+## (11.62, -0.6), out behind his tent: the author, "so far away ... It needs to be in the camp only".)
 const DOOR_AT := Vector2(6.7, -0.6)
-## How long he stands by the cake each time his routine comes round to it (s).
-const ADMIRE_TIME := Vector2(20, 30)
-## Everyone round the cake while he's at it (23 Nov 2026): where the others stand, from the table's middle
-## (x, z), facing it: the low-poly man to the north, the girl to the south (the camera's side), the fire
-## keeper to the north-east. Each is reached from the camp without passing the table (the walkways are
-## worked out before it's built), and is far enough from his heels (1.4 m and more) that, watching the
-## cake (camp_person.gd CAKE_SIGHT), they don't see the raccoon sneak up to them.
-const GATHER_AT := [Vector2(0.18, -1.05), Vector2(0.18, 1.05), Vector2(0.88, -0.8)]
-## Tying his laces: how long E is held (s), how far from his heels the raccoon's mouth may be (m); and,
-## tied, how soon he moves on (s).
+const CAKE_ON := 1.35
+const STAND_OUT := 2.0
+## The song, at the girl's chair (camp_chair.gd): the camper stands PRESENT_OUT in front of its middle, facing it,
+## and the men either side of him (MEN_SIDE) and a step back (MEN_BACK), facing it. How long they wait for everyone
+## before they sing anyway, how long they sing (s), and how soon it ends once his laces are tied.
+const PRESENT_OUT := 1.0
+const MEN_SIDE := 0.75
+const MEN_BACK := 0.55
+const GATHER_WAIT := 20.0
+const SONG_TIME := 25.0
+const SONG_LAST := 4.0
+## Tying his laces: how long E is held (s), and how far from his heels the raccoon's mouth may be (m). (Till 7 Dec
+## 2026, tied, he moved on within LEAVE_AFTER, 2.5 s, and fell.)
 const LACE_TIME := 2.5
 const LACE_REACH := 0.75
-const LEAVE_AFTER := 2.5
-## His trip clip (tools/blender/animate_chubby.py): the frame he grabs at the table, and the one he hits
-## the ground, at its 25 fps.
-const TRIP_GRABS := 21.0 / 25.0
+## The laces' hint at the bottom of the screen while they sing (plan_note.gd `note`), 5 words at most.
+const LACES_HINT := "Sneak behind him, hold E."
+## His trip clip (tools/blender/animate_chubby.py): when the cake leaves his hands (since 7 Dec 2026 as he goes over,
+## held out to her; till then frame 21, his grab at its table), and the frame he hits the ground, at its 25 fps.
+const TRIP_LETS_GO := 5.0 / 25.0
 const TRIP_LANDS := 26.0 / 25.0
 ## Where the cake goes, from animate_chubby.py `cake_points`: held, in his chest bone's (schiena's) space;
 ## on his face, in his head bone's (testa's) space, and in his own space as he lands (Godot's axes).
@@ -90,12 +111,15 @@ const BEANIE_UP := 1.4
 const CAKE_OFF_AFTER := 0.6
 const CAMPER_STAMP := 0.3
 const MEN_STAMP := Vector2(1.0, 1.3)
-## The chase: the way the moth leads (world x, z), the forest's north-east edge it ends at (EXIT), and how
-## near it counts as there (m).
-const CHASE_WAY := [Vector2(54.0, 2.0), Vector2(60.0, -4.0), Vector2(64.0, -14.0), Vector2(68.0, -24.0),
-	Vector2(73.0, -36.0)]
-const EXIT := Vector2(73.0, -36.0)
+## The chase: the forest's north-east edge it ends at (EXIT), and how near it counts as there (m). Since 30 Nov 2026
+## it's the end of the chase's fenced lane (chase_lane.gd END, its gateway), and the moth leads him down the lane's
+## middle (`way_from`), through the broken board's gap; it led along five points through open forest
+## (54, 2), (60, -4), (64, -14), (68, -24) and EXIT before.
+const EXIT := ChaseLane.END
 const EXIT_REACH := 3.0
+## Since 30 Nov 2026 (the highway's phase 1, for now, till the highway's built there): how far past the lane's gate,
+## out across the bare ground beyond the forest's hedge, "To be continued" comes (m).
+const AWAY_PAST := 22.0
 ## The fade to the end, and how long "To be continued" holds (s).
 const FADE_TIME := 1.2
 const END_HOLD := 3.0
@@ -124,7 +148,6 @@ var player
 var moths: Node
 
 var phase := Phase.WAIT
-var table: StaticBody3D
 var cake: Node3D
 var laces: Interactable
 var beanie: RigidBody3D
@@ -142,6 +165,16 @@ var _toss_t := 0.0
 var _landed := false
 var _cake_off := false
 var _carrying := false
+## The song: how long since the fifth task, since they started gathering, and since they started singing (s); whether
+## they're singing; when (in the song) his laces were tied, or -1; whether the next go is after a song missed; and
+## who came for it.
+var _since_unlock := 0.0
+var _gather_t := 0.0
+var _song_t := 0.0
+var _singing := false
+var _tied_at := -1.0
+var _again := false
+var _came: Array = []
 var _flames: Array[Node3D] = []
 var _fade: ColorRect
 var _card: Label
@@ -161,9 +194,9 @@ func _ready() -> void:
 		_chest = BoneAttachment3D.new()
 		_chest.bone_name = "schiena"
 		skeletons[0].add_child(_chest)
-	_build_table()
 	_build_cake()
 	cake.visible = false
+	light_candles(0.0)
 	laces = Interactable.new()
 	laces.hold_time = LACE_TIME
 	laces.reach = LACE_REACH
@@ -171,6 +204,9 @@ func _ready() -> void:
 	laces.prompt_height = 0.35
 	laces.camp = camp
 	laces.enabled = _can_tie
+	# Since 7 Dec 2026 a job he ties at: brought to the heels, his `tie` clip, the camper's body no bar meanwhile.
+	laces.tie = true
+	laces.through = _camper
 	laces.finished.connect(_on_tied)
 	add_child(laces)
 	_build_overlay()
@@ -201,13 +237,50 @@ func door_at() -> Vector3:
 	return spot(DOOR_AT + Vector2(1.0, 0.0))
 
 
-## Where he stands at the cake's table, and its middle, which he faces.
+## Where he stands at the picnic table's north end, and where the cake stands on it, which he faces.
 func stand_spot() -> Vector3:
-	return spot(STAND_AT)
+	return _on_picnic(STAND_OUT, 0.0)
 
 
 func table_at() -> Vector3:
-	return spot(TABLE_AT)
+	return _on_picnic(CAKE_ON, 0.0)
+
+
+## A point `along` the picnic table's length from its middle, north (its local +X), `up` high.
+func _on_picnic(along: float, up: float) -> Vector3:
+	var middle: Vector2 = Campsite.PICNIC_AT[0]
+	var length := Basis(Vector3.UP, deg_to_rad(Campsite.PICNIC_AT[1])) * Vector3.RIGHT
+	return Vector3(middle.x, up, middle.y) + Vector3(length.x, 0.0, length.z) * along
+
+
+## Where he stands at the girl's chair holding the cake out to her (PRESENT_OUT in front of it), and the chair's middle,
+## which he faces.
+func present_spot() -> Vector3:
+	return _chair_middle() + _chair_way() * PRESENT_OUT
+
+
+func present_face() -> Vector3:
+	return _chair_middle()
+
+
+## Where the `i`th man stands for the song: either side of the camper and a step back, facing her chair.
+func man_spot(i: int) -> Vector3:
+	var way := _chair_way()
+	var side := Vector3(-way.z, 0.0, way.x) * (MEN_SIDE if i % 2 == 0 else -MEN_SIDE)
+	return present_spot() + way * MEN_BACK + side
+
+
+func _chair_middle() -> Vector3:
+	var chair = camp.chair
+	var at: Vector3 = chair.middle() if chair and chair.has_method("middle") else spot(Vector2(0.3, -4.7))
+	return Vector3(at.x, 0.0, at.z)
+
+
+## The way her chair faces (she sits facing it): a person faces their +Z, at its sit_yaw.
+func _chair_way() -> Vector3:
+	var chair = camp.chair
+	var yaw: float = chair.sit_yaw() if chair and chair.has_method("sit_yaw") else 0.0
+	return Vector3(sin(yaw), 0.0, cos(yaw))
 
 
 ## Out of the tent, the cake in both his hands (on his chest bone, at CAKE_HELD).
@@ -220,26 +293,30 @@ func cake_in_hands(_who) -> void:
 	_carrying = true
 
 
-## Set down on its table (or put down there in a hurry, frightened on the way).
+## Set down on the picnic table (or put down there in a hurry, frightened on the way), its candles out.
 func cake_on_table() -> void:
-	if cake.get_parent() == table:
-		return
-	cake.reparent(table, false)
-	cake.transform = Transform3D(Basis(), Vector3(0, TABLE_HIGH, 0))
+	if cake.get_parent() != self:
+		cake.reparent(self, false)
+	cake.global_transform = Transform3D(Basis(), table_at() + Vector3.UP * Campsite.PICNIC_TOP)
 	cake.visible = true
 	_carrying = false
+	light_candles(0.0)
 	if phase == Phase.FETCHING:
 		_out()
 
 
-## His routine's step by the cake, given to him the first time he's set it down: its index.
-func cake_step(who) -> int:
-	for i in who.routine.size():
-		if who.routine[i].name == "cake":
-			return i
-	var facing := atan2(table_at().x - stand_spot().x, table_at().z - stand_spot().z)
-	who.routine.append(camp._activity("cake", stand_spot(), facing, CampPerson.ADMIRE, 1.0, ADMIRE_TIME))
-	return who.routine.size() - 1
+## True while the cake's in his hands.
+func carrying() -> bool:
+	return _carrying
+
+
+## Lights its candles one by one as he bends over it (camp_person.gd CAKE, `share` of the way through), or puts them
+## out (0); its little light with the last.
+func light_candles(share: float) -> void:
+	var candles := _flames.size() - 1
+	for i in _flames.size():
+		var lit := share >= (float(i) + 1.0) / float(candles) - 0.001 if i < candles else share >= 1.0
+		_flames[i].visible = lit and share > 0.0
 
 
 # --- Each tick ---------------------------------------------------------------------------------------
@@ -250,6 +327,8 @@ func _physics_process(delta: float) -> void:
 		if player == null:
 			return
 	_t += delta
+	if tasks.camp_done() >= UNLOCK_AFTER:
+		_since_unlock += delta
 	match phase:
 		Phase.READY:
 			if _t >= FETCH_AFTER and _camper.fetch_cake(self):
@@ -260,81 +339,187 @@ func _physics_process(delta: float) -> void:
 				phase = Phase.READY
 				_t = 0.0
 		Phase.OUT:
-			# The laces' spot: at his heels, behind him (he faces his +Z).
-			var back := -_camper.global_basis.z
-			laces.global_position = _camper.global_position + Vector3(back.x, 0.0, back.z).normalized() * 0.2 \
-				+ Vector3.UP * 0.05
+			# The song, once the fifth task's done: he goes to light the cake, the next time he's at his routine.
+			if _since_unlock >= FETCH_AFTER and _t >= (AGAIN_AFTER if _again else 0.0) and _camper.bring_cake(self):
+				phase = Phase.LIGHTING
+		Phase.LIGHTING:
+			if _camper.state != S.CAKE:
+				# Frightened on his way: the cake's back on the picnic table, unlit (camp_person.gd `_to_state`).
+				_missed()
+			elif _camper.presenting():
+				phase = Phase.SONG
+				_gather_t = 0.0
+				_song_t = 0.0
+				_singing = false
+				_tied_at = -1.0
+		Phase.SONG:
+			_place_laces()
+			_song(delta)
 		Phase.DOWN:
 			_fallen(delta)
 		Phase.CHASE:
 			_chase()
+		Phase.AWAY:
+			_away_tick()
 	_gather_others()
 
 
-## Where the `i`th of the others stands round the cake.
-func gather_spot(i: int) -> Vector3:
-	var at: Vector2 = TABLE_AT + GATHER_AT[i % GATHER_AT.size()]
-	return spot(at)
+## The song (since 7 Dec 2026): he's at her chair holding the cake out. They gather; once they're all there (or after
+## GATHER_WAIT) they sing, the laces' hint at the bottom of the screen. Tied, the song ends SONG_LAST later and he steps
+## forward and falls; untied at its end, she blows the candles out and he takes the cake back. A fright breaks it off:
+## him frightened with his laces tied, he goes over at once.
+func _song(delta: float) -> void:
+	if _camper.state != S.CAKE:
+		if _camper.laces_tied:
+			_camper.trip_now()
+		else:
+			_missed()
+		return
+	_gather_t += delta
+	if not _singing:
+		var all_there := true
+		for person: CampPerson in camp.people:
+			if person != _camper and not person.gathered():
+				all_there = false
+		if not all_there and _gather_t < GATHER_WAIT:
+			return
+		_singing = true
+		_came.clear()
+		for person: CampPerson in camp.people:
+			if person != _camper and person.gathered():
+				_came.append(person)
+		_hint(LACES_HINT)
+	# One who came taking fright breaks the song off.
+	for person: CampPerson in _came:
+		if person.state != S.GATHER:
+			if _camper.laces_tied:
+				_camper.hand_over()
+			else:
+				_missed()
+			return
+	_song_t += delta
+	if _camper.laces_tied and _tied_at < 0.0:
+		_tied_at = _song_t
+		_hint("")
+	var ends := SONG_TIME if _tied_at < 0.0 else minf(SONG_TIME, _tied_at + SONG_LAST)
+	if _song_t < ends:
+		return
+	if _camper.laces_tied:
+		# The song's end: he steps forward to hand her the cake, and his first step trips him.
+		_camper.hand_over()
+	else:
+		_missed()
 
 
-## The cake's moment: carried out to its table, the camper at it in his routine, his laces tied (his next
-## step trips him), or down after his fall.
-func cake_time() -> bool:
-	return phase == Phase.FETCHING and _carrying 		or phase == Phase.OUT and (_camper.laces_tied or _camper.state == S.WORK and _camper.activity() == "cake") 		or phase == Phase.DOWN
+## True while they're singing to her (the laces can be tied).
+func singing() -> bool:
+	return phase == Phase.SONG and _singing
+
+
+## The song missed, or broken off, untied: the candles out (she blows them out), the cake back to the picnic table
+## (carried back if it's in his hands and he's calm), and everyone back to their routines; he goes again AGAIN_AFTER
+## later, the next time he's at his routine.
+func _missed() -> void:
+	light_candles(0.0)
+	_hint("")
+	_singing = false
+	_again = true
+	_t = 0.0
+	phase = Phase.OUT
+	if _camper.state == S.CAKE:
+		_camper.take_back()
+	elif _carrying:
+		cake_on_table()
+
+
+## The laces' hint at the bottom of the screen (plan_note.gd `note`), or "" to take it away if it's ours.
+func _hint(text: String) -> void:
+	var plan = level.get("_plan") if level else null
+	if plan == null or not plan.has_method("note"):
+		return
+	if text != "":
+		plan.note(text)
+	elif plan.has_method("note_showing") and plan.note_showing() == LACES_HINT:
+		plan.note("")
+
+
+## Where the `i`th of the others stands for the song, what they face and the clip they play there: the girl in her
+## chair, sitting; the men either side of the camper, swaying.
+func _gather_place(person: CampPerson, i: int) -> Array:
+	if person.role == "girl" and camp.chair:
+		var at: Vector3 = camp.chair.sit_spot()
+		var yaw: float = camp.chair.sit_yaw()
+		return [at, at + Vector3(sin(yaw), 0.0, cos(yaw)), "sit", 1.0]
+	return [man_spot(i), present_face(), "dance", 0.4]
 
 
 ## Everyone's there for it (the author, 23 Nov 2026: "when the cake comes he is doing it all alone
-## everyone should be there when it is happening"): through the cake's moment the others come round the
-## table, each as soon as they're at their routine, and go back to it once he leaves the cake. Down after
-## his fall, he has them all round him; the chase takes them from there.
+## everyone should be there when it is happening"): since 7 Dec 2026, from his lifting the lit cake, through the song
+## and his fall, the others come to the girl's chair, each as soon as they're at their routine (`_gather_place`), and
+## go back to it once the song's over. Down after his fall, he has them all round him; the chase takes them from there.
 func _gather_others() -> void:
-	if phase in [Phase.WAIT, Phase.CHASE, Phase.DONE]:
+	if phase in [Phase.WAIT, Phase.CHASE, Phase.AWAY, Phase.DONE]:
 		return
-	var want := cake_time()
+	var want := phase == Phase.LIGHTING and _carrying or phase in [Phase.SONG, Phase.DOWN]
 	var i := 0
 	for person: CampPerson in camp.people:
 		if person == _camper:
 			continue
 		if want and person.state != S.GATHER:
-			person.gather(gather_spot(i), table_at())
+			var place := _gather_place(person, i)
+			person.gather(place[0], place[1], place[2], place[3])
 		elif not want and person.state == S.GATHER:
 			person.end_gather()
-		i += 1
+		if person.role != "girl":
+			i += 1
 
 
-## Enough of the camp's tasks done: the camper's cake is next.
+## Enough of the camp's tasks done: the camper's cake comes out next.
 func _check_unlock() -> void:
-	if phase == Phase.WAIT and tasks.camp_done() >= UNLOCK_AFTER:
+	if phase == Phase.WAIT and tasks.camp_done() >= CAKE_OUT_AFTER:
 		phase = Phase.READY
 		_t = 0.0
 
 
-## The developer menu's cake start (main.gd): unlocked already, he goes for it at once.
+## The developer menu's cake start (main.gd), with five tasks done: since 7 Dec 2026 the cake's on the picnic table
+## already, and the song starts at once, the next time he's at his routine.
 func fetch_now() -> void:
 	_check_unlock()
 	if phase == Phase.READY:
-		_t = FETCH_AFTER
+		cake_on_table()
+		_out()
+		_since_unlock = FETCH_AFTER
 
 
-## The cake's out: Tie his laces.
+## The cake's out on the picnic table: it waits there for the song.
 func _out() -> void:
 	phase = Phase.OUT
+	_t = 0.0
 
 
-## The laces can be tied while he's standing at the cake, untied.
+## The laces can be tied while they're singing to her, untied.
 func _can_tie() -> bool:
-	return phase == Phase.OUT and not _camper.laces_tied and _camper.at_activity() and _camper.activity() == "cake"
+	return singing() and not _camper.laces_tied and _camper.presenting()
 
 
 func _on_tied() -> void:
 	_camper.laces_tied = true
-	_camper.leave_soon(LEAVE_AFTER)
+
+
+## The laces' spot, at his heels behind him (he faces his +Z), turned so the raccoon ties at it facing the way the
+## camper does (interactable.gd `tie` faces him along its -Z).
+func _place_laces() -> void:
+	var ahead := _camper.global_basis.z
+	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
+	laces.global_transform = Transform3D(Basis.looking_at(ahead, Vector3.UP),
+		_camper.global_position - ahead * 0.2 + Vector3.UP * 0.05)
 
 
 ## Over he goes (camp_person.gd `_fall`).
 func _on_fell() -> void:
-	if phase != Phase.OUT:
+	if phase != Phase.SONG:
 		return
+	_hint("")
 	phase = Phase.DOWN
 	_fell_at = _t
 	_tossed = false
@@ -344,7 +529,7 @@ func _on_fell() -> void:
 ## Down: the cake off the table at his grab and onto his face as he lands; his beanie off his head.
 func _fallen(delta: float) -> void:
 	var since := _t - _fell_at
-	if not _tossed and since >= TRIP_GRABS:
+	if not _tossed and since >= TRIP_LETS_GO:
 		_tossed = true
 		_toss_from = cake.global_position
 		var land := _camper.model.global_transform * CAKE_FACE_LANDED
@@ -422,13 +607,17 @@ func _start_chase() -> void:
 		else:
 			person.pursue(randf_range(MEN_STAMP.x, MEN_STAMP.y))
 	if moths and moths.has_method("guide_along"):
-		var way := PackedVector2Array()
 		var from: Vector3 = player.global_position
-		way.append(Vector2(from.x, from.z))
-		for p: Vector2 in CHASE_WAY:
-			if p.x > from.x - 1.0:
-				way.append(p)
+		var lane = _lane()
+		var way := PackedVector2Array([Vector2(from.x, from.z), EXIT])
+		if lane:
+			way = lane.way_from(Vector2(from.x, from.z))
+			# And on through its gate, out across the bare ground to where "To be continued" comes.
+			way.append(EXIT + lane.end_dir() * AWAY_PAST)
 		moths.guide_along(player, way, func() -> bool: return phase == Phase.DONE)
+	# The lane's gate stands open for the chase (since 30 Nov 2026).
+	if _lane():
+		_lane().open_gate()
 
 
 func _chase() -> void:
@@ -443,8 +632,60 @@ func _chase() -> void:
 	if _camper.state not in [S.PURSUE, S.FALLEN, S.RISE]:
 		_camper.pursue(CAMPER_STAMP)
 	var at: Vector3 = player.global_position
-	if beanie and player.held == beanie and Vector2(at.x, at.z).distance_to(EXIT) < EXIT_REACH:
+	var lane = _lane()
+	if lane == null:
+		if beanie and player.held == beanie and Vector2(at.x, at.z).distance_to(EXIT) < EXIT_REACH:
+			_end()
+	elif beanie and player.held == beanie and lane.past_gate(Vector2(at.x, at.z)):
+		_away()
+
+
+## Through the lane's gate with the beanie (since 30 Nov 2026): the chase is over. The men go to the gate, angry,
+## and the camper slams it behind him (camp_person.gd GATE).
+func _away() -> void:
+	phase = Phase.AWAY
+	_to_the_gate()
+
+
+## Each man still after him goes to the gate: the camper to its middle, to slam it, the others either side. The
+## camper, getting up still, goes once he's up.
+func _to_the_gate() -> void:
+	var lane = _lane()
+	var i := 1
+	for person: CampPerson in camp.people:
+		if person.role == "girl":
+			continue
+		if person == _camper:
+			if person.state not in [S.GATE, S.ANGRY, S.RETURN, S.FALLEN, S.RISE]:
+				person.to_gate(lane, lane.gate_spot(0), lane.gate_out(), true)
+		else:
+			if person.state == S.PURSUE:
+				person.to_gate(lane, lane.gate_spot(i), lane.gate_out(), false)
+			i += 1
+
+
+## Past the gate (AWAY): back through it before it's slammed, the chase is on again; on across the bare ground past
+## it, with the beanie, to be continued.
+func _away_tick() -> void:
+	var lane = _lane()
+	var at: Vector3 = player.global_position
+	var here := Vector2(at.x, at.z)
+	if not lane.gate_slammed:
+		if not lane.past_gate(here):
+			phase = Phase.CHASE
+			for person: CampPerson in camp.people:
+				if person.role != "girl" and person.state in [S.GATE, S.ANGRY]:
+					person.pursue()
+			return
+		_to_the_gate()
+	if beanie and player.held == beanie and (here - EXIT).dot(lane.end_dir()) > AWAY_PAST:
 		_end()
+
+
+## The chase's lane (chase_lane.gd), the forest's.
+func _lane() -> Object:
+	var forest = level.get("forest") if level else null
+	return forest.lane if forest else null
 
 
 ## Away with it: to be continued, and back to the title.
@@ -473,30 +714,6 @@ func over() -> bool:
 
 
 # --- Building ------------------------------------------------------------------------------------------
-
-## A little folding camp table of his own, by his tent: a slatted top on crossed legs.
-func _build_table() -> void:
-	table = StaticBody3D.new()
-	table.position = spot(TABLE_AT)
-	camp.add_child(table)
-	var top := MeshInstance3D.new()
-	top.mesh = LowPoly.box(Vector3(TABLE_TOP.x, 0.03, TABLE_TOP.y), WOOD)
-	top.position = Vector3(0, TABLE_HIGH - 0.015, 0)
-	table.add_child(top)
-	for z: float in [-TABLE_TOP.y * 0.36, TABLE_TOP.y * 0.36]:
-		for lean: float in [-0.32, 0.32]:
-			var leg := MeshInstance3D.new()
-			leg.mesh = LowPoly.box(Vector3(0.03, TABLE_HIGH * 1.04, 0.03), WOOD_DARK)
-			leg.position = Vector3(0, TABLE_HIGH * 0.5 - 0.02, z)
-			leg.rotation.z = lean
-			table.add_child(leg)
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(TABLE_TOP.x, 0.06, TABLE_TOP.y)
-	col.shape = shape
-	col.position = Vector3(0, TABLE_HIGH - 0.03, 0)
-	table.add_child(col)
-
 
 ## The cake: two round tiers of sponge under white frosting on a board, cherries round the top, and three
 ## lit candles. Its origin is the board's underside.

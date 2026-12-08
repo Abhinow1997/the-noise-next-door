@@ -1095,17 +1095,25 @@ func _bake_walkways() -> void:
 	nav.agent_height = WALK_CELL.y * 35.0
 	nav.agent_max_climb = WALK_CELL.y * 2.0
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	# Since 27 Nov 2026 the stream's water too (forest.gd WATER_LAYER), where it runs past the camp's north edge.
-	nav.geometry_collision_mask = 1 | Forest.WATER_LAYER
+	# Since 27 Nov 2026 the stream's water too (forest.gd WATER_LAYER), where it runs past the camp's north edge; since
+	# 30 Nov 2026 the chase's lane's fences, on the water's layer, and its broken board's gap (chase_lane.gd GAP_LAYER).
+	nav.geometry_collision_mask = 1 | Forest.WATER_LAYER | Player.GAP_LAYER
 	var reach := CAMP_ZONE + 6.0
-	nav.filter_baking_aabb = AABB(Vector3(Forest.CAMP.x - reach, -1.0, Forest.CAMP.y - reach),
-		Vector3(reach * 2.0, 4.0, reach * 2.0))
+	var box := Rect2(Forest.CAMP.x - reach, Forest.CAMP.y - reach, reach * 2.0, reach * 2.0)
+	# Since 30 Nov 2026 on along the chase's lane (chase_lane.gd), from the camp's east edge to the forest's north-east,
+	# so chasing him they follow it, round its fences and round by its paddock's gate (camp_person.gd PURSUE).
+	var lane = forest.lane if forest else null
+	if lane:
+		box = box.merge(lane.bounds())
+	nav.filter_baking_aabb = AABB(Vector3(box.position.x, -1.0, box.position.y), Vector3(box.size.x, 4.0, box.size.y))
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nav, source, get_parent())
 	var a := Vector3(Forest.CAMP.x - reach, 0.0, Forest.CAMP.y - reach)
 	var b := Vector3(Forest.CAMP.x + reach, 0.0, Forest.CAMP.y + reach)
 	source.add_faces(PackedVector3Array([a, Vector3(b.x, 0, a.z), b, a, b, Vector3(a.x, 0, b.z)]),
 		Transform3D.IDENTITY)
+	if lane:
+		source.add_faces(lane.floor_faces(), Transform3D.IDENTITY)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	var region := NavigationRegion3D.new()
 	region.navigation_mesh = nav

@@ -1,6 +1,6 @@
 # Keyframes the raccoon's looping actions on RaccoonRig: idle, walk, run, sneak, bored,
-# sleep, climb, and (since 23 Nov 2026) drag, (since 24 Nov 2026) push and (since 27 Nov 2026)
-# rummage and drag_walk. Each is a function of the loop phase u in [0, 1), sampled every frame, so
+# sleep, climb, and (since 23 Nov 2026) drag, (since 24 Nov 2026) push, (since 27 Nov 2026)
+# rummage and drag_walk, and (since 7 Dec 2026) tie. Each is a function of the loop phase u in [0, 1), sampled every frame, so
 # the last frame matches the first. Also two one-shots, jump and jump_land (make_oneshot):
 # key poses on the phase table's frames (CHANGE-BRIEF.md), eased between, not cyclic.
 # Run inside Blender: exec(open(path).read()).
@@ -756,6 +756,98 @@ def rummage(u, pose):
     tail_curve(pose, g("tail", 0.7), 0.25 * side * dig + 0.1 * up, curl=0.15, wave=0.12, u=u, speed=4)
 
 
+# --- Tie: crouched at a camper's heels, tying his laces together (7 Dec 2026) ----------------------
+# For the cake's song (scripts/player.gd `tying`): played while he holds E at the camper's heels. In
+# place, a loop of 24 frames (1 s). He's crouched low behind the heels, facing them: belly low (about
+# 6 cm off the ground), hind legs folded under him, hips down and his weight forward, his front paws on
+# the ground just ahead of him either side of his snout, which is down in among them over the laces
+# (LACES; the mouth marker, raccoon_model.gd RIGGED_MOUTH, 4 to 6 cm off the ground). His paws work at
+# them by turns: the left pulls a lace back toward him and across (frames 0-8, PULL_L), then the right
+# (8-16, PULL_R): each a quick drag back and in, a little off the ground, its palm hooked, then reaching
+# out again, his head bobbing up and worrying toward it, his body rocking onto that side. Then (TUG,
+# frames 16-21) he takes a lace in his jaws and gives it a quick tug back, his head pulling back about
+# 3.5 cm and up 2 cm and returning, his paws holding it down. Ears up and alert (turned back against
+# his head's tip), eyes on his work, a blink near the loop's end; the tail low behind him, still but for
+# a flick of its tip after the tug.
+
+P_TIE = globals().get("P_TIE", {})
+# Where his front paws work, from his origin (y, z): their wrists (the hand_ik controls' heads) this far
+# ahead of him, and this far above where they'd rest flat on the ground (1 cm, so the forearms, slanting
+# forward, clear it; the toes still touch it).
+LACES = (-0.4, 0.01)
+# Each paw's pull, the tug and the blink, as shares of the loop (start, end).
+PULL_L = (0.0, 8 / 24)
+PULL_R = (8 / 24, 16 / 24)
+TUG = (16 / 24, 21 / 24)
+TIE_BLINK = (0.9, 0.98)
+
+
+def tie_pull(w):
+    """0 with the paw out on the lace, 1 at the end of its pull back and in, for pull phase w in [0, 1)
+    (outside it, 0): a quick pull (the first 45%), then reaching out again."""
+    if w <= 0.0 or w >= 1.0:
+        return 0.0
+    return ease(w / 0.45) if w < 0.45 else 1.0 - ease((w - 0.45) / 0.55)
+
+
+def tie_span(u, span):
+    """Where u is through `span` (0..1), or -1 outside it."""
+    a, b = span
+    return (u - a) / (b - a) if a <= u < b else -1.0
+
+
+def tie(u, pose):
+    g = P_TIE.get
+    u %= 1.0                                           # so u = 1 is u = 0: the seam
+    pulls = {"hand_ik.L": tie_pull(tie_span(u, PULL_L)), "hand_ik.R": tie_pull(tie_span(u, PULL_R))}
+    both = pulls["hand_ik.L"] + pulls["hand_ik.R"]
+    lean = pulls["hand_ik.L"] - pulls["hand_ik.R"]     # toward the working paw (+1 his left)
+    w = tie_span(u, TUG)
+    tug = 0.0 if w < 0.0 else (ease(w / 0.35) if w < 0.35 else 1.0 - ease((w - 0.35) / 0.65))
+    # The body: hips down on the folded hind legs (rear tipped down a little), the back and shoulders
+    # bowed forward to the ground; rocking onto the working side, easing back with each pull; back and
+    # up a little with the tug.
+    pose.turn("pelvis", X, g("tip", -0.06) - g("tug_tip", 0.02) * tug)
+    pose.turn("pelvis", Y, g("roll", 0.06) * lean)
+    pose.pelvis = Vector(g("seat", (0.0, -0.05, -0.13))) + Vector((
+        g("shift", 0.015) * lean, g("tug_back", 0.035) * tug + 0.006 * both, 0.0))
+    pose.turn("spine", X, g("spine", 0.06))
+    pose.turn("chest", X, g("chest", 0.05))
+    pose.turn("chest", Y, -0.03 * lean)
+    # The head down in among his paws; bobbing up a little and worrying toward each pull; up and tucked
+    # back with the tug, shaking it.
+    pose.turn("neck", X, g("neck", 0.44) - g("tug_neck", 0.06) * tug - g("pull_up", 0.06) * both)
+    pose.turn("neck", Z, 0.05 * lean)
+    pose.turn("head", X, g("chin", 0.1) + g("tug_chin", 0.07) * tug)
+    pose.turn("head", Z, g("worry", 0.14) * lean)
+    pose.turn("head", Y, 0.06 * lean + g("tug_shake", 0.06) * math.sin(TAU * max(w, 0.0)) * tug)
+    # Front paws on the ground either side of his snout, over the laces; each pull drags back toward
+    # him and in, a little off the ground, the palm hooked round the lace (toes up).
+    laces = Vector((0.0,) + tuple(g("laces", LACES)))
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        p = pulls[k]
+        at = laces + Vector((sx * g("apart", 0.12), 0.0, PAW[k].z))
+        at += Vector((-sx * g("across", 0.04) * p, g("pull", 0.09) * p, g("lift", 0.04) * math.sin(math.pi * p)))
+        pose.paw[k] = at - PAW[k]
+        pose.paw_pitch[k] = g("palms", 0.1) + g("curl", -0.25) * math.sin(math.pi * p)
+    # Hind legs folded under him, the paws flat on the ground a little forward.
+    foot = Vector(g("feet", (0.0, -0.08, 0.0)))
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = foot
+        pose.paw_pitch[k] = g("toes", 0.0)
+    # Ears up: turned back against his head's tip, so they stand, pricked; each twitches toward its pull.
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, g("ears", -0.45))
+    pose.turn("ear.L", X, 0.15 * pulls["hand_ik.L"])
+    pose.turn("ear.R", X, 0.15 * pulls["hand_ik.R"])
+    b = tie_span(u, TIE_BLINK)
+    blink = math.sin(math.pi * b) if b >= 0.0 else 0.0
+    eyes(pose, (g("lids", 0.75) - 0.25 * tug) * (1.0 - blink))   # intent; a squint on the tug
+    # The tail low behind him, still but for a flick of its tip, just after the tug.
+    flick = max(0.0, math.sin(math.pi * (u - 0.75) / 0.2)) if 0.75 <= u < 0.95 else 0.0
+    tail_curve(pose, g("tail", -0.3), 0.04 * math.sin(TAU * u) + 0.25 * flick, curl=0.1 * flick)
+
+
 def stance(pose):
     """His stance: idle's first frame."""
     idle(0.0, pose)
@@ -867,6 +959,9 @@ make("drag_walk", DRAG_WALK["frames"], drag_walk)
 make("push", 24, push)
 # Since 27 Nov 2026: rummage, 48 frames (2 s), four scoops and a glance round; rebuilt alone by anim_rummage.py.
 make("rummage", 48, rummage)
+# Since 7 Dec 2026: tie, 24 frames (1 s), a pull with each paw and a tug in his jaws; rebuilt alone by
+# anim_tie.py.
+make("tie", 24, tie)
 # The one-shots. jump (revision of 21 Nov 2026), 10 frames at 24 fps; each key's time:
 #   frame 0  = 0.0 s     the push-off
 #   frame 3  = 0.125 s   stretched up, snout first
@@ -885,8 +980,8 @@ ad = rig.animation_data
 ad.action = None
 for t in list(ad.nla_tracks):
     ad.nla_tracks.remove(t)
-for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "jump",
-             "jump_land"):
+for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "tie",
+             "jump", "jump_land"):
     act = bpy.data.actions.get(name)
     if act:
         tr = ad.nla_tracks.new()

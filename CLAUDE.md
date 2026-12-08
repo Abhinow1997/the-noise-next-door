@@ -30,6 +30,15 @@
 - **Balloons:** gone since 27 Nov 2026 (still at `e21bb3a`, 22 Nov). In their place the trip line, `scripts/camp_trip.gd` (task
   `trip`): the coil on the gear corner's barrel, tie spots (E held), the line, `camp_person.gd` `trip_over()` and
   each figure's `stumble`/`stumble_up`. The girl's chair and her `sit` stay, `scripts/camp_chair.gd`.
+- **The chase's lane** (30 Nov 2026): `scripts/chase_lane.gd`, built by `forest.gd` (trees in it left out, as in the
+  camp's clearings, so nothing else moves): plank fences on the water's layer, the broken board's gap on layer 13
+  (`player.gd` GAP_LAYER: solid to him but while he's sneaking), its floor in the campers' walkways (PURSUE follows them).
+  Its end is a farm gate in the forest's east hedge, shut but in the cake's chase; through it with the beanie the chase is
+  over (`camp_finale.gd` AWAY), the camper slams it behind him (`camp_person.gd` GATE), and "To be continued" comes 22 m past.
+- **The cake's song** (7 Dec 2026, `camp_finale.gd`): after 3 tasks the camper sets the cake, unlit, on the picnic table's
+  north end; after 5 he lights it and carries it to the girl's chair, wherever it stands, and they sing (SONG_TIME). The
+  laces are tied mid-song (`interactable.gd` `tie`: the raccoon brought to the heels, `player.gd` TIE_AT, his `tie`
+  clip); then at the song's end he steps forward and falls. Its test starts from the developer menu's "fire" point.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -45,7 +54,7 @@ bash scripts/run-test.sh <test> 60  # each: a3_asset_check.gd normal_map_calibra
   # --tasks-test --plan-test --tutorial-test --fire-test --leaf-burst-test --smoke-test --smoke-load-test
   # test_pizza_task.gd test_camper_huh.gd (after `e21bb3a`); test_cake_finale.gd,
   # test_cooler_table.gd, test_trip_line.gd, test_mallet_stream.gd, test_keeper_logs.gd, test_solid_props.gd and
-  # test_chase_anger.gd and test_speaker_stump.gd also at 30 and 144
+  # test_chase_anger.gd, test_speaker_stump.gd and test_chase_lane.gd also at 30 and 144
 bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-test and test_box_scare.gd (also at
   # 30 and 144), with 300
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
@@ -90,7 +99,8 @@ bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fi
 Exactly one node writes to each animated node. Never add a second writer to one that already has one.
 - **The rig's `AnimationPlayer`:** `scripts/raccoon_model.gd` only (`play()` :438, :595; `seek()` :542, :599;
   `speed_scale` :537). `player.gd` writes the model's inputs (`jumping`, `landing`, `jump_id`, `leap`, `squash`,
-  `pitch`, `reach`, `dragging`, `pushing`, `rummaging` and `drag_way` since 27 Nov), never the player. In `jump` and `jump_land` the
+  `pitch`, `reach`, `dragging`, `pushing`, `rummaging` and `drag_way` since 27 Nov, `tying` and `working` since 7 Dec),
+  never the player. In `jump` and `jump_land` the
   leap `seek()` (:540-542, `not jumping`) doesn't run. `raccoon_flex.gd`, `raccoon_eat.gd`, `raccoon_grab.gd` (his
   reach for what he grabs, since 26 Nov), the `TwoBoneIK3D` and `raccoon_grab.gd`'s `PawsFlat` write bones after it
   as `SkeletonModifier3D`s, in that order, by design. A held thing is placed only by `player.gd` `_carry()`; a snack

@@ -347,3 +347,16 @@ After `e21bb3a` (22 Nov 2026); not part of the animation's submission.
   - **Also used** (27 Nov 2026): its Wooden_Crate, Barrel and Rope_Coil, as the trip line's gear corner in `scripts/camp_trip.gd`: the crate he hops up onto, the barrel beside it and the coil on its lid, which he takes. Each is given the same matte copy, and the coil is scaled to 0.22 m across. Without the pack, the game builds all three in code.
   - **How it was made:** the page says "Modeled procedurally in Blender with an AI coding assistant; no AI image or 3D generators were used" (tagged "AI Assisted"); the README, "Made with AI assistance (procedural Blender Python scripts, reviewed by hand)".
 - **Not used:** `CC22_Woven_Gathering_Basket.glb.zip` (26 Nov 2026), one woven basket. It names no author or licence, so it was kept out of GitHub and out of the game, and on 30 Nov 2026 it was deleted from disk.
+
+### Third-party assets (candidates): the highway and the town
+
+Picked on 30 Nov 2026 for the highway between the forest and the town, and the town's first street (CHANGE-BRIEF.md's revision of that day, "a playable highway from the forest to the city"; the author's pick: "Kenney's CC0 kits"). None is downloaded, in the repo or in the game yet. Each download will be asked for first, with its file name, where it's from and its size. Once used, a kit moves to "Third-party assets in use" above, with its version, the file downloaded and its hash, the files used and any edits. The licences are what each page said on 30 Nov 2026; the licence file in the download is checked before anything's used. These are human-made packs, not generated assets.
+
+| Pack | Creator | Link | Price | Licence (from the page) | Why it's here |
+|---|---|---|---|---|---|
+| Car Kit: 45 files (its changelog lists versions 1.0 of 2022, 2.0 with debris, and 3.0 with kart racers) | Kenney | [kenney.nl](https://kenney.nl/assets/car-kit) | Free download | Creative Commons CC0 | The highway's traffic: cars, vans and trucks |
+| City Kit (Roads): 90 pieces (version 2.1 added road signs and traffic lights) | Kenney | [kenney.nl](https://kenney.nl/assets/city-kit-roads) | Free download | Creative Commons CC0 | The highway's road, its signs and lamps, the off-ramp and the town's first street |
+| City Kit (Suburban): 40 pieces (version 2.0 was a complete remake) | Kenney | [kenney.nl](https://kenney.nl/assets/city-kit-suburban) | Free download | Creative Commons CC0 | The houses along the town's first street, at the edge of town (storyboard panel 9) |
+
+- **CC0, so they can be committed,** unlike the camping pack. CC0 needs no credit; they'll be credited here all the same.
+- **Their look:** they're to be made matte like the camping pack (rough, no specular). Whether they sit right beside the code-built forest at night is for the author's eyes at the game camera. If they don't, the road can be built in code instead, keeping only the cars.

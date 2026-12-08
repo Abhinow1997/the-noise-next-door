@@ -72,6 +72,13 @@ const LOG_END := Color("e3c99a")
 const PIZZA_CRUST := Color("c98a3e")
 const PIZZA_CHEESE := Color("f2c14e")
 const PIZZA_PEPPERONI := Color("b8382f")
+## The camper's thought of his cake (since 7 Dec 2026, camp_finale.gd): its sponge, its frosting, a cherry, its candle
+## and flame (as camp_finale.gd's cake).
+const CAKE_SPONGE := Color("c98a52")
+const CAKE_FROSTING := Color("f4e9df")
+const CAKE_CHERRY := Color("b0222e")
+const CAKE_CANDLE := Color("6fa6d6")
+const CAKE_FLAME := Color("ffb23e")
 ## A faint shadow under the white lines, so they still read over pale ground.
 const SHADOW := Color(0.08, 0.1, 0.08, 0.16)
 const SHADOW_OFFSET := Vector2(0.012, 0.016)
@@ -197,7 +204,7 @@ static func strokes(icon: String, frame: int, step: int) -> Array:
 			_waves(out)
 		"grab":
 			_grab(out, step)
-		"mallet", "log", "pizza":
+		"mallet", "log", "pizza", "cake":
 			_camper_thought(out, icon)
 		_:
 			push_warning("There's no thought icon called %s" % icon)
@@ -395,6 +402,40 @@ static func _camper_thought(out: Array, what: String) -> void:
 			_a_log(out, c)
 		"pizza":
 			_a_slice(out, c)
+		"cake":
+			_a_cake(out, c)
+
+
+## The camper's thought of his cake (7 Dec 2026): a round cake from the side, its sponge under white frosting that
+## drips over its edge, a cherry and a lit candle on top, outlined dark.
+static func _a_cake(out: Array, c: Vector2) -> void:
+	var o := c + Vector2(0.0, 0.07)
+	var body := PackedVector2Array([o + Vector2(-0.22, -0.06), o + Vector2(0.22, -0.06), o + Vector2(0.22, 0.12),
+		o + Vector2(-0.22, 0.12)])
+	_fill(out, body, CAKE_SPONGE)
+	var frost := PackedVector2Array([o + Vector2(-0.23, -0.11), o + Vector2(0.23, -0.11), o + Vector2(0.23, -0.03)])
+	for i in 5:
+		# Drips over the edge, from the right back to the left.
+		var x := 0.23 - 0.092 * (i + 0.5)
+		frost.append(o + Vector2(x + 0.035, -0.03))
+		frost.append(o + Vector2(x, 0.01 + 0.015 * float(i % 2)))
+		frost.append(o + Vector2(x - 0.035, -0.03))
+	frost.append(o + Vector2(-0.23, -0.03))
+	_fill(out, frost, CAKE_FROSTING)
+	body.append(body[0])
+	_line(out, body, DARK, 0.016, false, 0.004)
+	frost.append(frost[0])
+	_line(out, frost, DARK, 0.014, false, 0.003)
+	var cherry := _ellipse(o + Vector2(0.11, -0.14), Vector2(0.032, 0.032), 0.0, 360.0, 12)
+	_fill(out, cherry, CAKE_CHERRY)
+	var candle := PackedVector2Array([o + Vector2(-0.025, -0.25), o + Vector2(0.005, -0.25), o + Vector2(0.005, -0.11),
+		o + Vector2(-0.025, -0.11)])
+	_fill(out, candle, CAKE_CANDLE)
+	candle.append(candle[0])
+	_line(out, candle, DARK, 0.012, false, 0.002)
+	var flame := PackedVector2Array([o + Vector2(-0.01, -0.36), o + Vector2(0.018, -0.3), o + Vector2(0.0, -0.265),
+		o + Vector2(-0.03, -0.275), o + Vector2(-0.035, -0.31)])
+	_fill(out, flame, CAKE_FLAME)
 
 
 ## The keeper's thought of a log (28 Nov 2026): a log lying on a slant, its bark brown with a darker seam, its near end

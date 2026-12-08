@@ -20,7 +20,3 @@ PASS  done, he comes up with the fish in his mouth, and the task's done  (got tr
 PASS  standing still with it, unseen, E is his to eat it  (got true)
 PASS  holding E he sits up and eats it from his paws (143 ticks), and its bones are left lying there  (got 143 true true)
 RESULT: all checks passed (18 checks, 0 failed)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

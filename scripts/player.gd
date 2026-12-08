@@ -26,6 +26,11 @@ const WATER_LAYER := 1 << 10
 ## Since 29 Nov 2026: things only he runs into (the girl's chair, camp_chair.gd; the author: "when she sits on the chair
 ## we are goin through the object"). The people, their sight and their walkways (baked on layer 1) leave it out.
 const PROP_LAYER := 1 << 11
+## Since 30 Nov 2026: the broken board in the chase's lane (chase_lane.gd GAP_LAYER, layer 13), which the people always
+## run into and he does only while he isn't sneaking, so he squeezes under it sneaking (the author: "Gap under a
+## fence"). Kept here as numbers, as WATER_LAYER is.
+const GAP_LAYER := 1 << 12
+const GAP_BIT := 13
 
 ## The author's generated sounds (CHANGE-BRIEF.md v2): two loops that play while he
 ## runs or climbs, and take A of the laugh for the chitter.
@@ -113,6 +118,12 @@ const GRIP_IN_MOST := 0.4
 ## gets there as he does to a job he shoves at (PUSH_PULL, PUSH_SPEED, PUSH_THERE). Up over the rim his
 ## front is inside what he digs in, so while he's at it, it doesn't stop him (a collision exception).
 const DIG_AT := Vector3(0.0, 0.0, -0.2)
+## Since 7 Dec 2026: holding E at a job he ties at (interactable.gd `tie`, the camper's laces), he's turned to face
+## along the spot's -Z and moved so the spot (the laces) is here, in his own space at model scale 1: between where his
+## front paws work at them (0.31 to 0.40 m ahead of his middle, design/character/raccoon_v2/anim.py LACES) and his mouth,
+## down among them (0.48 to 0.52 m ahead, read back in Godot through his `tie` clip, 7 Dec 2026). He gets there as he
+## does to a job he shoves at; the spot's `through` body (the camper's) doesn't stop him meanwhile.
+const TIE_AT := Vector3(0.0, 0.0, -0.46)
 ## Coming up with a snack (`take_snack`, the cooler's fish): his chin's toss, this long after (s).
 const SNACK_TOSS_AFTER := 0.18
 const DECEL := 14.0
@@ -211,13 +222,21 @@ var _push_ready := false
 ## and the body it's on, which doesn't stop him meanwhile.
 var _dig_ready := false
 var _dig_body: CollisionObject3D = null
+## Since 7 Dec 2026: holding E at a job he ties at, he's at it (PUSH_THERE) and tying (_tie_process), and the body
+## he's let through meanwhile.
+var _tie_ready := false
+var _tie_body: CollisionObject3D = null
 ## Since 27 Nov 2026: how long since a snack came into his mouth (`take_snack`), for his chin's toss; -1 if not.
 var _toss_t := -1.0
 ## A snack in his mouth that isn't a body he holds (the tutorial's stolen roasted
 ## marshmallow, roast_plate.gd): while he has it, E doesn't grab or drop; holding E
 ## eats it there (an Interactable), once it's allowed.
 var snack: Node3D
-var sneaking := false
+## Since 30 Nov 2026, set, it also lets him under the broken board in the chase's lane (GAP_LAYER) while it's true.
+var sneaking := false:
+	set(value):
+		sneaking = value
+		set_collision_mask_value(GAP_BIT, not value)
 ## True while curled up in the hollow, including the hop in and the leap out.
 var resting := false
 ## Set while the title screen is up: asleep in the hollow, a move key doesn't wake him
@@ -348,6 +367,8 @@ func _ready() -> void:
 	collision_mask |= WATER_LAYER
 	# Since 29 Nov 2026 so is the girl's chair (camp_chair.gd), and nobody else runs into it.
 	collision_mask |= PROP_LAYER
+	# Since 30 Nov 2026 the broken board in the chase's lane, but for while he's sneaking (`sneaking`).
+	collision_mask |= GAP_LAYER
 
 	_voice = _sound(CHITTER_SOUND, CHITTER_DB)
 	_run_sfx = _sound(RUN_LOOP, RUN_DB)
@@ -395,12 +416,19 @@ func _physics_process(delta: float) -> void:
 		_push_process(delta, _pushing())
 	elif _digging():
 		_dig_process(delta, _digging())
+	elif _tying():
+		_tie_process(delta, _tying())
 	else:
 		_walk_process(delta)
 	if _dig_body and not _digging():
 		remove_collision_exception_with(_dig_body)
 		_dig_body = null
 		_dig_ready = false
+	if not _tying():
+		if _tie_body:
+			remove_collision_exception_with(_tie_body)
+			_tie_body = null
+		_tie_ready = false
 	# After walking, which may have just taken off, so the model knows it the same tick.
 	model.jumping = jumping or _land_tick >= 0 or (_tree_hop and _hop_t >= 0.0)
 	model.landing = _land_tick >= 0
@@ -417,6 +445,10 @@ func _physics_process(delta: float) -> void:
 	model.pushing = _pushing() != null and _push_ready
 	# Since 27 Nov 2026: digging at something with E held, up over its rim (interactable.gd `dig`).
 	model.rummaging = _digging() != null and _dig_ready
+	# Since 7 Dec 2026: tying at something with E held, crouched at it (interactable.gd `tie`); and at any job with E
+	# held, he never slumps into `bored`.
+	model.tying = _tying() != null and _tie_ready
+	model.working = _working()
 	_reach_process(delta)
 	_loop(_run_sfx, running, "SFX-RUN", delta)
 	_loop(_climb_sfx, climb_moving, "SFX-CLIMB", delta)
@@ -543,6 +575,48 @@ func _digging() -> Node3D:
 		if spot.has_method("dug_by") and spot.dug_by(self):
 			return spot as Node3D
 	return null
+
+
+## Since 7 Dec 2026: the job he's holding E at and tying (interactable.gd `tie`), or null.
+func _tying() -> Node3D:
+	for spot: Node in get_tree().get_nodes_in_group("interactable"):
+		if spot.has_method("tied_by") and spot.tied_by(self):
+			return spot as Node3D
+	return null
+
+
+## Since 7 Dec 2026: true while he's holding E at any job.
+func _working() -> bool:
+	for spot: Node in get_tree().get_nodes_in_group("interactable"):
+		if spot.has_method("worked_by") and spot.worked_by(self):
+			return true
+	return false
+
+
+## Tying at `spot` with E held (7 Dec 2026, the camper's laces): crouched low at it (his `tie` clip), turned to face
+## along the spot's -Z and moved so it's just ahead of his mouth (TIE_AT, at his size). Its `through` body doesn't
+## stop him meanwhile. The move keys and F do nothing; letting go of E ends it.
+func _tie_process(delta: float, spot: Node3D) -> void:
+	var body = spot.get("through")
+	if _tie_body == null and body is CollisionObject3D:
+		_tie_body = body
+		add_collision_exception_with(_tie_body)
+	var into := -spot.global_basis.z
+	into.y = 0.0
+	var want := atan2(-into.x, -into.z)
+	rotation.y = rotate_toward(rotation.y, want, turn_speed * delta)
+	var at := spot.global_position
+	var stand := Vector3(at.x, global_position.y, at.z) - Basis(Vector3.UP, want) * (TIE_AT * size)
+	var gap := Vector3(stand.x - global_position.x, 0.0, stand.z - global_position.z)
+	var step := (gap * PUSH_PULL).limit_length(PUSH_SPEED)
+	velocity = Vector3(step.x, 0.0 if is_on_floor() else velocity.y - _gravity * delta, step.z)
+	_yaw_rate = 0.0
+	move_and_slide()
+	_tie_ready = gap.length() < PUSH_THERE and absf(angle_difference(rotation.y, want)) < 0.3
+	_speed = 0.0 if _tie_ready else Vector2(velocity.x, velocity.z).length()
+	model.speed = _speed
+	model.walk_amount = clampf(_speed / walk_speed, 0.0, 1.0)
+	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
 
 
 ## Digging in `spot` with E held (27 Nov 2026): up over its rim (his `rummage` clip), turned to face along

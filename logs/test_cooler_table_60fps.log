@@ -4,7 +4,7 @@ Raid the cooler on its picnic table: the real level at the developer menu's "fre
 PASS  the cooler stands on the picnic table's top, at its south end (0.64 m up, 1.25 m south of its middle)  (got (0.0, 1.25))
 PASS  on the ground by the cooler: E doesn't open it (he's not up there)  (got false false)
 PASS  walking into the east bench without jumping, he stays on the ground, stopped at it (0.001 m up at most, 1.51 m east of the table's middle)  (got 0.00056445837254)
-PASS  from the north end, F hops him up onto the top (0.638 m up, 2.46 m from the cooler)  (got 0.63800078630447)
+PASS  from the north end, F hops him up onto the top (0.638 m up, 2.46 m from the cooler)  (got 0.63827341794968)
 PASS  from the south end, the cooler's, beside the cooler, F hops him up onto the top (0.638 m up, 0.56 m from the cooler)  (got 0.63768750429153)
 PASS  from the west side, F doesn't hop him to the top: a plain jump (up 0.31 m, down at 0.000 m)  (got 0.00001879781485)
 PASS  walking at the east bench and jumping, he lands on the bench (0.316 m up)  (got 0.31593397259712)

@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Cone shader check at 30 fps, 2026-11-29T18:37:09
+Cone shader check at 30 fps, 2026-12-07T21:02:32
   pass  Uniform list: not empty (the shader parses)                                    expected true                 got true
   pass  Uniform list: exactly alarm, shown, watch_color, alarm_color                   expected alarm alarm_color shown watch_color got alarm alarm_color shown watch_color
   pass  Uniform list: alarm is a float                                                 expected float                got float
@@ -22,7 +22,7 @@ Cone shader check at 30 fps, 2026-11-29T18:37:09
   pass  Each cone: a material of its own (3 cones, 3 materials)                        expected 3                    got 3
   pass  alarm is only ever 0 or 1 (it snaps, nothing in between)                       expected true                 got true
   pass  Tutorial over: the cones appear at once, shown 1, yellow but for a spotter (no fade-in) expected [1.0, 1.0, 1.0] [0.0, 0.0, 0.0] got [1.0, 1.0, 1.0] [0.0, 0.0, 0.0]
-  pass  Spottings seen: the five staged, and no others                                 expected spot 1: the camper | spot 2: the low-poly man, during the red | spot 3: the camper, confused, while the cones are hidden, at time_scale 0.5 | spot 4: the low-poly man (SEARCH), during the fade, at time_scale 0.5 | spot 5: the low-poly man, at work, at time_scale 2.0 got spot 1: the camper | spot 2: the low-poly man, during the red | spot 3: the camper, confused, while the cones are hidden, at time_scale 0.5 | spot 4: the low-poly man (SEARCH), during the fade, at time_scale 0.5 | spot 5: the low-poly man, at work, at time_scale 2.0
+  pass  Spottings seen: the five staged, and no others                                 expected spot 1: the camper | spot 2: the low-poly man, during the red | spot 3: the camper, confused, while the cones are hidden, at time_scale 0.5 | spot 4: the low-poly man (SEARCH), during the fade, at time_scale 0.5 | spot 5: the camper, at work, at time_scale 2.0 got spot 1: the camper | spot 2: the low-poly man, during the red | spot 3: the camper, confused, while the cones are hidden, at time_scale 0.5 | spot 4: the low-poly man (SEARCH), during the fade, at time_scale 0.5 | spot 5: the camper, at work, at time_scale 2.0
   pass  spot 1: the snap, the frame it happens: alarm on the spotters' cones only      expected [1.0, 0.0, 0.0]      got [1.0, 0.0, 0.0]
   pass  spot 1: the spotter's cone went 0 to 1 within one frame                        expected 0.0 -> 1.0           got 0.0 -> 1.0
   pass  spot 1: shown 1 on every cone, the frame it happens                            expected [1.0, 1.0, 1.0]      got [1.0, 1.0, 1.0]
@@ -64,7 +64,7 @@ Cone shader check at 30 fps, 2026-11-29T18:37:09
   pass  spot 4: the red lasts 2N/s frames at time_scale 0.5, within 1                  expected 120                  got 120
   pass  spot 4: gone (shown 0), first changed frame within a frame or a tick           expected ok                   got ok
   pass  spot 4: once gone: every cone hidden, shown 0, alarm 0                         expected [false, false, false] [0.0, 0.0, 0.0] [0.0, 0.0, 0.0] got [false, false, false] [0.0, 0.0, 0.0] [0.0, 0.0, 0.0]
-  pass  spot 5: the snap, the frame it happens: alarm on the spotters' cones only      expected [0.0, 1.0, 0.0]      got [0.0, 1.0, 0.0]
+  pass  spot 5: the snap, the frame it happens: alarm on the spotters' cones only      expected [1.0, 0.0, 1.0]      got [1.0, 0.0, 1.0]
   pass  spot 5: the spotter's cone went 0 to 1 within one frame                        expected 0.0 -> 1.0           got 0.0 -> 1.0
   pass  spot 5: shown 1 on every cone, the frame it happens                            expected [1.0, 1.0, 1.0]      got [1.0, 1.0, 1.0]
   pass  spot 5: every cone drawn, first changed frame within a frame or a tick         expected ok                   got ok
@@ -113,12 +113,12 @@ Timings (game time; one frame is the frame period times time_scale):
   spot 4   fade start                       want  39.9277  first frame  39.9360  off   +8.33 ms (allowed 0 to 16.67 ms)
   spot 4   red, in frames at 30 fps and time_scale 0.5: 120 (2N/s = 120, within 1)
   spot 4   gone (shown 0)                   want  40.4277  first frame  40.4360  off   +8.33 ms (allowed 0 to 16.67 ms)
-  spot 5   every cone drawn                 want  55.0527  first frame  55.0860  off  +33.33 ms (allowed 0 to 66.67 ms)
-  spot 5   fade start, off the slope        want  57.0527  got  57.0527  off   +0.00 ms (one frame 66.67 ms)
-  spot 5   fade end, off the slope          want  57.5527  got  57.5527  off   +0.00 ms (one frame 66.67 ms)
-  spot 5   fade start                       want  57.0527  first frame  57.0860  off  +33.33 ms (allowed 0 to 66.67 ms)
-  spot 5   red, in frames at 30 fps and time_scale 2.0: 30 (2N/s = 30, within 1)
-  spot 5   gone (shown 0)                   want  57.5527  first frame  57.6193  off  +66.67 ms (allowed 0 to 66.67 ms)
+  spot 5   every cone drawn                 want  52.6860  first frame  52.6860  off   +0.00 ms (allowed 0 to 66.67 ms)
+  spot 5   fade start, off the slope        want  54.6860  got  54.6860  off   +0.00 ms (one frame 66.67 ms)
+  spot 5   fade end, off the slope          want  55.1860  got  55.1860  off   +0.00 ms (one frame 66.67 ms)
+  spot 5   fade start                       want  54.6860  first frame  54.7527  off  +66.67 ms (allowed 0 to 66.67 ms)
+  spot 5   red, in frames at 30 fps and time_scale 2.0: 31 (2N/s = 30, within 1)
+  spot 5   gone (shown 0)                   want  55.1860  first frame  55.2193  off  +33.33 ms (allowed 0 to 66.67 ms)
   the camper's cone back shown again at  48.5860, +16.67 ms from 5 s after walking back ( 48.5693): the game's timing
   the camper's cone back fade-in start, off the slope     want  48.5860  got  48.5860  off   +0.00 ms (one frame 16.67 ms)
   the camper's cone back fade-in end (shown 1)            want  49.0860  first frame  49.1027  off  +16.67 ms (allowed 0 to 16.67 ms)

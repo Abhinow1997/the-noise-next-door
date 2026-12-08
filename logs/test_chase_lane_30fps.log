@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The chase's fenced lane: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  it runs from just past the camp's east edge (1.6 m out) over the east footbridge to the chase's end  (got 0.00 m off the bridge's middle, ends 0.00 m from EXIT)
+PASS  nothing grows or lies in it: no solid thing but the footbridge's rails, no trunk  (got [])
+PASS  its fences are on the water's layer, which he and the people run into; its gap on its own (GAP_LAYER), which the people run into, and he does but while he's sneaking  (got fences 1024, gap 4096, his mask 7681, the camper's 5121)
+PASS  walking at its east fence for 2 s, he's stopped at it, still in it (1.15 m from its middle)  (got (62.56979, 0.000273, -5.815961))
+PASS  running and jumping (F held) at its west fence, up to 0.51 m, he doesn't get over it (1.15 m from its middle)  (got (60.69754, 0.000647, -7.154408))
+PASS  where the forest's path crosses it, a shut gate in each fence (2); walking along the path at it from outside for 2.5 s, he's stopped at the fence (1.82 m from its middle)  (got (64.33408, 0.000651, -7.064409))
+PASS  upright, walking at the broken board for 2 s, it stops him (0.35 m short of it)  (got (67.86916, 0.000273, -28.05947))
+PASS  sneaking (Ctrl held), he squeezes under it, through in 0.88 s (3.61 m past it), still in the lane  (got (68.78421, 0.000273, -31.91083))
+PASS  its Ctrl is shown from a node at the gap (camp_input.gd, within 2.2 m of it)  (got 1)
+PASS  the campers' walkways run down it from the camp's middle to its end (65.5 m), every turn of the way past its mouth in it  (got ends 0.40 m from EXIT, 0 turns out of it)
+PASS  from one side of the broken board to the other, the walkways go round by the paddock's gate: 14.2 m, not 3 m  (got 0.16 m from the gate)
+PASS  a man chasing him from right across the board (0.8 m off) can't catch him through it, and goes round by the gate (0.26 m from its middle)  (got caught across false)
+PASS  round by the gate, he catches him on the far side (4.1 s on)  (got 4.13333333333333)
+PASS  from the camp, the moth's way runs down the lane to its end (29 turns, 0 out of it)  (got (78.2, -36.8))
+PASS  its end is a farm gate in the forest's east hedge (in its wall's line, x 78.2), shut outside the chase: walking at it, he's stopped (0.35 m short of it)  (got (77.85037, 0.000273, -36.757))
+PASS  opened (as for the cake's chase), he walks out through the gap in the hedge, nothing in it (5.47 m past it)  (got (83.66694, 0.000273, -36.69309))
+PASS  slammed shut, he can't come back in: walking at it from outside, he's stopped (0.35 m past it)  (got (78.54982, 0.000273, -36.48585))
+RESULT: all checks passed (17 checks, 0 failed)

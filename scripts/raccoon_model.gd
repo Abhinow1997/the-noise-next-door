@@ -46,9 +46,9 @@ const ONE_SHOTS := ["jump", "jump_land"]
 ## Every clip _process_rigged() can ask the rig's AnimationPlayer for (the structure test
 ## checks each is in it). `drag` since 23 Nov 2026 (design/character/raccoon_v2/anim_drag.py), `push`
 ## since 24 Nov 2026 (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py,
-## anim_drag_walk.py).
+## anim_drag_walk.py), `tie` since 7 Dec 2026 (anim_tie.py).
 const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
-	"jump", "jump_land"]
+	"tie", "jump", "jump_land"]
 ## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
 ## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
 ## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:
@@ -179,6 +179,12 @@ var pushing := false
 ## Since 27 Nov 2026: digging in something, up over its rim (player.gd, from interactable.gd's `dig`): the
 ## `rummage` clip.
 var rummaging := false
+## Since 7 Dec 2026: tying the camper's laces at his heels (player.gd, from interactable.gd's `tie`, the cake's song):
+## the `tie` clip.
+var tying := false
+## Since 7 Dec 2026: holding E at any job (player.gd): he never slumps into `bored` at one (the author: "If the raccoon
+## is like taking a long time, he goes into the board state again when he's tying").
+var working := false
 ## Since 26 Nov 2026: reaching down to take something in his jaws, or nodding as he lets it go
 ## (raccoon_grab.gd, from player.gd's grab and drop): how far (0..1) this physics tick and the last,
 ## so it's drawn between them; where his mouth reaches for (world space); and his chin's toss once
@@ -630,6 +636,10 @@ func _rigged_state(delta: float) -> String:
 	if rummaging:
 		_still = 0.0
 		return "rummage"
+	# Since 7 Dec 2026: tying the camper's laces with E held, crouched at his heels (player.gd `tying`).
+	if tying:
+		_still = 0.0
+		return "tie"
 	var still := false
 	var state := "idle"
 	# A leap holds poses from the run; asleep, he's curled up from the moment he
@@ -650,7 +660,7 @@ func _rigged_state(delta: float) -> String:
 		state = "walk"
 	else:
 		# Reaching for something gets him up out of his bored slump.
-		still = chitter_time <= 0.0 and reach <= 0.0
+		still = chitter_time <= 0.0 and reach <= 0.0 and not working
 	_still = _still + delta if still else 0.0
 	if still and _still > BORED_AFTER:
 		state = "bored"

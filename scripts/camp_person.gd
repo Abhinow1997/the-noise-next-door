@@ -84,13 +84,16 @@ const Player := preload("res://scripts/player.gd")
 
 ## Since 23 Nov 2026 (the cake, camp_finale.gd), the camper's: CAKE (fetching it from his tent and
 ## putting it on its table), FALLEN (his laces tied, he's gone over backwards and lies there), RISE
-## (getting up) and PURSUE (after him wherever he goes: the chase out of the camp). Since 23 Nov 2026,
+## (getting up) and PURSUE (after him wherever he goes: the chase out of the camp; since 30 Nov 2026 along the
+## walkways, which run down the chase's fenced lane too, chase_lane.gd: `_pursue`). Since 23 Nov 2026,
 ## everyone's GATHER: round the cake while the camper's at it, watching it.
 ## Since 27 Nov 2026 (camp_mallet.gd), LOOK: at an activity whose tool is gone, looking for it (`_look`).
 ## Since 29 Nov 2026 (camp_box.gd), STOW: taking the keeper's box away into a tent after it's been used to scare them
 ## (`stow`, `_stow`).
+## Since 30 Nov 2026 (the highway's phase 1, chase_lane.gd's gate), GATE: the cake's chase over at the lane's gate,
+## they go to it; the camper slams it behind him (`to_gate`, `_at_gate`), and they're angry there.
 enum State { WORK, STARTLED, GUARD, CHASE, SHOO, RETURN, FLEE, COWER, INVESTIGATE, TAKE, FIX, SEARCH, TEND, PITCH,
-	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW }
+	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW, GATE }
 
 ## His laces tied, he's started to fall (camp_finale.gd).
 signal fell
@@ -112,10 +115,12 @@ const SIGHT_ANGLE := 110.0
 const EYES := Vector3(0, 1.55, 0.12)
 ## Dancing, they're lost in the music and see only this much as far.
 const DANCE_SIGHT := 0.6
-## Gathered round the cake (camp_finale.gd, 23 Nov 2026), their eyes on it, they see only this much as far:
-## sneaking up behind the camper, the raccoon isn't seen; walking up, he is.
-const CAKE_SIGHT := 0.35
-## The clip they look at the cake in, the camper too (camp_finale.gd).
+## Singing to the girl round the lit cake (camp_finale.gd; since 7 Dec 2026, CHANGE-BRIEF.md, "the cake waits on the
+## picnic table, and his laces are tied while they sing to her"), their eyes on its candles, they see only this much as
+## far, the camper holding it out to her too: sneaking up behind him, the raccoon isn't seen. (Till then CAKE_SIGHT,
+## 0.35, round his little table.)
+const SONG_SIGHT := 0.3
+## The clip they look at the cake in, gathered, unless they're given one (`gather`).
 const ADMIRE := "bend"
 ## Standing in the lit fire's light in the open world (campsite.gd `in_firelight`), he's
 ## seen this much further; crouching, he isn't. The author, 8 Nov 2026: "when the fire is
@@ -187,6 +192,14 @@ const AWAY := 1.5
 ## from sight in the camp, they're confused as before (SEARCH).
 const CHASE_OUT := 3.0
 const ANGRY_TIME := 2.4
+## At the chase's gate (since 30 Nov 2026, GATE): how far into his shoo the camper slams it (s), and how long his slam
+## takes before he's angry at it; how long they may take to get to it before they stop where they are (a net: the
+## camper, round by the paddock's gate from the far end of the lane, takes about 20 s); and how near
+## their place they count as there (m).
+const GATE_SLAM_AT := 0.35
+const GATE_SLAM_TIME := 0.9
+const GATE_STUCK := 60.0
+const GATE_THERE := 0.3
 ## How near he may come to the girl while she cowers before she runs off again, how far
 ## behind her protector she hides, and how far from her toward him the protector stands.
 const TOO_NEAR := 2.5
@@ -207,6 +220,10 @@ const ARRIVE := 0.08
 const CAKE_FETCH := 1.8
 const CAKE_SET := 1.2
 const CARRY := "carry"
+## Since 7 Dec 2026, the song (camp_finale.gd): how long he's bent over the cake on the picnic table lighting its
+## candles, and the clip he holds it out to her in (animate_chubby.py `present`).
+const CAKE_LIGHT := 2.5
+const PRESENT := "present"
 const TRIP := "trip"
 const GET_UP := "get_up"
 ## Since 27 Nov 2026, his trip line (camp_trip.gd; the author, "Anyone who walks into it"): the clips anyone falls
@@ -382,10 +399,25 @@ var _hang_stage := 0
 var _finale
 var _cake_stage := 0
 var _pursue_pause := 0.0
+## At the chase's gate (GATE): the lane, their place at it, a point out past it, whether they're the one to slam it,
+## and whether they're there yet; and, angry, what they face (INF: where he was last seen).
+var _gate_lane: Object
+var _gate_at := Vector3.INF
+var _gate_out := Vector3.INF
+var _gate_slams := false
+var _gate_there := false
+var _angry_face := Vector3.INF
 ## Round the cake (GATHER): where they stand, what they face, and whether they're there yet.
 var _gather_at := Vector3.ZERO
 var _gather_face := Vector3.ZERO
 var _gathered := false
+## And, since 7 Dec 2026, the clip they play there and its rate: the girl sits in her chair, the men sway.
+var _gather_clip := ADMIRE
+var _gather_rate := 1.0
+## How long they've been held up short of their place (`_gather`), and how near counts then (m), after how long (s).
+var _gather_stuck := 0.0
+const GATHER_NEAR := 0.45
+const GATHER_STUCK := 0.5
 var _hand: BoneAttachment3D
 ## Their skeleton and its head bone, for where the head looks while confused.
 var _skeleton: Skeleton3D
@@ -411,6 +443,9 @@ func _ready() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	# Since 27 Nov 2026 the stream's water is solid to them too (forest.gd WATER_LAYER): chasing him, they can't wade it.
 	collision_mask |= Player.WATER_LAYER
+	# Since 30 Nov 2026 the broken board in the chase's lane too (chase_lane.gd GAP_LAYER): he squeezes under it, they
+	# go round. (Its fences are on the water's layer.)
+	collision_mask |= Player.GAP_LAYER
 	_floor_y = global_position.y
 	_rng.seed = hash(name)
 	var players := find_children("*", "AnimationPlayer", true, false)
@@ -488,8 +523,8 @@ func _physics_process(delta: float) -> void:
 		State.GATHER, State.LOOK]
 	if calm:
 		eyes.reach = SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
-		if state == State.GATHER and _gathered:
-			eyes.reach *= CAKE_SIGHT
+		if state == State.GATHER and _gathered or state == State.CAKE and _cake_stage == 14:
+			eyes.reach *= SONG_SIGHT
 		elif anim and anim.current_animation == "dance":
 			eyes.reach *= DANCE_SIGHT
 		if not player.sneaking and camp.in_firelight(player.global_position):
@@ -602,6 +637,8 @@ func _physics_process(delta: float) -> void:
 					_rope_fall = false
 		State.PURSUE:
 			_pursue(delta)
+		State.GATE:
+			_at_gate(delta)
 		State.GATHER:
 			_gather(delta)
 		State.LOOK:
@@ -1030,7 +1067,7 @@ func _hang(delta: float) -> void:
 
 
 ## The camper goes for the cake (camp_finale.gd, 23 Nov 2026), if he's at his routine: into his tent
-## for it, then out to its table. True if he's going.
+## for it, then out to its table (since 7 Dec 2026 the picnic table's north end). True if he's going.
 func fetch_cake(finale) -> bool:
 	if state != State.WORK:
 		return false
@@ -1041,13 +1078,46 @@ func fetch_cake(finale) -> bool:
 	return true
 
 
+## Since 7 Dec 2026 (camp_finale.gd, the song): he goes to the cake on the picnic table, lights its candles, picks it
+## up and carries it to the girl's chair, where he holds it out to her (`presenting`) till he's told to hand it over
+## (`hand_over`) or take it back (`take_back`). True if he's going.
+func bring_cake(finale) -> bool:
+	if state != State.WORK:
+		return false
+	_finale = finale
+	_cake_stage = 10
+	_fix_t = 0.0
+	_to_state(State.CAKE)
+	return true
+
+
+## True while he's at the girl's chair holding the lit cake out to her.
+func presenting() -> bool:
+	return state == State.CAKE and _cake_stage == 14
+
+
+## The song's end with his laces tied: he steps forward to hand her the cake, and his first step trips him (`_go`).
+func hand_over() -> void:
+	if presenting():
+		_cake_stage = 15
+
+
+## The song over, or broken off, untied: he takes the cake back to the picnic table.
+func take_back() -> void:
+	if state == State.CAKE and _cake_stage in [13, 14, 15]:
+		_cake_stage = 16
+
+
 ## Fetching it: to his tent's door and bent in at it (CAKE_FETCH), the cake in his hands
 ## (camp_finale.gd puts it there); to the table with it, carrying it (`carry`); bent over the
-## table to set it down (CAKE_SET). Then back at his routine, which camp_finale.gd has given a
-## step by the cake, and he's at it.
+## table to set it down (CAKE_SET). Then back to his routine. (Till 7 Dec 2026 his routine then had a step by the
+## cake, at a folding table of its own; since then it waits on the picnic table for the song.)
 func _cake(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
+		return
+	if _cake_stage >= 10:
+		_cake_song(delta)
 		return
 	if _cake_stage == 0 or _cake_stage == 2:
 		var to: Vector3 = _finale.door_spot() if _cake_stage == 0 else _finale.stand_spot()
@@ -1060,6 +1130,7 @@ func _cake(delta: float) -> void:
 		_cake_stage += 1
 		_fix_t = 0.0
 		return
+	velocity = Vector3.ZERO
 	_play("bend", 1.0, 0.15)
 	_face(_finale.door_at() if _cake_stage == 1 else _finale.table_at(), delta)
 	_fix_t += delta
@@ -1069,16 +1140,53 @@ func _cake(delta: float) -> void:
 	elif _cake_stage == 3 and _fix_t >= CAKE_SET:
 		_finale.cake_on_table()
 		_cake_stage = 4
-		_step = _finale.cake_step(self)
-		_step_left = _rng.randf_range(routine[_step].time.x, routine[_step].time.y)
-		_to_state(State.WORK)
-		_arrived = true
+		_to_state(State.RETURN)
 
 
-## By the cake with his laces tied (camp_finale.gd): he goes on to the next step of his routine
-## within `seconds`, and falls as he does.
-func leave_soon(seconds: float) -> void:
-	_step_left = minf(_step_left, seconds)
+## The song's stages (since 7 Dec 2026): 10 to the picnic table's end; 11 bent over the cake lighting its candles
+## (CAKE_LIGHT); 12 picking it up (CAKE_SET); 13 carrying it to the girl's chair; 14 holding it out to her (PRESENT);
+## 15 stepping forward to hand it over (tied, it trips him); 16 carrying it back to the table; 17 setting it down.
+func _cake_song(delta: float) -> void:
+	match _cake_stage:
+		10, 13, 16:
+			var to: Vector3 = _finale.present_spot() if _cake_stage == 13 else _finale.stand_spot()
+			if _flat(to - global_position).length() > ARRIVE * 2.0:
+				if _cake_stage == 10:
+					_go(to, WALK, delta, "walk", WALK / walk_natural)
+				else:
+					_go(to, WALK, delta, CARRY, WALK / walk_natural)
+				return
+			_cake_stage += 1
+			_fix_t = 0.0
+		11, 12, 17:
+			velocity = Vector3.ZERO
+			_play("bend", 1.0, 0.15)
+			_face(_finale.table_at(), delta)
+			_fix_t += delta
+			if _cake_stage == 11:
+				_finale.light_candles(_fix_t / CAKE_LIGHT)
+				if _fix_t >= CAKE_LIGHT:
+					_cake_stage = 12
+					_fix_t = 0.0
+			elif _cake_stage == 12 and _fix_t >= CAKE_SET:
+				_finale.cake_in_hands(self)
+				_cake_stage = 13
+			elif _cake_stage == 17 and _fix_t >= CAKE_SET:
+				_finale.cake_on_table()
+				_cake_stage = 4
+				_to_state(State.RETURN)
+		14:
+			velocity = Vector3.ZERO
+			if anim and anim.has_animation(PRESENT):
+				_play(PRESENT, 1.0, 0.3)
+			else:
+				_play(CARRY, 0.0, 0.3)
+			_face(_finale.present_face(), delta)
+		15:
+			# Forward to her: with his laces tied, the first step (`_go`) trips him.
+			_go(_finale.present_face(), WALK, delta, CARRY, WALK / walk_natural)
+			if not laces_tied and state == State.CAKE:
+				_cake_stage = 16
 
 
 ## His laces tied, the first step he takes (`_go`): over he goes (`trip`), and lies there.
@@ -1088,6 +1196,12 @@ func _fall() -> void:
 		anim.play(TRIP, 0.1)
 		anim.speed_scale = 1.0
 	fell.emit()
+
+
+## Since 7 Dec 2026: frightened with his laces tied (camp_finale.gd, mid-song), over he goes at once.
+func trip_now() -> void:
+	if laces_tied and state not in [State.FALLEN, State.RISE]:
+		_fall()
 
 
 ## Flat on his back after his fall (camp_finale.gd): up he gets (`get_up`); then stands guard,
@@ -1172,12 +1286,16 @@ func pursue(stamp := 0.0) -> void:
 
 
 ## The cake's out (camp_finale.gd, 23 Nov 2026): if they're at their routine, they come and stand at
-## `at` round its table, facing `face` (the cake), till `end_gather`. True if they're coming.
-func gather(at: Vector3, face: Vector3) -> bool:
+## `at`, facing `face`, till `end_gather`. Since 7 Dec 2026 it's the song at the girl's chair: there they play `clip`
+## at `rate` (she sits; the men sway). True if they're coming.
+func gather(at: Vector3, face: Vector3, clip := ADMIRE, rate := 1.0) -> bool:
 	if state not in [State.WORK, State.RETURN]:
 		return false
 	_gather_at = at
 	_gather_face = face
+	_gather_clip = clip
+	_gather_rate = rate
+	_gather_stuck = 0.0
 	_gathered = false
 	_to_state(State.GATHER)
 	return true
@@ -1200,11 +1318,17 @@ func _gather(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
 		return
-	if not _gathered and _flat(_gather_at - global_position).length() > ARRIVE:
-		_go(_gather_at, WALK, delta, "walk", WALK / walk_natural)
-		return
+	var left := _flat(_gather_at - global_position).length()
+	if not _gathered and left > ARRIVE:
+		# Since 7 Dec 2026: held off their place by something in the way (the speaker's stump by her chair, say), near
+		# enough is there.
+		_gather_stuck = _gather_stuck + delta if left < GATHER_NEAR and get_real_velocity().length() < 0.15 else 0.0
+		if _gather_stuck < GATHER_STUCK:
+			_go(_gather_at, WALK, delta, "walk", WALK / walk_natural)
+			return
 	_gathered = true
-	_play(ADMIRE, 1.0, 0.3)
+	velocity = Vector3.ZERO
+	_play(_gather_clip, _gather_rate, 0.3)
 	_face(_gather_face, delta)
 	if eyes.seeing:
 		return
@@ -1230,19 +1354,68 @@ func _pursue(delta: float) -> void:
 		_face(him, delta)
 		return
 	var to := _flat(him - global_position)
-	# While the cutscene holds him (camp_finale.gd), he can't be caught.
-	if to.length() < REACH and not player.is_hopping() and not player.resting and not VisionCone.hidden(player) 			and not player.input_locked:
+	# While the cutscene holds him (camp_finale.gd), he can't be caught; nor, since 30 Nov 2026, across a fence of the
+	# chase's lane, or while he's under its broken board (`_reach_clear`).
+	if to.length() < REACH and not player.is_hopping() and not player.resting and not VisionCone.hidden(player) 			and not player.input_locked and _reach_clear(him):
 		if player.held:
 			player._drop()
 		player.startle(global_position)
 		_pursue_pause = SHOO_TIME
 		return
-	var dir := to.normalized()
-	if _side != 0.0:
-		dir = (dir + dir.cross(Vector3.UP) * _side).normalized()
-	velocity = dir * chase_speed
-	rotation.y = rotate_toward(rotation.y, atan2(dir.x, dir.z), TURN * delta)
-	_play("run", chase_speed / run_natural)
+	# Since 30 Nov 2026 along the walkways (campsite.gd), which run down the chase's lane too: round its fences, and
+	# round by the paddock's gate when he's squeezed under the broken board. Off them (out in the trees), straight at
+	# him, as all the chase was before.
+	_go(him, chase_speed, delta, "run", chase_speed / run_natural)
+
+
+## True if nothing of the chase's lane stands between them and him (chase_lane.gd): no fence (on the water's layer, as
+## the water, which is never within reach across), and not the broken board's gap, while he's in it.
+func _reach_clear(him: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, him + Vector3.UP * 0.25,
+		Player.WATER_LAYER | Player.GAP_LAYER)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## The cake's chase over at the lane's gate (since 30 Nov 2026, camp_finale.gd; CHANGE-BRIEF.md, "a playable highway
+## from the forest to the city"): to their place `at` by it, facing `out` through it; the camper (`slams`) slams it.
+func to_gate(lane: Object, at: Vector3, out: Vector3, slams: bool) -> void:
+	_gate_lane = lane
+	_gate_at = at
+	_gate_out = out
+	_gate_slams = slams
+	_gate_there = false
+	_to_state(State.GATE)
+
+
+## At the chase's gate (GATE): they run to their place at it (by the walkways, which end at it), or stop where they
+## are if it takes them GATE_STUCK. There the camper, once he's clear of its swing, shoos and slams it
+## (chase_lane.gd `slam_gate`, GATE_SLAM_AT into his shoo); then they're angry at it, facing out through it (ANGRY),
+## and back to their routines.
+func _at_gate(delta: float) -> void:
+	if not _gate_there:
+		_go(_gate_at, chase_speed, delta, "run", chase_speed / run_natural)
+		if _flat(_gate_at - global_position).length() < GATE_THERE or _t > GATE_STUCK:
+			_gate_there = true
+			_t = 0.0
+		return
+	velocity = Vector3.ZERO
+	_face(_gate_out, delta)
+	if _gate_slams and _gate_lane and _gate_lane.gate_open:
+		# Not till he's clear of its leaf's swing: stamping meanwhile.
+		var him := Vector2(player.global_position.x, player.global_position.z)
+		if not _gate_lane.clear_of_gate(him):
+			_play("shoo")
+			_t = 0.0
+			return
+		_play("shoo")
+		if _t >= GATE_SLAM_AT:
+			_gate_lane.slam_gate()
+		return
+	if _gate_slams and _t < GATE_SLAM_TIME:
+		_play("shoo")
+		return
+	_angry_face = _gate_out
+	_to_state(State.ANGRY)
 
 
 ## The log on the pile's top, for him to lift (since 28 Nov 2026; camp_fire.gd `log_on_pile`).
@@ -1366,6 +1539,9 @@ func thought() -> String:
 		return missing
 	if state == State.TEND and _tend_stage == 2:
 		return "log"
+	# Since 7 Dec 2026: the camper's cake, as he heads for his tent to fetch it, and for the picnic table to light it.
+	if state == State.CAKE and _cake_stage in [0, 10]:
+		return "cake"
 	if state == State.WORK and not _arrived and not routine.is_empty():
 		return routine[_step].get("thought", "")
 	return ""
@@ -1740,7 +1916,8 @@ func _angry(delta: float) -> void:
 		return
 	# The shoo again each time it's played through (`_play` restarts a one-shot that's run out), so they keep at it.
 	_play("shoo")
-	_face(camp.last_seen_at, delta)
+	# Since 30 Nov 2026, at the chase's gate, out through it (`_angry_face`).
+	_face(_angry_face if _angry_face != Vector3.INF else camp.last_seen_at, delta)
 	if camp.seen_within(0.5) and camp.in_camp(player.global_position, CHASE_OUT) and _t > SHOO_TIME:
 		_to_state(State.CHASE)
 	elif _t >= ANGRY_TIME:
@@ -1903,8 +2080,9 @@ func _to_state(to: State) -> void:
 		# they are, and left for a man to come back for (camp_box.gd).
 		_stow_box.let_go_of(self)
 	_checking = false
-	if state == State.CAKE and to != State.CAKE and _finale and _cake_stage in [2, 3]:
-		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd).
+	if state == State.CAKE and to != State.CAKE and _finale and _finale.carrying() and not laces_tied:
+		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd). With his laces tied, it
+		# stays in his hands for his fall (since 7 Dec 2026).
 		_finale.cake_on_table()
 	if to == State.GUARD and state == State.STARTLED:
 		_linger = 0.0
@@ -1937,6 +2115,8 @@ func _to_state(to: State) -> void:
 		_say_huh()
 	if to != State.LOOK:
 		missing = ""
+	if to != State.ANGRY:
+		_angry_face = Vector3.INF
 	state = to
 	_t = 0.0
 	state_changed.emit(to)

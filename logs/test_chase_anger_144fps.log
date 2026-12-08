@@ -3,8 +3,12 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 After him while they can see him, angry when he gets away: the real level at the developer menu's "free" point, 60 physics ticks a second
 PASS  caught, he's shooed, and with him still in sight in the camp, after him again (WORK STARTLED GUARD CHASE SHOO CHASE SHOO)  (got WORK STARTLED GUARD CHASE SHOO CHASE SHOO)
 PASS  shooed to just past the camp's edge (1.5 m out), in sight, after him again, not puzzled (SHOO CHASE)  (got SHOO CHASE)
-PASS  seen out past the chase's range (6.6 m from him), he stops and is angry (CHASE ANGRY)  (got CHASE ANGRY)
+PASS  seen out past the chase's range (6.7 m from him), he stops and is angry (CHASE ANGRY)  (got CHASE ANGRY)
 PASS  angry: stamping and shooing after him, no "?"  (got shoo)
 PASS  then back to his routine, never puzzled, and no "huh?" from him (CHASE ANGRY RETURN)  (got CHASE ANGRY RETURN, 0 huh)
 PASS  lost from sight in the camp (in the bush), he's puzzled as before, with a "huh?" (CHASE SEARCH)  (got CHASE SEARCH, 1 huh)
 RESULT: all checks passed (6 checks)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
