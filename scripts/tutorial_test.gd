@@ -311,7 +311,7 @@ func _run() -> void:
 	# balloons on 21 Nov 2026 (camp_balloons.gd), the trip line in their place since 27 Nov 2026 (camp_trip.gd); Lose
 	# the camper's hammer in the stream the same day (camp_mallet.gd).
 	_check("Tab: the TO DO list up to read, the camp's tasks on it, slowed",
-		"true investigate marshmallows music cooler tent bearbag trip pizza scare mallet true",
+		"true investigate marshmallows music pizza cooler mallet tent bearbag scare true",
 		"%s %s %s" % [_plan.open and _plan.up() >= 1.0,
 			" ".join(level.tasks.shown().map(func(t: Dictionary) -> String: return t.id)), Engine.time_scale <= CampTutorial.SLOW + 0.01])
 	_key(KEY_TAB)

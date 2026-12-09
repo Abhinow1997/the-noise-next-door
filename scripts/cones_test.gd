@@ -112,7 +112,7 @@ func _ready() -> void:
 		# stream joined it the same day (camp_mallet.gd; the revision "the stream is solid and flows").
 		# Rock the party came out of the list on 22 Nov 2026 (CHANGE-BRIEF.md's revision of that day).
 		_check("Tutorial: the list shows the camp's tasks",
-			"investigate marshmallows music cooler tent bearbag trip pizza scare mallet", _shown_ids())
+			"investigate marshmallows music pizza cooler mallet tent bearbag scare", _shown_ids())
 		_check("Tutorial: the note says to pick one, the marshmallows marked",
 			CampTutorial.PICK_NOTE + " / marshmallows", _plan.note_showing() + " / " + _plan.highlighted())
 		_check("Tutorial: still slowed down while he reads", true, Engine.time_scale <= CampTutorial.SLOW + 0.01)
@@ -164,16 +164,15 @@ func _ready() -> void:
 		_tasks.done("cooler")
 		# Dismantle the tent, added on 8 Nov 2026, is the fourth; Raid the bear bag, added on
 		# 10 Nov 2026, the fifth; Pop the balloons, added on 21 Nov 2026, the sixth (the trip line since
-		# 27 Nov 2026); Eat the pizza, added on 23 Nov 2026, the seventh; Scare a camper, the same day, the eighth.
+		# 27 Nov 2026, off the list since 8 Dec 2026); Eat the pizza, added on 23 Nov 2026; Scare a camper, the same day.
 		_tasks.done("tent")
 		_tasks.done("bearbag")
-		_tasks.done("trip")
 		_tasks.done("pizza")
 		_tasks.done("scare")
-		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd), the ninth; played through in
+		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd), the eighth; played through in
 		# tests/test_mallet_stream.gd.
 		_tasks.done("mallet")
-		_check("All nine done: every task is ticked off", true, _tasks.all_done()))
+		_check("All eight done: every task is ticked off", true, _tasks.all_done()))
 	_at(45.5, _finish)
 
 

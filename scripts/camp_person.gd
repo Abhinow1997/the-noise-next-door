@@ -95,7 +95,8 @@ const Player := preload("res://scripts/player.gd")
 enum State { WORK, STARTLED, GUARD, CHASE, SHOO, RETURN, FLEE, COWER, INVESTIGATE, TAKE, FIX, SEARCH, TEND, PITCH,
 	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW, GATE }
 
-## His laces tied, he's started to fall (camp_finale.gd).
+## The camper's started to fall with the lit cake in his hands (camp_finale.gd): since 7 Dec 2026, over the rope across
+## his way (`trip_over`); till then, his laces tied together.
 signal fell
 ## Since 27 Nov 2026: their step caught on his trip line, they've started to fall (camp_trip.gd, `trip_over`).
 signal tripped
@@ -116,9 +117,9 @@ const EYES := Vector3(0, 1.55, 0.12)
 ## Dancing, they're lost in the music and see only this much as far.
 const DANCE_SIGHT := 0.6
 ## Singing to the girl round the lit cake (camp_finale.gd; since 7 Dec 2026, CHANGE-BRIEF.md, "the cake waits on the
-## picnic table, and his laces are tied while they sing to her"), their eyes on its candles, they see only this much as
-## far, the camper holding it out to her too: sneaking up behind him, the raccoon isn't seen. (Till then CAKE_SIGHT,
-## 0.35, round his little table.)
+## picnic table, and his laces are tied while they sing to her", then "the rope across his way trips him with the
+## cake"), their eyes on its candles, they see only this much as far, the camper carrying it to her and holding it out
+## to her too. (Till then CAKE_SIGHT, 0.35, round his little table.)
 const SONG_SIGHT := 0.3
 ## The clip they look at the cake in, gathered, unless they're given one (`gather`).
 const ADMIRE := "bend"
@@ -128,11 +129,16 @@ const ADMIRE := "bend"
 ## if the fire is up and he goes in the camp or like near the camp".
 const FIRELIT_SIGHT := 1.5
 ## Wondering about a noise: how long the "huh?" lasts, how short of where it came from
-## the men stop, how long they look about there, and how far (degrees) to each side.
+## the men stop, how long they look about there, and how far (degrees) the whole of them
+## turned to each side, a figure without LOOK_ABOUT.
 const HUH := 0.6
 const STOP_SHORT := 1.3
 const LOOK_TIME := 3.0
 const LOOK_SWING := 50.0
+## Since 8 Dec 2026 they look about in their own clip, 3 s (LOOK_TIME) a loop (`_investigate`);
+## turning to the noise while it's more than HUH_STEP (radians) round, they step round as they turn.
+const LOOK_ABOUT := "look_about"
+const HUH_STEP := 0.6
 ## Since 23 Nov 2026, a rustle in the keeper's box (`check`, camp_box.gd): how far from its middle
 ## they stand to look at it, how long they bend over it, and how long they may take to get there.
 const CHECK_NEAR := 1.25
@@ -214,6 +220,23 @@ const WALK := 1.1
 const FLEE_SPEED := 2.4
 ## Walking to a place, this near is there (m): near enough not to be seen settling in.
 const ARRIVE := 0.08
+## How they get going, stop and turn as they go (`_go`; 8 Dec 2026, the author: "Smooth how they start, stop and
+## turn too? - Yes, smooth them"). Till then they went at full speed from their first step and stopped dead, and
+## turned at TURN while already going the new way, so at a corner of their way they slid sideways, or backwards, for
+## a moment. Now they speed up from standing over GO_UP (s) and slow over GO_DOWN, coming into where they're going
+## at GO_SETTLE of their speed; they turn as they go at GO_TURN (rad/s), stepping no more than GO_CRAB (rad) off the
+## way they face, slower the further round they have to turn, and from GO_PIVOT round they turn where they stand
+## first. Their clip slows with them, to GO_CLIP of its rate turning where they stand. TURN still turns them where
+## they stand at a job.
+const GO_UP := 0.15
+const GO_DOWN := 0.2
+const GO_SETTLE := 0.4
+const GO_TURN := 10.0
+const GO_CRAB := 0.35
+const GO_PIVOT := 1.75
+const GO_CLIP := 0.45
+## The fire keeper turns for his next trip this long before the end of each job at the fire (`_tend_next`).
+const TEND_TURN := 0.4
 ## The cake (camp_finale.gd, 23 Nov 2026): how long he's bent in at his tent's door fetching it, and
 ## bent over its table setting it down; the clips he carries it in, falls in and gets up in
 ## (tools/blender/animate_chubby.py).
@@ -224,6 +247,9 @@ const CARRY := "carry"
 ## candles, and the clip he holds it out to her in (animate_chubby.py `present`).
 const CAKE_LIGHT := 2.5
 const PRESENT := "present"
+## Since 7 Dec 2026 (the rope across his way): the cake set down, he walks over to her chair and looks it over this long
+## (s, `bend`), pacing out his surprise, and goes back to his routine from there.
+const PACE_LOOK := 1.5
 const TRIP := "trip"
 const GET_UP := "get_up"
 ## Since 27 Nov 2026, his trip line (camp_trip.gd; the author, "Anyone who walks into it"): the clips anyone falls
@@ -309,12 +335,13 @@ var state := State.WORK
 ## standing guard (the tutorial sets it as he steals a roasted marshmallow:
 ## camp_tutorial.gd). Used up by that flinch.
 var chase_next := false
-## The camper's laces, tied together (camp_finale.gd): the next step he takes, he falls (`_go`).
-var laces_tied := false
-## Down over his trip line (`trip_over`), not their laces: they get up by themselves, and then they're after him
-## again if they were (`_rope_chasing`), or confused where they fell.
+## Down over his trip line (`trip_over`): they get up by themselves, and then they're after him again if they were
+## (`_rope_chasing`), or confused where they fell. (Till 7 Dec 2026 the camper's laces could be tied too.)
 var _rope_fall := false
 var _rope_chasing := false
+## Since 7 Dec 2026: the camper, down over the rope with the lit cake (camp_finale.gd): he stays down till he's told to
+## get up (`get_up`), the cake his face's, and gets up on guard.
+var _cake_fall := false
 ## Down from a fright at the keeper's box (`fall_from_fright`, since 29 Nov 2026): where the box was, and whether
 ## they've whirled round to run yet (stumbling, not the camper's trip). Taking the box away (STOW): the box's task
 ## (camp_box.gd), and how far they've got (0 to it, 1 lifting it, 2 carrying it to the tent, 3 putting it in there).
@@ -430,6 +457,10 @@ var _at_call := false
 var _stuck := 0.0
 var _side := 0.0
 var _side_left := 0.0
+## How fast they're going along their way (m/s, `_go`), and whether they went this tick: a tick they don't, they've
+## stopped, and set off again from standing.
+var _speed_now := 0.0
+var _went := false
 var _floor_y := 0.0
 var _rng := RandomNumberGenerator.new()
 ## Their "huh?" (HUH_SOUND): its player, when they last said it (camp.clock), and its own random
@@ -450,9 +481,8 @@ func _ready() -> void:
 	_rng.seed = hash(name)
 	var players := find_children("*", "AnimationPlayer", true, false)
 	anim = null if players.is_empty() else players[0]
-	# The older loops are set to loop in their .glb's import settings; this one here.
-	if anim and anim.has_animation(CONFUSED):
-		anim.get_animation(CONFUSED).loop_mode = Animation.LOOP_LINEAR
+	# Every loop is set to loop in its .glb's import settings: confused too since 8 Dec 2026 (till then this set it
+	# here, which CLAUDE.md's ownership rule doesn't allow), and look_about.
 	eyes = VisionCone.new()
 	eyes.reach = SIGHT
 	eyes.angle = SIGHT_ANGLE
@@ -523,7 +553,7 @@ func _physics_process(delta: float) -> void:
 		State.GATHER, State.LOOK]
 	if calm:
 		eyes.reach = SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
-		if state == State.GATHER and _gathered or state == State.CAKE and _cake_stage == 14:
+		if state == State.GATHER and _gathered or state == State.CAKE and _cake_stage in [14, 15]:
 			eyes.reach *= SONG_SIGHT
 		elif anim and anim.current_animation == "dance":
 			eyes.reach *= DANCE_SIGHT
@@ -546,6 +576,7 @@ func _physics_process(delta: float) -> void:
 		camp.saw(eyes.seen_at)
 	_away = _away + delta if not camp.in_camp(camp.last_seen_at, 3.0) else 0.0
 	velocity = Vector3.ZERO
+	_went = false
 	match state:
 		State.WORK:
 			_work(delta)
@@ -580,7 +611,7 @@ func _physics_process(delta: float) -> void:
 		State.RETURN:
 			_return(delta)
 		State.FLEE:
-			_go(_goal, FLEE_SPEED, delta, "run", FLEE_SPEED / run_natural)
+			_go(_goal, FLEE_SPEED, delta, "run", FLEE_SPEED / run_natural, 0.3)
 			if _flat(_goal - global_position).length() < 0.3 or _t > 4.0:
 				_to_state(State.COWER)
 		State.COWER:
@@ -612,13 +643,17 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 			if _scare_fall:
 				_scared_down(delta)
-			elif _rope_fall and _t >= anim_length(_fall_clip()) + STUMBLE_LIE:
+			elif _rope_fall and not _cake_fall and _t >= anim_length(_fall_clip()) + STUMBLE_LIE:
 				get_up()
 		State.RISE:
 			velocity = Vector3.ZERO
 			if _t >= anim_length(_rise_clip()):
-				laces_tied = false
-				if _scare_fall:
+				if _cake_fall:
+					# Up from his fall with the cake (since 7 Dec 2026): on guard, for the chase (camp_finale.gd).
+					_cake_fall = false
+					_rope_fall = false
+					_to_state(State.GUARD)
+				elif _scare_fall:
 					# Up from the box's fright (since 29 Nov 2026): a man takes it away; the girl flees, as she does.
 					if role != "girl" and _stow_box and _stow_box.carrier == self and not _stow_box.stowed:
 						_stow_stage = 0
@@ -645,6 +680,8 @@ func _physics_process(delta: float) -> void:
 			_look(delta)
 		State.STOW:
 			_stow(delta)
+	if not _went:
+		_speed_now = 0.0
 	var meant := velocity.length()
 	move_and_slide()
 	# Sliding along something's slanted side shouldn't lift them off the ground.
@@ -891,7 +928,7 @@ func _take(delta: float) -> void:
 				_to_state(State.CHASE)
 				return
 			if _flat(item.global_position - global_position).length() > 0.6:
-				_go(item.global_position, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural)
+				_go(item.global_position, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural, 0.6)
 			else:
 				_take_stage = 1
 				_fix_t = 0.0
@@ -905,7 +942,7 @@ func _take(delta: float) -> void:
 		2:
 			var home: Vector3 = camp.home_of(item)
 			if _flat(home - global_position).length() > 0.9:
-				_go(home, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+				_go(home, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.9)
 			else:
 				_take_stage = 3
 				_fix_t = 0.0
@@ -946,12 +983,18 @@ func _tend(delta: float) -> void:
 	if _tend_stage % 2 == 0:
 		if _flat(to - global_position).length() > 0.3:
 			var clip := CARRY if _tend_stage == 4 and log_at == Log.HELD and _has(CARRY) else "walk"
-			_go(to, WALK * 1.2, delta, clip, WALK * 1.2 / walk_natural)
+			_go(to, WALK * 1.2, delta, clip, WALK * 1.2 / walk_natural, 0.3)
 		else:
 			_tend_stage += 1
 			_fix_t = 0.0
 		return
-	_face(look, delta)
+	# Since 8 Dec 2026 (GO_UP and the rest), as each job's done (the bucket up, the log up in his hands, or lobbed on
+	# and landed) he turns for where he goes next, so he sets off facing it.
+	var next := _tend_next()
+	if next != Vector3.INF:
+		_turn_to(next, delta)
+	else:
+		_face(look, delta)
 	match _tend_stage:
 		1:
 			_play("bend", 1.0, 0.15)
@@ -997,6 +1040,29 @@ func _tend(delta: float) -> void:
 					_to_state(State.RETURN)
 
 
+## Where the keeper goes next, once the job he's at is all but done (TEND_TURN before its end; INF till then).
+func _tend_next() -> Vector3:
+	match _tend_stage:
+		1:
+			if _fix_t >= FIX_BEND - TEND_TURN:
+				return _fire.woodpile_spot()
+		3:
+			if log_at == Log.HELD and _fix_t >= (anim_length(LIFT) if _has(LIFT) else FIX_BEND) - TEND_TURN:
+				return _fire.stoke_at
+		5:
+			if log_at != Log.HELD and _fix_t >= (anim_length(TOSS) if _has(TOSS) else FIX_BEND) - TEND_TURN \
+					and _fire.wants_more():
+				return _fire.bucket_spot() if _fire.bucket_tipped else _fire.woodpile_spot()
+	return Vector3.INF
+
+
+## Turns where they stand towards `point`, as they turn setting off for it (GO_TURN).
+func _turn_to(point: Vector3, delta: float) -> void:
+	var d := _flat(point - global_position)
+	if d.length() > 0.05:
+		rotation.y = rotate_toward(rotation.y, atan2(d.x, d.z), GO_TURN * delta)
+
+
 ## Goes to pitch his tent again (camp_tent.gd), if he's at his routine, and (since 27 Nov 2026) has his mallet to
 ## hammer with (`can_hammer`).
 func pitch(tent) -> void:
@@ -1018,7 +1084,7 @@ func _pitch(delta: float) -> void:
 		return
 	var to: Vector3 = _tent.stand_spot(_peg)
 	if _fix_t == 0.0 and _flat(to - global_position).length() > 0.3:
-		_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+		_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.3)
 		return
 	_play("hammer", 1.0, 0.15)
 	_face(_tent.pegs[_peg].at, delta)
@@ -1048,7 +1114,7 @@ func _hang(delta: float) -> void:
 	if _hang_stage % 2 == 0:
 		var to: Vector3 = _bear_bag.bag_spot() if at_bag else _bear_bag.knot_spot()
 		if _flat(to - global_position).length() > 0.3:
-			_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+			_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.3)
 		else:
 			_hang_stage += 1
 			_fix_t = 0.0
@@ -1078,9 +1144,10 @@ func fetch_cake(finale) -> bool:
 	return true
 
 
-## Since 7 Dec 2026 (camp_finale.gd, the song): he goes to the cake on the picnic table, lights its candles, picks it
-## up and carries it to the girl's chair, where he holds it out to her (`presenting`) till he's told to hand it over
-## (`hand_over`) or take it back (`take_back`). True if he's going.
+## Since 7 Dec 2026 (camp_finale.gd, the song): he goes to the cake on the picnic table and lights its candles. Lit,
+## he waits there (`lit_waiting`) till he's told to go on (`go_on`): then he picks it up and carries it to the girl's
+## chair (`carrying_to_her`; the rope across his way trips him), where he holds it out to her (`presenting`) till he's
+## told to take it back (`take_back`). True if he's going.
 func bring_cake(finale) -> bool:
 	if state != State.WORK:
 		return false
@@ -1091,27 +1158,45 @@ func bring_cake(finale) -> bool:
 	return true
 
 
-## True while he's at the girl's chair holding the lit cake out to her.
-func presenting() -> bool:
+## True while the cake's lit on the picnic table and he waits by it for them.
+func lit_waiting() -> bool:
+	return state == State.CAKE and _cake_stage == 12
+
+
+## They're all at her chair (camp_finale.gd): he picks the lit cake up and carries it to her.
+func go_on() -> void:
+	if lit_waiting():
+		_cake_stage = 13
+		_fix_t = 0.0
+
+
+## True while he carries the lit cake to her: the stretch the rope across his way trips him on.
+func carrying_to_her() -> bool:
 	return state == State.CAKE and _cake_stage == 14
 
 
-## The song's end with his laces tied: he steps forward to hand her the cake, and his first step trips him (`_go`).
-func hand_over() -> void:
-	if presenting():
-		_cake_stage = 15
+## True while he's at the girl's chair holding the lit cake out to her.
+func presenting() -> bool:
+	return state == State.CAKE and _cake_stage == 15
 
 
-## The song over, or broken off, untied: he takes the cake back to the picnic table.
+## The song over, or broken off: he takes the cake back to the picnic table, or leaves it there if it's there still.
 func take_back() -> void:
-	if state == State.CAKE and _cake_stage in [13, 14, 15]:
+	if state != State.CAKE:
+		return
+	if _cake_stage in [12, 13]:
+		_finale.cake_on_table()
+		_cake_stage = 4
+		_to_state(State.RETURN)
+	elif _cake_stage in [14, 15]:
 		_cake_stage = 16
 
 
 ## Fetching it: to his tent's door and bent in at it (CAKE_FETCH), the cake in his hands
 ## (camp_finale.gd puts it there); to the table with it, carrying it (`carry`); bent over the
-## table to set it down (CAKE_SET). Then back to his routine. (Till 7 Dec 2026 his routine then had a step by the
-## cake, at a folding table of its own; since then it waits on the picnic table for the song.)
+## table to set it down (CAKE_SET). Then (since 7 Dec 2026, stages 5 and 6) over to her chair, pacing out his way, and
+## back to his routine from there. (Till 7 Dec 2026 his routine then had a step by the cake, at a folding table of its
+## own; since then it waits on the picnic table for the song.)
 func _cake(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
@@ -1119,13 +1204,16 @@ func _cake(delta: float) -> void:
 	if _cake_stage >= 10:
 		_cake_song(delta)
 		return
+	if _cake_stage in [5, 6]:
+		_pace(delta)
+		return
 	if _cake_stage == 0 or _cake_stage == 2:
 		var to: Vector3 = _finale.door_spot() if _cake_stage == 0 else _finale.stand_spot()
 		if _flat(to - global_position).length() > 0.3:
 			if _cake_stage == 0:
-				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.3)
 			else:
-				_go(to, WALK, delta, CARRY, WALK / walk_natural)
+				_go(to, WALK, delta, CARRY, WALK / walk_natural, 0.3)
 			return
 		_cake_stage += 1
 		_fix_t = 0.0
@@ -1139,26 +1227,46 @@ func _cake(delta: float) -> void:
 		_cake_stage = 2
 	elif _cake_stage == 3 and _fix_t >= CAKE_SET:
 		_finale.cake_on_table()
+		_cake_stage = 5
+		_fix_t = 0.0
+
+
+## Since 7 Dec 2026: the cake set down, he paces out his surprise: 5 over to his place in front of her chair, wherever it
+## stands; 6 looking it over (PACE_LOOK, `bend`). Then back to his routine from there.
+func _pace(delta: float) -> void:
+	if _cake_stage == 5:
+		var to: Vector3 = _finale.present_spot()
+		if _flat(to - global_position).length() > ARRIVE * 2.0:
+			_go(to, WALK, delta, "walk", WALK / walk_natural, ARRIVE * 2.0)
+			return
+		_cake_stage = 6
+		_fix_t = 0.0
+	velocity = Vector3.ZERO
+	_play("bend", 1.0, 0.15)
+	_face(_finale.present_face(), delta)
+	_fix_t += delta
+	if _fix_t >= PACE_LOOK:
 		_cake_stage = 4
 		_to_state(State.RETURN)
 
 
-## The song's stages (since 7 Dec 2026): 10 to the picnic table's end; 11 bent over the cake lighting its candles
-## (CAKE_LIGHT); 12 picking it up (CAKE_SET); 13 carrying it to the girl's chair; 14 holding it out to her (PRESENT);
-## 15 stepping forward to hand it over (tied, it trips him); 16 carrying it back to the table; 17 setting it down.
+## The song's stages (since 7 Dec 2026, the rope across his way): 10 to the picnic table's end; 11 bent over the cake
+## lighting its candles (CAKE_LIGHT); 12 lit, waiting by it for them (`go_on`); 13 picking it up (CAKE_SET); 14 carrying
+## it to the girl's chair (the rope across his way trips him: `trip_over`); 15 holding it out to her (PRESENT); 16
+## carrying it back to the table; 17 setting it down. (Till then, without the wait, his laces tied at her chair.)
 func _cake_song(delta: float) -> void:
 	match _cake_stage:
-		10, 13, 16:
-			var to: Vector3 = _finale.present_spot() if _cake_stage == 13 else _finale.stand_spot()
+		10, 14, 16:
+			var to: Vector3 = _finale.present_spot() if _cake_stage == 14 else _finale.stand_spot()
 			if _flat(to - global_position).length() > ARRIVE * 2.0:
 				if _cake_stage == 10:
-					_go(to, WALK, delta, "walk", WALK / walk_natural)
+					_go(to, WALK, delta, "walk", WALK / walk_natural, ARRIVE * 2.0)
 				else:
-					_go(to, WALK, delta, CARRY, WALK / walk_natural)
+					_go(to, WALK, delta, CARRY, WALK / walk_natural, ARRIVE * 2.0)
 				return
 			_cake_stage += 1
 			_fix_t = 0.0
-		11, 12, 17:
+		11, 12, 13, 17:
 			velocity = Vector3.ZERO
 			_play("bend", 1.0, 0.15)
 			_face(_finale.table_at(), delta)
@@ -1168,44 +1276,24 @@ func _cake_song(delta: float) -> void:
 				if _fix_t >= CAKE_LIGHT:
 					_cake_stage = 12
 					_fix_t = 0.0
-			elif _cake_stage == 12 and _fix_t >= CAKE_SET:
+			elif _cake_stage == 13 and _fix_t >= CAKE_SET:
 				_finale.cake_in_hands(self)
-				_cake_stage = 13
+				_cake_stage = 14
 			elif _cake_stage == 17 and _fix_t >= CAKE_SET:
 				_finale.cake_on_table()
 				_cake_stage = 4
 				_to_state(State.RETURN)
-		14:
+		15:
 			velocity = Vector3.ZERO
 			if anim and anim.has_animation(PRESENT):
 				_play(PRESENT, 1.0, 0.3)
 			else:
 				_play(CARRY, 0.0, 0.3)
 			_face(_finale.present_face(), delta)
-		15:
-			# Forward to her: with his laces tied, the first step (`_go`) trips him.
-			_go(_finale.present_face(), WALK, delta, CARRY, WALK / walk_natural)
-			if not laces_tied and state == State.CAKE:
-				_cake_stage = 16
 
 
-## His laces tied, the first step he takes (`_go`): over he goes (`trip`), and lies there.
-func _fall() -> void:
-	_to_state(State.FALLEN)
-	if anim and anim.has_animation(TRIP):
-		anim.play(TRIP, 0.1)
-		anim.speed_scale = 1.0
-	fell.emit()
-
-
-## Since 7 Dec 2026: frightened with his laces tied (camp_finale.gd, mid-song), over he goes at once.
-func trip_now() -> void:
-	if laces_tied and state not in [State.FALLEN, State.RISE]:
-		_fall()
-
-
-## Flat on his back after his fall (camp_finale.gd): up he gets (`get_up`); then stands guard,
-## facing the raccoon, his laces kicked loose.
+## Down after his fall (camp_finale.gd): up he gets (`get_up`); then, from his fall with the cake, stands guard,
+## facing the raccoon.
 func get_up() -> void:
 	if state != State.FALLEN:
 		return
@@ -1217,9 +1305,12 @@ func get_up() -> void:
 
 
 ## Since 27 Nov 2026: true if a step over his trip line (camp_trip.gd) would trip them now: on their feet and on the
-## move, not carrying the cake or round it, nor with their laces tied (the cake's, camp_finale.gd).
+## move, not round the cake (GATHER). Since 7 Dec 2026 the camper carrying the lit cake to her trips (`carrying_to_her`:
+## the rope across his way, camp_finale.gd); fetching it, pacing out his way or taking it back, he doesn't.
 func can_trip() -> bool:
-	return not laces_tied and state not in [State.FALLEN, State.RISE, State.CAKE, State.GATHER] 		and _flat(velocity).length() > 0.2
+	if state == State.CAKE:
+		return carrying_to_her() and _flat(velocity).length() > 0.2
+	return state not in [State.FALLEN, State.RISE, State.GATHER] and _flat(velocity).length() > 0.2
 
 
 ## Since 27 Nov 2026 (camp_trip.gd): their step, going `heading`, caught on his trip line. If it trips them
@@ -1230,8 +1321,12 @@ func trip_over(heading: Vector3) -> bool:
 	if not can_trip():
 		return false
 	_rope_chasing = state == State.PURSUE
+	# Since 7 Dec 2026: the camper with the lit cake (camp_finale.gd). It stays in his hands as he goes (`_to_state`).
+	var with_cake := carrying_to_her()
+	_cake_fall = with_cake
 	_to_state(State.FALLEN)
 	if state != State.FALLEN:
+		_cake_fall = false
 		return false
 	_rope_fall = true
 	velocity = Vector3.ZERO
@@ -1243,11 +1338,13 @@ func trip_over(heading: Vector3) -> bool:
 		anim.play(clip, 0.08)
 		anim.speed_scale = 1.0
 	tripped.emit()
+	if with_cake:
+		fell.emit()
 	return true
 
 
 ## The clips their fall and their getting up play: over the trip line, their own stumble's (or the camper's trip's,
-## if they've no stumble); over their laces, the trip's.
+## if they've no stumble). (Till 7 Dec 2026 the camper's laces too: the trip's.)
 ## Since 29 Nov 2026, from the box's fright: the camper's trip and get_up, or the others' stumble and stumble_up.
 func _fall_clip() -> String:
 	if _rope_fall and anim and anim.has_animation(STUMBLE):
@@ -1287,9 +1384,10 @@ func pursue(stamp := 0.0) -> void:
 
 ## The cake's out (camp_finale.gd, 23 Nov 2026): if they're at their routine, they come and stand at
 ## `at`, facing `face`, till `end_gather`. Since 7 Dec 2026 it's the song at the girl's chair: there they play `clip`
-## at `rate` (she sits; the men sway). True if they're coming.
+## at `rate` (she sits; the men sway). Already gathered, they move to the new place (round him, fallen with the cake).
+## True if they're coming.
 func gather(at: Vector3, face: Vector3, clip := ADMIRE, rate := 1.0) -> bool:
-	if state not in [State.WORK, State.RETURN]:
+	if state not in [State.WORK, State.RETURN, State.GATHER]:
 		return false
 	_gather_at = at
 	_gather_face = face
@@ -1365,7 +1463,7 @@ func _pursue(delta: float) -> void:
 	# Since 30 Nov 2026 along the walkways (campsite.gd), which run down the chase's lane too: round its fences, and
 	# round by the paddock's gate when he's squeezed under the broken board. Off them (out in the trees), straight at
 	# him, as all the chase was before.
-	_go(him, chase_speed, delta, "run", chase_speed / run_natural)
+	_go(him, chase_speed, delta, "run", chase_speed / run_natural, -1.0)
 
 
 ## True if nothing of the chase's lane stands between them and him (chase_lane.gd): no fence (on the water's layer, as
@@ -1393,7 +1491,7 @@ func to_gate(lane: Object, at: Vector3, out: Vector3, slams: bool) -> void:
 ## and back to their routines.
 func _at_gate(delta: float) -> void:
 	if not _gate_there:
-		_go(_gate_at, chase_speed, delta, "run", chase_speed / run_natural)
+		_go(_gate_at, chase_speed, delta, "run", chase_speed / run_natural, GATE_THERE)
 		if _flat(_gate_at - global_position).length() < GATE_THERE or _t > GATE_STUCK:
 			_gate_there = true
 			_t = 0.0
@@ -1568,7 +1666,7 @@ func _stow(delta: float) -> void:
 		0:
 			var to: Vector3 = box_task.lift_spot(global_position)
 			if _flat(to - global_position).length() > 0.12:
-				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.12)
 				return
 			_stow_stage = 1
 			_fix_t = 0.0
@@ -1593,7 +1691,7 @@ func _stow(delta: float) -> void:
 		2:
 			var to: Vector3 = box_task.door_stand()
 			if _flat(to - global_position).length() > 0.3:
-				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural)
+				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural, 0.3)
 				return
 			_stow_stage = 3
 			_fix_t = 0.0
@@ -1715,7 +1813,7 @@ func _look(delta: float) -> void:
 	if _look_stage == -1:
 		# There it is: to it, and down for it.
 		if _flat(_look_found - global_position).length() > 0.6:
-			_go(_look_found, WALK, delta, "walk", WALK / walk_natural)
+			_go(_look_found, WALK, delta, "walk", WALK / walk_natural, 0.6)
 			_t = 0.0
 			return
 		_play("bend", 1.0, 0.15)
@@ -1753,7 +1851,7 @@ func _look(delta: float) -> void:
 	var spot := _look_spots[k]
 	if _look_stage % 2 == 1:
 		if _flat(spot - global_position).length() > 0.25:
-			_go(spot, WALK, delta, "walk", WALK / walk_natural)
+			_go(spot, WALK, delta, "walk", WALK / walk_natural, 0.25)
 			return
 		_look_stage += 1
 		_t = 0.0
@@ -1781,16 +1879,29 @@ func _startle(spotted := false) -> void:
 
 ## "Huh?": they stop and turn to the noise; the men go and look where it came from;
 ## then everyone looks about a while, and goes back to their routine. Seeing him there
-## is a fright.
+## is a fright. Since 8 Dec 2026 (the author: "now when they are looking areound as well that
+## animation") they do it in LOOK_ABOUT: they turn to it at ease, in its first frame (stepping
+## round in their walk, at GO_CLIP of its rate, while it's more than HUH_STEP round), and look
+## about facing it, the head leading and the body following it a little, their eyes where the
+## head looks, as when they're confused (`_search`). Till then they stood in guard (the girl
+## in cower) and the whole of them turned LOOK_SWING each way.
 func _investigate(delta: float) -> void:
 	if eyes.seeing and not camp.let_be():
 		_startle(true)
 		return
 	var to := _flat(_noise_at - global_position)
+	var toward := atan2(to.x, to.z) if to.length() > 0.1 else rotation.y
+	eyes.rotation.y = PI
 	if _t < _huh:
 		if _frozen:
 			# Stopped dead, mid-move, where the music left them.
 			anim.speed_scale = 0.0
+		elif _has(LOOK_ABOUT):
+			if absf(angle_difference(rotation.y, toward)) > HUH_STEP:
+				_play("walk", GO_CLIP, 0.15)
+			else:
+				_play(LOOK_ABOUT, 0.0, 0.25)
+			_face(_noise_at, delta)
 		else:
 			_play(_stand())
 			_face(_noise_at, delta)
@@ -1798,7 +1909,7 @@ func _investigate(delta: float) -> void:
 	if _checking:
 		# The keeper's box (`check`): right up to it, whoever they are, then bent over it.
 		if _look_t < 0.0 and to.length() > CHECK_NEAR + 0.15 and _t < _huh + CHECK_WALK:
-			_go(_noise_at - to.normalized() * CHECK_NEAR, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural)
+			_go(_noise_at - to.normalized() * CHECK_NEAR, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural, 0.15)
 			return
 		if _look_t < 0.0:
 			_look_t = 0.0
@@ -1809,14 +1920,18 @@ func _investigate(delta: float) -> void:
 			_to_state(State.RETURN)
 		return
 	if _look_t < 0.0 and role == "guy" and to.length() > STOP_SHORT + 0.2 and _t < _huh + 8.0:
-		_go(_noise_at - to.normalized() * STOP_SHORT, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural)
+		_go(_noise_at - to.normalized() * STOP_SHORT, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural, 0.2)
 		return
 	if _look_t < 0.0:
 		_look_t = 0.0
 	_look_t += delta
-	_play(_stand())
-	var toward := atan2(to.x, to.z) if to.length() > 0.1 else rotation.y
-	rotation.y = rotate_toward(rotation.y, toward + deg_to_rad(LOOK_SWING) * sin(_look_t * 2.1), TURN * 0.5 * delta)
+	if _has(LOOK_ABOUT):
+		_play(LOOK_ABOUT, 1.0, 0.2)
+		rotation.y = rotate_toward(rotation.y, toward, TURN * 0.5 * delta)
+		eyes.rotation.y = PI + _head_turn()
+	else:
+		_play(_stand())
+		rotation.y = rotate_toward(rotation.y, toward + deg_to_rad(LOOK_SWING) * sin(_look_t * 2.1), TURN * 0.5 * delta)
 	if _look_t > LOOK_TIME:
 		_to_state(State.RETURN)
 
@@ -1829,7 +1944,7 @@ func _guard(delta: float) -> void:
 		if toward.length() > 0.1:
 			spot = _clear_near(girl, toward.normalized(), [SHIELD, SHIELD * 0.75, SHIELD * 1.3], spot)
 	if _flat(spot - global_position).length() > 0.35:
-		_go(spot, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural)
+		_go(spot, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural, 0.35)
 	else:
 		_play("guard")
 		_face(camp.last_seen_at, delta)
@@ -1892,7 +2007,7 @@ func _chase(delta: float) -> void:
 	var toward := _flat(target - global_position)
 	if toward.length() > 2.0:
 		target += toward.normalized().cross(Vector3.UP) * FLANK * flank_side
-	_go(target, chase_speed, delta, "run", chase_speed / run_natural)
+	_go(target, chase_speed, delta, "run", chase_speed / run_natural, -1.0)
 
 
 ## Since 29 Nov 2026, after a shoo: seen lately (LOSE), last seen within the chase's range, after him again; last seen
@@ -1944,7 +2059,7 @@ func _fix(delta: float) -> void:
 		0:
 			var to: Vector3 = task.lift_spot(global_position)
 			if _flat(to - global_position).length() > 0.12:
-				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural)
+				_go(to, WALK * 1.2, delta, "walk", WALK * 1.2 / walk_natural, 0.12)
 			else:
 				_fix_stage = 1
 				_fix_t = 0.0
@@ -1968,7 +2083,7 @@ func _fix(delta: float) -> void:
 		2:
 			var to: Vector3 = task.set_spot(global_position)
 			if _flat(to - global_position).length() > 0.12:
-				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural)
+				_go(to, WALK, delta, CARRY if _has(CARRY) else "walk", WALK / walk_natural, 0.12)
 			else:
 				_fix_stage = 3
 				_fix_t = 0.0
@@ -1990,7 +2105,8 @@ func _fix(delta: float) -> void:
 
 
 ## Confused: he's got away, and they don't know where to. Standing where they are, they
-## scratch their heads and look about (CONFUSED: only the head turns), with "?" over
+## scratch their heads and look about (CONFUSED: the head turns, and since 8 Dec 2026 the
+## shoulders a touch after it), with "?" over
 ## them (camp_input.gd), then go back. Their eyes look where the head does. Still wary:
 ## seeing him there sets them guarding (or her hiding) again, with no flinch.
 ## Called to look somewhere (call_out, `called`), they first walk to a spot round it, from
@@ -2006,7 +2122,7 @@ func _search(delta: float) -> void:
 			var dir := from.normalized() if from.length() > 0.1 else -global_basis.z
 			_call_spot = _clear_near(_called_to, dir, [CALL_NEAR, CALL_NEAR * 1.4], _called_to + dir * CALL_NEAR)
 		if _flat(_call_spot - global_position).length() > 0.25:
-			_go(_call_spot, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural)
+			_go(_call_spot, WALK * 1.4, delta, "walk", WALK * 1.4 / walk_natural, 0.25)
 			return
 		_at_call = true
 		# The search's time from getting there.
@@ -2080,8 +2196,8 @@ func _to_state(to: State) -> void:
 		# they are, and left for a man to come back for (camp_box.gd).
 		_stow_box.let_go_of(self)
 	_checking = false
-	if state == State.CAKE and to != State.CAKE and _finale and _finale.carrying() and not laces_tied:
-		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd). With his laces tied, it
+	if state == State.CAKE and to != State.CAKE and _finale and _finale.carrying() and not _cake_fall:
+		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd). Over the rope with it, it
 		# stays in his hands for his fall (since 7 Dec 2026).
 		_finale.cake_on_table()
 	if to == State.GUARD and state == State.STARTLED:
@@ -2205,12 +2321,10 @@ func _stand() -> String:
 
 
 ## Heads for `to` at `speed`, round whatever's in the way, playing `clip` at `rate`,
-## facing the way they go.
-func _go(to: Vector3, speed: float, delta: float, clip: String, rate: float) -> void:
-	# The camper's laces tied together (camp_finale.gd): his first step trips him.
-	if laces_tied and state != State.FALLEN:
-		_fall()
-		return
+## facing the way they go. Since 8 Dec 2026 (GO_UP and the rest) they speed up from standing,
+## turn before they step, and come into `arrive` from `to` (where the caller has them there) at
+## GO_SETTLE of their speed; with `arrive` below 0 (chasing him) they don't slow for it.
+func _go(to: Vector3, speed: float, delta: float, clip: String, rate: float, arrive := ARRIVE) -> void:
 	var left := _flat(to - global_position).length()
 	if left < 0.05:
 		return
@@ -2231,9 +2345,18 @@ func _go(to: Vector3, speed: float, delta: float, clip: String, rate: float) -> 
 	var dir := d.normalized()
 	if _side != 0.0:
 		dir = (dir + dir.cross(Vector3.UP) * _side).normalized()
-	velocity = dir * minf(speed, left / delta)
-	rotation.y = rotate_toward(rotation.y, atan2(dir.x, dir.z), TURN * delta)
-	_play(clip, rate)
+	var want := atan2(dir.x, dir.z)
+	rotation.y = rotate_toward(rotation.y, want, GO_TURN * delta)
+	var off := angle_difference(rotation.y, want)
+	var step := rotation.y + clampf(off, -GO_CRAB, GO_CRAB)
+	var top := speed * clampf((GO_PIVOT - absf(off)) / (GO_PIVOT - GO_CRAB), 0.0, 1.0)
+	if arrive >= 0.0:
+		var settle := GO_SETTLE * speed
+		top = minf(top, sqrt(settle * settle + 2.0 * speed / GO_DOWN * maxf(left - arrive, 0.0)))
+	_speed_now = move_toward(_speed_now, top, speed / (GO_UP if top > _speed_now else GO_DOWN) * delta)
+	_went = true
+	velocity = Vector3(sin(step), 0.0, cos(step)) * minf(_speed_now, left / delta)
+	_play(clip, rate * maxf(_speed_now / speed, GO_CLIP))
 
 
 func _face(point: Vector3, delta: float) -> void:

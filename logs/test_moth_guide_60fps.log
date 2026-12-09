@@ -13,7 +13,3 @@ PASS  walking: never more than LEASH (4.5 m) from him (at most 2.39 m)  (got 2.3
 PASS  at the camp (32.6 m along): Investigate the music ticked, and it stops guiding  (got true)
 PASS  then off to the fire: with the fire out, it's hidden  (got burning false, shown false)
 RESULT: all checks passed (11 checks, 0 failed)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

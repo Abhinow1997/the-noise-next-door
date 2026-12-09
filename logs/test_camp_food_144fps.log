@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The camp's food his to eat: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the food: three s'mores, the donut and the marshmallow bag, the loaf and the apple; no cake among them  (got ["Smore", "Smore", "Smore", "Donut", "Marshmallows", "Bread_Loaf", "Apple"])
+PASS  the s'mores and the donut are loose, on PROP_LAYER, nobody's loot  (got true)
+PASS  before the camp's tasks are on the list, a s'more isn't his to pick up; then it is  (got [false, true])
+PASS  left alone for 2 s, they stay on their logs (the most any moved: 0.000 m); the donut on the other log seat, 0.34 m up, 0.30 m from its middle  (got 0.0)
+PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@1261:<RigidBody3D#122171691250>)
+PASS  seen just now, he can't eat it: E drops it, as ever  (got [false, <null>])
+PASS  unseen and still, he could eat it, and a tap of E still drops it  (got [true, true, <null>])
+PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@1703:<Node3D#188676576735>])
+PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333330154419, @Node3D@1703:<Node3D#188676576735>])
+ERROR: Attempted to find an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_camp_food.gd:214)
+       [1] _hold_e (res://tests/test_camp_food.gd:71)
+       [2] _wait (res://tests/test_camp_food.gd:52)
+ERROR: Condition "!_p->typed.validate(value, "find")" is true. Returning: -1
+   at: find (core/variant/array.cpp:374)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_camp_food.gd:214)
+       [1] _hold_e (res://tests/test_camp_food.gd:71)
+       [2] _wait (res://tests/test_camp_food.gd:52)
+PASS  held on, it's eaten: gone, his mouth empty, one eaten  (got [<null>, 1])
+ERROR: Attempted to find an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_camp_food.gd:226)
+       [1] _hold_e (res://tests/test_camp_food.gd:71)
+       [2] _wait (res://tests/test_camp_food.gd:52)
+ERROR: Condition "!_p->typed.validate(value, "find")" is true. Returning: -1
+   at: find (core/variant/array.cpp:374)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_camp_food.gd:226)
+       [1] _hold_e (res://tests/test_camp_food.gd:71)
+       [2] _wait (res://tests/test_camp_food.gd:52)
+PASS  the donut: E picks it up off its log seat, and held, eats it  (got [true, 2])
+PASS  the marshmallow bag: unzipped, it tumbles out; E picks it up, and held, eats it (its task done before: false)  (got [true, true, 3])
+PASS  eaten, the bag's gone for good, the backpack left open, and its task's done  (got [false, true])
+PASS  at the loaf's table's end, on the ground, it isn't his (0.64 m under it)  (got <null>)
+PASS  up on the table by it, E picks it up, and held, he eats it there (0.64 m up)  (got [true, 4])
+PASS  the wooden bucket by the woodpile is gone  (got 0)
+RESULT: all checks passed (16 checks)

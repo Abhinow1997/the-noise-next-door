@@ -2,7 +2,8 @@ extends SceneTree
 ## Trip a camper with the crate's rope (camp_trip.gd, CHANGE-BRIEF.md's revision of 27 Nov 2026, "a trip line takes
 ## the balloons' place"), through the real level at the developer menu's "free" point, the campers' sight off (as
 ## `--dev-unseen` has it), with real input (Input.parse_input_event and the actions held). It checks:
-##   - the task is on the camp's list, its name 4 to 7 words, its hint 5 at most; the balloons are gone;
+##   - since 8 Dec 2026 the rope has no task of its own on the list (the cake's is the rope's); the balloons are gone.
+##     (Till then: the task on the camp's list, its name 4 to 7 words, its hint 5 at most.)
 ##   - the gear corner: the crate (a ledge to hop up onto) and the barrel beside it, the coil on the barrel's lid;
 ##   - from the ground by the barrel, E doesn't take the coil; F hops him up onto the crate, and there E does;
 ##   - with the coil, the spots he could tie at twinkle; holding E at one for TIE_TIME ties the first end, and he
@@ -12,12 +13,16 @@ extends SceneTree
 ##   - with one end tied, a second spot is his to tie at only if it's within ROPE_LEN and the line keeps clear of
 ##     the fire; holding E at one ties the line across, the coil left lying at its foot, not his to take;
 ##   - the campers' routines walk someone into it (the low-poly man's moved on to his next step, as tasks_test.gd
-##     moves theirs on): they go over forward (`stumble`), the task's done, the fall's heard (someone else wonders),
+##     moves theirs on): they go over forward (`stumble`), the fall's heard (someone else wonders),
 ##     the second knot gives and the coil's his to take again;
 ##   - they lie there a moment, get up (`stumble_up`), and are confused where they fell ("?", SEARCH);
 ##   - with his mouth empty, holding E at the knot unties it, and the coil's in his mouth;
 ##   - tied across again, the camper chasing him (PURSUE, as in the cake's chase) runs over it, goes over, gets up and
-##     is after him again.
+##     is after him again;
+##   - since 7 Dec 2026 (the rope across his way, camp_finale.gd): the picnic table's two north legs are places to tie
+##     at, at its north leg frame's feet; and the camper on the move with the cake goes over it only while he carries it
+##     lit to the girl (camp_person.gd `carrying_to_her`), not fetching it out to the table or taking it back. (Whether
+##     he goes over it then is the cake test's, tests/test_cake_finale.gd.)
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_trip_line.gd 60
 ## (also at 30 and 144). It prints PASS or FAIL per check and quits with exit code 1 if any check fails.
@@ -117,10 +122,10 @@ func _run() -> void:
 		if t.id == "trip":
 			task = t
 	var ids := " ".join(tasks.list.map(func(t: Dictionary) -> String: return t.id))
-	_check("the task is on the camp's list, its name 4 to 7 words and its hint 5 at most: \"%s\", \"%s\"; no balloons"
-		% [task.get("text", ""), task.get("hint", "")], task.get("camp", false) and _words(task.get("text", "")) >= 4
-		and _words(task.get("text", "")) <= 7 and _words(task.get("hint", "")) <= 5 and not ids.contains("balloons")
-		and camp.get("balloons") == null and tasks.shown().has(task), ids)
+	# Since 8 Dec 2026 (the author: "intro humans to ground needs to be removed now with cake its two times"): no task
+	# of its own. Till then, Introduce a camper to the ground, on the camp's list.
+	_check("the rope has no task of its own on the list (the cake's is the rope's); no balloons", task.is_empty()
+		and not ids.contains("balloons") and camp.get("balloons") == null, ids)
 
 	var coil: RigidBody3D = trip.coil
 	var crate: StaticBody3D = trip.crate
@@ -231,8 +236,8 @@ func _run() -> void:
 	await _wait(2)
 	var clip: String = who.anim.current_animation if who.anim else ""
 	var wondering: Array = camp.people.filter(func(p: CampPerson) -> bool: return p != who and p.state == CampPerson.State.INVESTIGATE)
-	_check("after %.1f s, %s walks into it and goes over forward (%s); the task's done" % [ticks / 60.0, who.role, clip],
-		who.state == CampPerson.State.FALLEN and clip == CampPerson.STUMBLE and tasks.is_done("trip"), who.name)
+	_check("after %.1f s, %s walks into it and goes over forward (%s)" % [ticks / 60.0, who.role, clip],
+		who.state == CampPerson.State.FALLEN and clip == CampPerson.STUMBLE, who.name)
 	await _wait(20)
 	wondering = camp.people.filter(func(p: CampPerson) -> bool: return p != who and p.state == CampPerson.State.INVESTIGATE)
 	_check("the fall's heard: someone else wonders about it (%d)" % wondering.size(), wondering.size() > 0, wondering.size())
@@ -293,6 +298,34 @@ func _run() -> void:
 	_check("up again (%.1f s), he's after him again (%s)" % [up_after / 60.0, CampPerson.State.keys()[camper.state]],
 		camper.state == CampPerson.State.PURSUE, camper.state)
 	camper.stand_down()
+
+	# Since 7 Dec 2026: the picnic table's north legs, where the camper's way to the girl's chair starts.
+	var picnic: Vector2 = camp.PICNIC_AT[0]
+	var turn := Basis(Vector3.UP, deg_to_rad(camp.PICNIC_AT[1]))
+	var legs_ok := true
+	var legs := []
+	for side_of in [["west", -1.0], ["east", 1.0]]:
+		var k: int = trip.spot_named("picnic leg %s" % side_of[0])
+		var want: Vector3 = Vector3(picnic.x, 0.0, picnic.y) + turn * Vector3(camp.PICNIC_LEGS, 0.0, CampTrip.PICNIC_FOOT * side_of[1])
+		if k < 0 or Vector2(trip.spots[k].at.x - want.x, trip.spots[k].at.z - want.z).length() > 0.02 or not trip.spots[k].up.call():
+			legs_ok = false
+		legs.append(trip.spots[k].at if k >= 0 else "missing")
+	_check("the picnic table's two north legs are places to tie at, at its north leg frame's feet", legs_ok, legs)
+	# Who goes over it on the move with the cake, by the stage of his cake (read in one go, then put back as it was).
+	var was_state: int = camper.state
+	var was_stage: int = camper.get("_cake_stage")
+	var was_v: Vector3 = camper.velocity
+	camper.state = CampPerson.State.CAKE
+	camper.velocity = Vector3(1.1, 0.0, 0.0)
+	var trips_at := {}
+	for stage in [2, 14, 16]:
+		camper.set("_cake_stage", stage)
+		trips_at[stage] = camper.can_trip()
+	camper.state = was_state
+	camper.set("_cake_stage", was_stage)
+	camper.velocity = was_v
+	_check("the camper on the move with the cake goes over it only while he carries it lit to her (not fetching it out "
+		+ "to the table, nor taking it back)", trips_at == {2: false, 14: true, 16: false}, trips_at)
 	_finish()
 
 

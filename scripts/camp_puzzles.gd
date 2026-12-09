@@ -6,7 +6,9 @@ extends Node3D
 ##   - Steal the marshmallows: the camper's backpack leans on the log behind where he
 ##     roasts. Hold E to unzip it tooth by tooth (ZIP_TIME; a little noise); the bag of
 ##     marshmallows tumbles out. Get it home to his tree, his stash: that's the task.
-##     Running with the bag, it crinkles (CRINKLE).
+##     Running with the bag, it crinkles (CRINKLE). Since 8 Dec 2026 it's his to eat, too (camp_food.gd; the author:
+##     "Yes, both"): standing still and unseen, holding E he sits up and eats it, and once he's started on it, it's
+##     gone from the camp for good (`bag_eaten`), and that's the task, if it wasn't done.
 ##   - Music off: since 30 Nov 2026 (the author: "the mechinc for the unpluging the wire needs update think of
 ##     something else for stoping the music rather than unpluging it"; its place kept, "let the postion be") the
 ##     speaker stands on a tree stump (campsite.gd SPEAKER_STUMP), with no cord. Hold E at it and he shoves at it up
@@ -403,6 +405,16 @@ func _build_backpack() -> void:
 		Vector3(0, -0.04, -0.06))
 	bag.add_to_group("food")
 	_reset_backpack()
+
+
+## He's started eating the bag (camp_food.gd, since 8 Dec 2026): it's his snack now, so the bag itself is out of play
+## for good, and if its task wasn't done, eating it does it, as getting it home would.
+func bag_eaten(_body: RigidBody3D) -> void:
+	if bag.has_meta("camp_loot"):
+		tasks.done(bag.get_meta("camp_loot"))
+		bag.remove_meta("camp_loot")
+	lift(bag)
+	bag.visible = false
 
 
 ## Unzipped: the flap lifts and the bag tumbles out at his feet.

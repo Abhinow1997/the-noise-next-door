@@ -92,8 +92,9 @@ const PlanNote := preload("res://scripts/plan_note.gd")
 const CampTutorial := preload("res://scripts/camp_tutorial.gd")
 ## The cake, and how level 1 ends at the camp (camp_finale.gd, 23 Nov 2026).
 const CampFinale := preload("res://scripts/camp_finale.gd")
-## The developer menu's cake start (23 Nov 2026): these five of the camp's tasks done.
-const CAKE_START_TASKS := ["marshmallows", "music", "cooler", "tent", "bearbag"]
+## The developer menu's cake start (23 Nov 2026): these of the camp's tasks done. Since 9 Dec 2026 all eight, as the
+## cake now waits for every one (camp_finale.gd); till then the first five here.
+const CAKE_START_TASKS := ["marshmallows", "music", "cooler", "tent", "bearbag", "pizza", "scare", "mallet"]
 ## Effect A, the leaves bursting out of the bush as he dives in or out (leaf_bursts.gd).
 const LeafBursts := preload("res://scripts/leaf_bursts.gd")
 ## Effect B, the smoke over the campfire, following its strength (campfire_smoke.gd).
@@ -218,6 +219,11 @@ const MUSIC_CLOSE_DB := 3.0
 ## in over the forest loop as he curls up in the hollow, and out as he wakes. It's
 ## as loud as the forest loop (both measure about -15 LUFS), so it plays at the same level.
 const SLEEP_MUSIC_PATH := "res://assets/audio/music/lullaby-loop.wav"
+## Since 9 Dec 2026, from when the cake's coming out (camp_finale.gd; the author: "also when it intiates the happy
+## birthday music starts"): Happy Birthday, made by design/music/make_happy_birthday.py on the forest loop's beat
+## (91.94 a minute, its first beat MUSIC_DOWNBEAT in, campsite.gd), in place of the forest loop from the speaker
+## (`birthday_music`).
+const BIRTHDAY_MUSIC_PATH := "res://assets/audio/music/happy-birthday.wav"
 const SLEEP_MUSIC_DB := MUSIC_DB
 const SLEEP_FADE := 3.0
 const WAKE_FADE := 1.5
@@ -842,6 +848,20 @@ func _process(delta: float) -> void:
 		if _frames == _shot_frame:
 			get_viewport().get_texture().get_image().save_png(_shot_path)
 			get_tree().quit()
+
+
+## Since 9 Dec 2026: Happy Birthday in place of the forest loop, from the speaker, from its start, looping. Paused if
+## the speaker's down just now (camp_puzzles.gd `_music_off`): it comes on with it, as the forest loop would.
+func birthday_music() -> void:
+	if _music == null or not ResourceLoader.exists(BIRTHDAY_MUSIC_PATH):
+		return
+	var song: AudioStream = load(BIRTHDAY_MUSIC_PATH)
+	if _music.stream == song:
+		return
+	var paused := _music.stream_paused
+	_music.stream = song
+	_music.play()
+	_music.stream_paused = paused
 
 
 ## Starts the forest loop with a soft fade-in, from the party's speaker (MUSIC_NEAR). If

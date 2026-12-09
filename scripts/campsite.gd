@@ -60,6 +60,7 @@ const SoundWaves := preload("res://scripts/sound_waves.gd")
 const ConeDriver := preload("res://scripts/cone_driver.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
 const CampDressing := preload("res://scripts/camp_dressing.gd")
+const CampFood := preload("res://scripts/camp_food.gd")
 
 const TENT := "res://assets/props/tent.glb"
 const TABLE_WITH_LAPTOP := "res://assets/props/table_with_laptop.glb"
@@ -67,6 +68,9 @@ const COOLER := "res://assets/props/cooler.glb"
 const SMORE := "res://assets/props/smore.glb"
 const PIZZA_SLICE := "res://assets/props/pizza_slice.glb"
 const DONUT := "res://assets/practice/donut.glb"
+## Since 8 Dec 2026 the donut stands on the second log seat (LOGS), this far (m) along it from its middle, away from
+## the kettle and the mug.
+const DONUT_ON := 0.3
 const CAMPER := "res://assets/characters/chubby_boy.glb"
 const LOWPOLY_MAN := "res://assets/characters/lowpoly_man.glb"
 const SIMPLE_GIRL := "res://assets/characters/simple_girl.glb"
@@ -190,8 +194,8 @@ const TABLE_LEGS := Vector2(0.59, 0.36)
 ## party's corner, each tent, the camper's peg, the cooler's picnic table (the cooler alone till 24 Nov 2026) and (since 10 Nov 2026) the foot
 ## of the bear bag's tree (camp_bear_bag.gd TREE), and (since 24 Nov 2026) under the girl's chair
 ## (camp_chair.gd PLACE: its middle 1.3 m west and 4.3 m south of the fire; the balloons' chair till 27 Nov 2026). Since
-## 29 Nov 2026 the chair stands north of the fire, inside the first clearing; this last one is kept as it was, so the
-## forest's small things are where they were.
+## 29 Nov 2026 the chair stands north of the fire, and since 9 Dec 2026 in front of the bear bag, east of it, both inside
+## the first clearing; this last one is kept as it was, so the forest's small things are where they were.
 const CLEARINGS: Array[Vector3] = [Vector3(FIRE.x - 0.5, FIRE.y - 1.5, 4.8), Vector3(FIRE.x + 8.2, FIRE.y - 0.6, 1.6),
 	Vector3(FIRE.x + 3.6, FIRE.y + 5.8, 1.6), Vector3(FIRE.x + 8.6, FIRE.y + 1.5, 0.7),
 	Vector3(FIRE.x - 5.6, FIRE.y - 1.2, 2.2), Vector3(FIRE.x + 5.4, FIRE.y - 2.0, 0.8),
@@ -333,6 +337,9 @@ var keeper_box: KeeperBox
 var box_task: CampBox
 ## Since 26 Nov 2026: the camp's props and plants from the camping pack (camp_dressing.gd), when it's on disk.
 var dressing: CampDressing
+## Since 8 Dec 2026: the camp's food lying about, his to take and eat (camp_food.gd): the s'mores, and with the pack
+## the loaf and the apple.
+var food: CampFood
 var people: Array[CampPerson] = []
 ## What the people know between them: the clock (s), when and where he was last seen,
 ## and when someone last took fright.
@@ -346,6 +353,9 @@ var huh_at := -INF
 ## Set when the men have given up shooing him down from a tree: they let him be while
 ## he stays up it.
 var gave_up_on_tree := false
+## Since 7 Dec 2026 (camp_finale.gd): set from the camper's fall with the cake till the chase starts, while the raccoon
+## runs for the beanie on his own. They let him be meanwhile: round the camper, they don't take fright at him.
+var finale_hold := false
 ## Whether the people's cones are on: they see nothing, and show no cones, until the
 ## tutorial is done (main.gd, camp_tutorial.gd). And when one of them last spotted him
 ## while watching for him: every cone shows until that one's red and its fade are over
@@ -416,13 +426,24 @@ func _ready() -> void:
 	# On the picnic table's top (since 24 Nov 2026).
 	cooler.position.y = PICNIC_TOP
 	cooler.add_to_group("food")
+	# Since 8 Dec 2026 the s'mores are his to pick up and eat (camp_food.gd; the author: "all the food items should be
+	# eatable apart from the cake"), each a light body standing on the log, its foot on the log's top (0.34 m, as the
+	# kettle's on the other log, camp_dressing.gd). Till then each stood there as a model alone, its middle 0.33 m up.
+	food = CampFood.new()
+	food.camp = self
+	add_child(food)
 	for i in 3:
-		var smore := _model(SMORE, self)
+		var smore := (load(SMORE) as PackedScene).instantiate() as Node3D
 		var on_log: Array = LOGS[0]
 		var along := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(on_log[1]))
-		smore.position = _v3(on_log[0], 0.33) + along * (-0.25 + 0.16 * i)
-		smore.rotation.y = 0.7 * i
-		smore.add_to_group("food")
+		food.add(smore, _v3(on_log[0], 0.34) + along * (-0.25 + 0.16 * i), 0.7 * i, "Smore")
+	# The donut, since 8 Dec 2026 on the other log seat, by the fire's south side, DONUT_ON along it from its middle: the
+	# kettle and the mug's end is the other (camp_dressing.gd). It stood on the party table, by the laptop, out of his
+	# reach (its top 0.742 m up); the author, for it to be eaten too: "Yes, both".
+	var seat: Array = LOGS[1]
+	var seat_along := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(seat[1]))
+	food.add((load(DONUT) as PackedScene).instantiate() as Node3D, _v3(seat[0], 0.34) + seat_along * DONUT_ON, 0.4,
+		"Donut")
 	_build_string_lights()
 	_build_bushes()
 
@@ -456,6 +477,8 @@ func _ready() -> void:
 	puzzles.stump = speaker_stump
 	puzzles.table = table
 	add_child(puzzles)
+	# Since 8 Dec 2026 the bag of marshmallows is his to eat too (camp_food.gd): once he starts on it, it's gone.
+	food.adopt(puzzles.bag, "Marshmallows", puzzles.bag_eaten)
 	# Before the walkways are baked, so the people go round the woodpile and the bucket.
 	campfire = CampFire.new()
 	campfire.camp = self
@@ -518,9 +541,12 @@ func _ready() -> void:
 	# those whose files are on disk; before the walkways are baked, so they go round the solid ones.
 	dressing = CampDressing.new()
 	dressing.fire = FIRE
+	dressing.food = food
 	add_child(dressing)
-	# Its small loose things (since 29 Nov 2026) are solid to him alone: the people pass through them too.
+	# Its small loose things (since 29 Nov 2026) are solid to him alone: the people pass through them too, and through
+	# the food (since 8 Dec 2026).
 	dressing.pass_through(people)
+	food.pass_through(people)
 	# Sets the people's cones' shader from the above (cone_driver.gd).
 	var driver := ConeDriver.new()
 	driver.camp = self
@@ -635,9 +661,10 @@ func start_party() -> void:
 		party.play()
 
 
-## True while the men are letting him be up a tree (gave_up_on_tree).
+## True while the men are letting him be up a tree (gave_up_on_tree), or (since 7 Dec 2026) while the finale holds
+## them (finale_hold).
 func let_be() -> bool:
-	return gave_up_on_tree and _player != null and _player.climbing
+	return finale_hold or gave_up_on_tree and _player != null and _player.climbing
 
 
 ## Someone has just seen him at `at`.
@@ -1061,7 +1088,7 @@ func _peg_mesh() -> ArrayMesh:
 
 
 ## The table's food: five slices of the pizza left (the pizza-slice asset five times,
-## as in the asset room) and the donut, beside the laptop.
+## as in the asset room). The donut beside the laptop moved to a log seat on 8 Dec 2026 (DONUT_ON).
 func _set_table(table: Node3D) -> void:
 	var pizza := Node3D.new()
 	pizza.position = Vector3(-0.38, 0.742, 0.12)
@@ -1071,8 +1098,6 @@ func _set_table(table: Node3D) -> void:
 		var slice := _model(PIZZA_SLICE, pizza)
 		slice.rotation.y = k * PI / 4.0
 		slice.position = -(Basis(Vector3.UP, k * PI / 4.0) * Vector3(0, 0, 0.1))
-	var donut := _model(DONUT, table)
-	donut.position = Vector3(0.46, 0.742, 0.22)
 
 
 # --- The people ----------------------------------------------------------------

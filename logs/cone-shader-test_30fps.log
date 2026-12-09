@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Cone shader check at 30 fps, 2026-12-07T21:02:32
+Cone shader check at 30 fps, 2026-12-08T12:57:07
   pass  Uniform list: not empty (the shader parses)                                    expected true                 got true
   pass  Uniform list: exactly alarm, shown, watch_color, alarm_color                   expected alarm alarm_color shown watch_color got alarm alarm_color shown watch_color
   pass  Uniform list: alarm is a float                                                 expected float                got float
@@ -97,37 +97,37 @@ Cone shader check at 30 fps, 2026-12-07T21:02:32
   pass  Cones coming back after their 5 s: all three seen                              expected 3                    got 3
 
 Timings (game time; one frame is the frame period times time_scale):
-  spot 1   every cone drawn                 want  28.5360  first frame  28.5527  off  +16.67 ms (allowed 0 to 33.33 ms)
-  spot 2   every cone drawn                 want  28.7027  first frame  28.7193  off  +16.67 ms (allowed 0 to 33.33 ms)
-  spot 2   fade start, off the slope        want  30.7027  got  30.7027  off   +0.00 ms (one frame 33.33 ms)
-  spot 2   fade end, off the slope          want  31.2027  got  31.2027  off   +0.00 ms (one frame 33.33 ms)
-  spot 2   fade start                       want  30.7027  first frame  30.7193  off  +16.67 ms (allowed 0 to 33.33 ms)
+  spot 1   every cone drawn                 want  28.6027  first frame  28.6193  off  +16.67 ms (allowed 0 to 33.33 ms)
+  spot 2   every cone drawn                 want  28.7693  first frame  28.7860  off  +16.67 ms (allowed 0 to 33.33 ms)
+  spot 2   fade start, off the slope        want  30.7693  got  30.7693  off   +0.00 ms (one frame 33.33 ms)
+  spot 2   fade end, off the slope          want  31.2693  got  31.2693  off   +0.00 ms (one frame 33.33 ms)
+  spot 2   fade start                       want  30.7693  first frame  30.7860  off  +16.67 ms (allowed 0 to 33.33 ms)
   spot 2   red, in frames at 30 fps and time_scale 1.0: 60 (2N/s = 60, within 1)
-  spot 2   gone (shown 0)                   want  31.2027  first frame  31.2193  off  +16.67 ms (allowed 0 to 33.33 ms)
-  spot 3   every cone drawn                 want  35.8027  first frame  35.8193  off  +16.67 ms (allowed 0 to 16.67 ms)
-  spot 3   fade start, off the slope        want  37.8027  got  37.8027  off   +0.00 ms (one frame 16.67 ms)
-  spot 3   fade start                       want  37.8027  first frame  37.8193  off  +16.67 ms (allowed 0 to 16.67 ms)
-  spot 4   every cone drawn                 want  37.9277  first frame  37.9360  off   +8.33 ms (allowed 0 to 16.67 ms)
-  spot 4   fade start, off the slope        want  39.9277  got  39.9277  off   +0.00 ms (one frame 16.67 ms)
-  spot 4   fade end, off the slope          want  40.4277  got  40.4277  off   +0.00 ms (one frame 16.67 ms)
-  spot 4   fade start                       want  39.9277  first frame  39.9360  off   +8.33 ms (allowed 0 to 16.67 ms)
+  spot 2   gone (shown 0)                   want  31.2693  first frame  31.2860  off  +16.67 ms (allowed 0 to 33.33 ms)
+  spot 3   every cone drawn                 want  35.8693  first frame  35.8860  off  +16.67 ms (allowed 0 to 16.67 ms)
+  spot 3   fade start, off the slope        want  37.8693  got  37.8693  off   +0.00 ms (one frame 16.67 ms)
+  spot 3   fade start                       want  37.8693  first frame  37.8860  off  +16.67 ms (allowed 0 to 16.67 ms)
+  spot 4   every cone drawn                 want  37.9943  first frame  38.0027  off   +8.33 ms (allowed 0 to 16.67 ms)
+  spot 4   fade start, off the slope        want  39.9943  got  39.9943  off   +0.00 ms (one frame 16.67 ms)
+  spot 4   fade end, off the slope          want  40.4943  got  40.4943  off   +0.00 ms (one frame 16.67 ms)
+  spot 4   fade start                       want  39.9943  first frame  40.0027  off   +8.33 ms (allowed 0 to 16.67 ms)
   spot 4   red, in frames at 30 fps and time_scale 0.5: 120 (2N/s = 120, within 1)
-  spot 4   gone (shown 0)                   want  40.4277  first frame  40.4360  off   +8.33 ms (allowed 0 to 16.67 ms)
-  spot 5   every cone drawn                 want  52.6860  first frame  52.6860  off   +0.00 ms (allowed 0 to 66.67 ms)
-  spot 5   fade start, off the slope        want  54.6860  got  54.6860  off   +0.00 ms (one frame 66.67 ms)
-  spot 5   fade end, off the slope          want  55.1860  got  55.1860  off   +0.00 ms (one frame 66.67 ms)
-  spot 5   fade start                       want  54.6860  first frame  54.7527  off  +66.67 ms (allowed 0 to 66.67 ms)
+  spot 4   gone (shown 0)                   want  40.4943  first frame  40.5027  off   +8.33 ms (allowed 0 to 16.67 ms)
+  spot 5   every cone drawn                 want  52.7527  first frame  52.7527  off   +0.00 ms (allowed 0 to 66.67 ms)
+  spot 5   fade start, off the slope        want  54.7527  got  54.7527  off   +0.00 ms (one frame 66.67 ms)
+  spot 5   fade end, off the slope          want  55.2527  got  55.2527  off   +0.00 ms (one frame 66.67 ms)
+  spot 5   fade start                       want  54.7527  first frame  54.8193  off  +66.67 ms (allowed 0 to 66.67 ms)
   spot 5   red, in frames at 30 fps and time_scale 2.0: 31 (2N/s = 30, within 1)
-  spot 5   gone (shown 0)                   want  55.1860  first frame  55.2193  off  +33.33 ms (allowed 0 to 66.67 ms)
-  the camper's cone back shown again at  48.5860, +16.67 ms from 5 s after walking back ( 48.5693): the game's timing
-  the camper's cone back fade-in start, off the slope     want  48.5860  got  48.5860  off   +0.00 ms (one frame 16.67 ms)
-  the camper's cone back fade-in end (shown 1)            want  49.0860  first frame  49.1027  off  +16.67 ms (allowed 0 to 16.67 ms)
-  the low-poly man's cone back shown again at  48.5860, +16.67 ms from 5 s after walking back ( 48.5693): the game's timing
-  the low-poly man's cone back fade-in start, off the slope     want  48.5860  got  48.5860  off   +0.00 ms (one frame 16.67 ms)
-  the low-poly man's cone back fade-in end (shown 1)            want  49.0860  first frame  49.1027  off  +16.67 ms (allowed 0 to 16.67 ms)
-  the girl's cone back shown again at  52.0860, +16.67 ms from 5 s after walking back ( 52.0693): the game's timing
-  the girl's cone back fade-in start, off the slope     want  52.0860  got  52.0860  off   +0.00 ms (one frame 16.67 ms)
-  the girl's cone back fade-in end (shown 1)            want  52.5860  first frame  52.6027  off  +16.67 ms (allowed 0 to 16.67 ms)
+  spot 5   gone (shown 0)                   want  55.2527  first frame  55.2860  off  +33.33 ms (allowed 0 to 66.67 ms)
+  the camper's cone back shown again at  48.6527, +16.67 ms from 5 s after walking back ( 48.6360): the game's timing
+  the camper's cone back fade-in start, off the slope     want  48.6527  got  48.6527  off   +0.00 ms (one frame 16.67 ms)
+  the camper's cone back fade-in end (shown 1)            want  49.1527  first frame  49.1693  off  +16.67 ms (allowed 0 to 16.67 ms)
+  the low-poly man's cone back shown again at  48.6527, +16.67 ms from 5 s after walking back ( 48.6360): the game's timing
+  the low-poly man's cone back fade-in start, off the slope     want  48.6527  got  48.6527  off   +0.00 ms (one frame 16.67 ms)
+  the low-poly man's cone back fade-in end (shown 1)            want  49.1527  first frame  49.1693  off  +16.67 ms (allowed 0 to 16.67 ms)
+  the girl's cone back shown again at  52.1527, +16.67 ms from 5 s after walking back ( 52.1360): the game's timing
+  the girl's cone back fade-in start, off the slope     want  52.1527  got  52.1527  off   +0.00 ms (one frame 16.67 ms)
+  the girl's cone back fade-in end (shown 1)            want  52.6527  first frame  52.6693  off  +16.67 ms (allowed 0 to 16.67 ms)
 RESULT: all checks passed (93 of 93 checks passed)
 WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)

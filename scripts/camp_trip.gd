@@ -1,6 +1,7 @@
 extends Node3D
-## Trip a camper with the crate's rope, a task at the camp (camp_tasks.gd "trip"; CHANGE-BRIEF.md's revision of
-## 27 Nov 2026, "a trip line takes the balloons' place"). The author, from Claude Code's ideas: "Hop up on the gear
+## Trip a camper with the crate's rope (CHANGE-BRIEF.md's revision of 27 Nov 2026, "a trip line takes the balloons'
+## place"). Till 8 Dec 2026 a task of its own (camp_tasks.gd "trip", Introduce a camper to the ground); since then the
+## rope is the cake's task's (camp_finale.gd `across_his_way`; the author: "with cake its two times"). The author, from Claude Code's ideas: "Hop up on the gear
 ## crate, pull the rope coil off, and tie it across a walkway (hold E at each end). The next camper to walk that way
 ## falls. Which one depends on where you put it, so you have to read their routines." — "Yeah, I like this idea ...
 ## We can remove the balloon routine and update this." Then "Anyone who walks into it".
@@ -10,15 +11,17 @@ extends Node3D
 ##     hop-up; the crate is in the "hop_up" group) and takes it in his mouth (E). It twinkles while it's his to take.
 ##   - Tying it: with the coil in his mouth, at one of the camp's upright things (SPOTS: the string lights' poles,
 ##     the bear bag's tree, the party table's legs, the speaker, the pot's posts, the log seats' ends, the girl's
-##     chair), holding E for TIE_TIME ties its end there (he tugs at it, his `drag` clip). The spots he could tie at
+##     chair, and since 7 Dec 2026 the picnic table's north legs), holding E for TIE_TIME ties its end there (he tugs at it, his `drag` clip). The spots he could tie at
 ##     twinkle while he has it. Then he carries the coil off, the rope paying out behind him, ROPE_LEN at most:
 ##     pulled taut, it's out of his mouth (as the speaker's cord is). At a second spot, MIN_LEN to ROPE_LEN from the
 ##     first, and with the line clear of the fire (FIRE_CLEAR), holding E ties it across, KNOT_Y up: the trip line.
 ##     The coil's left lying at its foot.
 ##   - The trip: anyone whose step crosses the line (not within END_CLEAR of a knot) while walking or running, the
-##     chasers too, goes over (camp_person.gd `trip_over`), unless they're carrying the cake, round it, or already
-##     down. Their fall is heard HEAR_FALL round (sharp: the others come to look). The second knot gives: the rope
-##     lies slack from the first, the coil his to take again and tie somewhere else. The first trip ticks the task.
+##     chasers too, goes over (camp_person.gd `trip_over`), unless they're round the cake (gathering) or already
+##     down. Since 7 Dec 2026 the camper carrying the lit cake to the girl goes over too, with it: the rope across his
+##     way (camp_finale.gd `across_his_way`). Fetching it, or taking it back, he doesn't. Their fall is heard HEAR_FALL round (sharp: the others come to look). The second knot gives: the rope
+##     lies slack from the first, the coil his to take again and tie somewhere else. (Till 8 Dec 2026 the first trip
+##     ticked the rope's own task.)
 ##   - Untying: with his mouth empty, holding E at the knot he tied last (UNTIE_TIME) unties it, and the coil's in
 ##     his mouth again.
 ##   - Without the camping pack on disk (its licence keeps its files out of the repo), the crate, the barrel and
@@ -64,6 +67,9 @@ const TIE_REACH := 0.7
 const TIE_FACING := 110.0
 ## A step crossing the line this near a knot doesn't count; a fall is heard this far round (m), as his laugh is.
 const END_CLEAR := 0.2
+## Since 7 Dec 2026: how far across the picnic table its north leg frame's feet stand from its middle (m), under its
+## benches (campsite.gd PICNIC_BENCH_OUT).
+const PICNIC_FOOT := 1.0
 const HEAR_FALL := 8.0
 ## The spots' twinkle shows this far from him (m).
 const GLINT_RANGE := 5.5
@@ -160,6 +166,14 @@ func _ready() -> void:
 ## True while the line's tied across, from `first` to `second`.
 func taut() -> bool:
 	return first >= 0 and second >= 0
+
+
+## Since 7 Dec 2026 (camp_finale.gd, the rope across his way): the line's two ends on the ground (x, z), first then
+## second, while it's taut; or nothing.
+func line() -> PackedVector2Array:
+	if not taut():
+		return PackedVector2Array()
+	return PackedVector2Array([_flat(spots[first].at), _flat(spots[second].at)])
 
 
 ## True if he could tie the rope at spot `i` now: the coil's in his mouth, the spot's there, and it's the first end,
@@ -290,7 +304,7 @@ func _check_trips() -> void:
 			_tripped(person)
 
 
-## Someone's gone over it: heard round, the second knot gives, and the task's done.
+## Someone's gone over it: heard round, and the second knot gives. (Till 8 Dec 2026 it ticked the rope's own task.)
 func _tripped(person: Node3D) -> void:
 	trips += 1
 	var b := second
@@ -298,7 +312,6 @@ func _tripped(person: Node3D) -> void:
 	var lying := coil.global_position
 	_put_down(coil, lying)
 	camp.noise(person.global_position, HEAR_FALL, 0.0, true)
-	camp.tasks.done("trip")
 	_ties[b].reset()
 
 
@@ -428,6 +441,13 @@ func _build_spots() -> void:
 		_spot("log %d end b" % i, middle - along * half, 0.12, always)
 	var chair: Node3D = camp.chair
 	_spot("chair", chair.to_global(Vector3(CampChair.CHAIR.x, 0, CampChair.CHAIR.y)), 0.22, always)
+	# Since 7 Dec 2026 (the rope across his way, camp_finale.gd): the feet of the picnic table's north leg frame, under
+	# its benches, where the camper's way to the girl's chair starts, so it can be crossed there wherever her chair is.
+	var picnic: Vector2 = camp.PICNIC_AT[0]
+	var turn := Basis(Vector3.UP, deg_to_rad(camp.PICNIC_AT[1]))
+	for side in [["west", -1.0], ["east", 1.0]]:
+		var at := _v3(picnic) + turn * Vector3(camp.PICNIC_LEGS, 0.0, PICNIC_FOOT * side[1])
+		_spot("picnic leg %s" % side[0], at, 0.05, always)
 
 
 func _spot(name: String, at: Vector3, r: float, up: Callable) -> void:

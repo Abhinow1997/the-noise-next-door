@@ -118,12 +118,12 @@ const GRIP_IN_MOST := 0.4
 ## gets there as he does to a job he shoves at (PUSH_PULL, PUSH_SPEED, PUSH_THERE). Up over the rim his
 ## front is inside what he digs in, so while he's at it, it doesn't stop him (a collision exception).
 const DIG_AT := Vector3(0.0, 0.0, -0.2)
-## Since 7 Dec 2026: holding E at a job he ties at (interactable.gd `tie`, the camper's laces), he's turned to face
-## along the spot's -Z and moved so the spot (the laces) is here, in his own space at model scale 1: between where his
-## front paws work at them (0.31 to 0.40 m ahead of his middle, design/character/raccoon_v2/anim.py LACES) and his mouth,
-## down among them (0.48 to 0.52 m ahead, read back in Godot through his `tie` clip, 7 Dec 2026). He gets there as he
-## does to a job he shoves at; the spot's `through` body (the camper's) doesn't stop him meanwhile.
-const TIE_AT := Vector3(0.0, 0.0, -0.46)
+## Since 7 Dec 2026 (camp_finale.gd, the camper's fall with the cake): sent for something on his own (`fetch`), the
+## keys held, he runs to it along the campers' walkways; this long (s) after, if he still hasn't got there, it comes
+## to his jaws wherever he is. (Earlier on 7 Dec 2026 he was brought to the camper's heels to tie his laces, TIE_AT.)
+const FETCH_GIVE_UP := 8.0
+## Sent for something still flying or rolling, he goes after it but takes it only once it's this slow (m/s).
+const FETCH_SETTLED := 0.4
 ## Coming up with a snack (`take_snack`, the cooler's fish): his chin's toss, this long after (s).
 const SNACK_TOSS_AFTER := 0.18
 const DECEL := 14.0
@@ -222,10 +222,13 @@ var _push_ready := false
 ## and the body it's on, which doesn't stop him meanwhile.
 var _dig_ready := false
 var _dig_body: CollisionObject3D = null
-## Since 7 Dec 2026: holding E at a job he ties at, he's at it (PUSH_THERE) and tying (_tie_process), and the body
-## he's let through meanwhile.
-var _tie_ready := false
-var _tie_body: CollisionObject3D = null
+## Since 7 Dec 2026: what he's been sent for (`fetch`), or null; the way to it along the campers' walkways, the point
+## on it he's making for, how old the way is (s), and how long he's been at it (s).
+var fetching: RigidBody3D = null
+var _fetch_path := PackedVector3Array()
+var _fetch_i := 0
+var _fetch_age := 0.0
+var _fetch_t := 0.0
 ## Since 27 Nov 2026: how long since a snack came into his mouth (`take_snack`), for his chin's toss; -1 if not.
 var _toss_t := -1.0
 ## A snack in his mouth that isn't a body he holds (the tutorial's stolen roasted
@@ -243,8 +246,12 @@ var resting := false
 ## (the menu uses W, S and the arrows).
 var keep_asleep := false
 ## Set while the camp's tutorial holds the game (camp_tutorial.gd): he doesn't move, and
-## E, Space and jump do nothing, until it lets go. Added 7 Nov 2026.
-var input_locked := false
+## E, Space and jump do nothing, until it lets go. Added 7 Nov 2026. Since 7 Dec 2026 it reads true too while he's
+## been sent for something (`fetch`), whatever the tutorial sets it to each frame: the keys are held meanwhile, and
+## nobody can catch him (camp_person.gd).
+var input_locked := false:
+	get:
+		return input_locked or fetching != null
 ## Since 26 Nov 2026 (the author: "the tuturial is out of wack completely free roam ... make it stricter in
 ## terms of what level of frredom user can have interms of actions when he reaches the campsite"): what the
 ## camp's tutorial lets him do at its step, on top of `input_locked` (camp_tutorial.gd sets it every frame).
@@ -394,6 +401,7 @@ func _physics_process(delta: float) -> void:
 	climb_moving = false
 	_dive_wait = maxf(_dive_wait - delta, 0.0)
 	_run_off_left = maxf(_run_off_left - delta, 0.0)
+	_fetch_process(delta)
 	model.hopping = _hop_t >= 0.0
 	model.climbing = climbing and not on_limb
 	# Only walking sets these.
@@ -416,19 +424,12 @@ func _physics_process(delta: float) -> void:
 		_push_process(delta, _pushing())
 	elif _digging():
 		_dig_process(delta, _digging())
-	elif _tying():
-		_tie_process(delta, _tying())
 	else:
 		_walk_process(delta)
 	if _dig_body and not _digging():
 		remove_collision_exception_with(_dig_body)
 		_dig_body = null
 		_dig_ready = false
-	if not _tying():
-		if _tie_body:
-			remove_collision_exception_with(_tie_body)
-			_tie_body = null
-		_tie_ready = false
 	# After walking, which may have just taken off, so the model knows it the same tick.
 	model.jumping = jumping or _land_tick >= 0 or (_tree_hop and _hop_t >= 0.0)
 	model.landing = _land_tick >= 0
@@ -445,9 +446,7 @@ func _physics_process(delta: float) -> void:
 	model.pushing = _pushing() != null and _push_ready
 	# Since 27 Nov 2026: digging at something with E held, up over its rim (interactable.gd `dig`).
 	model.rummaging = _digging() != null and _dig_ready
-	# Since 7 Dec 2026: tying at something with E held, crouched at it (interactable.gd `tie`); and at any job with E
-	# held, he never slumps into `bored`.
-	model.tying = _tying() != null and _tie_ready
+	# Since 7 Dec 2026: at any job with E held, he never slumps into `bored`.
 	model.working = _working()
 	_reach_process(delta)
 	_loop(_run_sfx, running, "SFX-RUN", delta)
@@ -577,46 +576,12 @@ func _digging() -> Node3D:
 	return null
 
 
-## Since 7 Dec 2026: the job he's holding E at and tying (interactable.gd `tie`), or null.
-func _tying() -> Node3D:
-	for spot: Node in get_tree().get_nodes_in_group("interactable"):
-		if spot.has_method("tied_by") and spot.tied_by(self):
-			return spot as Node3D
-	return null
-
-
 ## Since 7 Dec 2026: true while he's holding E at any job.
 func _working() -> bool:
 	for spot: Node in get_tree().get_nodes_in_group("interactable"):
 		if spot.has_method("worked_by") and spot.worked_by(self):
 			return true
 	return false
-
-
-## Tying at `spot` with E held (7 Dec 2026, the camper's laces): crouched low at it (his `tie` clip), turned to face
-## along the spot's -Z and moved so it's just ahead of his mouth (TIE_AT, at his size). Its `through` body doesn't
-## stop him meanwhile. The move keys and F do nothing; letting go of E ends it.
-func _tie_process(delta: float, spot: Node3D) -> void:
-	var body = spot.get("through")
-	if _tie_body == null and body is CollisionObject3D:
-		_tie_body = body
-		add_collision_exception_with(_tie_body)
-	var into := -spot.global_basis.z
-	into.y = 0.0
-	var want := atan2(-into.x, -into.z)
-	rotation.y = rotate_toward(rotation.y, want, turn_speed * delta)
-	var at := spot.global_position
-	var stand := Vector3(at.x, global_position.y, at.z) - Basis(Vector3.UP, want) * (TIE_AT * size)
-	var gap := Vector3(stand.x - global_position.x, 0.0, stand.z - global_position.z)
-	var step := (gap * PUSH_PULL).limit_length(PUSH_SPEED)
-	velocity = Vector3(step.x, 0.0 if is_on_floor() else velocity.y - _gravity * delta, step.z)
-	_yaw_rate = 0.0
-	move_and_slide()
-	_tie_ready = gap.length() < PUSH_THERE and absf(angle_difference(rotation.y, want)) < 0.3
-	_speed = 0.0 if _tie_ready else Vector2(velocity.x, velocity.z).length()
-	model.speed = _speed
-	model.walk_amount = clampf(_speed / walk_speed, 0.0, 1.0)
-	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
 
 
 ## Digging in `spot` with E held (27 Nov 2026): up over its rim (his `rummage` clip), turned to face along
@@ -849,6 +814,62 @@ func run_off(way: Vector3, seconds: float) -> void:
 ## True while he's running on his own (run_off).
 func running_off() -> bool:
 	return _run_off_left > 0.0
+
+
+## Since 7 Dec 2026 (camp_finale.gd, the camper's fall with the cake: his beanie flies off, and the raccoon takes it on
+## his own; the author: "us grabbing it on its own and starting the sequence of running away"): sends him for `item`.
+## Whoever sends him holds the keys meanwhile (`input_locked`). He lets go of whatever he has, comes out of a hiding
+## spot or down from a tree, runs to it along the campers' walkways (run_off) and takes it in his jaws (`_grab`).
+func fetch(item: RigidBody3D) -> void:
+	fetching = item
+	_fetch_t = 0.0
+	_fetch_age = INF
+
+
+## Each tick he's been sent for something (`fetch`): on his way to it, or taking it.
+func _fetch_process(delta: float) -> void:
+	if fetching == null:
+		return
+	if not is_instance_valid(fetching) or held == fetching:
+		fetching = null
+		return
+	_fetch_t += delta
+	var at := fetching.global_position
+	var to_it := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
+	if gripping:
+		let_go()
+	if held and held != fetching:
+		_drop()
+	if _hop_t >= 0.0:
+		return
+	if hiding_in:
+		hop_out(to_it.normalized() if to_it.length() > 0.01 else -global_basis.z)
+		return
+	if climbing and on_limb:
+		_limb_off()
+		return
+	if climbing:
+		_climb_off()
+		return
+	var mouth := model.mouth.global_position
+	var reach: float = fetching.get_meta("grab_radius", 0.1)
+	var close := Vector2(at.x - mouth.x, at.z - mouth.z).length() - reach < grab_range
+	if close and fetching.linear_velocity.length() < FETCH_SETTLED or _fetch_t > FETCH_GIVE_UP:
+		_grab(fetching)
+		fetching = null
+		return
+	# The way there, worked out again now and then, as the campers' are (camp_person.gd `_go`).
+	_fetch_age += delta
+	if _fetch_age > 0.5:
+		_fetch_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, at, true)
+		_fetch_i = 0
+		_fetch_age = 0.0
+	while _fetch_i < _fetch_path.size() - 1 and Vector2(_fetch_path[_fetch_i].x - global_position.x,
+			_fetch_path[_fetch_i].z - global_position.z).length() < 0.35:
+		_fetch_i += 1
+	var next := at if _fetch_i >= _fetch_path.size() - 1 else _fetch_path[_fetch_i]
+	var way := Vector3(next.x - global_position.x, 0.0, next.z - global_position.z)
+	run_off(way if way.length() > 0.01 else to_it, 0.1)
 
 
 ## Jumps: now if he's on the ground, or as soon as he lands (see JUMP_BUFFER).
@@ -1638,11 +1659,12 @@ func _reach_process(delta: float) -> void:
 	model.reach_toss = toss
 
 
-func _grab() -> void:
+## Since 7 Dec 2026, `only` (sent for it, `fetch`): that, wherever it is.
+func _grab(only: RigidBody3D = null) -> void:
 	var mouth := model.mouth.global_position
-	var best: RigidBody3D = null
+	var best: RigidBody3D = only
 	var best_dist := grab_range
-	for node in get_tree().get_nodes_in_group("grabbable"):
+	for node in ([] if only else get_tree().get_nodes_in_group("grabbable")):
 		var body := node as RigidBody3D
 		if absf(body.global_position.y - mouth.y) > 0.9:
 			continue
@@ -1700,6 +1722,23 @@ func _drop() -> void:
 	# Ignore it briefly so it doesn't pop off our nose.
 	add_collision_exception_with(body)
 	get_tree().create_timer(0.4).timeout.connect(func(): remove_collision_exception_with(body))
+
+
+## Lets go of what he holds, as E does (since 8 Dec 2026: E tapped at food he holds and could eat, camp_food.gd).
+func drop() -> void:
+	if held:
+		_drop()
+
+
+## Hands what he holds over, quietly: out of his `held`, with no toss or nod, as it was in his jaws (since 8 Dec 2026:
+## food he starts to eat, which camp_food.gd places from then on as his `snack`). Returns it.
+func hand_over() -> RigidBody3D:
+	var body := held
+	held = null
+	_grab_t = -1.0
+	_drop_t = -1.0
+	_drop_reach = 0.0
+	return body
 
 
 ## Plays the laugh. Pressing again while it plays restarts it rather than

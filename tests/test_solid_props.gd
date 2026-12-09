@@ -7,8 +7,11 @@ extends SceneTree
 ##     which the people don't run into;
 ##   - with the camping pack on disk (camp_dressing.gd): its small things rest where they're put; walking into one
 ##     shoves it; E picks one up off the ground and drops it again; one up on the picnic table isn't his from the
-##     ground; and its bigger loose things (the wooden bucket) stop him. Without the pack, those are skipped, and
-##     there's nothing loose to find.
+##     ground; and its bigger loose things (a split log by the woodpile) stop him. Without the pack, those are
+##     skipped, and there's nothing loose to find.
+## Since 8 Dec 2026 the wooden bucket by the woodpile is gone (the author: "also remove the water bucket near the
+## logs"), so a split log is the bigger loose thing walked at. The loaf and the apple are food too since then
+## (camp_food.gd), still among the dressing's loose things.
 ## Run it headless from the project folder:
 ##   bash scripts/run-test.sh test_solid_props.gd 60
 ## It prints each check and quits with exit code 0 if every check passes, 1 if not.
@@ -213,17 +216,21 @@ func _run() -> void:
 		if player.held:
 			await _tap("grab")
 
-	# The bigger loose things: the wooden bucket stops him.
-	var bucket: StaticBody3D = null
+	# The bigger loose things: a split log by the woodpile stops him (the wooden bucket till 8 Dec 2026, when it went).
+	var log_split: StaticBody3D = null
+	var buckets := 0
 	for body: StaticBody3D in dressing.find_children("*", "StaticBody3D", false, false):
-		if body.collision_layer == Player.PROP_LAYER and body.get_child(0).name.contains("Bucket"):
-			bucket = body
-	if bucket:
-		gap = await _walk_into(bucket.global_position, Vector3(1, 0, 0), 1.2)
-		_check("walking at the wooden bucket, he's stopped at it (%.2f m from its middle)" % gap, gap > 0.15 and gap < 0.6,
-			gap)
+		if body.get_child(0).name.contains("Bucket"):
+			buckets += 1
+		if body.collision_layer == Player.PROP_LAYER and body.get_child(0).name.contains("Firewood") and log_split == null:
+			log_split = body
+	if log_split:
+		# From the south, the camera's side: from the east the other split log is in the way.
+		gap = await _walk_into(log_split.global_position, Vector3(0, 0, 1), 1.2)
+		_check("walking at a split log by the woodpile, he's stopped at it (%.2f m from its middle); no bucket there (%d)"
+			% [gap, buckets], gap > 0.15 and gap < 0.6 and buckets == 0, gap)
 	else:
-		_check("the wooden bucket is solid to him", false, "not found")
+		_check("a split log by the woodpile is solid to him", false, "not found")
 	_finish()
 
 

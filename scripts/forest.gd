@@ -1482,10 +1482,15 @@ func _build_bench() -> void:
 	seat.size = Vector3(1.5, 1.0, 0.55)
 	_collider(seat, xform * Transform3D(Basis(), Vector3(0, 0.5, -0.03)))
 	_remember(_v2(BENCH))
-	# Bushes huddled behind the bench, as in the reference.
+	# The bushes huddled behind the bench, as in the reference, came out on 9 Dec 2026 (the author: "removet the bushes
+	# u cant hide in"): four, at these places from it and these sizes, solid. Each is still worked out (its turn and
+	# which bush, as _add_bush and _place_variant draw them) and its place kept, so nothing after it in the forest
+	# moves; only the bushes and their colliders are left out.
 	for bush: Array in [[Vector2(-1.5, -1.0), 0.95], [Vector2(-0.2, -1.5), 1.1], [Vector2(1.4, -1.1), 1.0],
 			[Vector2(-2.4, 0.1), 0.8]]:
-		_add_bush(_v2(BENCH) + bush[0], bush[1])
+		_rng.randf()
+		_rng.randi()
+		_remember(_v2(BENCH) + bush[0])
 
 
 func _build_cabin() -> void:

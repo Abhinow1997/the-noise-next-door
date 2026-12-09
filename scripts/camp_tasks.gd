@@ -24,7 +24,8 @@ extends RefCounted
 ## (`revealed`). There's no main task to tick: all_done() says when every task is done.
 ## Since 23 Nov 2026 there's an ending (camp_finale.gd): once five of the camp's tasks are done, the
 ## camper's cake, his laces, his beanie and the chase out of the camp, each with a key task added to the
-## list as it comes up (`add_finale`). all_done() doesn't count those.
+## list as it comes up (`add_finale`). all_done() doesn't count those. Since 9 Dec 2026 it's once all of the camp's
+## tasks are done (`camp_count`), and its one task, the cake's, is then all the list shows (`shown`).
 
 ## On 7 Nov 2026 each task got a hint, how it's done, which the TO DO list writes under
 ## itself while the mouse is on that task (plan_note.gd). Claude Code's words.
@@ -48,46 +49,62 @@ signal reopened(id: String)
 var list: Array[Dictionary] = [
 	{"id": "investigate", "text": "Sniff out the racket next door", "done": false, "key": true,
 		"hint": "Follow the music's waves."},
+	# Since 9 Dec 2026 the camp's eight are in the author's order ("just reorder the sequence of the tasks"): the
+	# marshmallows, the music, the pizza, the cooler, the hammer, the tent, the bear bag and the box. Till then: the
+	# marshmallows, the music, the cooler, the tent, the bear bag, the pizza, the box and the hammer.
 	{"id": "marshmallows", "text": "Free the marshmallows from backpack jail", "done": false, "camp": true,
 		"hint": "Unzip the backpack, take it."},
 	# Since 30 Nov 2026 he shoves the speaker off its stump (camp_puzzles.gd); its hint was "Pull the plug, get away.".
 	{"id": "music", "text": "Cancel the party's terrible playlist", "done": false, "camp": true,
 		"hint": "Shove it off its stump."},
+	# Added on 23 Nov 2026 (camp_pizza.gd): pull the table's cloth, the boxes drop, eat a slice. Since 8 Dec 2026 its
+	# name says pizza (the author: "update the task name for pizza should be there"); "Snatch a slice, act natural" from
+	# 30 Nov 2026.
+	{"id": "pizza", "text": "Snatch a pizza slice, act natural", "done": false, "camp": true,
+		"hint": "Pull the cloth, then eat."},
 	{"id": "cooler", "text": "Go ice fishing in the cooler", "done": false, "camp": true,
 		"hint": "Jump up, dig for fish."},
+	# Added on 27 Nov 2026 (camp_mallet.gd): the mallet the camper puts down by his peg, dropped in the stream (the
+	# author: "steal the hammer, and put it into the the water. So it basically floats away"). Its name and hint are
+	# Claude Code's.
+	{"id": "mallet", "text": "Send the hammer for a swim", "done": false, "camp": true,
+		"hint": "Steal it, drop it in."},
 	# Added on 8 Nov 2026 (camp_tent.gd). No hint: the author, "don't give any additional
 	# details on it".
 	# Since 29 Nov 2026 either tent will do (the author: "for tent task it should be any of the two tents u have built"):
 	# it was "Bring the camper's tent down".
 	{"id": "tent", "text": "Turn a tent into a pancake", "done": false, "camp": true, "hint": ""},
 	# Added on 10 Nov 2026 (camp_bear_bag.gd). Since 28 Nov 2026 it's dropped on whoever sits under it: the girl, in her
-	# chair, dragged there (its hint was "Drop it, grab a treat.").
-	{"id": "bearbag", "text": "Make the bear bag rain snacks", "done": false, "camp": true,
+	# chair, dragged there (its hint was "Drop it, grab a treat."). Since 9 Dec 2026 it's done as it lands on her head,
+	# not as he takes a treat. Its name since then too (the author: "also update the name of the task some sugeestion of
+	# the girls head"); it was "Make the bear bag rain snacks" (since 30 Nov 2026).
+	{"id": "bearbag", "text": "Crown her with the bear bag", "done": false, "camp": true,
 		"hint": "Drag her chair beneath it."},
-	# Added on 27 Nov 2026 (camp_trip.gd), in place of Let the balloons go (21 Nov 2026, camp_balloons.gd,
-	# its id `balloons`): the author, "We can remove the balloon routine and update this".
-	{"id": "trip", "text": "Introduce a camper to the ground", "done": false, "camp": true,
-		"hint": "Tie the rope across paths."},
-	# Added on 23 Nov 2026 (camp_pizza.gd): pull the table's cloth, the boxes drop, eat a slice.
-	{"id": "pizza", "text": "Snatch a slice, act natural", "done": false, "camp": true,
-		"hint": "Pull the cloth, then eat."},
 	# Added on 23 Nov 2026 (camp_box.gd): rustle the keeper's box from inside it, and burst out at
-	# whoever comes to look. It replaced Raid the supply tent the same day.
-	{"id": "scare", "text": "Scare a camper off their feet", "done": false, "camp": true,
+	# whoever comes to look. It replaced Raid the supply tent the same day. Since 8 Dec 2026 it's "A box full of scares"
+	# (the author's); it was "Scare a camper off their feet" from 30 Nov 2026.
+	{"id": "scare", "text": "A box full of scares", "done": false, "camp": true,
 		"hint": "Rustle the box, then pounce."},
-	# Added on 27 Nov 2026 (camp_mallet.gd): the mallet the camper puts down by his peg, dropped in the stream (the
-	# author: "steal the hammer, and put it into the the water. So it basically floats away"). Its name and hint are
-	# Claude Code's.
-	{"id": "mallet", "text": "Send the hammer for a swim", "done": false, "camp": true,
-		"hint": "Steal it, drop it in."},
+	# Introduce a camper to the ground (id `trip`, hint "Tie the rope across paths.") was added on 27 Nov 2026
+	# (camp_trip.gd) in place of Let the balloons go (21 Nov 2026, camp_balloons.gd, id `balloons`), and came off the
+	# list on 8 Dec 2026: the cake's task (camp_finale.gd) is the rope's now. The author: "intro humans to ground needs
+	# to be removed now with cake its two times no ?". The rope stays, for the cake.
 ]
 ## Whether the camp's tasks are on the list yet (the tutorial reveals them).
 var revealed := false
 
 
-## The tasks the list shows: the first one, and the camp's once they're revealed.
+## The tasks the list shows: the first one, and the camp's once they're revealed. So at a new game it's the first one
+## alone, Sniff out the racket next door (the author, 9 Dec 2026: "when the new game starts if the user does a tab to
+## look at the tasks / todo listing it should only be "investigate the music""). Since 9 Dec 2026, once the cake's task
+## is on the list (camp_finale.gd, `add_finale`), it's that alone (the author: "when that happens make sure only that
+## task is listed in the todo listing").
 func shown() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var finale := list.filter(func(t: Dictionary) -> bool: return t.get("finale", false))
+	if not finale.is_empty():
+		out.assign(finale)
+		return out
 	for task: Dictionary in list:
 		if revealed or not task.get("camp", false):
 			out.append(task)
@@ -152,3 +169,9 @@ func add_finale(task: Dictionary) -> void:
 ## How many of the camp's tasks are done.
 func camp_done() -> int:
 	return list.filter(func(t: Dictionary) -> bool: return t.get("camp", false) and t.done).size()
+
+
+## Since 9 Dec 2026: how many tasks the camp has (eight), every one of them wanted before the cake comes out
+## (camp_finale.gd).
+func camp_count() -> int:
+	return list.filter(func(t: Dictionary) -> bool: return t.get("camp", false)).size()

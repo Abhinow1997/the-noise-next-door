@@ -77,13 +77,13 @@ func _ready() -> void:
 	# Tasks (level 1's, camp_tasks.gd; the camp's puzzles tick them off): the others
 	# ticked off in the same frame, for one laugh (the first was ticked off in his sleep).
 	# Dismantle the tent, added on 8 Nov 2026, is ticked off with them, and Raid the bear
-	# bag, added on 10 Nov 2026, and Pop the balloons, added on 21 Nov 2026 (the trip line since 27 Nov 2026).
+	# bag, added on 10 Nov 2026, and Pop the balloons, added on 21 Nov 2026 (the trip line since 27 Nov 2026, off the
+	# list since 8 Dec 2026).
 	_at(940, func() -> void:
 		level.tasks.done("music")
 		level.tasks.done("cooler")
 		level.tasks.done("tent")
 		level.tasks.done("bearbag")
-		level.tasks.done("trip")
 		level.tasks.done("pizza")
 		level.tasks.done("scare")
 		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd).

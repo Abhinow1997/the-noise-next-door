@@ -6,8 +6,8 @@ extends SceneTree
 ## the campers blind to him (campsite.gd `cones_on` off, as `--dev-unseen` has them); driven through
 ## the game loop with real key presses (Input.parse_input_event, and the move keys through
 ## Input.action_press), read each physics tick after the game's. It checks:
-##   - the task: on the camp's list, "Scare a camper off their feet" (since 30 Nov 2026; "Give a camper a nasty scare"
-##     from 27 Nov 2026, "Scare a camper" before), its
+##   - the task: on the camp's list, "A box full of scares" (since 8 Dec 2026; "Scare a camper off their feet" from
+##     30 Nov 2026, "Give a camper a nasty scare" from 27 Nov 2026, "Scare a camper" before), its
 ##     hint 5 words at most;
 ##   - to start with: the box near the camp's edge, inside its clearing; open, its four flaps standing
 ##     up (since 27 Nov 2026, a real cardboard box: keeper_box.gd);
@@ -303,7 +303,7 @@ func _run() -> void:
 	for t: Dictionary in tasks.list:
 		if t.id == "scare":
 			task = t
-	_check("the task is on the camp's list: \"Scare a camper off their feet\"", task.get("text", "") == "Scare a camper off their feet" \
+	_check("the task is on the camp's list: \"A box full of scares\"", task.get("text", "") == "A box full of scares" \
 		and task.get("camp", false) and tasks.shown().has(task), task.get("text", "(none)"))
 	var hint: String = task.get("hint", "")
 	_check("its hint is 5 words at most: \"%s\"" % hint, hint != "" and hint.split(" ", false).size() <= 5,

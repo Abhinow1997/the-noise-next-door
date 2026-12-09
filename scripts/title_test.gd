@@ -9,7 +9,8 @@ extends Node
 ## Since 11 Nov 2026 the lullaby is the title's alone: New Game eases it out and, a moment
 ## later, the forest music in from the party's speaker, slowly, while he sleeps on (it
 ## used to play on until he woke). Then the nap isn't counted as the nap task, and a move key wakes him and
-## brings in the key task at the bottom (THE PLAN). Run it headless from the project folder:
+## brings in the key task at the bottom (THE PLAN), and since 9 Dec 2026 the TO DO page lists it alone. Run it headless
+## from the project folder:
 ##   godot --headless --path . -- --title-test
 ## It prints a table and quits with exit code 0 if every check passes, 1 if not. The
 ## player's own settings file is put back as it was afterwards. Run in a window with
@@ -207,6 +208,10 @@ func _check_up() -> void:
 	_check("Up: the lullaby has stopped", false, _lullaby.playing)
 	_check("Up: the forest loop is back to full", true, absf(level._music.volume_db - level.MUSIC_DB) < 0.5)
 	_check("Up: the key task is up at the bottom", "investigate", level._plan.key_showing())
+	# Since 9 Dec 2026 (the author: "when the new game starts if the user does a tab to look at the tasks / todo listing
+	# it should only be "investigate the music""): the TO DO page lists it alone.
+	_check("Up: the TO DO page lists the first task alone, Sniff out the racket next door", "investigate",
+		" ".join(level._plan.listed().map(func(t: Dictionary) -> String: return t.id)))
 	_check("Up: the prompt has gone", 0.0, level._wake_prompt.modulate.a)
 	_check("Up: still no nap counted", 0, level.naps)
 

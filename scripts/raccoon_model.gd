@@ -46,9 +46,10 @@ const ONE_SHOTS := ["jump", "jump_land"]
 ## Every clip _process_rigged() can ask the rig's AnimationPlayer for (the structure test
 ## checks each is in it). `drag` since 23 Nov 2026 (design/character/raccoon_v2/anim_drag.py), `push`
 ## since 24 Nov 2026 (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py,
-## anim_drag_walk.py), `tie` since 7 Dec 2026 (anim_tie.py).
+## anim_drag_walk.py). (`tie`, anim_tie.py, was asked for on 7 Dec 2026 for the camper's laces, and isn't since the
+## same day: the rope across his way took their place. It's in the rig still, unplayed.)
 const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
-	"tie", "jump", "jump_land"]
+	"jump", "jump_land"]
 ## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
 ## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
 ## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:
@@ -179,9 +180,6 @@ var pushing := false
 ## Since 27 Nov 2026: digging in something, up over its rim (player.gd, from interactable.gd's `dig`): the
 ## `rummage` clip.
 var rummaging := false
-## Since 7 Dec 2026: tying the camper's laces at his heels (player.gd, from interactable.gd's `tie`, the cake's song):
-## the `tie` clip.
-var tying := false
 ## Since 7 Dec 2026: holding E at any job (player.gd): he never slumps into `bored` at one (the author: "If the raccoon
 ## is like taking a long time, he goes into the board state again when he's tying").
 var working := false
@@ -636,10 +634,6 @@ func _rigged_state(delta: float) -> String:
 	if rummaging:
 		_still = 0.0
 		return "rummage"
-	# Since 7 Dec 2026: tying the camper's laces with E held, crouched at his heels (player.gd `tying`).
-	if tying:
-		_still = 0.0
-		return "tie"
 	var still := false
 	var state := "idle"
 	# A leap holds poses from the run; asleep, he's curled up from the moment he

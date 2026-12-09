@@ -14,9 +14,19 @@ extends Node
 ##     it and walk him out; it gives under him, and up there the cones can't see him;
 ##   - the rope chewed over her: it lands on her head, rolls off and bursts, the treats spill; she takes fright and the
 ##     others come to look; E drops him off the limb;
-##   - E held at a spilled treat takes it in his mouth, and that's the task; standing still, unseen, holding E eats it;
+##   - E held at a spilled treat takes it in his mouth; standing still, unseen, holding E eats it;
 ##   - the camper, once calm, hangs it up again with the treats lying by it;
 ##   - dropped on nobody, it lands shut, nothing coming out.
+## Since 9 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the task; her chair in line with it"):
+##   - her chair stands right in front of the bag, its back to it, and one way held pulls it straight back under it;
+##   - dropped on nobody (now first, while the task's still to do): it's not the task; they're all alerted, the men come
+##     after him to its foot and shoo up at him, then give up on him there, and the camper ties it back up;
+##   - landing on her head is the task, not taking a treat;
+##   - and later that day ("the chair doesnt need to be exactly below"): left SHORT short of under it, her head's out
+##     of the old 0.4 m reach but in the new one, and the bag swings onto her head as it falls;
+##   - and then ("there should be a enough animation of something busting on her head than the normal drop"): on her
+##     head it splats and sits a beat, bursts there, its treats flying out to land round her, crumbs flying and lines
+##     bursting round her head; on nobody, none of that.
 ## The campers' cones are off (campsite.gd `cones_on`), so his being seen doesn't get in the way.
 ## Run it headless from the project folder:
 ##   bash scripts/run-test.sh --bearbag-test 60 300
@@ -29,6 +39,8 @@ const VisionCone := preload("res://scripts/vision_cone.gd")
 const Forest := preload("res://scripts/forest.gd")
 const S := CampPerson.State
 const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
+## Since 9 Dec 2026: how far short of under the bag (m) her chair's left for the drop on her, back toward where it stood.
+const SHORT := 0.6
 
 ## Set by the level (main.gd).
 var level: Node
@@ -67,6 +79,11 @@ func _run() -> void:
 		_player.trees.any(func(t: Dictionary) -> bool: return is_same(t, _bag.tree) and t.has("limb")))
 	_check("Start: it isn't on the forest's list", false,
 		level.forest.climbable.any(func(t: Dictionary) -> bool: return is_same(t, _bag.tree)))
+	var to_under: Vector3 = _flat(_bag.under_point() - _chair.middle())
+	var back: Vector3 = _flat(_chair.global_basis.z).normalized()
+	_check("Start: her chair stands right in front of it, in line, its back to it (%.2f m off, %.1f degrees round)"
+		% [to_under.length(), rad_to_deg(back.angle_to(to_under))], true,
+		to_under.length() > 1.3 and to_under.length() < 1.7 and back.angle_to(to_under) < 0.05)
 	# She dances for now, so she's not at her chair.
 	_girl_to(0)
 
@@ -80,7 +97,39 @@ func _run() -> void:
 	await _wait(0.2)
 	_check("From the ground, the rope over the bag can't be chewed", false, _bag._limb_spot.usable_by(_player))
 
-	# Her chair: taken in his jaws at its back, and dragged across the camp to under the bag.
+	# On nobody (since 9 Dec 2026 it's no task): she's away dancing, and it lands shut. They're all alerted, the men
+	# come after him to its foot and shoo up at him, then give up on him up there; and the camper ties it back up.
+	await _until(func() -> bool: return _flat(_girl.global_position - _bag.under_point()).length() > 1.5, 30.0)
+	await _climb_out(true)
+	await _press_e(CampBearBag.CHEW_LIMB + 0.4)
+	_check("Chewed through over nobody", "limb false", "%s %s" % [_bag.cut_at, _bag.hung])
+	await _until(func() -> bool: return _bag.down, 3.0)
+	_check("On nobody, it lands shut: nothing comes out, and it's not the task", "true true false 3 false",
+		"%s %s %s %d %s" % [_bag.down, _bag.landed_on == null, _bag.opened, _in_bag(), _camp.tasks.is_done("bearbag")])
+	_check("On nobody, no burst: no crumbs, no lines, just its small squash", "0 0 true", "%d %d %s" % [
+		_bag._crumbs.size(), level.bubbles._bursts.size(), _bag._squash <= 1.0])
+	await _wait(0.2)
+	var men: Array = _camp.people.filter(func(p: CampPerson) -> bool: return p.role != "girl")
+	_check("They're all alerted", true, _camp.people.all(func(p: CampPerson) -> bool:
+		return p.state in [S.STARTLED, S.FLEE, S.COWER, S.CHASE]))
+	await _wait(CampPerson.FLINCH)
+	_check("The men come after him", men.size(), men.filter(func(p: CampPerson) -> bool: return p.state == S.CHASE).size())
+	await _until(func() -> bool: return men.any(func(p: CampPerson) -> bool: return p.state == S.SHOO), 15.0)
+	var shooing: Array = men.filter(func(p: CampPerson) -> bool: return p.state == S.SHOO)
+	_check("They get to its foot and shoo up at him (%d of them)" % shooing.size(), true, shooing.size() > 0
+		and _flat(_player.global_position - shooing[0].global_position).length() < 1.4)
+	await _until(func() -> bool: return _camp.gave_up_on_tree, CampPerson.TREED_TIME + 3.0)
+	_check("Then they give up on him up there", true, _camp.gave_up_on_tree)
+	await _wait(1.0)
+	await _press_e(0.0)
+	await _until(func() -> bool: return not _player.climbing, 2.0)
+	_player.place(Vector3(20.0, 0.02, 6.5))
+	await _until(func() -> bool: return _bag.hung, 90.0)
+	await _wait(CampBearBag.HOIST_TIME + 0.3)
+	_check("Calm, the camper ties it back up, its three treats in it, and the task's still to do", "true 3 false",
+		"%s %d %s" % [_bag.hung and _bag.bag_at().y > 1.2, _in_bag(), _camp.tasks.is_done("bearbag")])
+
+	# Her chair: taken in his jaws at its back, and pulled straight back under the bag.
 	var behind: Vector3 = _chair.middle() + _flat(_chair.global_basis.z).normalized() * 0.75
 	_stand(behind + Vector3(0, 0.02, 0), _chair.middle())
 	await _wait(0.3)
@@ -93,17 +142,24 @@ func _run() -> void:
 	_check("E takes it in his jaws, and he steps in to it", "true true", "%s %s" % [_chair.gripped(), _player.grip_ready])
 	_check("While he has it, the ground under the bag twinkles", true, _bag._under_glint in level.bubbles.glinting())
 	var home: Vector3 = _chair.middle()
-	# From her chair's place behind the speaker (since 29 Nov 2026), round clear of the string lights' middle pole.
-	await _drag_to(_fire(1.5, -5.0), 0.3, 15.0)
-	await _drag_to(_fire(3.0, -4.0), 0.3, 15.0)
-	await _drag_to(under, 0.1, 15.0)
+	# Since 9 Dec 2026 from right in front of it: one way held all the way, never steered (till then, from behind the
+	# speaker, round clear of the string lights' middle pole).
+	var way: Vector3 = _flat(under - home)
+	var astray := 0.0
+	_hold_toward(way)
+	var left := 15.0
+	while left > 0.0 and way.normalized().dot(_flat(_chair.middle() - home)) < way.length() - 0.03:
+		astray = maxf(astray, way.normalized().cross(_flat(_chair.middle() - home)).length())
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
 	_release_moves()
 	await _wait(0.3)
 	_e(false)
 	await _wait(0.2)
 	var off: float = _flat(_chair.middle() - under).length()
-	_check("Dragged across the camp (%.1f m), it stands under the bag (%.2f m off) and he's let go"
-		% [_flat(home - under).length(), off], "true false", "%s %s" % [off < 0.25, _chair.gripped()])
+	_check("Pulled straight back (%.1f m, %.2f m off the line at most), it stands under the bag (%.2f m off) and he's let go"
+		% [_flat(home - under).length(), astray, off], "true true false", "%s %s %s" % [astray < 0.1, off < 0.25,
+			_chair.gripped()])
 	var spot: Dictionary = _camp.trip.spots[_camp.trip.spot_named("chair")]
 	_check("The trip line's place at it has gone with it", true, _flat(spot.at - _chair.middle()).length() < 0.01)
 	_camp.trip.first = _camp.trip.spot_named("chair")
@@ -122,7 +178,9 @@ func _run() -> void:
 	var clear: float = _flat(_chair.middle() - trunk).length()
 	_check("Dragged at the trunk, it's stopped clear of it (%.2f m from its middle)" % clear, true,
 		_chair.gripped() and clear > CampBearBag.TRUNK_R.x + 0.08 + CampChair.SEAT.z * 0.5 - 0.02)
-	await _drag_to(under, 0.1, 15.0)
+	# Since 9 Dec 2026 it needn't be right under it: left SHORT (m) short of it, back toward where it stood.
+	var short_of: Vector3 = under + _flat(home - under).normalized() * SHORT
+	await _drag_to(short_of, 0.1, 15.0)
 	_release_moves()
 	await _wait(0.3)
 	_e(false)
@@ -137,8 +195,9 @@ func _run() -> void:
 		"%s %s %s" % [_flat(_girl.global_position - _chair.sit_spot()).length() < 0.05,
 			absf(angle_difference(_girl.rotation.y, _chair.sit_yaw())) < 0.1, _girl.anim.current_animation])
 	var head: Vector3 = _girl.head_at()
-	_check("Sitting, her head's under the bag (%.2f m off its line down)" % _flat(head - _bag.bag_at()).length(), true,
-		_flat(head - _bag.bag_at()).length() < CampBearBag.BONK_REACH)
+	var head_off: float = _flat(head - _bag.bag_at()).length()
+	_check("Left %.1f m short of under the bag, sitting, her head's %.2f m off its line down: not right under it, but in its reach"
+		% [SHORT, head_off], true, head_off > 0.4 and head_off < CampBearBag.BONK_REACH)
 	# Solid to him (since 29 Nov 2026): walking at it from its side, he's stopped at it.
 	var side: Vector3 = _flat(_chair.global_basis.x).normalized()
 	_stand(_chair.middle() + side * 1.2 + Vector3(0, 0.02, 0), _chair.middle())
@@ -150,12 +209,39 @@ func _run() -> void:
 	_check("With her on it, walking into it from its side, he's stopped at it (%.2f m from its middle)" % gap, true,
 		gap > CampChair.SOLID.x * 0.5 and gap < CampChair.SOLID.x * 0.5 + 0.3)
 
-	# The limb: up the trunk, out along it, over her.
-	await _climb_out(true)
+	# The limb: up the trunk, out along it, over her. Since 9 Dec 2026 what it does on her head is watched tick by tick:
+	# a lambda keeps what it sees in a dictionary.
+	var seen := {"hold": 0, "off": 0.0}
+	var watch := func() -> void:
+		if _bag.landed_on != _girl:
+			return
+		if not seen.has("bonk"):
+			seen.bonk = true
+			seen.swing = _flat(_bag.bag_at() - _girl.head_at()).length()
+			seen.squash = _bag._squash
+			seen.opened = _bag.opened
+			seen.crumbs = _bag._crumbs.size()
+			seen.lines = level.bubbles._bursts.size()
+			seen.flying = _bag.treats.filter(func(t: RigidBody3D) -> bool:
+				return t.global_position.distance_to(_girl.head_at()) < 0.45 and t.linear_velocity.length() > 1.0).size()
+		if _bag._rolling and _bag._roll_t < 0.0:
+			seen.hold += 1
+			seen.off = maxf(seen.off, _flat(_bag.bag_at() - _girl.head_at()).length())
+	get_tree().physics_frame.connect(watch)
+	await _climb_out(false)
 	await _press_e(CampBearBag.CHEW_LIMB + 0.4)
-	_check("Chewed through over her", "limb false", "%s %s" % [_bag.cut_at, _bag.hung])
+	_check("Chewed through over her, not the task yet", "limb false false", "%s %s %s" % [_bag.cut_at, _bag.hung,
+		_camp.tasks.is_done("bearbag")])
 	await _until(func() -> bool: return _bag.down, 3.0)
-	_check("It lands on her head, rolls off her and lands", "true true", "%s %s" % [_bag.landed_on == _girl, _bag.down])
+	_check("It swings onto her head as it falls (%.2f m off it), rolls off her and lands" % seen.get("swing", INF),
+		"true true true", "%s %s %s" % [_bag.landed_on == _girl, seen.get("swing", INF) < 0.1, _bag.down])
+	_check("On her head: that's the task", true, _camp.tasks.is_done("bearbag"))
+	_check("On her head it splats flat, bursts open there, and sits a beat (%d ticks, %.2f m off her head at most) before it slides off"
+		% [seen.hold, seen.off], "true true true true", "%s %s %s %s" % [seen.get("squash", 0.0) > 1.8, seen.get("opened", false),
+			absi(seen.hold - roundi(CampBearBag.BONK_HOLD * 60.0)) <= 1, seen.off < 0.15])
+	_check("Its treats fly out of it from her head, crumbs fly and lines burst round her head", "3 %d 1" % CampBearBag.CRUMBS,
+		"%d %d %d" % [seen.get("flying", 0), seen.get("crumbs", 0), seen.get("lines", 0)])
+	get_tree().physics_frame.disconnect(watch)
 	_check("It bursts, and the three treats spill out, not his to carry off", "true 3 0", "%s %d %d" % [_bag.opened,
 		_bag.treats.filter(func(t: RigidBody3D) -> bool: return not t.get_meta("in_bag", false) and t.visible).size(),
 		_bag.treats.filter(func(t: RigidBody3D) -> bool: return t.is_in_group("grabbable")).size()])
@@ -169,19 +255,29 @@ func _run() -> void:
 	_check("E drops him off it, onto the ground", "false false true",
 		"%s %s %s" % [_player.climbing, _player.on_limb, _player.global_position.y < 0.15])
 	_check("Down, they can see him again", false, VisionCone.hidden(_player))
+	var landed: Array = []
+	var round_her := true
+	for treat: RigidBody3D in _bag.treats:
+		var flung: Vector3 = treat.get_meta("flung_to", Vector3.INF)
+		landed.append("%.2f" % _flat(treat.global_position - flung).length())
+		var out: float = _flat(flung - _chair.sit_spot()).length()
+		round_her = round_her and out > 0.7 and out < 1.1
+	_check("The treats lie on the ground round where she sat, where they flew to (%s m off)" % ", ".join(landed),
+		"true true true", "%s %s %s" % [round_her, landed.all(func(d: String) -> bool: return float(d) < 0.3),
+			_bag.treats.all(func(t: RigidBody3D) -> bool: return t.global_position.y < 0.2)])
 
 	# A treat: taken, it's the task; eaten where he stands.
 	var choc: RigidBody3D = _bag.treats[1]
-	var to_choc: Vector3 = _flat(choc.global_position - _bag.bag_at()).normalized()
+	# Since 9 Dec 2026 from the side away from her chair (till then from the bag's; the treats lay round it).
+	var to_choc: Vector3 = _flat(choc.global_position - _chair.middle()).normalized()
 	_stand(choc.global_position + to_choc * 0.35 + Vector3(0, 0.02, 0), choc.global_position)
 	await _wait(0.4)
 	_check("The spilled treats twinkle", true, _bag.treats.any(func(t: RigidBody3D) -> bool:
 		return t in level.bubbles.glinting()))
 	_check("With the bag lying burst there, her chair can't be taken: E's for the treats", false,
 		_chair._grab.usable_by(_player))
-	_check("Not done yet: the task waits for a treat", false, _camp.tasks.is_done("bearbag"))
 	await _press_e(CampBearBag.TAKE_TIME + 0.2)
-	_check("E held takes it in his mouth, and that's the task", "true true 2",
+	_check("E held takes it in his mouth (the task done already)", "true true 2",
 		"%s %s %d" % [_player.snack != null, _camp.tasks.is_done("bearbag"), _bag.treats.size()])
 	await _wait(CampBearBag.EAT_UNSEEN + 0.3)
 	_check("Standing still, unseen, E is his to eat it", true, _bag.can_eat())
@@ -215,15 +311,6 @@ func _run() -> void:
 	_check("With her sitting on it, E at it alerts her, and it stays put", "true false true", "%s %s %s" % [
 		_girl.state in [S.STARTLED, S.FLEE, S.COWER, S.GUARD], _chair.gripped(), _flat(_chair.middle() - was).length() < 0.01])
 	_player.place(Vector3(20.0, 0.02, 6.5))
-
-	# On nobody: she's away dancing, and it lands shut.
-	_girl_to(0)
-	await _until(func() -> bool: return _flat(_girl.global_position - _bag.under_point()).length() > 1.5, 30.0)
-	await _climb_out(false)
-	await _press_e(CampBearBag.CHEW_LIMB + 0.4)
-	await _until(func() -> bool: return _bag.down, 3.0)
-	_check("On nobody, it lands shut: nothing comes out", "true true false 2",
-		"%s %s %s %d" % [_bag.down, _bag.landed_on == null, _bag.opened, _in_bag()])
 	_finish()
 
 
@@ -231,7 +318,9 @@ func _run() -> void:
 ## each step.
 func _climb_out(checking: bool) -> void:
 	var run := _bag._run()
-	_player.place(_bag.global_position + run * (float(_bag.tree.clear) + 0.45) + Vector3(0, 0.02, 0))
+	# Facing the trunk (since 9 Dec 2026, when the first climb came straight after he'd faced away from it, and he
+	# turned as he walked, slid round it and never pushed into it).
+	_stand(_bag.global_position + run * (float(_bag.tree.clear) + 0.45) + Vector3(0, 0.02, 0), _bag.global_position)
 	await _wait(0.3)
 	_hold_toward(-run)
 	await _until(func() -> bool: return _player.climbing, 3.0)

@@ -25,14 +25,16 @@ const LowPoly := preload("res://scripts/lowpoly.gd")
 const Interactable := preload("res://scripts/interactable.gd")
 const Player := preload("res://scripts/player.gd")
 
-## Where it is, from the camp's middle (Forest.CAMP, x, z), facing the fire. Since 29 Nov 2026 north of the fire, behind
-## the speaker, toward the bear bag's tree (the author, on a screenshot: "put the chair she sits on near the tree", "look
-## where i am standing put her chair where the raccoon is"; the spot from the game camera fitted to the screenshot,
-## CHANGE-BRIEF.md's revision of that day): campsite.gd FIRE + (0.27, -4.38), so the chair's middle (CHAIR, 0.3 m further
-## from the fire) is 0.29 m east and 4.68 m north of the fire, 4.1 m from under the bag. From 24 Nov 2026 it was south-west
-## of the fire, its middle 1.3 m west and 4.3 m south of it (PLACE (-3.75, 3.25): "chair where the raccon is sittong",
-## "facing the fire ofc"; camp_balloons.gd's PLACE and CHAIR till 27 Nov 2026).
-const PLACE := Vector2(-2.23, -5.18)
+## Where it is, from the camp's middle (Forest.CAMP, x, z), facing the fire. Since 9 Dec 2026 right in front of the bear
+## bag, on the line from under the bag to the fire (the author: "can we have the girls chair right infront of the bear bag
+## ? The chair should be in line with the bag so the user is able to drag in a strigh line"): campsite.gd FIRE + (2.17,
+## -1.38), so the chair's middle (CHAIR, 0.3 m further from the fire) is 2.42 m east and 1.54 m north of the fire, 1.5 m
+## from under the bag (camp_bear_bag.gd TREE, LIMB_DIR, HANG_AT), its back to it. Taken by its back and pulled straight
+## back, it's under the bag. From 29 Nov 2026 it stood north of the fire, behind the speaker, its middle 0.29 m east and
+## 4.68 m north of the fire, 4.1 m from under the bag (PLACE (-2.23, -5.18): "put the chair she sits on near the tree").
+## From 24 Nov 2026 it was south-west of the fire, its middle 1.3 m west and 4.3 m south of it (PLACE (-3.75, 3.25):
+## "chair where the raccon is sittong", "facing the fire ofc"; camp_balloons.gd's PLACE and CHAIR till 27 Nov 2026).
+const PLACE := Vector2(-0.33, -2.18)
 ## The chair, from PLACE: where its middle stands (x, z), facing -Z; its seat's height, width and depth, and its back's
 ## top (m).
 const CHAIR := Vector2(0.0, 0.3)

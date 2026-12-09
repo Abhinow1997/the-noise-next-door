@@ -18,6 +18,7 @@
 #              arms (DANCE below)
 #   scared, cower  (added 23 Oct 2026, the campers' reactions) as animate_chubby.py has them: she's always scared
 #   confused   (added 10 Nov 2026) as animate_chubby.py has it, a little lower on her head (REACT below)
+#   look_about (added 8 Dec 2026) as animate_chubby.py has it, but wary: her hands up at her chest (REACT below)
 #   sit        100 frames, looping (added 22 Nov 2026, the author: "make the girl dance and come and sit on the chair
 #              for some time"): sitting on the balloons' camp chair by the table, her hands in her lap, breathing and
 #              looking about (sit_clip below). In place like the rest: her hips go SIT_BACK back and SIT_DROP down over
@@ -55,6 +56,11 @@ RUN = dict(frames=16, stride=2.13, duty=0.36, flat=0.06, heel_off=0.20, strike=9
            elbow=82.0, elbow_fwd=8.0, elbow_back=-15.0, wrist=4.0, hinge_flat=1.0)
 # (23 Oct 2026: her hands went 9 cm into her waist and hips in the run, and 3 cm into her hips in the walk. With the
 # elbow square to her sides, and in the run her arms across her less and further out, they clear her.)
+# Her walk and run, natural (7 Dec 2026, animate_chubby.py's NATURAL_WALK and NATURAL_RUN): her own steps, sway and arms
+# as above, keyed by natural_pose; her elbows never quite straight at the back of the swing.
+WALK = dict(WALK, **L["NATURAL_WALK"])
+WALK.update(elbow=20.0, elbow_amp=10.0)
+RUN = dict(RUN, **L["NATURAL_RUN"])
 # her dance (23 Oct 2026, the campsite): the step-touch at her size with more hip, both hands up over her head,
 # swaying from side to side over the four beats
 _arm = L["_arm"]
@@ -65,7 +71,7 @@ DANCE = dict(L["DANCE"], step=0.15, bounce=0.03, pop=8.0, yaw=9.0,
 # Her reactions (scared and the rest, 23 Oct 2026): her arms are long enough to put her hands up without
 # turning them out, as the chubby man's are
 REACT = dict(L["REACT"], hands_out=18.0, hands_twist=0.0,
-             scratch_up=0.5)
+             scratch_up=0.5, look_wary=True)
 # (confused, 10 Nov 2026: her head is shorter above the ear than the chubby man's with his beanie, so she scratches
 # lower down it; at the chubby man's 0.62 her fist stuck up over the top of her head)
 
@@ -167,6 +173,7 @@ def animate(rig, body, only=None, log=print):
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
                   ("dance", DANCE["frames"], True)] + [("scared", 30, False), ("cower", 50, True),
                                                                         ("confused", L["CONFUSED_FRAMES"], True),
+                                                                        ("look_about", L["LOOK_FRAMES"], True),
                                                                         ("sit", 100, True)] + L["TRIP_LINE_LIST"]
     return L["animate"](rig, body, only=only, log=log)
 

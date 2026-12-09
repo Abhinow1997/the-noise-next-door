@@ -25,6 +25,9 @@
 #   hammer     25 frames, looping (the same day): squatting, knocks a tent peg in with a mallet, see hammer_clip
 #   scared, guard, shoo  (the same day, the campers' reactions to the raccoon), see react_clips
 #   confused   75 frames, looping (added 10 Nov 2026): scratching his head while it looks about, see confused_clip
+#              (natural since 8 Dec 2026: his body follows each look a touch, he breathes and his weight shifts)
+#   look_about 75 frames, looping (added 8 Dec 2026): looking about where a noise came from, the head leading and the
+#              body following, see look_about_clip
 # All in place, facing -Y (+Z in Godot): the game moves him and plays walk and run at speed / their speed above.
 #
 # prepare_chubby.py ends by running this file (the build gives the whole .blend and .glb). On its own, it re-keys the
@@ -284,7 +287,10 @@ def gait_foot(body, k, p, g):
 
 
 def cycle_pose(body, u, g):
-    """One frame of a looping gait at cycle phase u; his left heel lands at u = 0, his right at u = 0.5."""
+    """One frame of a looping gait at cycle phase u; his left heel lands at u = 0, his right at u = 0.5. A gait with
+    `natural` set is keyed by natural_pose (7 Dec 2026) instead; this, as it was, keys any other."""
+    if g.get("natural"):
+        return natural_pose(body, u, g)
     c, s2 = math.cos(math.tau * u), math.sin(math.tau * u)
     pose = dict(turns={}, feet={}, arms={})
     t = pose["turns"]
@@ -337,8 +343,390 @@ RUN = dict(frames=16, stride=2.10, duty=0.36, flat=0.06, heel_off=0.20, strike=9
            yaw=8.0, list=3.5, roll=0.5, tilt=5.0, lean=14.0, lean_bob=1.5, twist=8.0, chest=2.0, look=0.0,
            arm_swing=42.0, arm_bias=-4.0, arm_lag=0.03, arm_in=10.0, arm_out=14.0,
            elbow=80.0, elbow_fwd=8.0, elbow_back=-15.0, wrist=4.0, hinge_flat=1.0)
+WALK_BEFORE, RUN_BEFORE = WALK, RUN               # as keyed till 7 Dec 2026 (cycle_pose), kept to compare
 # (23 Oct 2026, 20:20, the author: "while running the arms are goin inside the humans": his hands went 17 cm into his belly
 # and hips. With the elbow square to his sides, and his arms 2 degrees further out, they clear him.)
+
+
+# --- the natural gait (7 Dec 2026) ------------------------------------------------------------------------------------
+# Asked for on 7 Dec 2026, the author: "For the human npcs the animations can u make them natural the way they walk feels
+# every box like". Measured on the walk keyed above (all three figures' walks come out alike): his knee came down 22
+# degrees bent and only straightened late in the step; as the foot left the ground his thigh went back, forward and back
+# again (a hitch at every toe-off); the foot hardly tipped up as it pushed off, the shin doing all the bending; the
+# elbows were still for half of every swing, and his head never moved at all. A gait with `natural` set is keyed by
+# natural_pose instead, from the timing of the joints in people's walking (and jogging), fitted to his own legs:
+#   - his pelvis rides on the leg he stands on: on every frame it's as high as puts that knee on its curve (knee_ic as
+#     the heel comes down, giving to knee_load under his weight, straightening to knee_mid), so the bob comes out of his
+#     legs rather than a sine;
+#   - the foot behind him tips up onto its toes as far as its knee's curve says (to knee_off as the toes leave), so the
+#     push-off and the knee agree;
+#   - in the air each leg swings by its angles: the thigh forward, a little past where it lands and back (reach), the
+#     knee folding to knee_swing just after the toes leave and opening out before the heel lands, the ankle flexing up
+#     to clear the toes, so the foot leaves and lands with no hitch;
+#   - his arms swing with the elbows bending and opening all the way (elbow_amp), the forearm and the hand following a
+#     beat behind (fore_lag, hand_lag), a little across him going forward (arm_cross); his chest turns and rolls a beat
+#     after his hips (upper_lag); his head nods a little with his steps (nod) and turns a little with his shoulders
+#     (head_follow).
+# The rest of a gait's numbers (the stride, the duty, the sway, the hips' turns, the lean, the arms' swing) mean what
+# they mean above. Its arms are keyed as cycle_pose keys them when the new numbers are left out: carry's hold, and with
+# it present's hands and the cake's place (cake_points), come out as before.
+NATURAL_GRID = 192          # samples over a cycle for his pelvis's height
+
+
+def _curve(keys, t):
+    """A cubic Hermite curve through keys [(t, value, slope per unit t)], flat beyond its ends."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0, m0), (t1, v1, m1) in zip(keys, keys[1:]):
+        if t <= t1:
+            h = t1 - t0
+            return hermite(v0, v1, m0 * h, m1 * h, (t - t0) / h)
+    return keys[-1][1]
+
+
+def _rising(f, lo, hi, n=50):
+    """Where f, rising over [lo, hi], crosses zero (the nearer end if it doesn't)."""
+    if f(lo) >= 0:
+        return lo
+    if f(hi) <= 0:
+        return hi
+    for _ in range(n):
+        mid = (lo + hi) / 2
+        if f(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+class NaturalGait:
+    """A natural gait's pelvis and feet over the cycle (see above), worked out once for his legs. Leg phase p is 0 as
+    that heel lands; his left leg's p is the cycle's u, his right's u + 0.5."""
+
+    def __init__(self, body, g):
+        self.b, self.g = body, g
+        self.duty, self.ho = g["duty"], g["heel_off"]
+        self.hip = {k: body.head(sd["thigh"]) for k, sd in body.side.items()}    # thighs hang from root: they only move with it
+        self.l1 = {k: body.B[sd["thigh"]].length for k, sd in body.side.items()}
+        self.l2 = {k: body.B[sd["shin"]].length for k, sd in body.side.items()}
+        self.walk = self.duty > 0.5                       # a walk has both feet down at each hand-over; a run, neither
+        self.rise = {}                                    # a walk's heel lift (degrees, negative) as the other heel lands
+        # The smoothing below moves his pelvis a little at the heel's landing, so the knee lands a few degrees off
+        # knee_ic (straight on the girl's legs, 8 on the chubby man's): its key is moved by what it missed, till it lands
+        # at knee_ic on every figure.
+        self.ic = g["knee_ic"]
+        for _ in range(4):
+            self.K = {k: self._knee_keys(k) for k in body.side}
+            self.H = self._heights()
+            miss = self.angles("l", 0.0, 0.0, self.stance_foot("l", 0.0, 0.0))[1] - g["knee_ic"]
+            if abs(miss) < 0.3:
+                break
+            self.ic -= miss
+        self.swing = {k: self._swing_keys(k) for k in body.side}
+
+    def _heights(self):
+        """His root's height over the cycle, on NATURAL_GRID samples: from the leg he stands on, smoothly through the
+        air in a run, lightly smoothed over the hand-overs."""
+        g = self.g
+        n = NATURAL_GRID
+        raw = [self._height(i / n) for i in range(n)]
+        if not self.walk:                                 # in the air: from leaving the ground to landing, smoothly
+            for i in range(n):
+                if raw[i] is None and raw[i - 1] is not None:
+                    j = i
+                    while raw[j % n] is None:
+                        j += 1
+                    a, b_ = (i - 1) % n, j % n
+                    sa = (raw[a] - raw[a - 1]) * n
+                    sb = (raw[(b_ + 1) % n] - raw[b_]) * n
+                    span = (j - i + 1) / n
+                    for m in range(i, j):
+                        raw[m % n] = hermite(raw[a], raw[b_], sa * span, sb * span, (m - i + 1) / (j - i + 1))
+        sigma = g.get("smooth", 0.012) * n                 # a light smoothing over the hand-overs
+        w = [math.exp(-0.5 * (d / sigma) ** 2) for d in range(-int(3 * sigma) - 1, int(3 * sigma) + 2)]
+        r = len(w) // 2
+        return [sum(w[d + r] * raw[(i + d) % n] for d in range(-r, r + 1)) / sum(w) for i in range(n)]
+
+    # -- the pelvis ----------------------------------------------------------------------------------------------------
+    def pelvis(self, u, z):
+        """Where his root goes at phase u, with z for its height; and the turns of his hips."""
+        g = self.g
+        pel = Vector((g["sway"] * math.sin(math.tau * (u - g["sway_lag"])),
+                      -g.get("surge", 0.0) * math.sin(2 * math.tau * (u - g.get("surge_at", 0.0))), z))
+        tilt = g["tilt"] + g.get("tilt_bob", 0.0) * math.cos(2 * math.tau * (u - g.get("bob_low", 0.0)))
+        turns = [(Z, -g["yaw"] * math.cos(math.tau * u)),                         # the leg going forward takes its hip
+                 (Y, -g["list"] * math.sin(math.tau * (u - g.get("list_lag", 0.0)))),  # the swinging leg's hip dips
+                 (X, tilt)]
+        return pel, turns
+
+    def height(self, u):
+        """His root's height at phase u (periodic cubic through the samples)."""
+        n = NATURAL_GRID
+        x = (u % 1.0) * n
+        i = int(math.floor(x)); t = x - i
+        p0, p1, p2, p3 = (self.H[(i + d) % n] for d in (-1, 0, 1, 2))
+        return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+
+    def hip_at(self, k, u, z):
+        return self.hip[k] + self.pelvis(u, z)[0]
+
+    # -- a leg's angles from where its hip and ankle are ----------------------------------------------------------------
+    def knee(self, k, h, a):
+        """The knee's bend (degrees, 0 straight) that puts the ankle at a from the hip at h; below 0 out of reach."""
+        l1, l2 = self.l1[k], self.l2[k]
+        d = (a - h).length
+        if d >= l1 + l2:
+            return -math.degrees((d - l1 - l2) / (l1 + l2)) * 10
+        return 180.0 - math.degrees(math.acos(clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1)))
+
+    def thigh(self, k, h, a):
+        """The thigh's angle from straight down (degrees, + forward) with its knee forward of the line hip to ankle."""
+        l1, l2 = self.l1[k], self.l2[k]
+        D = a - h
+        d = D.length
+        line = math.degrees(math.atan2(-D.y, -D.z))
+        return line + math.degrees(math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)))
+
+    # -- a foot on the ground --------------------------------------------------------------------------------------------
+    def planted(self, k, p, pitch=0.0):
+        """The shoe at leg phase p in stance: going back at his speed, rolling down off its heel, flat, then tipped up
+        onto its toes by pitch (degrees, negative) once its heel lifts."""
+        g = self.g
+        back = Vector((0, 1, 0)) * (g["d0"] + g["stride"] * p)
+        if p < g["flat"]:
+            t = p / g["flat"]
+            return self.b.foot(k, g["strike"] * (1 - t) ** 2, "heel", back)
+        if p < self.ho:
+            return self.b.foot(k, 0.0, "heel", back)
+        return self.b.foot(k, pitch, "toe", back)
+
+    def _knee_keys(self, k):
+        """The knee's curve over the stance (leg phase 0 to duty), as _curve keys. In a walk the knee is knee_50 bent as
+        the other heel lands (p = 0.5), and the heel is as far up then (self.rise) as keeps his pelvis's height the same
+        from either leg; if no heel lift up to 30 degrees does, the knee bends as far as it takes instead."""
+        g = self.g
+        keys = [(0.0, self.ic, g["knee_ic_rate"]), (g["knee_load_at"], g["knee_load"], 0.0)]
+        if not self.walk:
+            return keys + [(self.duty, g["knee_off"], g["knee_off_rate"])]
+        other = "r" if k == "l" else "l"
+        u = 0.5 if k == "l" else 0.0                     # when this leg is at p = 0.5, the other heel landing
+        land = self._stand_height(other, u, 0.0, self.ic)
+        mid = (g["knee_mid_at"], g["knee_mid"], 0.0)
+        K50 = g["knee_50"]
+        def high(q):                                      # the root from this leg, its heel q degrees up, over the landing's
+            return self._stand_height(k, u, 0.5, K50, -q) - land
+        if high(0.0) >= 0 or high(30.0) <= 0:
+            q = 0.0 if high(0.0) >= 0 else 30.0
+            K50 = _rising(lambda K: land - self._stand_height(k, u, 0.5, K, -q), -5.0, 60.0)
+        else:
+            q = _rising(high, 0.0, 30.0)
+        self.rise[k] = -q
+        # bending on into the push-off, as fast as it can without first straightening below knee_mid (a monotone cubic)
+        rate = min((g["knee_off"] - K50) / (self.duty - 0.5) * 0.85,
+                   2.7 * max(K50 - g["knee_mid"], 0.0) / (0.5 - g["knee_mid_at"]))
+        return keys + [mid, (0.5, K50, rate), (self.duty, g["knee_off"], g["knee_off_rate"])]
+
+    def knee_target(self, k, p):
+        return _curve(self.K[k], p)
+
+    def _stand_height(self, k, u, p, K, pitch=None):
+        """The root's height at phase u that bends leg k's knee to K, its shoe at leg phase p (tipped up by pitch, or as
+        planted gives it)."""
+        a = self.planted(k, p, 0.0 if pitch is None else pitch) @ self.b.side[k]["ankle"]
+        return _rising(lambda z: K - self.knee(k, self.hip_at(k, u, z), a), -0.4, 0.2)
+
+    def _height(self, u):
+        """The root's height from the leg he stands on at phase u (None in the air)."""
+        g = self.g
+        legs = {"l": u % 1.0, "r": (u + 0.5) % 1.0}
+        for k, p in legs.items():
+            if p < self.ho:
+                return self._stand_height(k, u, p, self.knee_target(k, p))
+        for k, p in legs.items():
+            if p < self.duty and (not self.walk or p < 0.5):
+                f = (p - self.ho) / ((0.5 if self.walk else self.duty) - self.ho)
+                rise = self.rise[k] if self.walk else g["off"]
+                return self._stand_height(k, u, p, self.knee_target(k, p), rise * f * f)
+        return None
+
+    def toes_pitch(self, k, u, p):
+        """How far the shoe tips up onto its toes (degrees, negative) at leg phase p, the root as high as it is at u:
+        as far as puts the knee on its curve."""
+        z = self.height(u)
+        h = self.hip_at(k, u, z)
+        K = self.knee_target(k, p)
+        side = self.b.side[k]
+        return -_rising(lambda q: self.knee(k, h, self.planted(k, p, -q) @ side["ankle"]) - K, 0.0, 85.0)
+
+    def stance_foot(self, k, u, p):
+        if p < self.ho:
+            return self.planted(k, p)
+        return self.planted(k, p, self.toes_pitch(k, u, p))
+
+    def angles(self, k, u, p, F):
+        """The leg's thigh, knee and shoe pitch (degrees) with its shoe at F."""
+        h = self.hip_at(k, u, self.height(u))
+        a = F @ self.b.side[k]["ankle"]
+        sd = self.b.side[k]
+        toe, heel = F @ sd["toe"], F @ sd["heel"]
+        f = toe - heel
+        pitch = math.degrees(math.atan2(f.z, math.hypot(f.x, f.y)))
+        return self.thigh(k, h, a), self.knee(k, h, a), pitch, a
+
+    # -- a foot in the air -------------------------------------------------------------------------------------------------
+    def _swing_keys(self, k):
+        """The leg's angles as its toes leave the ground and as its heel lands, with their rates (per unit of the
+        swing), and its curves through the swing."""
+        g, duty = self.g, self.duty
+        off = 0.0 if k == "l" else 0.5                    # leg phase p comes at cycle phase p - off
+        def at(p):
+            u = (p - off) % 1.0
+            F = self.stance_foot(k, u, p % 1.0)
+            th, kn, pi, a = self.angles(k, u, p % 1.0, F)
+            return th, kn, pi - (th - kn), a
+        e = 0.004
+        span = 1.0 - duty
+        t0, k0, a0, A0 = at(duty - 1e-5)
+        t0b, k0b, a0b, _ = at(duty - e)
+        t1, k1, a1, A1 = at(1.0)
+        r0 = [(x - y) / e * span for x, y in ((t0, t0b), (k0, k0b), (a0, a0b))]
+        # landing, the thigh coming back as it goes on doing once the heel's down (over the first few frames of the
+        # stance, not the instant the shoe starts to roll), never forward
+        t1b = at(1.0 + 0.04)[0]
+        back = min(0.0, (t1b - t1) / 0.04 * span)
+        sw = dict(
+            thigh=[(0.0, t0, r0[0]), (g["reach_at"], t1 + g["reach"], 0.0), (1.0, t1, back)],
+            knee=[(0.0, k0, r0[1]), (g["knee_swing_at"], g["knee_swing"], 0.0), (1.0, k1, 0.0)],
+            ankle=[(0.0, a0, r0[2]), (g["ankle_up_at"], g["ankle_up"], 0.0), (1.0, a1, 0.0)],
+            x=(A0.x, A1.x))
+        return sw
+
+    def swing_foot(self, k, u, p):
+        sw = self.swing[k]
+        s = (p - self.duty) / (1.0 - self.duty)
+        th, kn, an = (_curve(sw[n], s) for n in ("thigh", "knee", "ankle"))
+        kn = max(kn, 0.5)
+        h = self.hip_at(k, u, self.height(u))
+        l1, l2 = self.l1[k], self.l2[k]
+        rt, rs = math.radians(th), math.radians(th - kn)
+        A = Vector((sw["x"][0] + (sw["x"][1] - sw["x"][0]) * ease(s),
+                    h.y - (l1 * math.sin(rt) + l2 * math.sin(rs)),
+                    h.z - (l1 * math.cos(rt) + l2 * math.cos(rs))))
+        sd = self.b.side[k]
+        R = Matrix.Rotation(math.radians((th - kn) + an), 4, sd["lat"])
+        return Matrix.Translation(A) @ R @ Matrix.Translation(-sd["ankle"])
+
+    def foot(self, k, u):
+        p = (u + (0.0 if k == "l" else 0.5)) % 1.0
+        return self.stance_foot(k, u, p) if p < self.duty else self.swing_foot(k, u, p)
+
+
+_NATURAL = {}
+_NATURAL_ARMS = ("arm_swing", "arm_bias", "arm_lag", "arm_in", "arm_out", "arm_cross", "elbow", "elbow_fwd",
+                 "elbow_back", "elbow_amp", "fore_lag", "hand_lag", "wrist", "hinge_flat", "twist", "chest", "look",
+                 "lean", "lean_bob", "roll", "nod", "nod_lag", "head_follow", "upper_lag", "frames")
+
+
+def natural_gait(body, g):
+    """The NaturalGait for g on his legs, worked out once (the arms' and the body's numbers don't change it)."""
+    key = (id(body),) + tuple(sorted((n, repr(v)) for n, v in g.items() if n not in _NATURAL_ARMS))
+    if key not in _NATURAL:
+        _NATURAL[key] = NaturalGait(body, g)
+    return _NATURAL[key]
+
+
+def natural_pose(body, u, g):
+    """One frame of a natural gait at cycle phase u (see above)."""
+    gait = natural_gait(body, g)
+    pose = dict(turns={}, feet={}, arms={})
+    t = pose["turns"]
+    def turn(n, axis, deg): t.setdefault(n, []).append((axis, deg))
+    pel, hips = gait.pelvis(u, gait.height(u))
+    pose["pel"] = pel
+    for axis, deg in hips:
+        turn("hips", axis, deg)
+    for k in body.side:
+        pose["feet"][k] = gait.foot(k, u)
+    up = u - g.get("upper_lag", 0.0)                       # his chest a beat behind his hips
+    c, s2 = math.cos(math.tau * up), math.sin(math.tau * up)
+    turn("tum", X, g["lean"] + g["lean_bob"] * math.cos(2 * math.tau * (u - g["bob_low"])))
+    turn("tum", Z, g["twist"] * c)                          # shoulders against the hips
+    turn("tum", Y, g["list"] * g["roll"] * s2)              # his body rolls over the standing leg
+    turn("chest", X, g["chest"])
+    turn("chest", Z, g["twist"] * 0.6 * c)
+    turn("neck", X, -0.3 * g["lean"])
+    nod = g.get("nod", 0.0) * math.cos(2 * math.tau * (u - g["bob_low"] - g.get("nod_lag", 0.0)))
+    pose["head_world"] = [(Z, g.get("head_follow", 0.0) * 1.6 * g["twist"] * c), (X, g["look"] + nod)]
+    for k, sd in body.side.items():
+        s = sd["s"]
+        ph = u + (0.0 if k == "l" else 0.5)                 # this arm comes forward with the other leg
+        fwd = math.cos(math.tau * (ph - 0.5 - g["arm_lag"]))       # +1 at full forward
+        sw = g["arm_bias"] - g["arm_swing"] * fwd
+        turn("arm_" + k, Z, -s * g["arm_in"])
+        turn("arm_" + k, Y, -s * g["arm_out"] + s * g.get("arm_cross", 0.0) * fwd)
+        turn("arm_" + k, X, sw)
+        hinge = sd["arm_n"]
+        if g.get("hinge_flat"):
+            hinge = hinge.lerp(Vector((-1, 0, 0)), g["hinge_flat"]).normalized()
+        fore = math.cos(math.tau * (ph - 0.5 - g["arm_lag"] - g.get("fore_lag", 0.0)))
+        turn("fore_" + k, hinge,
+             g["elbow"] + g["elbow_fwd"] * max(0.0, fwd) + g["elbow_back"] * max(0.0, -fwd) + g.get("elbow_amp", 0.0) * fore)
+        lag = math.cos(math.tau * (ph - 0.5 - g["arm_lag"] - g.get("hand_lag", 0.08)))
+        turn("hand_" + k, sd["arm_n"], g["wrist"] * lag)
+    return pose
+
+
+# The natural numbers each figure's walk and run start from (leg phase p: 0 as the heel lands, `duty` as the toes
+# leave; swing phase s: 0 as the toes leave, 1 as the heel lands). From people's walking: the knee about 4 degrees bent
+# as the heel lands, 15 under the weight at an eighth of the step, nearly straight again by 0.38, 38 as the toes leave
+# and 60 at its most, 0.3 into the swing; the heel lifting from about a third of the step (the knee behind 10 degrees
+# bent as the other heel lands, knee_50, the heel as far up then as his legs need), so his pelvis goes on down
+# into the next heel's landing (lifting it at 0.40, as the old walk did, his pelvis sank and rose again just before
+# it, and the landing heel dipped 2 mm into the ground); the thigh furthest forward at 0.62 of the swing, then back a
+# little to land. Jogging: the knee 18 as the foot lands, 40 under the weight, 22 as the toes leave and 95 in the
+# swing, the ankle flexing up as the foot comes through under him (ankle_up_at), so the toes clear the ground there.
+NATURAL_WALK = dict(natural=True, knee_ic=4.0, knee_ic_rate=160.0, knee_load=15.0, knee_load_at=0.13,
+                    knee_mid=5.0, knee_mid_at=0.38, knee_off=38.0, knee_off_rate=260.0, heel_off=0.34, knee_50=10.0,
+                    reach=3.5, reach_at=0.62, knee_swing=60.0, knee_swing_at=0.30, ankle_up=6.0, ankle_up_at=0.45,
+                    flat=0.10, smooth=0.008, surge=0.005, surge_at=0.03, list_lag=-0.10, tilt_bob=1.0, bob_low=0.08,
+                    upper_lag=0.03, nod=1.5, nod_lag=0.04, head_follow=0.3,
+                    arm_cross=3.0, elbow_amp=10.0, elbow_fwd=0.0, elbow_back=0.0, fore_lag=0.06, hand_lag=0.12)
+NATURAL_RUN = dict(natural=True, knee_ic=18.0, knee_ic_rate=250.0, knee_load=40.0, knee_load_at=0.15,
+                   knee_off=22.0, knee_off_rate=-60.0, reach=8.0, reach_at=0.75, knee_swing=95.0, knee_swing_at=0.45,
+                   ankle_up=9.0, ankle_up_at=0.62, smooth=0.010, surge=0.004, surge_at=0.05, list_lag=-0.05,
+                   tilt_bob=1.5, upper_lag=0.03, nod=2.0, nod_lag=0.03, head_follow=0.25, arm_cross=4.0,
+                   fore_lag=0.04, hand_lag=0.10)
+
+
+def natural_report(body, g, name, log=print):
+    """The natural gait's joints over its cycle, to check it against people's: the left knee, thigh and shoe, the
+    root's height, and the lowest the toes come in the air."""
+    gait = natural_gait(body, g)
+    n = g["frames"]
+    rows = []
+    for f in range(n):
+        u = f / n
+        F = gait.foot("l", u)
+        th, kn, pi, _ = gait.angles("l", u, u, F)
+        rows.append("%d:%.0f/%.0f/%.0f" % (f, kn, th, pi))
+    clear = 1.0                                           # in the air: just past the toes leaving to just before the heel lands
+    sd = body.side["l"]
+    for i in range(200):
+        s = 0.05 + 0.93 * i / 199
+        u = gait.duty + s * (1.0 - gait.duty)
+        F = gait.foot("l", u)
+        clear = min(clear, (F @ sd["toe"]).z, (F @ sd["heel"]).z)
+    H = [gait.height(i / 100) for i in range(100)]
+    rise = "; heel %.1f degrees up as the other lands" % -gait.rise["l"] if gait.walk else ""
+    log("natural %s: knee/thigh/shoe by frame %s; root %.3f..%.3f m; toes and heel clear the ground by %.1f mm in the air%s" % (
+        name, " ".join(rows), min(H), max(H), clear * 1000, rise))
+
+
+# His walk and run, natural (7 Dec 2026): his own steps, sway and arms as above with the natural numbers; his belly still
+# keeps his arms out round it (arm_out), and gives a little more under his weight (knee_load).
+WALK = dict(WALK_BEFORE, **NATURAL_WALK)
+WALK.update(knee_load=16.0, strike=15.0, arm_swing=19.0, arm_bias=-3.0, elbow=20.0, elbow_amp=10.0, wrist=5.0)
+RUN = dict(RUN_BEFORE, **NATURAL_RUN)
 
 
 # --- bend and take_away: key poses ---------------------------------------------------------------------------------
@@ -413,6 +801,12 @@ def keyed_pose(body, keys, f):
     turn("hips", Z, g("hips_y")); turn("hips", Y, g("hips_r")); turn("hips", X, g("hips_p"))
     turn("tum", Z, g("tum_y")); turn("tum", Y, g("tum_r")); turn("tum", X, g("tum_p"))
     turn("chest", X, g("chest_p")); turn("neck", X, g("neck_p"))
+    # chest_y and neck_y (8 Dec 2026, for look_about and the natural confused) turn the chest and the neck about the
+    # vertical as well; only clips whose keys name them have them, so every earlier clip is keyed exactly as before.
+    if "chest_y" in keys.vals[0]:
+        turn("chest", Z, g("chest_y"))
+    if "neck_y" in keys.vals[0]:
+        turn("neck", Z, g("neck_y"))
     pose["head_world"] = [(Y, g("head_r")), (X, g("head_p")), (Z, g("head_y"))]
     pose["knee_out"] = g("knee_out")
     # l_fy and r_fy (23 Nov 2026, for the camper's trip and get_up) move a shoe forward or back along the ground as
@@ -524,7 +918,10 @@ DANCE = dict(frames=64, beats=4, step=0.16, lift=0.05, bounce=0.035, drop=-0.035
 def dance_pose(body, u, d):
     """One frame of the dance at loop phase u: over d["beats"] beats his right foot steps out to his right, his left
     closes up to it, his left steps back and his right closes, each step landing on a beat; his knees give on every
-    beat, his hips pop to one side and the other, and his arms do as d["arms"] says."""
+    beat, his hips pop to one side and the other, and his arms do as d["arms"] says. A dance with `natural` set is
+    keyed by natural_dance_pose (8 Dec 2026) instead; this, as it was, keys any other."""
+    if d.get("natural"):
+        return natural_dance_pose(body, u, d)
     n = d["beats"]
     t = (u % 1.0) * n                                       # in beats
     w = d["step"]
@@ -566,6 +963,170 @@ def dance_pose(body, u, d):
         turn("fore_" + k, sd["arm_n"], a["el"] + a["el_amp"] * beat)
         turn("hand_" + k, sd["arm_n"], a["wrist"])
     return pose
+
+
+DANCE_BEFORE = DANCE                # as keyed till 8 Dec 2026 (dance_pose), kept to compare
+
+
+# --- the natural dance (8 Dec 2026) -----------------------------------------------------------------------------------
+# Asked for on 8 Dec 2026, the author, after the natural walk: "the dancing animation as well". Measured on the dance
+# keyed above: his knees bent and straightened on a plain wave, both alike; his pelvis stayed midway between his feet,
+# so his weight was never on either; his hips popped to one side and the other on alternate beats, whichever foot he
+# stood on; his head stayed level and looking the same way whatever his body did; and his arms swung on smooth waves,
+# nothing following through. A dance with `natural` set is keyed by natural_dance_pose instead: the same step-touch on
+# the same beats (his right foot steps out to his right on beat 1, his left closes up and touches on 2, steps back on 3,
+# his right closes and touches on 4), with
+#   - the bounce dropping fast into each beat and rising slowly out of it (low_at, high_at), so it hits the beat;
+#   - his weight going over onto the foot that steps, from a quarter of a beat before it lands to a third after it
+#     (shift_from, shift_to), his pelvis carried a little past it (shift) and that hip popping up (pop); it stays there
+#     while the other foot touches;
+#   - the foot that steps landing on its ball, its heel down on the beat; the one that touches lifting its heel as the
+#     weight leaves it (peel), coming in by the other (touch_in) and tapping its toes down on the beat, its heel up (tap);
+#   - his hips turning the touching leg forward (yaw) and his shoulders turning against them (twist) a little after
+#     (upper_lag); his body dipping forward a little on each beat (lean_bob, chest_bob);
+#   - his head nodding down a moment after the beat (nod, nod_lag), tipping against his body's travel from side to side
+#     (head_sway) and turning with his shoulders (head_follow);
+#   - his arms keeping his or her own moves (arms), swinging out a little against his travel (arm_sway), his elbows'
+#     pump and his wrists' flick coming after the beat (arm_lag, fore_lag, hand_lag, wrist_amp).
+# The rest of the numbers (the step, the lift, the bounce, the drop, the lean, the look, the arms) mean what they mean
+# above. Every beat is where it was (frames 0, 16, 32 and 48), as the game keeps the dancers on the music's beat
+# (campsite.gd's _keep_the_beat).
+NATURAL_DANCE = dict(natural=True, low_at=0.04, high_at=0.70, shift_from=0.25, shift_to=0.30, shift=0.03,
+                     touch_in=0.03, tap=18.0, peel=12.0, upper_lag=0.06, lean_bob=2.0, chest_bob=1.5, nod_lag=0.08,
+                     head_follow=0.5, head_sway=0.35, arm_lag=0.04, arm_sway=0.3, fore_lag=0.08, hand_lag=0.14,
+                     wrist_amp=6.0)
+
+
+def _groove(d, ph):
+    """How far down the bounce is (0 at its top, 1 at its bottom) at beat phase ph (0 on the beat): down fast into the
+    beat, its bottom just after it (low_at), and slowly up to its top (high_at)."""
+    lo, hi = d["low_at"], d["high_at"]
+    x = (ph - lo) % 1.0 + lo
+    return pchip([lo, hi, hi + 0.65 * (1.0 + lo - hi), 1.0 + lo], [1.0, 0.0, 0.6, 1.0], x)
+
+
+def _weight_right(d, t):
+    """How much of his weight is on his right foot (0 to 1) at beat t of the loop: over onto it as it steps out on
+    beat 1, and back onto his left as the left steps back on beat 3."""
+    a, b = d["shift_from"], d["shift_to"]
+    t = t % 4.0
+    if t < 1.0 - a or t >= 3.0 + b:
+        return 0.0
+    if t < 1.0 + b:
+        return ease((t - 1.0 + a) / (a + b))
+    if t < 3.0 - a:
+        return 1.0
+    return 1.0 - ease((t - 3.0 + a) / (a + b))
+
+
+def _dance_foot(body, k, t, d):
+    """Foot k's shoe at beat t of the loop, and how far across it has gone (his left +). In its own time (tau, from the
+    beat it touches on: 0 for his right, 2 for his left) it rests on its toes where it touched, steps on beat 1 (off its
+    toes, landing on its ball, its heel down on the beat), stands, lifts its heel as the weight leaves it, and comes
+    in to touch on beat 4."""
+    s = body.side[k]["s"]
+    w, tap, peel, lift = d["step"], d["tap"], d["peel"], d["lift"]
+    tin = -s * d["touch_in"]                               # in towards the other foot
+    if k == "r":
+        tau, home, touch = t % 4.0, -w, tin
+    else:
+        tau, home, touch = (t - 2.0) % 4.0, 0.0, -w + tin
+    if tau < 0.5:
+        return body.foot(k, -tap * (1.0 - 0.3 * ease(tau / 0.5)), "toe", Vector((touch, 0.0, 0.0))), touch
+    if tau < 1.0:
+        q = (tau - 0.5) / 0.5
+        x = touch + (home - touch) * ease(q)
+        z = lift * math.sin(math.pi * min(q / 0.92, 1.0))   # down on its ball at 0.92
+        pitch = pchip([0.0, 0.92, 1.0], [-0.7 * tap, -4.0, 0.0], q)
+        return body.foot(k, pitch, "toe", Vector((x, 0.0, z))), x
+    up = 3.0 + d["shift_to"]                               # the weight's gone from it
+    if tau < up:
+        return body.foot(k, 0.0, "toe", Vector((home, 0.0, 0.0))), home
+    if tau < 3.5:
+        return body.foot(k, -peel * ease((tau - up) / (3.5 - up)), "toe", Vector((home, 0.0, 0.0))), home
+    q = (tau - 3.5) / 0.5
+    x = home + (touch - home) * ease(q)
+    return body.foot(k, -peel + (peel - tap) * ease(q), "toe", Vector((x, 0.0, 0.6 * lift * math.sin(math.pi * q)))), x
+
+
+def _dance_pelvis_x(body, t, d):
+    """How far across his root has gone (his left +) at beat t: over the foot his weight is on, a little past it."""
+    w = _weight_right(d, t)
+    xr, xl = _dance_foot(body, "r", t, d)[1], _dance_foot(body, "l", t, d)[1]
+    return w * xr + (1.0 - w) * xl + d["shift"] * (1.0 - 2.0 * w)
+
+
+def _dance_travel(body, t, d):
+    """How fast his root speeds up across (m/s/s, his left +) at beat t."""
+    h = 0.05
+    bps = d["beats"] * FPS / d["frames"]
+    x0, x1, x2 = (_dance_pelvis_x(body, t + e, d) for e in (-h, 0.0, h))
+    return (x0 - 2.0 * x1 + x2) / (h * h) * bps * bps
+
+
+def natural_dance_pose(body, u, d):
+    """One frame of the natural dance at loop phase u (see above)."""
+    t = (u % 1.0) * d["beats"]                             # in beats
+    pose = dict(turns={}, feet={}, arms={})
+    tt = pose["turns"]
+    def turn(nm, axis, deg): tt.setdefault(nm, []).append((axis, deg))
+    for k in body.side:
+        pose["feet"][k] = _dance_foot(body, k, t, d)[0]
+    g = _groove(d, t % 1.0)
+    side = 2.0 * _weight_right(d, t) - 1.0                 # +1 on his right foot, -1 on his left
+    pose["pel"] = Vector((_dance_pelvis_x(body, t, d), 0.0, d["drop"] - d["bounce"] * g))
+    up = t - d["upper_lag"]
+    turn("hips", Y, d["pop"] * side * (0.7 + 0.3 * g))     # the hip he stands on up, a little more on each beat
+    turn("hips", Z, d["yaw"] * math.cos(0.5 * math.pi * t))         # the touching leg's hip forward
+    twist = d["twist"] * math.cos(0.5 * math.pi * up)               # his shoulders against his hips
+    turn("tum", Z, twist)
+    turn("tum", Y, -0.4 * d["pop"] * (2.0 * _weight_right(d, up) - 1.0))
+    turn("tum", X, d["lean"] + d["lean_bob"] * _groove(d, up % 1.0))
+    turn("chest", X, d["chest_bob"] * _groove(d, (up - d["upper_lag"]) % 1.0))
+    turn("chest", Z, 0.3 * d["twist"] * math.cos(0.5 * math.pi * (up - d["upper_lag"])))
+    nod = _groove(d, (t - d["nod_lag"]) % 1.0)
+    turn("neck", X, 0.4 * d["nod"] * nod)
+    pose["head_world"] = [(Z, d["head_follow"] * 1.3 * twist), (X, d["look"] + d["nod"] * nod),
+                          (Y, -d["head_sway"] * _dance_travel(body, t - d["nod_lag"], d))]
+    sway = _dance_travel(body, t - d["arm_lag"], d)
+    pump = 2.0 * _groove(d, (t - d["fore_lag"]) % 1.0) - 1.0
+    flick = 2.0 * _groove(d, (t - d["hand_lag"]) % 1.0) - 1.0
+    for k, sd in body.side.items():
+        s, a = sd["s"], d["arms"][k]
+        if a["period"] <= 1.0:                              # once a beat: with the bounce, just after it
+            c = 2.0 * _groove(d, (t - d["arm_lag"] + a["phase"]) % 1.0) - 1.0
+        else:
+            c = math.cos(math.tau * (t - d["arm_lag"] + a["phase"]) / a["period"])
+        turn("arm_" + k, Z, -s * a["inward"])
+        turn("arm_" + k, Y, -s * (a["out"] + a["out_amp"] * c) + d["arm_sway"] * sway)
+        turn("arm_" + k, X, a["sw"] + a["sw_amp"] * c)
+        turn("fore_" + k, sd["arm_n"], a["el"] + a["el_amp"] * pump)
+        turn("hand_" + k, sd["arm_n"], a["wrist"] + d["wrist_amp"] * flick)
+    return pose
+
+
+def natural_dance_report(body, d, log=print):
+    """The natural dance over its loop, to check it: by frame, his knees (left/right, degrees bent), his weight on his
+    right foot, his root across and down (cm), and the lowest either shoe comes (mm)."""
+    rows, low = [], 1.0
+    for f in range(d["frames"]):
+        pose = natural_dance_pose(body, f / d["frames"], d)
+        P, _ = body.solve(pose)
+        kn = []
+        for k in ("l", "r"):
+            sd = body.side[k]
+            a = P[sd["thigh"]].to_3x3().col[1].normalized()
+            b_ = P[sd["shin"]].to_3x3().col[1].normalized()
+            kn.append(math.degrees(a.angle(b_)))
+            F = pose["feet"][k]
+            low = min(low, (F @ sd["heel"]).z, (F @ sd["toe"]).z)
+        t = f / d["frames"] * d["beats"]
+        rows.append("%d:%.0f/%.0f w%.1f x%+.1f z%+.1f" % (f, kn[0], kn[1], _weight_right(d, t), pose["pel"].x * 100,
+                                                          pose["pel"].z * 100))
+    log("natural dance: by frame %s; shoes no lower than %.1f mm" % ("  ".join(rows), low * 1000))
+
+
+DANCE = dict(DANCE_BEFORE, **NATURAL_DANCE)
 
 
 HAMMER_FRAMES = 25
@@ -684,7 +1245,7 @@ def react_clips(body, r=None):
         (25, up),
     ])
     confused = confused_clip(body, r)
-    return dict(scared=scared, cower=cower, guard=guard, shoo=shoo, confused=confused)
+    return dict(scared=scared, cower=cower, guard=guard, shoo=shoo, confused=confused, look_about=look_about_clip(body, r))
 
 
 # --- confused: once the raccoon's got away (10 Nov 2026) --------------------------------------------------------------
@@ -732,9 +1293,10 @@ def scratch_spot(body, r):
     return hit + n * r["scratch_off"], fingers, -n
 
 
-def confused_clip(body, r):
-    """confused (see above), as Keys, keyed on every frame: the rub is a sine, `rubs` strokes a loop, and the head's
-    turns ease between holds, so frame CONFUSED_FRAMES is frame 0 again."""
+def confused_before_clip(body, r):
+    """confused as it was keyed from 10 Nov to 8 Dec 2026 (see above; confused_clip below since), kept to compare: as
+    Keys, keyed on every frame: the rub is a sine, `rubs` strokes a loop, and the head's turns ease between holds, so
+    frame CONFUSED_FRAMES is frame 0 again."""
     V = Vector
     spot, fingers, palm = scratch_spot(body, r)
     def scratch(f):
@@ -750,7 +1312,128 @@ def confused_clip(body, r):
                        for f in range(CONFUSED_FRAMES + 1)])
 
 
-REACT_CLIPS = [("scared", 30, False), ("guard", 50, True), ("shoo", 25, True), ("confused", CONFUSED_FRAMES, True)]
+# --- look_about, and confused made natural (8 Dec 2026) ---------------------------------------------------------------
+# Asked for on 8 Dec 2026, after the natural walk and dance, the author: "now when they are looking areound as well that
+# animation". They look about in two places in the game, measured as they were:
+#   - wondering about a noise (camp_person.gd INVESTIGATE), they stood in guard (the girl in cower: the arms out in
+#     front, stay back!) while the game turned the whole of them 50° each way on a sine, their feet and all;
+#   - confused once he's got away (SEARCH, and looking for the camper's lost mallet, LOOK), the head turned 40° each way
+#     (confused_before_clip) and nothing else moved for the 3 s: not the hips, the chest, the free arm, nor a breath.
+#     The author asked for that on 10 Nov 2026, in place of the whole of them turning: "only the head should look
+#     around".
+# Now, for all three (the fire keeper too):
+#   look_about  75 frames, looping (3 s, the game's LOOK_TIME): standing at ease, facing the noise, they look to their
+#               left, peer, glance back a little, look across to their right, peer, glance back, and look ahead again
+#               (LOOK's gaze: each look a quick, smooth turn into a hold). The head leads; the body comes round after
+#               it, a fifth as far (body_follow, body_lag; the chest a share of it, chest_share), and the hips a little
+#               after that (hips_follow, hips_lag), their feet planted; the neck takes half of the rest of the turn.
+#               The head dips to peer in each hold (peer) and comes up a little as it turns (lift), tipping into the
+#               look (tip); they lean in a little to peer (lean); their weight goes over onto the foot on the side they
+#               look to, that hip up (weight, weight_lag, hip_pop); they breathe in and out once (breath); and their
+#               arms hang loose, swinging a little behind the body as it turns (arms). The girl's are up at her chest,
+#               wary, and she's hunched a little (her REACT's look_wary). The game turns their eyes with the head, as
+#               when they're confused, and keeps them facing the noise.
+#   confused    the same 75 frames, the right hand scratching and the head's looks and holds where they were (40° each
+#               way, held from frame 14 to 26 and from 46 to 58), now with the head glancing back a little in each hold
+#               and dipping to peer; the chest following each look a touch (CONFUSED_LOOK's body_follow; the hips and
+#               feet still, so it's the head that looks about); the breath and the weight's shift; the free arm loose;
+#               and the scratching easing off as the head turns (rub_turning).
+LOOK_FRAMES = 75
+LOOK = dict(gaze=[(0, 0.0), (3, 0.0), (16, 48.0), (21, 48.0), (25, 42.0), (30, 42.0), (50, -50.0), (55, -50.0),
+                  (59, -44.0), (62, -44.0), (75, 0.0)],
+            body_follow=0.2, body_lag=3.0, chest_share=0.3, hips_follow=0.05, hips_lag=6.0,
+            down=5.0, peer=5.0, lift=3.0, tip=0.06, neck=0.0, stoop=1.0, lean=2.0, hunch=0.0,
+            weight=0.012, weight_lag=8.0, hip_pop=1.5, fwd=0.0, drop=-0.006, knee_out=4.0, breath=1.5,
+            arms=dict(sw=-4.0, el=8.0, out=6.0, twist=0.0, swing=5.0, lag=2.0))
+CONFUSED_LOOK = dict(LOOK, gaze=[(0, 0.0), (14, 40.0), (18, 40.0), (21, 36.0), (26, 36.0), (46, -40.0), (50, -40.0),
+                                 (53, -36.0), (58, -36.0), (75, 0.0)],
+                     body_follow=0.12, chest_share=0.4, hips_follow=0.0, down=-3.0, peer=3.0, lift=2.0, tip=0.0,
+                     neck=-2.0, stoop=2.0, lean=1.0, weight=0.006, hip_pop=1.0, fwd=0.004, drop=-0.015,
+                     rub_turning=0.6)
+
+
+def _turning(keys, f):
+    """A look's angle at frame f (degrees, + to their left), from (frame, degrees) keys over its loop: each pair joined
+    by a smooth turn (minimum jerk: easing in and out), a look held over two keys staying still."""
+    f = f % keys[-1][0]
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f <= f1:
+            s = clamp((f - f0) / (f1 - f0)) if f1 > f0 else 1.0
+            return v0 + (v1 - v0) * s * s * s * (10.0 - 15.0 * s + 6.0 * s * s)
+    return keys[-1][1]
+
+
+def _look_pose(body, l, f):
+    """One frame of a look about (see above): keyed_pose's numbers for the body, the head and the loose (or wary) arms,
+    and how fast the head's turning then (0 held, 1 at its fastest)."""
+    g = lambda t: _turning(l["gaze"], t)
+    speed = lambda t: g(t + 0.5) - g(t - 0.5)                       # degrees a frame
+    n = l["gaze"][-1][0]
+    top = max(abs(speed(i / 4.0)) for i in range(n * 4))
+    m = abs(speed(f)) / top
+    torso = l["body_follow"] * g(f - l["body_lag"])                 # how far round the body's come
+    w = clamp(g(f - l["weight_lag"]) / 45.0, -1.0, 1.0)             # +1: all on his left foot
+    b = 0.5 - 0.5 * math.cos(math.tau * f / n)                      # the breath: in, and out again
+    k = dict(pel=Vector((l["weight"] * w, l["fwd"], l["drop"])), hips_r=-l["hip_pop"] * w,
+             hips_y=l["hips_follow"] * g(f - l["hips_lag"]),
+             tum_y=(1.0 - l["chest_share"]) * torso, chest_y=l["chest_share"] * torso,
+             tum_p=l["stoop"] + l["hunch"] + l["lean"] * (1.0 - m) - 0.4 * l["breath"] * b, chest_p=-l["breath"] * b,
+             neck_y=0.5 * (g(f) - torso), neck_p=l["neck"],
+             head_y=g(f), head_p=l["down"] + l["peer"] * (1.0 - m) - l["lift"] * m, head_r=l["tip"] * g(f),
+             knee_out=l["knee_out"])
+    a = l.get("wary_arms") or l["arms"]
+    lag = l["body_lag"] + a["lag"]
+    behind = speed(f - lag) / top                                    # the body's turning, a little before
+    for side, sd in body.side.items():
+        k[side + "_sw"] = a["sw"] - sd["s"] * a["swing"] * behind
+        k[side + "_el"], k[side + "_out"], k[side + "_twist"] = a["el"], a["out"], a["twist"]
+    return k, m
+
+
+def look_about_clip(body, r):
+    """look_about (see above), as Keys keyed on every frame, so frame LOOK_FRAMES is frame 0 again."""
+    l = dict(LOOK)
+    if r.get("look_wary"):
+        l["wary_arms"] = dict(sw=r["chest_sw"], el=r["chest_el"], out=12.0, twist=0.5 * r["hands_twist"], swing=2.0,
+                              lag=2.0)
+        l["hunch"] = 3.0
+    return Keys(REST, [(f, _look_pose(body, l, f)[0]) for f in range(LOOK_FRAMES + 1)])
+
+
+def confused_clip(body, r):
+    """confused, natural since 8 Dec 2026 (see above), as Keys keyed on every frame, so frame CONFUSED_FRAMES is frame 0
+    again: the rub is a sine, `rubs` strokes a loop, easing off as the head turns, and the hand's place is carried by
+    the head, so it goes where the head takes it."""
+    l = CONFUSED_LOOK
+    spot, fingers, palm = scratch_spot(body, r)
+    ts = [0, 14, 26, 46, 58, CONFUSED_FRAMES]
+    tilt = [-6.0, -3.0, -9.0, -3.0, -10.0, -6.0]                         # -: the top to the right, into the hand
+    def scratch(f, amp):
+        u = math.tau * r["rubs"] * f / CONFUSED_FRAMES
+        up, back = amp * r["rub"] * math.sin(u), amp * r["rub"] * 0.4 * math.cos(u)
+        return ("testa", spot + fingers * up + Y * back, ((fingers + Y * 0.3 * math.cos(u)).normalized(), palm))
+    keys = []
+    for f in range(CONFUSED_FRAMES + 1):
+        k, m = _look_pose(body, l, f)
+        k.update(r_sw=0.0, r_el=0.0, r_out=0.0, r_twist=0.0, head_r=pchip(ts, tilt, f), r_ik=1.0, r_pole_w=1.0,
+                 r_pole=r["scratch_elbow"], r_at=scratch(f, 1.0 - l["rub_turning"] * m))
+        keys.append((f, k))
+    return Keys(REST, keys)
+
+
+def look_report(body, keys, name, frames, log=print):
+    """A look about over its loop, to check it: the head's look and the body's turn at their furthest each way, how fast
+    the head turns at most (degrees a second), and how far the weight goes across (cm)."""
+    hy = [keys.get("head_y", f) for f in range(frames + 1)]
+    ty = [keys.get("tum_y", f) + keys.get("chest_y", f) for f in range(frames + 1)]
+    px = [keys.get("pel", f).x for f in range(frames + 1)]
+    fast = max(abs(hy[f + 1] - hy[f]) for f in range(frames)) * FPS
+    log("%s: the head looks %+.0f..%+.0f deg, turning at most %.0f deg/s; the body %+.1f..%+.1f deg; the weight "
+        "%+.1f..%+.1f cm across" % (name, min(hy), max(hy), fast, min(ty), max(ty), min(px) * 100, max(px) * 100))
+
+
+REACT_CLIPS = [("scared", 30, False), ("guard", 50, True), ("shoo", 25, True), ("confused", CONFUSED_FRAMES, True),
+               ("look_about", LOOK_FRAMES, True)]
 
 CLIPS = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
          ("dance", DANCE["frames"], True), ("hammer", HAMMER_FRAMES, True)] + REACT_CLIPS
@@ -770,7 +1453,10 @@ CLIPS = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 
 #   get_up  60 frames: from lying as trip ends: sits up, dazed, his left hand to the top of his head where the beanie
 #           was, looks one way and the other, then pulls his feet under him, pushes up through a squat and stands
 CARRY = dict(WALK, arm_swing=1.5, arm_bias=-26.0, arm_lag=0.0, arm_in=0.0, arm_out=1.0,
-             elbow=78.0, elbow_fwd=0.0, elbow_back=0.0, wrist=0.0, hinge_flat=1.0, twist=1.5, chest=-2.0)
+             elbow=78.0, elbow_fwd=0.0, elbow_back=0.0, wrist=0.0, hinge_flat=1.0, twist=1.5, chest=-2.0,
+             arm_cross=0.0, elbow_amp=0.0)
+# (7 Dec 2026: since the walk is natural, so are carry's legs and body; its arms keep the hold they had, arm_cross and
+# elbow_amp left at nothing, so the cake's place on his chest bone, CAKE_HELD, and present's hands come out as before.)
 TRIP_FRAMES, GET_UP_FRAMES = 45, 60
 TRIP_LANDS = 26                                  # the frame he hits the ground: the cake lands on his face then
 
@@ -1076,7 +1762,8 @@ def animate(rig, body, only=None, log=print):
     poses = {"walk": lambda f, n: cycle_pose(b, f / n, WALK), "run": lambda f, n: cycle_pose(b, f / n, RUN),
              "bend": lambda f, n: keyed_pose(b, bend, f), "take_away": lambda f, n: keyed_pose(b, take, f),
              "dance": lambda f, n: dance_pose(b, f / n, DANCE)}
-    for name, keys in react_clips(b, REACT).items():
+    reacts = react_clips(b, REACT)
+    for name, keys in reacts.items():
         poses[name] = lambda f, n, keys=keys: keyed_pose(b, keys, f)
     # Extra key-posed clips a character's own script adds (EXTRA_CLIPS, name -> a function of the body that returns
     # its Keys); none here. Added on 22 Nov 2026 for the girl's sit (animate_simple_girl.py).
@@ -1138,6 +1825,14 @@ def animate(rig, body, only=None, log=print):
         pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.scale = (1, 1, 1)
     bpy.context.scene.render.fps = FPS
     bpy.context.scene.frame_set(0)
+    for name, g in (("walk", WALK), ("run", RUN)):
+        if g.get("natural") and (not only or name in only):
+            natural_report(b, g, name, log)
+    if DANCE.get("natural") and (not only or "dance" in only):
+        natural_dance_report(b, DANCE, log)
+    for name, frames in (("look_about", LOOK_FRAMES), ("confused", CONFUSED_FRAMES)):
+        if any(c[0] == name for c in CLIPS) and (not only or name in only):
+            look_report(b, reacts[name], name, frames, log)
     return b
 
 

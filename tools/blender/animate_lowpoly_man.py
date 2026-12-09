@@ -17,6 +17,7 @@
 #              arms (DANCE below)
 #   scared, guard, shoo  (added 23 Oct 2026, the campers' reactions) as animate_chubby.py has them
 #   confused   (added 10 Nov 2026) as animate_chubby.py has it, a little lower on his head (REACT below)
+#   look_about (added 8 Dec 2026) as animate_chubby.py has it, his arms loose
 #   drink      75 frames (added 24 Nov 2026): at the cooler up on the picnic table, a hand into it, then a swig
 #              (drink_clip below)
 # All in place, facing -Y (+Z in Godot): the game moves him and plays walk and run at speed / their speed above.
@@ -52,6 +53,12 @@ RUN = dict(frames=16, stride=2.28, duty=0.36, flat=0.06, heel_off=0.20, strike=9
            elbow=80.0, elbow_fwd=8.0, elbow_back=-15.0, wrist=4.0, hinge_flat=1.0)
 # (23 Oct 2026: his hands went 9 cm into his waist and hips in the run. With the elbow square to his sides, his arms
 # across him less and a little further out, they clear him.)
+# His walk and run, natural (7 Dec 2026, animate_chubby.py's NATURAL_WALK and NATURAL_RUN): his own steps, sway and arms
+# as above, keyed by natural_pose; his elbows never quite straight at the back of the swing. carry, his walk with his
+# arms solved to the log's hold, comes from this walk, so it walks the same way.
+WALK = dict(WALK, **L["NATURAL_WALK"])
+WALK.update(elbow=18.0, elbow_amp=10.0)
+RUN = dict(RUN, **L["NATURAL_RUN"])
 # his dance (23 Oct 2026, the campsite): the chubby man's step-touch a little wider, his right fist punching up from
 # his shoulder on every beat, his left arm bent and swinging
 _arm = L["_arm"]

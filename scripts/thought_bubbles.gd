@@ -142,6 +142,8 @@ var _time := 0.0
 var _glints := {}
 ## The grab's lines going now: their icon -> the thing they're round.
 var _grabs := {}
+## Since 9 Dec 2026, lines bursting round a point (`burst_at`): their icon -> [the point, their size against the grab's].
+var _bursts := {}
 var _held: Node3D
 var _hidden := false
 ## The hiding spot the z's float up from.
@@ -297,6 +299,26 @@ func _process(_delta: float) -> void:
 			_grabs.erase(lines)
 			continue
 		_place_grab(lines, thing)
+	for lines in _bursts.keys():
+		if not is_instance_valid(lines):
+			_bursts.erase(lines)
+			continue
+		_place(lines, _bursts[lines][0])
+		lines.unit = _unit * float(_bursts[lines][1])
+
+
+## Since 9 Dec 2026 (the bear bag bursting on the girl's head, camp_bear_bag.gd): the grab's lines burst out round
+## `point`, once, `size` times as big as the grab's.
+func burst_at(point: Vector3, size: float) -> void:
+	if camera == null:
+		return
+	var lines := Bubble.new()
+	lines.free_when_gone = true
+	_layer.add_child(lines)
+	_bursts[lines] = [point, size]
+	_place(lines, point)
+	lines.unit = _unit * size
+	lines.show_icon("grab")
 
 
 ## Something has come into his jaws (player.gd `took`): lines burst out round it, once.

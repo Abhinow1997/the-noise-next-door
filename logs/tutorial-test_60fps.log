@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Tutorial check, 2026-12-07T20:59:00
+Tutorial check, 2026-12-09T17:14:28
   pass  Before the camp: no cones, no dark layer                       expected false false              got false false
   pass  The pan: slowed, the camera panning, no words                  expected true true                got true true 
   pass  The pan: he's held still, and no cones                         expected true false               got true false
@@ -39,7 +39,7 @@ Tutorial check, 2026-12-07T20:59:00
   pass  Eaten once they'd calmed: nobody noticed                       expected true WORK WORK WORK WORK got true WORK WORK WORK WORK
   pass  Eaten: 'Yum!', the note to press Tab, he's up, the camper's own routine back expected Yum! Tab: your TO DO list false false peg roast pizza got Yum! Tab: your TO DO list false false peg roast pizza
   pass  After 'Yum!': nothing but Tab (a move key doesn't move him)    expected true true                got true true
-  pass  Tab: the TO DO list up to read, the camp's tasks on it, slowed expected true investigate marshmallows music cooler tent bearbag trip pizza scare mallet true got true investigate marshmallows music cooler tent bearbag trip pizza scare mallet true
+  pass  Tab: the TO DO list up to read, the camp's tasks on it, slowed expected true investigate marshmallows music pizza cooler mallet tent bearbag scare true got true investigate marshmallows music pizza cooler mallet tent bearbag scare true
   pass  Tab again: the world's open (list away, no note, full speed, he can move) expected DONE false  1.0 false    got DONE false  1.0 false
   pass  Open: every action allowed again, anywhere                     expected true 0.0                 got true 0.0
   pass  And the stolen marshmallow counts: Steal the marshmallows done, written out at the bottom expected true true                got true true

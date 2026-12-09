@@ -74,7 +74,7 @@ func _run() -> void:
 	# in their place since 27 Nov 2026 (camp_trip.gd), and Lose the camper's hammer in the stream the same day
 	# (camp_mallet.gd).
 	_check("The to-do list: the music, then the camp's six",
-		"investigate marshmallows music cooler tent bearbag trip pizza scare mallet",
+		"investigate marshmallows music pizza cooler mallet tent bearbag scare",
 		" ".join(level.tasks.list.map(func(t: Dictionary) -> String: return t.id)))
 	_check("Routines: the camper starts pegging out his tent", "peg", _camper.activity())
 	_check("Routines: the low-poly man starts dancing", "dance", _man.activity())
@@ -237,18 +237,17 @@ func _run() -> void:
 	Input.action_release("sneak")
 	_check("Cooler: the task's done as he comes up with it", true, level.tasks.is_done("cooler"))
 	# The tent (8 Nov 2026) is played through in tent_test.gd, the bear bag (10 Nov 2026)
-	# in bear_bag_test.gd, and the trip line (27 Nov 2026, in the balloons' place) in tests/test_trip_line.gd;
-	# here they're ticked off, so this still checks the list is done once every task is.
+	# in bear_bag_test.gd (the trip line, 27 Nov 2026, in the balloons' place, has had no task of its own since 8 Dec
+	# 2026: tests/test_trip_line.gd); here they're ticked off, so this still checks the list is done once every task is.
 	level.tasks.done("tent")
 	level.tasks.done("bearbag")
-	level.tasks.done("trip")
 	# Eat the pizza (23 Nov 2026) is played through in tests/test_pizza_task.gd.
 	level.tasks.done("pizza")
 	# Scare a camper (23 Nov 2026) is played through in tests/test_box_scare.gd.
 	level.tasks.done("scare")
 	# Lose the camper's hammer in the stream (27 Nov 2026) is played through in tests/test_mallet_stream.gd.
 	level.tasks.done("mallet")
-	_check("All ten tasks done", true, level.tasks.all_done())
+	_check("All nine tasks done", true, level.tasks.all_done())
 	await _wait(1.0)
 	_shot("07_loot_in_his_stash_all_ticked_by-claude")
 

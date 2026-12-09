@@ -116,19 +116,36 @@ func _run() -> void:
 		_names(_seen))
 
 	# Seen getting away past the chase's range: angry, not puzzled. The camper by the camp's open south edge (the
-	# camera's side), looking out; him past the range in front of him, in plain view.
+	# camera's side), looking out; him past the range in front of him, in plain view. Since 8 Dec 2026 a step to the
+	# side, or a little nearer (still past the range), if something's in the way: straight out in front, a row of low
+	# things on the ground hid him, and the camper saw him only through a gap as he slid off sideways at full speed on
+	# the first tick, as they did till campers turned before they stepped (CHANGE-BRIEF.md's revision of 8 Dec 2026).
+	# Nowhere in view, it fails as not staged.
 	await _settle()
 	var by_edge: Vector3 = middle + Vector3(0, 0, camp.CAMP_ZONE - 2.0)
 	var far: Vector3 = middle + Vector3(0, 0, camp.CAMP_ZONE + CampPerson.CHASE_OUT + 1.5)
 	camper.global_position = by_edge
 	camper.global_basis = Basis(Vector3.UP, 0.0)
-	player.place(Vector3(far.x, 0.02, far.z))
+	var in_view := false
+	for out: float in [1.5, 1.0, 0.6]:
+		for side: float in [0.0, 1.0, -1.0, 2.0, -2.0]:
+			var spot: Vector3 = middle + Vector3(side, 0, camp.CAMP_ZONE + CampPerson.CHASE_OUT + out)
+			player.place(Vector3(spot.x, 0.02, spot.z))
+			camper.eyes.reach = CampPerson.ALERT_SIGHT
+			if camper.eyes.can_see(player):
+				far = spot
+				in_view = true
+				break
+		if in_view:
+			break
 	var huhs := _huhs
 	_seen.clear()
 	camper._to_state(S.CHASE)
 	await _wait(20)
-	_check("seen out past the chase's range (%.1f m from him), he stops and is angry (%s)"
-		% [_flat(far - camper.global_position).length(), _names(_seen)], camper.state == S.ANGRY, _names(_seen))
+	var past: float = _flat(far - middle).length() - camp.CAMP_ZONE - CampPerson.CHASE_OUT
+	_check("seen out past the chase's range (%.1f m past it, %.1f m from him, in plain view %s), he stops and is angry "
+		% [past, _flat(far - camper.global_position).length(), in_view] + "(%s)" % _names(_seen),
+		in_view and camper.state == S.ANGRY, _names(_seen))
 	_check("angry: stamping and shooing after him, no \"?\"", camper.anim.current_animation == "shoo"
 		and camper.state not in CampPerson.PUZZLED, camper.anim.current_animation)
 	await _wait(int((CampPerson.ANGRY_TIME + 0.4) * 60.0))

@@ -27,18 +27,22 @@
   `animations/moth_flutter.tres` (0, 1, 2, 3, 2, 1); one moth, `props/moths.tscn`, driver `props/moths.gd`.
 - **Its job** ("he helps user navigate to the main area"): on a New Game it guides him from his tree to the camp
   (`guide()`, from `main.gd`, until "Investigate the music"), then it's over the fire while it's `burning()`.
-- **Balloons:** gone since 27 Nov 2026 (still at `e21bb3a`, 22 Nov). In their place the trip line, `scripts/camp_trip.gd` (task
-  `trip`): the coil on the gear corner's barrel, tie spots (E held), the line, `camp_person.gd` `trip_over()` and
-  each figure's `stumble`/`stumble_up`. The girl's chair and her `sit` stay, `scripts/camp_chair.gd`.
+- **Balloons:** gone since 27 Nov 2026 (still at `e21bb3a`, 22 Nov). In their place the trip line, `scripts/camp_trip.gd`
+  (task `trip` till 8 Dec; since then the rope is the cake's task's): the coil on the gear corner's barrel, tie spots
+  (E held), the line, `camp_person.gd` `trip_over()` and each figure's `stumble`/`stumble_up`. The girl's chair and
+  her `sit` stay, `scripts/camp_chair.gd`.
 - **The chase's lane** (30 Nov 2026): `scripts/chase_lane.gd`, built by `forest.gd` (trees in it left out, as in the
   camp's clearings, so nothing else moves): plank fences on the water's layer, the broken board's gap on layer 13
   (`player.gd` GAP_LAYER: solid to him but while he's sneaking), its floor in the campers' walkways (PURSUE follows them).
   Its end is a farm gate in the forest's east hedge, shut but in the cake's chase; through it with the beanie the chase is
   over (`camp_finale.gd` AWAY), the camper slams it behind him (`camp_person.gd` GATE), and "To be continued" comes 22 m past.
-- **The cake's song** (7 Dec 2026, `camp_finale.gd`): after 3 tasks the camper sets the cake, unlit, on the picnic table's
-  north end; after 5 he lights it and carries it to the girl's chair, wherever it stands, and they sing (SONG_TIME). The
-  laces are tied mid-song (`interactable.gd` `tie`: the raccoon brought to the heels, `player.gd` TIE_AT, his `tie`
-  clip); then at the song's end he steps forward and falls. Its test starts from the developer menu's "fire" point.
+- **The cake's song** (7 Dec 2026, `camp_finale.gd`): once all 8 of the camp's tasks are done (since 9 Dec; Happy
+  Birthday then takes over the music, `main.gd` `birthday_music`) the camper sets the cake, unlit, on the picnic table's
+  north end, paces out his way to the girl's chair (`his_way()`, footprints while the coil's in his mouth), and task
+  `cake` goes on the list, the only one it shows from then (`camp_tasks.gd` `shown()`). The crate's rope tied across that way ticks it and brings the cake out: lit, everyone at her
+  chair singing, he carries it to her and trips (`stumble`), the cake on his face. His beanie flies off, the raccoon
+  fetches it on his own (`player.gd` `fetch()`, the keys held), and the chase starts. Untied first, it's a miss: they
+  sing, he takes it back, and the task's undone. Its test starts from the developer menu's "fire" point.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -54,7 +58,7 @@ bash scripts/run-test.sh <test> 60  # each: a3_asset_check.gd normal_map_calibra
   # --tasks-test --plan-test --tutorial-test --fire-test --leaf-burst-test --smoke-test --smoke-load-test
   # test_pizza_task.gd test_camper_huh.gd (after `e21bb3a`); test_cake_finale.gd,
   # test_cooler_table.gd, test_trip_line.gd, test_mallet_stream.gd, test_keeper_logs.gd, test_solid_props.gd and
-  # test_chase_anger.gd, test_speaker_stump.gd and test_chase_lane.gd also at 30 and 144
+  # test_chase_anger.gd, test_speaker_stump.gd, test_chase_lane.gd and test_camp_food.gd also at 30 and 144
 bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-test and test_box_scare.gd (also at
   # 30 and 144), with 300
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
@@ -70,6 +74,8 @@ bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fi
 - Key times are 32-bit floats; compare them with a tolerance (21 Nov: 5/24 s reads back 0.2083333284 after a save).
 - `value_track_get_update_mode` applies only to value tracks (21 Nov: on a bone track it prints an `ERROR`, which
   the wrapper doesn't catch, and answers `UPDATE_CONTINUOUS`).
+- A `MultiMesh`'s instance transforms read back as zero headless (7 Dec 2026, the cake's footprints): keep what was set
+  where a test can read it (`camp_finale.gd` `_marks`).
 - Frame strips come from a windowed Movie Maker run, which I start.
 - Under `--fixed-fps`, game time follows frames, not the clock; physics runs at 60 ticks a second at every rate.
 - A one-shot that has run out reads `current_animation` as `""`; `assigned_animation` keeps its name (21 Nov 2026).
@@ -99,13 +105,14 @@ bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fi
 Exactly one node writes to each animated node. Never add a second writer to one that already has one.
 - **The rig's `AnimationPlayer`:** `scripts/raccoon_model.gd` only (`play()` :438, :595; `seek()` :542, :599;
   `speed_scale` :537). `player.gd` writes the model's inputs (`jumping`, `landing`, `jump_id`, `leap`, `squash`,
-  `pitch`, `reach`, `dragging`, `pushing`, `rummaging` and `drag_way` since 27 Nov, `tying` and `working` since 7 Dec),
+  `pitch`, `reach`, `dragging`, `pushing`, `rummaging` and `drag_way` since 27 Nov, `working` since 7 Dec),
   never the player. In `jump` and `jump_land` the
   leap `seek()` (:540-542, `not jumping`) doesn't run. `raccoon_flex.gd`, `raccoon_eat.gd`, `raccoon_grab.gd` (his
   reach for what he grabs, since 26 Nov), the `TwoBoneIK3D` and `raccoon_grab.gd`'s `PawsFlat` write bones after it
   as `SkeletonModifier3D`s, in that order, by design. A held thing is placed only by `player.gd` `_carry()`; a snack
-  (`snack`: the tutorial's marshmallow, the cooler's fish, a bear bag treat) by what gave it (`roast_plate.gd`,
-  `camp_puzzles.gd`, `camp_bear_bag.gd`). The girl's chair is placed only by `camp_chair.gd` (dragged, since 28 Nov).
+  (`snack`: the tutorial's marshmallow, the cooler's fish, a bear bag treat, since 8 Dec the camp's food once he's
+  started on it) by what gave it (`roast_plate.gd`, `camp_puzzles.gd`, `camp_bear_bag.gd`, `camp_food.gd`).
+  The girl's chair is placed only by `camp_chair.gd` (dragged, since 28 Nov).
   The keeper's box is placed only by `camp_box.gd`: dragged, and since 29 Nov in a camper's hands as he takes it away.
   The speaker is moved only by `camp_puzzles.gd` (since 30 Nov: rocked, toppled off its stump, set back up).
 - **The moth's:** `props/moths.gd`: plays `flutter`, seeks it half a frame in, writes no game state.
@@ -135,7 +142,9 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
   12-tick landing (`LAND_TIME` 0.2 s). The one input change: F wakes him in the hollow into the leap out. The other leaps
   and hops keep the run clip; only a hop off a tree shows `jump` and `jump_land`.
 - The campers, except the brief's named changes (the girl's `sit` on her chair after warming her hands; falling over
-  his trip line, since 27 Nov). The tutorial, the other tasks, the fire's life;
+  his trip line, since 27 Nov; their natural `walk`, `run`, `carry` and `dance` clips, and how they start, stop and
+  turn as they go, `camp_person.gd` `_go`, since 8 Dec; the same day their `look_about` at a noise, `_investigate`,
+  and a natural `confused`, both looping from their `.import`). The tutorial, the other tasks, the fire's life;
   `shaders/`, the particle effects, every other look except the named ones (the moth's guide, the waves' bursts); the
   renderer, `project.godot`; the seven raccoon clips' keys (only their loop mode moved, into the `.import`).
 - What any existing test expects, unless a revision of the brief names the change. A test may change how it measures

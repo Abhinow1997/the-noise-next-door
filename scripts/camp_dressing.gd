@@ -32,21 +32,21 @@ const Player := preload("res://scripts/player.gd")
 ##   - Both on player.gd PROP_LAYER, which only he runs into, so the people, their sight and their walkways (baked
 ##     on layer 1) are as they were. The PICK things rest on the ground, the tables and the crates (layer 1).
 ##   - The plants (ferns, flowers, grass, mushrooms) stay walk-through, and so does the axe on its stump.
+## Since 8 Dec 2026 FOOD, the loaf and the apple, are his to eat too (camp_food.gd `adopt`; the author: "all the food
+## items should be eatable apart from the cake"): picked up and dropped as the other PICK things are, and eaten from
+## his jaws.
+## The wooden bucket by the woodpile came out on 8 Dec 2026 (the author: "also remove the water bucket near the
+## logs"): it was in SOLID_TO_HIM, at (3.3, 3.4).
 const PICK := ["Lantern", "Bread_Loaf", "Apple", "Camping_Stove", "Mug", "Tin_Can_Open", "Kettle"]
-const SOLID_TO_HIM := ["Firewood_Split", "Bucket_Wood", "SleepingBag_Rolled"]
+const FOOD := ["Bread_Loaf", "Apple"]
+const SOLID_TO_HIM := ["Firewood_Split", "SleepingBag_Rolled"]
 const PICK_MASS := 0.25
 const PICK_LEAST := 0.14
 
-## The berry bushes (27 Nov 2026, after play: "these bushes seem off the beeries on them", "also ur able to go
-## through them that shouldnt happen"):
-##   - In the pack's model some berries hang in the air beyond its leaves. TUCKED's models have their berries
-##     (each a small loose piece of the mesh, under BERRY across) moved in along the line from the bush's
-##     middle till they sit on the leaves, half in them (_tucked); the model's file isn't touched.
-##   - They're solid (BUSH_SOLID, at their 1.3 times; a little inside the leaves), so he bumps into them. The
-##     ferns, grass, flowers and mushrooms stay walk-through, as low plants.
-const TUCKED := ["Berry_Bush"]
-const BERRY := 0.1
-const BUSH_SOLID := Vector3(0.7, 0.55, 0.65)
+## The five berry bushes came out on 9 Dec 2026 (the author: "removet the bushes u cant hide in"). They were
+## Berry_Bush at 1.3 times, solid (0.7 x 0.55 x 0.65 m), at (7.4, -6.6), (-9.8, -3.2), (-4.6, 8.8), (3.4, 9.4) and
+## (-0.8, 12.0), with their berries sat on their leaves since 27 Nov 2026 (a copy of the model's mesh, made here).
+## The camp's two bushes to hide in are campsite.gd's (BUSH, BACK_BUSH).
 
 ## Each prop: its model ("m", the file SM_<m>.glb), where ("at": x, z m from the fire, x east, z south toward
 ## the camera) and turned ("turn", degrees); optionally raised ("y", m: on a crate or a table), tipped over
@@ -62,7 +62,6 @@ const PROPS := [
 	{"m": "Fern", "at": Vector2(5.9, -8.4), "turn": 120.0, "scale": 1.4},
 	{"m": "Flowers", "at": Vector2(0.5, -6.9), "turn": 30.0, "scale": 1.4},
 	{"m": "Grass_Tall", "at": Vector2(-3.1, -8.2), "turn": 0.0, "scale": 1.3},
-	{"m": "Berry_Bush", "at": Vector2(7.4, -6.6), "turn": 70.0, "scale": 1.3, "solid": BUSH_SOLID},
 	# The back corner behind the party's table: a crate with a lantern on it, and a barrel.
 	{"m": "Wooden_Crate", "at": Vector2(-4.9, -6.6), "turn": 15.0, "solid": Vector3(0.6, 0.6, 0.62)},
 	{"m": "Lantern", "at": Vector2(-4.85, -6.6), "turn": 30.0, "y": 0.62},
@@ -74,7 +73,6 @@ const PROPS := [
 	# Flowers at (-9.3, 1.8), 0.83 m in from its edge, and a Grass_Tuft at (-8.3, 2.5), on it, came out.
 	{"m": "Flowers", "at": Vector2(-6.9, 4.1), "turn": 90.0, "scale": 1.4},
 	{"m": "Grass_Tuft", "at": Vector2(-7.0, -0.6), "turn": 150.0, "scale": 1.6},
-	{"m": "Berry_Bush", "at": Vector2(-9.8, -3.2), "turn": 200.0, "scale": 1.3, "solid": BUSH_SOLID},
 	{"m": "Fern", "at": Vector2(-7.4, -4.6), "turn": 80.0, "scale": 1.4},
 	{"m": "Grass_Tall", "at": Vector2(-9.8, 0.2), "turn": 40.0, "scale": 1.3},
 	# The picnic table's north end, away from the cooler: a lantern, a loaf and an apple. Since 7 Dec 2026 the camper's
@@ -94,12 +92,11 @@ const PROPS := [
 	{"m": "Fern", "at": Vector2(6.6, -0.9), "turn": 20.0, "scale": 1.2},
 	{"m": "Grass_Tall", "at": Vector2(9.6, 1.0), "turn": 0.0, "scale": 1.2},
 	{"m": "Lantern", "at": Vector2(7.0, 0.5), "turn": 0.0},
-	# By the woodpile: a stump with the axe on it, and split logs.
+	# By the woodpile: a stump with the axe on it, and split logs. (Its wooden bucket came out on 8 Dec 2026.)
 	{"m": "Tree_Stump", "at": Vector2(5.3, 2.0), "turn": 0.0, "solid": Vector3(0.5, 0.45, 0.55)},
 	{"m": "Axe", "at": Vector2(5.3, 2.0), "turn": 30.0, "y": 0.45, "tilt": Vector3(90.0, 0.0, 0.0)},
 	{"m": "Firewood_Split", "at": Vector2(4.8, 3.1), "turn": 20.0},
 	{"m": "Firewood_Split", "at": Vector2(5.8, 2.9), "turn": 110.0},
-	{"m": "Bucket_Wood", "at": Vector2(3.3, 3.4), "turn": 0.0},
 	# The second tent: a lantern at its door, a rolled sleeping bag, and a little cooking spot. (The sleeping bag
 	# laid out beside it came out on 28 Nov 2026, after play, on a screenshot of it: "remove the bed as well".)
 	{"m": "Lantern", "at": Vector2(2.4, 4.9), "turn": 0.0},
@@ -126,9 +123,6 @@ const PROPS := [
 	{"m": "Grass_Tall", "at": Vector2(-4.9, 3.3), "turn": 20.0, "scale": 1.2},
 	# The south-west corner: a hammock, and plants across the foreground.
 	{"m": "Hammock", "at": Vector2(-6.2, 7.6), "turn": 20.0, "posts": true},
-	{"m": "Berry_Bush", "at": Vector2(-4.6, 8.8), "turn": 0.0, "scale": 1.3, "solid": BUSH_SOLID},
-	{"m": "Berry_Bush", "at": Vector2(3.4, 9.4), "turn": 140.0, "scale": 1.3, "solid": BUSH_SOLID},
-	{"m": "Berry_Bush", "at": Vector2(-0.8, 12.0), "turn": 60.0, "scale": 1.3, "solid": BUSH_SOLID},
 	{"m": "Fern", "at": Vector2(-1.8, 7.9), "turn": 60.0, "scale": 1.4},
 	{"m": "Fern", "at": Vector2(6.2, 10.0), "turn": 300.0, "scale": 1.4},
 	{"m": "Fern", "at": Vector2(2.4, 11.0), "turn": 180.0, "scale": 1.4},
@@ -159,8 +153,8 @@ var fire := Vector2.ZERO
 var placed := 0
 
 var _matte := {}
-## Each TUCKED model's mesh with its berries sat on its leaves, made once and shared.
-var _tucked_meshes := {}
+## Since 8 Dec 2026: the camp's food (campsite.gd `food`, camp_food.gd), which FOOD go to.
+var food: Node3D
 
 
 func _ready() -> void:
@@ -176,7 +170,9 @@ func _ready() -> void:
 ## ground (or `y` up); its collider; a lantern's light.
 func _place(p: Dictionary, scene: PackedScene) -> void:
 	if p.m in PICK:
-		_place_loose(p, scene)
+		var loose := _place_loose(p, scene)
+		if p.m in FOOD and food != null:
+			food.adopt(loose, p.m)
 		return
 	var at: Vector2 = fire + p.at
 	var body := StaticBody3D.new() if p.has("solid") or p.has("posts") or p.m in SOLID_TO_HIM else Node3D.new()
@@ -192,9 +188,6 @@ func _place(p: Dictionary, scene: PackedScene) -> void:
 		var tilt: Vector3 = p.tilt
 		model.rotation = Vector3(deg_to_rad(tilt.x), deg_to_rad(tilt.y), deg_to_rad(tilt.z))
 	model.scale = Vector3.ONE * float(p.get("scale", 1.0))
-	if p.m in TUCKED:
-		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			mi.mesh = _tucked(mi.mesh)
 	var box := _bounds(body, model)
 	model.position.y = float(p.get("y", 0.0)) - box.position.y
 	_make_matte(model)
@@ -227,7 +220,7 @@ func pass_through(bodies: Array) -> void:
 
 ## One of PICK (since 29 Nov 2026): a light body standing where it goes (or `y` up, on a table or a crate), the model in
 ## it, its lowest point at the body's foot, and a box round it; his to pick up, as loot is, and nobody's.
-func _place_loose(p: Dictionary, scene: PackedScene) -> void:
+func _place_loose(p: Dictionary, scene: PackedScene) -> RigidBody3D:
 	var at: Vector2 = fire + p.at
 	var body := RigidBody3D.new()
 	body.mass = PICK_MASS
@@ -262,95 +255,7 @@ func _place_loose(p: Dictionary, scene: PackedScene) -> void:
 		light.omni_range = LANTERN_RANGE
 		light.position = Vector3(middle.x, LANTERN_HIGH, middle.z)
 		body.add_child(light)
-
-
-## `mesh` with its berries sat on its leaves (TUCKED): its loose pieces under BERRY across are the berries,
-## the rest its leaves. Each berry is moved in along the line from the leaves' middle (a third of the way up)
-## to where that line last leaves the leaves before reaching it, so it sits half in them. A berry already in
-## the leaves stays where it is.
-func _tucked(mesh: Mesh) -> Mesh:
-	if _tucked_meshes.has(mesh):
-		return _tucked_meshes[mesh]
-	var out := ArrayMesh.new()
-	for s in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		if idx.is_empty():
-			idx = PackedInt32Array(range(verts.size()))
-		# The loose pieces: vertices joined by a triangle, or at the same place (the flat shading's copies).
-		var parent: Array[int] = []
-		parent.resize(verts.size())
-		for i in verts.size():
-			parent[i] = i
-		var first_at := {}
-		for i in verts.size():
-			var key := Vector3i((verts[i] * 10000.0).round())
-			if first_at.has(key):
-				_join(parent, i, first_at[key])
-			else:
-				first_at[key] = i
-		for t in range(0, idx.size(), 3):
-			_join(parent, idx[t], idx[t + 1])
-			_join(parent, idx[t], idx[t + 2])
-		var bounds := {}
-		for i in verts.size():
-			var r := _root(parent, i)
-			bounds[r] = (bounds[r] as AABB).expand(verts[i]) if bounds.has(r) else AABB(verts[i], Vector3.ZERO)
-		var berries := {}
-		for r: int in bounds:
-			if (bounds[r] as AABB).size.length() < BERRY:
-				berries[r] = true
-		var leaves := PackedVector3Array()
-		var leaf_box := AABB()
-		for t in range(0, idx.size(), 3):
-			if berries.has(_root(parent, idx[t])):
-				continue
-			for k in 3:
-				var v := verts[idx[t + k]]
-				leaf_box = leaf_box.expand(v) if not leaves.is_empty() else AABB(v, Vector3.ZERO)
-				leaves.append(v)
-		var middle := leaf_box.get_center()
-		middle.y = leaf_box.position.y + leaf_box.size.y / 3.0
-		var moves := {}
-		for r: int in berries:
-			var c := (bounds[r] as AABB).get_center()
-			var dist := c.distance_to(middle)
-			if dist < 0.001:
-				continue
-			var dir := (c - middle) / dist
-			var last := -1.0
-			for k in range(0, leaves.size(), 3):
-				var hit = Geometry3D.ray_intersects_triangle(middle, dir, leaves[k], leaves[k + 1], leaves[k + 2])
-				if hit != null:
-					var d := (hit as Vector3).distance_to(middle)
-					if d < dist:
-						last = maxf(last, d)
-			if last > 0.0:
-				moves[r] = dir * (last - dist)
-		for i in verts.size():
-			var r := _root(parent, i)
-			if moves.has(r):
-				verts[i] += moves[r]
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		out.surface_set_material(s, mesh.surface_get_material(s))
-	_tucked_meshes[mesh] = out
-	return out
-
-
-static func _root(parent: Array[int], i: int) -> int:
-	while parent[i] != i:
-		parent[i] = parent[parent[i]]
-		i = parent[i]
-	return i
-
-
-static func _join(parent: Array[int], a: int, b: int) -> void:
-	var ra := _root(parent, a)
-	var rb := _root(parent, b)
-	if ra != rb:
-		parent[ra] = rb
+	return body
 
 
 ## The model's bounds in `body`'s space, as it stands in it.

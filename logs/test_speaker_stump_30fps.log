@@ -11,11 +11,7 @@ PASS  held for 2.0 s, it topples off: the music plays on as it falls, and stops 
 PASS  it lies on the ground off the stump, on the far side from him, its light out, dirt kicked up  (got its middle 0.18 m up, 0.58 m from the stump's middle, leaning 90°, light false, 12 clods)
 PASS  lying there, it isn't his to shove  (got open false, shoving false)
 PASS  the low-poly man comes, stands beside it and lifts it (`lift`): it's in his hands  (got in his hands true, playing lift, on his skeleton true)
-PASS  he carries it to the stump upright in both hands (`carry`), by its sides in front of his chest, its foot about 0.7 m up  (got 7 ticks carrying (7 playing carry), upright 1.000, its foot 0.69–0.71 m up)
+PASS  he carries it to the stump upright in both hands (`carry`), by its sides in front of his chest, its foot about 0.7 m up  (got 12 ticks carrying (12 playing carry), upright 1.000, its foot 0.69–0.71 m up)
 PASS  he sets it down on the stump, playing his `lift` back: where it stood, the music and its light on again, the task still done  (got set down true, the lift played back true, standing true, light true, music true, done true)
 PASS  then he stands up and goes back to his routine  (got RETURN)
 RESULT: all checks passed (13 checks, 0 failed)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

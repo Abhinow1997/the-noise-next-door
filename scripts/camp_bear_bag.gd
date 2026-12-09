@@ -16,14 +16,29 @@ extends Node3D
 ##     trunk, walk out along it (player.gd `on_limb`) and chew the rope over the bag (hold E, CHEW_LIMB), up where none
 ##     of them looks (vision_cone.gd `hidden`). The limb gives under him. The knot stays, where the camper ties it off.
 ##   - The lure: he drags the girl's chair under it (camp_chair.gd; the ground there twinkles while he has the chair in
-##     his jaws), and she sits wherever it stands (campsite.gd `chair_moved`).
+##     his jaws), and she sits wherever it stands (campsite.gd `chair_moved`). Since 9 Dec 2026 the chair stands 1.5 m in
+##     front of it, its back to it, so it's pulled straight back under it (camp_chair.gd PLACE).
 ##   - Whoever's head is within BONK_REACH of its line down as it falls, it lands on (`landed_on`): it rolls off them
 ##     to the ground (ROLL_OUT, ROLL_TIME) and bursts, its treats spilling round it (SPILL). They take fright, facing
-##     it, and call the others to look round it (camp_person.gd `call_out`). On nobody, it lands shut, and nothing
-##     comes out. Either way its thump is heard (THUMP).
+##     it, and call the others to look round it (camp_person.gd `call_out`). Either way its thump is heard (THUMP).
+##   - Since 9 Dec 2026 (the author: "the chair doesnt need to be exactly below the the hit box is a bit too strict")
+##     BONK_REACH is 1 m, not 0.4, and it swings onto their head as it falls (`_aim`), so it never stops in the air
+##     beside them.
+##   - Since 9 Dec 2026 too (the author: "there should be a enough animation of something busting on her head than the
+##     normal drop of the bag ... currently u cant tell the difference"), it bursts on their head, not on the ground
+##     after: it splats flat there and sits a beat (SPLAT, BONK_HOLD) before it slides off; its treats fly out of it
+##     in arcs to land round them (FLING, FLING_TIME); a puff of crumbs bursts out (CRUMBS); and lines burst round
+##     their head (thought_bubbles.gd `burst_at`, BONK_LINES). On nobody it lands shut, with just its small squash.
+##   - Since 9 Dec 2026 (the author: "drop it down on her head and that needs to be the task rather than get the food from
+##     the bag"), landing on the girl's head ticks the task. Till then a treat taken did.
+##   - On nobody, it lands shut, and nothing comes out; since 9 Dec 2026 they're all alerted (camp_person.gd `alert`)
+##     and the men go after him (`chase_next`; the author: "even if the user just drops the bag down they would be
+##     alerted and chase him away but tie it back up and the task wont be completed until it is dropped on her head").
+##     For SEEN_UP while he stays up its tree they know he's up there (campsite.gd `saw`), so they get to its foot and
+##     shoo up at him, then give up on him there, as up any tree (camp_person.gd SHOO, TREED_TIME). No tick.
 ##   - A spilled treat twinkles; E held (TAKE_TIME) takes it in his mouth (player.gd `snack`), as the marshmallow is
-##     taken off its plate, and that ticks the task. He eats it as he does the cooler's fish (camp_puzzles.gd): still,
-##     on his feet, unseen for EAT_UNSEEN, E held EAT_FOR, BITES bites. Caught with it, he keeps it, as the fish.
+##     taken off its plate. He eats it as he does the cooler's fish (camp_puzzles.gd): still, on his feet, unseen for
+##     EAT_UNSEEN, E held EAT_FOR, BITES bites. Caught with it, he keeps it, as the fish.
 ##   - Down, once he's at his routine, the camper puts the treats lying by it back in, ties it shut and hoists it up
 ##     again (camp_person.gd HANG).
 ## The tree is built here, not in forest.gd, and it's given to the raccoon alone
@@ -36,6 +51,7 @@ const LowPoly := preload("res://scripts/lowpoly.gd")
 const Forest := preload("res://scripts/forest.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
 const Player := preload("res://scripts/player.gd")
+const ThoughtBubbles := preload("res://scripts/thought_bubbles.gd")
 const RaccoonEat := preload("res://scripts/raccoon_eat.gd")
 
 ## Where the tree stands, from the fire (x, z), and the way its limb runs out (x, z).
@@ -69,10 +85,15 @@ const THUMP := 9.0
 const HOIST_TIME := 1.2
 ## Since 28 Nov 2026, falling on someone: their head (camp_person.gd `head_at`, its bone) within BONK_REACH (m) of its
 ## line down, it lands HEAD_TOP over the bone; then it rolls off them, ROLL_OUT (m) out from them, in ROLL_TIME (s).
-const BONK_REACH := 0.4
+## BONK_REACH was 0.4 m till 9 Dec 2026; since then it's 1 m, and the bag swings onto their head as it falls.
+const BONK_REACH := 1.0
 const HEAD_TOP := 0.18
 const ROLL_OUT := 0.7
 const ROLL_TIME := 0.3
+## Since 9 Dec 2026, landed on nobody: how long (s) they know he's up its tree while he stays up there, how far out from
+## its trunk (m) he counts as up it, so the men get to its foot (camp_person.gd CHASE, chase_speed 3 m/s, after its FLINCH).
+const SEEN_UP := 8.0
+const UP_IT := LIMB_LENGTH + 0.5
 ## A spilled treat: how far off it twinkles (m), and how long E is held to take it (s; the marshmallow's, roast_plate.gd).
 ## Eating it, as the cooler's fish (camp_puzzles.gd): E held EAT_FOR (s) in BITES bites, heard EAT_NOISE (m) round;
 ## only standing still (under EAT_STILL, m/s) on his feet, out of hiding, where nobody's seen him for EAT_UNSEEN (s).
@@ -91,6 +112,22 @@ const GLINT_RANGE := 2.0
 const GATHER := 2.5
 ## Where the treats land as it spills, from the bag (x, z).
 const SPILL := [Vector2(0.4, 0.05), Vector2(-0.12, 0.4), Vector2(-0.25, -0.34)]
+## Since 9 Dec 2026, bursting on someone's head (presentation, but for where the treats land):
+##   - SPLAT: how flat it squashes on their head (its squash, 1 on the ground); BONK_HOLD (s): how long it sits there
+##     before it slides off;
+##   - FLING: where each treat lands, from them (x to their side, z to their front, m), in FLING_TIME (s) from their head;
+##   - CRUMBS: how many bits fly out, CRUMB_SIZE (m) across, lying CRUMB_LIES (s), then gone over CRUMB_GONE (s);
+##   - BONK_LINES: how big the lines round their head are, against the grab's (thought_bubbles.gd `burst_at`).
+const SPLAT := 2.2
+const BONK_HOLD := 0.3
+const FLING := [Vector2(0.85, 0.1), Vector2(-0.85, 0.15), Vector2(0.1, 0.95)]
+const FLING_TIME := 0.55
+const CRUMBS := 24
+const CRUMB_SIZE := 0.045
+const CRUMB_LIES := 0.8
+const CRUMB_GONE := 0.5
+const CRUMB_COLORS := [Color("e8d3a8"), Color("c89b5e"), Color("f2e4c4"), Color("5a3a24"), Color("d9a95b")]
+const BONK_LINES := 2.2
 
 const BARK := Color("5e554b")
 const ROPE := Color("c9b58a")
@@ -122,6 +159,8 @@ var cut_at := ""
 var treats: Array[RigidBody3D] = []
 ## Since 28 Nov 2026: who it last landed on as it fell, or null (it landed on nobody, or it hangs).
 var landed_on: Node3D = null
+## Since 9 Dec 2026: till when (camp.clock) they know he's up its tree, after it landed on nobody.
+var seen_up_until := -INF
 
 var _player: Player
 var _limb: Node3D
@@ -138,12 +177,18 @@ var _under_glint: Node3D
 var _takes := {}
 var _falling := false
 var _fall_speed := 0.0
+## Where it was as it started to fall (since 9 Dec 2026): its line down, which BONK_REACH is measured from.
+var _fall_from := Vector3.ZERO
 var _rolling := false
 var _roll_t := 0.0
 var _roll_from := Vector3.ZERO
 var _bag_ground := Vector3.ZERO
 var _hoist := 1.0
 var _squash := 0.0
+## Since 9 Dec 2026: the crumbs flying from a burst on someone's head (presentation, with their own random numbers).
+var _crumbs: Array[Dictionary] = []
+var _crumb_rng := RandomNumberGenerator.new()
+var _crumb_meshes: Array[Mesh] = []
 ## The treat he's taken (player.gd `snack`), in his mouth or paws, and the E that eats it; how much is eaten (0-1),
 ## and whether he sat up to eat last frame.
 var _snack: MeshInstance3D
@@ -438,6 +483,15 @@ func _physics_process(delta: float) -> void:
 	elif _falling:
 		_fall_speed += FALL * delta
 		var p := _bag.global_position - Vector3.UP * _fall_speed * delta
+		# Since 9 Dec 2026: with someone's head within BONK_REACH of its line down, it swings over onto it as it falls,
+		# all the way over by the time it's down to their head.
+		var aim := _aim()
+		if aim:
+			var head: Vector3 = aim.head_at()
+			var k := clampf((_fall_from.y - p.y) / maxf(_fall_from.y - (head.y + HEAD_TOP), 0.01), 0.0, 1.0)
+			var flat := Vector2(_fall_from.x, _fall_from.z).lerp(Vector2(head.x, head.z), smoothstep(0.0, 1.0, k))
+			p.x = flat.x
+			p.z = flat.y
 		# On someone's head on the way down (since 28 Nov 2026): it stops there and rolls off them.
 		var on := _head_under(_bag.global_position, p)
 		if on:
@@ -451,7 +505,11 @@ func _physics_process(delta: float) -> void:
 			_bag.global_position = p
 	elif _rolling:
 		_roll_t += delta
-		var k := minf(_roll_t / ROLL_TIME, 1.0)
+		# Since 9 Dec 2026: first a beat on their head, splatted there, as they flinch.
+		if _roll_t < 0.0 and is_instance_valid(landed_on):
+			_bag.global_position = landed_on.head_at() + Vector3.UP * HEAD_TOP
+			_roll_from = _bag.global_position
+		var k := clampf(_roll_t / ROLL_TIME, 0.0, 1.0)
 		_bag.global_position = _roll_from.lerp(_bag_ground, k) + Vector3.UP * 0.12 * sin(PI * k)
 		if k >= 1.0:
 			_rolling = false
@@ -468,6 +526,11 @@ func _physics_process(delta: float) -> void:
 		take.global_position = treat.global_position
 	if needs_hanging() and camp.camper and camp.camper.state == CampPerson.State.WORK:
 		camp.camper.hang(self)
+	# Landed on nobody (since 9 Dec 2026): they know he's up its tree a while, till they've given up on him there.
+	var up_it: bool = _player != null and _player.climbing \
+		and _flat(_player.global_position - global_position).length() < UP_IT
+	if camp.clock < seen_up_until and up_it and not camp.gave_up_on_tree:
+		camp.saw(_player.global_position)
 
 
 func _update_ropes() -> void:
@@ -497,18 +560,33 @@ func _cut(where: String) -> void:
 	landed_on = null
 	_falling = true
 	_fall_speed = 0.0
+	_fall_from = _bag.global_position
 	_bag_ground = Vector3(_bag.global_position.x, global_position.y, _bag.global_position.z)
 
 
 ## Since 28 Nov 2026: the camper whose head it comes down on between `from` and `to` (its bottom, falling), if anyone's:
-## their head within BONK_REACH of its line down, and HEAD_TOP over their head's bone between the two.
+## their head within BONK_REACH of its line down (`_aim`), and HEAD_TOP over their head's bone between the two.
 func _head_under(from: Vector3, to: Vector3) -> Node3D:
-	for person in camp.people:
-		var head: Vector3 = person.head_at()
-		var top := head.y + HEAD_TOP
-		if _flat(head - from).length() <= BONK_REACH and from.y >= top and to.y <= top:
+	var person := _aim()
+	if person:
+		var top: float = person.head_at().y + HEAD_TOP
+		if from.y >= top and to.y <= top:
 			return person
 	return null
+
+
+## Since 9 Dec 2026: whose head it's falling for: the nearest within BONK_REACH of its line down (where it started to
+## fall), under it.
+func _aim() -> Node3D:
+	var best: Node3D = null
+	var nearest := BONK_REACH
+	for person in camp.people:
+		var head: Vector3 = person.head_at()
+		var off := _flat(head - _fall_from).length()
+		if off <= nearest and head.y + HEAD_TOP <= _fall_from.y:
+			best = person
+			nearest = off
+	return best
 
 
 ## On `person`'s head: it rolls off them, down their front (a person faces their +Z; so, sitting, away from her chair),
@@ -518,37 +596,74 @@ func _bonk(person: Node3D) -> void:
 	landed_on = person
 	_falling = false
 	_rolling = true
-	_roll_t = 0.0
+	_roll_t = -BONK_HOLD
 	_roll_from = _bag.global_position
-	_squash = 1.0
+	_squash = SPLAT
 	_bag_ground = Vector3(person.global_position.x, global_position.y, person.global_position.z) \
 		+ _flat(person.global_basis.z).normalized() * ROLL_OUT
+	# Since 9 Dec 2026 it bursts here, on their head (till then as it landed after rolling off them).
+	_burst(person)
 	person.call_out(_bag_ground)
 
 
+## Landed. On her head (since 9 Dec 2026), that's the task; on nobody, they're all alerted, the men go after him, and
+## they know he's up its tree for SEEN_UP.
 func _land() -> void:
 	_falling = false
 	down = true
 	_squash = 1.0
 	camp.noise(_bag_ground, THUMP)
 	if landed_on:
-		_burst()
+		if landed_on.role == "girl" and camp.tasks:
+			camp.tasks.done("bearbag")
+	else:
+		for person in camp.people:
+			if person.role != "girl":
+				person.chase_next = true
+			person.alert()
+		seen_up_until = camp.clock + SEEN_UP
 	dropped.emit()
 
 
 ## Landed on someone, it bursts: the treats still in it spill out round it, his to take (since 28 Nov 2026; till then
 ## E held at its drawstring opened it, OPEN_TIME). Each twinkles, and has an E to take it.
-func _burst() -> void:
+## Since 9 Dec 2026 it bursts on `person`'s head: each treat flies out of it in an arc to land FLING from them, tumbling,
+## the crumbs puff out and the lines burst round their head. Without anyone (none calls it so now), they spill round
+## where it lies, as before (SPILL).
+func _burst(person: Node3D = null) -> void:
 	opened = true
 	_bag_mesh.mesh = _open_mesh
+	var from := _bag.global_position
+	if person:
+		_crumbs_out(from)
+		var bubbles := ThoughtBubbles.find(self)
+		if bubbles:
+			bubbles.burst_at(person.head_at() + Vector3.UP * 0.08, BONK_LINES)
 	for i in treats.size():
 		var treat := treats[i]
 		if not treat.get_meta("in_bag", false):
 			continue
 		treat.set_meta("in_bag", false)
 		treat.visible = true
-		var spill: Vector2 = SPILL[i % SPILL.size()]
-		camp.put_down(treat, _bag_ground + Vector3(spill.x, 0.0, spill.y))
+		if person:
+			var fling: Vector2 = FLING[i % FLING.size()]
+			var side := _flat(person.global_basis.x).normalized()
+			var front := _flat(person.global_basis.z).normalized()
+			var to := Vector3(person.global_position.x, global_position.y, person.global_position.z) \
+				+ side * fling.x + front * fling.y + Vector3.UP * 0.05
+			# Each starts a little way out of it toward where it's going, so they don't start inside one another.
+			var start := from + _flat(to - from).normalized() * 0.1
+			treat.set_meta("flung_to", to)
+			camp.put_down(treat, start)
+			if person is PhysicsBody3D:
+				treat.add_collision_exception_with(person)
+			# The arc that lands it there in FLING_TIME under its gravity, tumbling.
+			var g := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * treat.gravity_scale
+			treat.linear_velocity = (to - start - Vector3.UP * 0.05) / FLING_TIME + Vector3.UP * 0.5 * g * FLING_TIME
+			treat.angular_velocity = Vector3(7.0 - 5.0 * i, 4.0 + 3.0 * i, 6.0 * (1 - i))
+		else:
+			var spill: Vector2 = SPILL[i % SPILL.size()]
+			camp.put_down(treat, _bag_ground + Vector3(spill.x, 0.0, spill.y))
 		# Not his to carry off in his jaws, as loot is: taken, it's to eat (player.gd `snack`).
 		treat.remove_from_group("grabbable")
 		treat.add_to_group("shiny")
@@ -561,8 +676,8 @@ func _burst() -> void:
 		_takes[treat] = take
 
 
-## E held at a spilled treat: it's in his mouth (player.gd `snack`), and that's the task. Holding E eats it, once he's
-## stood still where nobody's seen him lately (`can_eat`).
+## E held at a spilled treat: it's in his mouth (player.gd `snack`). Holding E eats it, once he's stood still where
+## nobody's seen him lately (`can_eat`). (Till 9 Dec 2026 taking it was the task.)
 func _take(treat: RigidBody3D) -> void:
 	if _player == null or _player.snack != null or not treat in treats:
 		return
@@ -581,7 +696,6 @@ func _take(treat: RigidBody3D) -> void:
 	_player.model.mouth.add_child(_snack)
 	_snack.transform = hold
 	_player.take_snack(_snack)
-	camp.tasks.done("bearbag")
 	_bitten = 0.0
 	_sat = false
 	_munch = Interactable.new()
@@ -610,7 +724,8 @@ func eating() -> bool:
 ## Eating it, E held: sat up with it in his paws, bite by bite (raccoon_model.gd `eating`, as the fish and the
 ## marshmallow are eaten); in his mouth otherwise. It's smaller after each bite. The model's eating is written only
 ## while he's at it, as camp_puzzles.gd does for the fish.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_crumbs_fly(delta)
 	if _munch == null or _player == null or _snack == null or _player.snack != _snack:
 		return
 	var model = _player.model
@@ -630,6 +745,60 @@ func _process(_delta: float) -> void:
 		_snack.reparent(hold, false)
 	var at: Transform3D = Transform3D() if sitting else _snack.get_meta("hold")
 	_snack.transform = Transform3D(at.basis.scaled_local(Vector3.ONE * left), at.origin)
+
+
+## Since 9 Dec 2026, bursting on someone's head: a puff of crumbs out of it, up and out all round (presentation).
+func _crumbs_out(at: Vector3) -> void:
+	if _crumb_meshes.is_empty():
+		_crumb_rng.seed = 9122026
+		for color: Color in CRUMB_COLORS:
+			_crumb_meshes.append(LowPoly.box(Vector3.ONE * CRUMB_SIZE, color))
+	for i in CRUMBS:
+		var node := MeshInstance3D.new()
+		node.mesh = _crumb_meshes[i % _crumb_meshes.size()]
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		camp.add_child(node)
+		node.global_position = at + Vector3(_crumb_rng.randf_range(-0.06, 0.06), 0.0, _crumb_rng.randf_range(-0.06, 0.06))
+		var out := Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + _crumb_rng.randf_range(-0.3, 0.3)) / CRUMBS)
+		var size := _crumb_rng.randf_range(0.6, 1.4)
+		node.scale = Vector3.ONE * size
+		_crumbs.append({"node": node, "size": size, "down": -1.0,
+			"v": out * _crumb_rng.randf_range(0.6, 1.5) + Vector3.UP * _crumb_rng.randf_range(1.4, 2.6),
+			"spin": Vector3(_crumb_rng.randf_range(-14, 14), _crumb_rng.randf_range(-14, 14), 0.0)})
+
+
+## The crumbs fall, bounce once off whatever they land on, lie a moment and are gone.
+func _crumbs_fly(delta: float) -> void:
+	if _crumbs.is_empty():
+		return
+	var space := get_world_3d().direct_space_state
+	for i in range(_crumbs.size() - 1, -1, -1):
+		var crumb: Dictionary = _crumbs[i]
+		var node: MeshInstance3D = crumb.node
+		if crumb.down >= 0.0:
+			crumb.down += delta
+			var gone := clampf((crumb.down - CRUMB_LIES) / CRUMB_GONE, 0.0, 1.0)
+			if gone >= 1.0:
+				node.queue_free()
+				_crumbs.remove_at(i)
+			elif gone > 0.0:
+				node.scale = Vector3.ONE * maxf(1.0 - gone, 0.01) * crumb.size
+			continue
+		crumb.v += Vector3.DOWN * 9.8 * delta
+		var from := node.global_position
+		var to: Vector3 = from + crumb.v * delta
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+		if not hit.is_empty():
+			to = hit.position + Vector3.UP * CRUMB_SIZE * 0.4
+			if crumb.v.y < -1.2:
+				crumb.v = Vector3(crumb.v.x * 0.4, -crumb.v.y * 0.25, crumb.v.z * 0.4)
+			else:
+				crumb.down = 0.0
+		elif to.y < -0.5:
+			crumb.down = CRUMB_LIES + CRUMB_GONE
+		node.global_position = to
+		if crumb.down < 0.0:
+			node.rotation += crumb.spin * delta
 
 
 func _eaten() -> void:
@@ -690,6 +859,7 @@ func hoist() -> void:
 	down = false
 	cut_at = ""
 	landed_on = null
+	seen_up_until = -INF
 	_hoist = 0.0
 	_limb_spot.reset()
 

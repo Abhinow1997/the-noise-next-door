@@ -5,8 +5,8 @@ extends SceneTree
 ## tests/test_balloon_task.gd runs it), with the campers blind to him (campsite.gd `cones_on` off);
 ## driven through the game loop with real key presses (Input.parse_input_event, and the move keys
 ## through Input.action_press), read each physics tick after the game's. It checks:
-##   - the task: on the camp's list, "Snatch a slice, act natural" (since 30 Nov 2026; "Eat the pizza off the party
-##     table" from 27 Nov 2026, "Eat the pizza" before),
+##   - the task: on the camp's list, "Snatch a pizza slice, act natural" (since 8 Dec 2026; "Snatch a slice, act
+##     natural" from 30 Nov 2026, "Eat the pizza off the party table" from 27 Nov 2026, "Eat the pizza" before),
 ##     its hint 5 words at most;
 ##   - to start with: the cloth on the table, the boxes on it with five slices, nothing pulled;
 ##   - E at the cloth's hem takes it in his jaws (player.gd `grip`); a move key away from the table
@@ -196,7 +196,7 @@ func _run() -> void:
 	for t: Dictionary in tasks.list:
 		if t.id == "pizza":
 			task = t
-	_check("the task is on the camp's list: \"Snatch a slice, act natural\"", task.get("text", "") == "Snatch a slice, act natural" \
+	_check("the task is on the camp's list: \"Snatch a pizza slice, act natural\"", task.get("text", "") == "Snatch a pizza slice, act natural" \
 		and task.get("camp", false) and tasks.shown().has(task), task.get("text", "(none)"))
 	var hint: String = task.get("hint", "")
 	_check("its hint is 5 words at most: \"%s\"" % hint, hint != "" and hint.split(" ", false).size() <= 5,

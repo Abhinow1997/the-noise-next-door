@@ -1,24 +1,19 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
 
-Raid the bear bag check, 2026-11-29T17:47:47
+Raid the bear bag check, 2026-12-09T16:44:04
   pass  Start: it hangs, its three treats in it                            expected true false 3     got true false 3
   pass  Start: out of his reach (its bottom over 1.2 m up)                 expected true             got true
   pass  Start: the tree's his to climb, with its limb                      expected true             got true
   pass  Start: it isn't on the forest's list                               expected false            got false
+  pass  Start: her chair stands right in front of it, in line, its back to it (1.50 m off, 0.2 degrees round) expected true             got true
   pass  E held at the knot on the trunk no longer chews it: it still hangs expected true false       got true false
   pass  From the ground, the rope over the bag can't be chewed             expected false            got false
-  pass  Before the open world, her chair can't be taken                    expected false            got false
-  pass  Then E at its back can take it                                     expected true             got true
-  pass  E takes it in his jaws, and he steps in to it                      expected true true        got true true
-  pass  While he has it, the ground under the bag twinkles                 expected true             got true
-  pass  Dragged across the camp (4.1 m), it stands under the bag (0.03 m off) and he's let go expected true false       got true false
-  pass  The trip line's place at it has gone with it                       expected true             got true
-  pass  With the rope tied to it, it can't be taken                        expected false            got false
-  pass  Dragged at the trunk, it's stopped clear of it (0.65 m from its middle) expected true             got true
-  pass  Her next sit, she goes to her chair where it stands, and sits there, facing its way expected true true sit    got true true sit
-  pass  Sitting, her head's under the bag (0.06 m off its line down)       expected true             got true
-  pass  With her on it, walking into it from its side, he's stopped at it (0.55 m from its middle) expected true             got true
   pass  Walking into the trunk, he climbs it                               expected true             got true
   pass  W takes him to the top of the trunk                                expected true             got true
   pass  At the top, still on the trunk                                     expected false            got false
@@ -27,16 +22,38 @@ Raid the bear bag check, 2026-11-29T17:47:47
   pass  Out on it, he's still up the tree (they shoo at its foot)          expected true             got true
   pass  It gives under him                                                 expected true             got true
   pass  Up there, they can't see him                                       expected true             got true
-  pass  Chewed through over her                                            expected limb false       got limb false
-  pass  It lands on her head, rolls off her and lands                      expected true true        got true true
+  pass  Chewed through over nobody                                         expected limb false       got limb false
+  pass  On nobody, it lands shut: nothing comes out, and it's not the task expected true true false 3 false got true true false 3 false
+  pass  On nobody, no burst: no crumbs, no lines, just its small squash    expected 0 0 true         got 0 0 true
+  pass  They're all alerted                                                expected true             got true
+  pass  The men come after him                                             expected 3                got 3
+  pass  They get to its foot and shoo up at him (1 of them)                expected true             got true
+  pass  Then they give up on him up there                                  expected true             got true
+  pass  Calm, the camper ties it back up, its three treats in it, and the task's still to do expected true 3 false     got true 3 false
+  pass  Before the open world, her chair can't be taken                    expected false            got false
+  pass  Then E at its back can take it                                     expected true             got true
+  pass  E takes it in his jaws, and he steps in to it                      expected true true        got true true
+  pass  While he has it, the ground under the bag twinkles                 expected true             got true
+  pass  Pulled straight back (1.5 m, 0.02 m off the line at most), it stands under the bag (0.06 m off) and he's let go expected true true false  got true true false
+  pass  The trip line's place at it has gone with it                       expected true             got true
+  pass  With the rope tied to it, it can't be taken                        expected false            got false
+  pass  Dragged at the trunk, it's stopped clear of it (0.65 m from its middle) expected true             got true
+  pass  Her next sit, she goes to her chair where it stands, and sits there, facing its way expected true true sit    got true true sit
+  pass  Left 0.6 m short of under the bag, sitting, her head's 0.69 m off its line down: not right under it, but in its reach expected true             got true
+  pass  With her on it, walking into it from its side, he's stopped at it (0.55 m from its middle) expected true             got true
+  pass  Chewed through over her, not the task yet                          expected limb false false got limb false false
+  pass  It swings onto her head as it falls (0.00 m off it), rolls off her and lands expected true true true   got true true true
+  pass  On her head: that's the task                                       expected true             got true
+  pass  On her head it splats flat, bursts open there, and sits a beat (19 ticks, 0.04 m off her head at most) before it slides off expected true true true true got true true true true
+  pass  Its treats fly out of it from her head, crumbs fly and lines burst round her head expected 3 24 1           got 3 24 1
   pass  It bursts, and the three treats spill out, not his to carry off    expected true 3 0         got true 3 0
   pass  She takes fright, and the others come to look round it             expected true true        got true true
   pass  E drops him off it, onto the ground                                expected false false true got false false true
   pass  Down, they can see him again                                       expected false            got false
+  pass  The treats lie on the ground round where she sat, where they flew to (0.06, 0.06, 0.13 m off) expected true true true   got true true true
   pass  The spilled treats twinkle                                         expected true             got true
   pass  With the bag lying burst there, her chair can't be taken: E's for the treats expected false            got false
-  pass  Not done yet: the task waits for a treat                           expected false            got false
-  pass  E held takes it in his mouth, and that's the task                  expected true true 2      got true true 2
+  pass  E held takes it in his mouth (the task done already)               expected true true 2      got true true 2
   pass  Standing still, unseen, E is his to eat it                         expected true             got true
   pass  Holding E, he sits up and eats it from his paws                    expected true true        got true true
   pass  Eaten, it's gone                                                   expected false false      got false false
@@ -45,9 +62,4 @@ Raid the bear bag check, 2026-11-29T17:47:47
   pass  Up, out of reach again, the two treats lying by it back in         expected true 2           got true 2
   pass  Its ropes are back                                                 expected true true        got true true
   pass  With her sitting on it, E at it alerts her, and it stays put       expected true false true  got true false true
-  pass  On nobody, it lands shut: nothing comes out                        expected true true false 2 got true true false 2
-RESULT: all checks passed (44 checks)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
+RESULT: all checks passed (55 checks)
