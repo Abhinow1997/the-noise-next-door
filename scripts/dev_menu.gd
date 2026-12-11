@@ -17,8 +17,9 @@ const POINTS := [
 	["roast", "The tutorial: the roasting"],
 	["free", "Free play: the fire out"],
 	["fire", "Free play: the fire burning"],
-	# 23 Nov 2026: five tasks done, the camper bringing out his cake (camp_finale.gd).
-	["cake", "The cake: five tasks done"],
+	# 23 Nov 2026: the camper's cake (camp_finale.gd). Since 9 Dec 2026 with all eight of the camp's tasks done (till
+	# then five, and this button said so), the cake out on the picnic table, waiting for the rope across his way.
+	["cake", "The cake: all tasks done"],
 ]
 
 ## The point the level restarts at, kept across the reload.

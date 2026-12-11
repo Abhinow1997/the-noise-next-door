@@ -45,8 +45,8 @@ extends Node3D
 ## and the camper hanging it up again (scripts/bear_bag_test.gd, camp_bear_bag.gd).
 ## `-- --dev-start=<point>` starts at a point of the developer menu (F1, dev_menu.gd):
 ## den, camp, roast, free (the fire out) or fire (burning); F9 turns vsync off and on. Since 23 Nov
-## 2026, also cake: free play with the fire burning and five of the camp's tasks done, the camper
-## going straight for his cake (camp_finale.gd).
+## 2026, also cake: free play with the fire burning and the camp's tasks done (all eight since 9 Dec
+## 2026, five till then), the cake out on the picnic table and Happy Birthday playing (camp_finale.gd).
 ## `-- --dev-unseen`, with `--dev-start=free`, `fire` or `cake`, in a debug run: the campers can't see
 ## him (campsite.gd `cones_on` off, as the tests and previews have it), so their reactions
 ## don't break off a check (the author, 22 Nov 2026). It changes nothing in normal play.
@@ -694,6 +694,10 @@ func _ready() -> void:
 	_start_music()
 	if campsite:
 		campsite.music = _music
+	# Since 10 Dec 2026: at the developer menu's cake start the camp's tasks were all done before there was any music to
+	# change (camp_finale.gd `_check_unlock`), so Happy Birthday takes over from the forest loop here, as it would have.
+	if finale and finale.phase != CampFinale.Phase.WAIT:
+		birthday_music()
 	if title_mode:
 		title = TitleScreen.new()
 		title.level = self
