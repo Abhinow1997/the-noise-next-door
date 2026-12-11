@@ -255,6 +255,8 @@ const INPUTS := {
 	"grab": [KEY_E],
 	"chitter": [KEY_SPACE],
 	"jump": [KEY_F],
+	# The occupancy map's debug view (leads_view.gd, since 10 Dec 2026). F1 and F9 are the developer menu's.
+	"ai_debug": [KEY_F3],
 }
 
 var player: Player
@@ -529,6 +531,8 @@ func _ready() -> void:
 		# Under the title the night's quiet; the party starts with New Game (start_party).
 		campsite.party_from_start = not title_mode
 		add_child(campsite)
+		# No leads for the occupancy map while the tutorial runs (camp_leads.gd, since 10 Dec 2026).
+		campsite.leads.tutorial_running = tutorial_running
 		# The leaf burst listens to the bush; it writes no game state (CHANGE-BRIEF.md,
 		# revised 7 Nov 2026: the wiring Step 3 needs).
 		var leaf_bursts := LeafBursts.new()

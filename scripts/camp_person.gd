@@ -364,6 +364,11 @@ var _look_found := Vector3.INF
 var player: Player
 var anim: AnimationPlayer
 var eyes: VisionCone
+## Set with their eyes' reach each tick (`_physics_process`): how far they'd see him standing up, not sneaking, out of
+## the firelight; and whether the firelight would make it further (it does only at their calm). Since 10 Dec 2026, for
+## the occupancy map (`standing_sight`).
+var _standing_sight := SIGHT
+var _firelit_sight := true
 ## What they have in their hand (something snatched back, or the plug), or null.
 var carrying: Node3D
 ## The way to where they're going, round things (campsite.gd bakes where they can
@@ -539,6 +544,18 @@ func hide_cone() -> void:
 	_cone_back_at = INF
 
 
+## How far their eyes, as they are this tick, would see him standing at `at`: their reach as `_physics_process` sets it,
+## but for him there and not sneaking. The occupancy map asks it of a cell's middle (camp_leads.gd), so a sneaking
+## raccoon fools it as he fools them. Since 10 Dec 2026 (CHANGE-BRIEF.md, "How the map works").
+func standing_sight(at: Vector3) -> float:
+	return _standing_sight * (FIRELIT_SIGHT if _firelit_sight and camp.in_firelight(at) else 1.0)
+
+
+## The furthest standing_sight() gives this tick, anywhere.
+func most_sight() -> float:
+	return _standing_sight * (FIRELIT_SIGHT if _firelit_sight else 1.0)
+
+
 func _physics_process(delta: float) -> void:
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
@@ -551,18 +568,25 @@ func _physics_process(delta: float) -> void:
 	eyes.blind = not camp.cones_on or state in [State.FALLEN, State.RISE, State.STOW]
 	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.CAKE,
 		State.GATHER, State.LOOK]
+	# What they'd see him at standing, kept beside it for the occupancy map (`standing_sight`).
 	if calm:
 		eyes.reach = SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
+		_standing_sight = SIGHT
 		if state == State.GATHER and _gathered or state == State.CAKE and _cake_stage in [14, 15]:
 			eyes.reach *= SONG_SIGHT
+			_standing_sight *= SONG_SIGHT
 		elif anim and anim.current_animation == "dance":
 			eyes.reach *= DANCE_SIGHT
+			_standing_sight *= DANCE_SIGHT
 		if not player.sneaking and camp.in_firelight(player.global_position):
 			eyes.reach *= FIRELIT_SIGHT
 	elif state in [State.INVESTIGATE, State.SEARCH]:
 		eyes.reach = CURIOUS_SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
+		_standing_sight = CURIOUS_SIGHT
 	else:
 		eyes.reach = ALERT_SIGHT
+		_standing_sight = ALERT_SIGHT
+	_firelit_sight = calm
 	var watching := calm or state == State.INVESTIGATE
 	if watching:
 		_watch_length = eyes.reach

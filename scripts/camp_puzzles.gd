@@ -499,8 +499,9 @@ func _music_off() -> void:
 		_led.visible = false
 	tasks.done("music")
 	# Everyone notices the quiet and wonders what happened to the music; the dancers
-	# stop dead first, which gives him a moment to get away.
-	camp.noise(speaker.global_position, SILENCE_HEARD, FREEZE)
+	# stop dead first, which gives him a moment to get away. It's no lead for the occupancy map (since 10 Dec 2026,
+	# camp_leads.gd): it tells them nothing of where he is.
+	camp.noise(speaker.global_position, SILENCE_HEARD, FREEZE, false, false)
 
 
 ## Back up on its stump: the music comes on again, from where it stopped, and its light.

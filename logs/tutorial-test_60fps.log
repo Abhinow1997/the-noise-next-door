@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Tutorial check, 2026-12-09T17:14:28
+Tutorial check, 2026-12-10T19:00:12
   pass  Before the camp: no cones, no dark layer                       expected false false              got false false
   pass  The pan: slowed, the camera panning, no words                  expected true true                got true true 
   pass  The pan: he's held still, and no cones                         expected true false               got true false

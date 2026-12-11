@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The camp's occupancy map: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the map's walls are read on its first ticks  (got )
+Walls: 574 of 2500 cells, read in 11.1 ms
+PASS  the camper's tent is a wall  (got )
+PASS  the green tent is a wall  (got )
+PASS  the party table is a wall  (got )
+PASS  the stream is a wall where it crosses the grid  (got (25.48819, -13.61269))
+PASS  the camp's middle is open  (got )
+PASS  the bush is open  (got )
+PASS  the bush behind the camp is open  (got )
+PASS  the keeper's box is open (not solid since the walkways were baked)  (got )
+PASS  where he laughs from is open  (got )
+PASS  a sensible share of the grid is walls (5% to 40%)  (got 574)
+PASS  asleep at the start: no leads, awake false  (got )
+PASS  asleep, it costs nothing: no work over 60 ticks  (got 0)
+PASS  the F3 view is hidden at the start  (got )
+PASS  F3 shows the view  (got )
+PASS  the view says the map's asleep  (got Occupancy map (F3)
+asleep)
+PASS  F3 again hides it  (got )
+PASS  main.gd gives the map the tutorial's running (main.gd `tutorial_running`)  (got Node3D(main.gd)::tutorial_running)
+  laughed: a lead 4 ticks after the key
+PASS  his laugh is heard, and wakes the map  (got true)
+PASS  one lead, where he laughed  (got 1 leads: (41.50, 8.20))
+PASS  most of the chance is on where he laughed  (got 0.800)
+PASS  with nothing heard again, it sleeps once LEAD_KEEP is up (within an update of it)  (got 12.00 s)
+PASS  and its lead is dropped  (got 0 leads: )
+PASS  M1: after every update, the grid's chance and the off-the-map share sum to 1 within 1e-5  (got 121 updates, worst 0.00000000000001)
+M4: 35046 cells compared with the cones, 4762 of them seen; 421 cells in hiding spots held chance
+PASS  M4: compared over enough cells, some seen and some not  (got 4762 / 35046)
+PASS  M4: every cell cleared exactly when some camper's cone would see him standing in it  (got )
+PASS  a noise heard makes a lead and wakes the map  (got 1 leads: (41.50, 8.20))
+PASS  a noise within CLAIM of it is the same lead, moved to it  (got 1 leads: (43.50, 8.20))
+PASS  a noise more than CLAIM from it is a new lead  (got 2 leads: (43.50, 8.20), (46.50, 8.20))
+PASS  no lead while the tutorial runs  (got 2 leads: (43.50, 8.20), (46.50, 8.20))
+PASS  the map stays awake while it has leads  (got )
+PASS  heard between the spread's halves: the spread's finished first, the noise's share still on its disc after the second half's tick, and all of it sums to 1  (got phase 1, on its disc 0.8021 then 0.8021, sum 1.0 then 1.0)
+PASS  the map's awake, with leads, before he's seen  (got )
+PASS  he's seen, standing in front of chubby_boy  (got )
+PASS  M7: on the tick he's seen, all of the chance is on his cell  (got cell 1331: 1.0, off 0.0)
+PASS  M7: and every lead is dropped, the map asleep  (got 0 leads: )
+Cost: reading the walls 11.1 ms once; awake 735 ticks, 0.420 ms a tick on average, the most in one tick 1.147 ms
+  spread, part 1: the most in one tick 0.902 ms, 0.621 ms on average
+  spread, part 2: the most in one tick 0.912 ms, 0.585 ms on average
+  clear 1: the most in one tick 0.686 ms, 0.389 ms on average
+  clear 2: the most in one tick 0.585 ms, 0.307 ms on average
+  clear 3: the most in one tick 0.345 ms, 0.161 ms on average
+  clear 4 and the end: the most in one tick 0.749 ms, 0.445 ms on average
+PASS  no physics tick of the map's over 2 ms  (got 1.147 ms)
+RESULT: all checks passed (37 checks, 0 failed)

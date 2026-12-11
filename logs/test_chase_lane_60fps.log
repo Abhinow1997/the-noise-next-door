@@ -19,7 +19,3 @@ PASS  its end is a farm gate in the forest's east hedge (in its wall's line, x 7
 PASS  opened (as for the cake's chase), he walks out through the gap in the hedge, nothing in it (5.47 m past it)  (got (83.66694, 0.000273, -36.69309))
 PASS  slammed shut, he can't come back in: walking at it from outside, he's stopped (0.35 m past it)  (got (78.54982, 0.000273, -36.48585))
 RESULT: all checks passed (17 checks, 0 failed)
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

@@ -100,21 +100,29 @@ func red() -> bool:
 func can_see(body: Node3D) -> bool:
 	if hidden(body):
 		return false
+	var exclude: Array[RID] = ignore.duplicate()
+	if body is CollisionObject3D:
+		exclude.append((body as CollisionObject3D).get_rid())
+	return sees_point(body.global_position, reach, exclude)
+
+
+## True if it would see him standing at `at` (his feet), not hidden, within `within` metres: within that of its eyes
+## on the ground, within half its angle each side, and either of its rays to him clear, its rays passing through
+## `exclude`. can_see() is this for where he is, with `reach`. Since 10 Dec 2026 the occupancy map asks it of a cell's
+## middle too (camp_leads.gd; CHANGE-BRIEF.md, "How the map works"), so the map and the cone can't disagree.
+func sees_point(at: Vector3, within: float, exclude: Array[RID]) -> bool:
 	var eye := global_position
 	var forward := -global_basis.z
 	forward.y = 0.0
-	var flat := body.global_position - eye
+	var flat := at - eye
 	flat.y = 0.0
-	if flat.length() > reach or forward.length_squared() < 1e-6:
+	if flat.length() > within or forward.length_squared() < 1e-6:
 		return false
 	if flat.length() > 0.05 and rad_to_deg(forward.angle_to(flat)) > angle * 0.5:
 		return false
-	var exclude := ignore.duplicate()
-	if body is CollisionObject3D:
-		exclude.append((body as CollisionObject3D).get_rid())
 	var space := get_world_3d().direct_space_state
 	for height: float in LOOK_AT:
-		var ray := PhysicsRayQueryParameters3D.create(eye, body.global_position + Vector3.UP * height, blocked_by, exclude)
+		var ray := PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * height, blocked_by, exclude)
 		if space.intersect_ray(ray).is_empty():
 			return true
 	return false

@@ -6,7 +6,7 @@
   (the moth's clip; the raccoon's are in his `.glb`, the campers' in theirs), `tests/`.
 - **Scene:** `res://main.tscn` (`run/main_scene`), one `Node3D` running `scripts/main.gd`, which adds `Campsite.new()`.
 
-### The jump: imported 3D rig (`CHANGE-BRIEF.md`, "The two clips"; its phases from "the jump plays as it did before")
+### The jump: imported 3D rig (the animation's brief, at `829bfe1`: "The two clips"; its phases from "the jump plays as it did before")
 - **Rig:** `assets/characters/raccoon_v2.glb` (from `raccoon_v2.blend` by `assets/characters/export_raccoon_v2.py`;
   actions in `design/character/raccoon_v2/anim.py`; `anim_jump.py` rebuilds `jump` alone). Import: `animation/fps=24`
   (`raccoon_v2.glb.import:34`); each clip's loop mode in `_subresources` (:42) → `"animations"` → its name →
@@ -44,6 +44,35 @@
   fetches it on his own (`player.gd` `fetch()`, the keys held), and the chase starts. Untied first, it's a miss: they
   sing, he takes it back, and the task's undone. Its test starts from the developer menu's "fire" point.
 
+### The occupancy map (this change, from 10 Dec 2026; `CHANGE-BRIEF.md`, "How the map works")
+- **`scripts/occupancy_map.gd`:** the map alone: plain arithmetic on packed arrays, no nodes, no random numbers, and
+  no `class_name` (load it with `preload()`, so nothing depends on the editor's class list in a headless run). A
+  position is a `Vector2` of x and z. `hear()`, `place()`, `forget()`, `spread()` (or `spread_part()`: the same sums,
+  a band of rows at a time), `clear()`, `normalise()`, `update()`; `SPREAD` 0.8 is its own, added to the brief's
+  numbers before the commit.
+- **Its spread** gathers each cell's chance from the old grid into a new one, the quick way where all eight neighbours
+  are open (`_plain`). Timed headless (10 Dec 2026, every cell holding chance): alone, 0.9 ms a spread of 74 × 74 and
+  0.42 ms of 50 × 50, the same through local names as through members; in the game, about 1.0 ms of 50 × 50, so its
+  budget is measured in the camp.
+- **Its test:** `tests/test_occupancy_map.gd`, 20 checks (M1, M2, M3, M5, M6, M7's part, the spread in parts). Broken on
+  purpose four ways (corners cut, the spread done in place, a noise multiplied in, no guard on an empty map), it fails
+  each time.
+- **The camp's map, `scripts/camp_leads.gd`,** made by `campsite.gd` after its walkways:
+  - walls read on its first physics tick by shape queries, a cell-sized box 0.1 to 1.0 m up against static bodies on
+    layer 1 and the water's (about 12 ms, once); the walkways' navmesh, asked on that tick, answered all solid;
+  - asleep till a noise someone hears (`campsite.gd` `noise()` → `heard()`; not the music cutting out, nor while the
+    tutorial runs); seen (`saw()` → `seen()`), all of it goes on him and it sleeps;
+  - an update every 6 ticks: the spread in two halves (a noise between them finishes it first), each camper's clearing
+    on its own tick (`vision_cone.gd` `sees_point()` at `camp_person.gd` `standing_sight()`; the bush and the box only
+    from `PEEK`), the end with the last clearing;
+  - `CELL` 0.75 m, not the brief's 0.5 m, which cost up to 3.6 ms in one tick, and the spread over two ticks: the
+    brief's own fallbacks, in its revision of 10 Dec 2026 ("cells of 0.75 m, and the spread over two ticks").
+- **The F3 view, `scripts/leads_view.gd`** (`ai_debug`, in `main.gd` `INPUTS`): the chance as heat, cleared cells blue,
+  each lead a ring, a label in the corner.
+- **Their test:** `tests/test_camp_leads.gd`, 37 checks (walls, asleep, F3, a laugh's lead, M1, M4 against the cones,
+  leads kept and moved, a noise between the spread's halves, M7, the cost). Measured headless (10 Dec 2026): awake,
+  0.36 to 0.45 ms a tick on average; the most in one tick 1.1 to 1.6 ms, with a noise heard on a spread's tick.
+
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
   (`--bearbag-test` `bear_bag_test.gd`; `--leaf-burst-test`, `--smoke-test`, `--smoke-load-test` and `--cone-shader-test`
@@ -63,6 +92,8 @@ bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-
   # 30 and 144), with 300
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
+bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone, 20 checks; also at 30 and 144
+bash scripts/run-test.sh test_camp_leads.gd 60    # the camp's map and F3, 37 checks; also at 30 and 144
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
@@ -86,6 +117,8 @@ bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fi
   60 and 144 fps and a gait change at 60; for the jump at 30 fps, one or two ticks (up to 0.033 s).
 - A `frame` track on continuous updates (22 Nov, a scratch copy of the moth's clip): with nearest interpolation it shows
   the same as discrete; with linear, cells change halfway between keys. Only the update-mode check catches it.
+- GDScript's `%` has no `%g` or `%e` (10 Dec 2026): a format string with one prints `ERROR: String formatting error`,
+  even when its check passes, and the wrapper doesn't catch it. Use `%s` for a float that may be tiny.
 ## Current change
 @CHANGE-BRIEF.md
 
@@ -122,6 +155,10 @@ Exactly one node writes to each animated node. Never add a second writer to one 
 - **The low-poly man's `lift`, `carry`, `toss`** (since 28 Nov 2026, the keeper's logs): played by `camp_person.gd`, as his others.
 - **Each camper's:** `scripts/camp_person.gd` (`_play()`; `trip_over()` and `get_up()` play `stumble`, `stumble_up`).
   The rope's coil, when it isn't in his mouth, is placed only by `scripts/camp_trip.gd`.
+- **The occupancy map** (this change, from 10 Dec 2026): written only by `scripts/camp_leads.gd`, on the physics tick.
+  `scripts/occupancy_map.gd` is its arithmetic alone, with no nodes, and `teach/solution/`'s copy is that file byte for
+  byte. The F3 view (`scripts/leads_view.gd`) reads it and writes nothing. While the map's awake, the campers' eyes read
+  their clip's head on the physics tick and write nothing; their players stay `camp_person.gd`'s.
 - **Not this change's, already two writers:** the dancers' players, played by `scripts/camp_person.gd` (`_play()`
   :1080) and sought and sped by `scripts/campsite.gd` (:361-362, :665) for the beat. Leave as is; don't copy.
 
@@ -138,18 +175,20 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
   `AnimationLibrary`; `Sprite3D.hframes`/`vframes`/`frame`; `TEXTURE_FILTER_NEAREST`.
 
 ## Out of scope
-- Movement, collision, input and keys. The jump moves as the game's own (`dc8ff17`): takeoff on the tick F is seen, a
-  12-tick landing (`LAND_TIME` 0.2 s). The one input change: F wakes him in the hollow into the leap out. The other leaps
-  and hops keep the run clip; only a hop off a tree shows `jump` and `jump_land`.
-- The campers, except the brief's named changes (the girl's `sit` on her chair after warming her hands; falling over
-  his trip line, since 27 Nov; their natural `walk`, `run`, `carry` and `dance` clips, and how they start, stop and
-  turn as they go, `camp_person.gd` `_go`, since 8 Dec; the same day their `look_about` at a noise, `_investigate`,
-  and a natural `confused`, both looping from their `.import`). The tutorial, the other tasks, the fire's life;
-  `shaders/`, the particle effects, every other look except the named ones (the moth's guide, the waves' bursts); the
-  renderer, `project.godot`; the seven raccoon clips' keys (only their loop mode moved, into the `.import`).
+- Movement, collision, input and keys. This change's one addition: the `ai_debug` action on F3 for the map's view,
+  added in `main.gd` `INPUTS` beside the others (F1 and F9 are the developer menu's). The jump moves as the game's own
+  (`dc8ff17`): takeoff on the tick F is seen, a 12-tick landing (`LAND_TIME` 0.2 s). F wakes him in the hollow into the
+  leap out. The other leaps and hops keep the run clip; only a hop off a tree shows `jump` and `jump_land`.
+- The campers, except this change's named ones (the brief's "Named changes"): one man sent to each noise and the
+  others looking from where they stand; one look each after a lost chase; their eyes on the clip's head while the map's
+  awake; and `vision_cone.gd`'s point test for the map, the cone's own sight unchanged. Everything else they do stays,
+  with their clips (`walk`, `run`, `carry`, `dance`, `look_about`, `confused`, `bend`, `stumble`, `sit`) and the loops
+  in each `.glb.import`. The tutorial, the tasks, the fire's life; `shaders/`, the particle effects, every look but the
+  F3 view; the renderer, `project.godot`; the seven raccoon clips' keys (only their loop mode moved, into the `.import`).
 - What any existing test expects, unless a revision of the brief names the change. A test may change how it measures
   only with the same expected value.
 - Presentation reads game state and never writes it; the knot, the release, the girl's call and the task are game code.
+  The F3 view reads the map and writes nothing.
 
 ## Unconfirmed
 - The new moth's seam over five wraps on its own (its look in play was the guide's, "Feels right"); the rest done.

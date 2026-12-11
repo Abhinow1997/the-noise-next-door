@@ -5,11 +5,11 @@ PASS  the food: three s'mores, the donut and the marshmallow bag, the loaf and t
 PASS  the s'mores and the donut are loose, on PROP_LAYER, nobody's loot  (got true)
 PASS  before the camp's tasks are on the list, a s'more isn't his to pick up; then it is  (got [false, true])
 PASS  left alone for 2 s, they stay on their logs (the most any moved: 0.000 m); the donut on the other log seat, 0.34 m up, 0.30 m from its middle  (got 0.0)
-PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@1261:<RigidBody3D#122171691250>)
+PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@1257:<RigidBody3D#123832635631>)
 PASS  seen just now, he can't eat it: E drops it, as ever  (got [false, <null>])
 PASS  unseen and still, he could eat it, and a tap of E still drops it  (got [true, true, <null>])
-PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@1703:<Node3D#186260657635>])
-PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@1703:<Node3D#186260657635>])
+PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@1695:<Node3D#186260657619>])
+PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@1695:<Node3D#186260657619>])
 ERROR: Attempted to find an invalid (previously freed?) object instance into a 'TypedArray'.
    at: _internal_validate_object (./core/variant/container_type_validate.h:97)
    GDScript backtrace (most recent call first):
@@ -42,3 +42,7 @@ PASS  at the loaf's table's end, on the ground, it isn't his (0.64 m under it)  
 PASS  up on the table by it, E picks it up, and held, he eats it there (0.64 m up)  (got [true, 4])
 PASS  the wooden bucket by the woodpile is gone  (got 0)
 RESULT: all checks passed (16 checks)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

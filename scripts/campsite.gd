@@ -61,6 +61,8 @@ const ConeDriver := preload("res://scripts/cone_driver.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
 const CampDressing := preload("res://scripts/camp_dressing.gd")
 const CampFood := preload("res://scripts/camp_food.gd")
+const CampLeads := preload("res://scripts/camp_leads.gd")
+const LeadsView := preload("res://scripts/leads_view.gd")
 
 const TENT := "res://assets/props/tent.glb"
 const TABLE_WITH_LAPTOP := "res://assets/props/table_with_laptop.glb"
@@ -340,6 +342,10 @@ var dressing: CampDressing
 ## Since 8 Dec 2026: the camp's food lying about, his to take and eat (camp_food.gd): the s'mores, and with the pack
 ## the loaf and the apple.
 var food: CampFood
+## The occupancy map (camp_leads.gd, since 10 Dec 2026), written only by it; and its F3 view (leads_view.gd), which
+## reads it.
+var leads: CampLeads
+var leads_view: LeadsView
 var people: Array[CampPerson] = []
 ## What the people know between them: the clock (s), when and where he was last seen,
 ## and when someone last took fright.
@@ -554,6 +560,14 @@ func _ready() -> void:
 	_bake_walkways()
 	# The walkways go round the keeper's box; from now he can dive into it (keeper_box.gd).
 	keeper_box.unsolid()
+	# The occupancy map, after the walkways, whose colliders it reads its walls from on its first physics tick, and
+	# after the people, so on each tick it runs after them (camp_leads.gd); and its F3 view (since 10 Dec 2026).
+	leads = CampLeads.new()
+	leads.camp = self
+	add_child(leads)
+	leads_view = LeadsView.new()
+	leads_view.leads = leads
+	add_child(leads_view)
 	# After the raccoon in the level, so an E next to something he can use goes to it first.
 	_input = CampInput.new()
 	_input.camp = self
@@ -671,6 +685,9 @@ func let_be() -> bool:
 func saw(at: Vector3) -> void:
 	last_seen = clock
 	last_seen_at = at
+	# The occupancy map: all of its chance on him, and its leads dropped (camp_leads.gd, since 10 Dec 2026).
+	if leads:
+		leads.seen(at)
 
 
 ## True if someone has seen him within the last `seconds`.
@@ -726,12 +743,19 @@ func cones_shown_until() -> float:
 ## A noise at `at` that carries `radius` metres (less while the party's music plays,
 ## unless it's `sharp`, as his laugh is): whoever's within it hears it and wonders.
 ## `freeze` catches dancers mid-move first (camp_person.gd `hear`).
-func noise(at: Vector3, radius: float, freeze := 0.0, sharp := false) -> void:
+## Since 10 Dec 2026 a noise anyone hears is a lead for the occupancy map (camp_leads.gd), before they hear it; but
+## not with `lead` false, as the music cutting out (camp_puzzles.gd), which tells them nothing of where he is.
+func noise(at: Vector3, radius: float, freeze := 0.0, sharp := false, lead := true) -> void:
 	var r := radius * (PARTY_MASK if music_on and not sharp else 1.0)
+	var heard_by: Array[CampPerson] = []
 	for person in people:
 		var d := person.global_position - at
 		if Vector2(d.x, d.z).length() <= r:
-			person.hear(at, freeze, sharp)
+			heard_by.append(person)
+	if lead and leads and not heard_by.is_empty():
+		leads.heard(at)
+	for person in heard_by:
+		person.hear(at, freeze, sharp)
 
 
 ## His laugh: heard HEAR_CHITTER round, the music or not.
