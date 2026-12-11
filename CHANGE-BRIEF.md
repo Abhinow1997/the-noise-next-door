@@ -495,3 +495,30 @@ These are Claude Code's picks in PLAN.md, kept at my word: "Yes, make the brief"
 Whenever the film or the tutorial says how Third Eye Crime uses the technique, it cites this paper. Anything past what the paper says is labelled my own reading of the game.
 
 (Drafted by Claude Code on 9 Dec 2026 from PLAN.md, which I reviewed the same day: "Yes, make the brief". The technique's description, the learner, the facts from the code, the rules, the numbers, the files, the tests, the predictions marked as its drafts, and the short answers are Claude Code's. The learning objectives, the exercise designs and the first predicted learner challenge are mine. I told them to Claude Code in chat on 9 and 10 Dec 2026, and it wrote them in. It fixed the spelling, added a few commas and small words, and showed me each change. Where an exercise's field is Claude Code's reading of what I said, it says so.)
+
+---
+
+### Revised 10 Dec 2026: cells of 0.75 m, and the spread over two ticks (the camp's cost)
+
+The camp's map (`scripts/camp_leads.gd`), measured by `tests/test_camp_leads.gd` headless, went over the budget's 2 ms in a tick with the grid above. This revision takes both of the brief's own fallbacks, from "Keeping it down". The original text stays above, as this file's rule is.
+
+- **Cells of 0.75 m, not 0.5 m.** The grid is 50 × 50, over the same walkways' area. With 0.5 m cells (74 × 74), the spread took 2.14 ms a tick on average, and up to 3.64 ms.
+- **The spread over two ticks.** With 0.75 m cells, a spread in one tick took 0.9 to 1.0 ms on average, but up to 1.5 to 2.3 ms in a run. Now each update's spread is done in two halves, a band of the grid's rows on each tick. The two halves come to the same answer as one spread, to the last digit.
+- **The update's six ticks,** in place of "the spread on one, each camper's clearing on its own, and the leads on another":
+  - ticks 1 and 2: the spread, half on each, and on the second, where the hiding spots are;
+  - ticks 3 to 6: each camper's clearing, one to a tick;
+  - tick 6, after its clearing: the update's end. What they saw is wiped, the rest is made to sum to 1, and the leads are checked.
+- **A noise heard between the halves** finishes the spread first, then goes onto the new grid. So its share isn't spread on the next tick, and nothing's lost or made.
+- **Not done: the spread only over the box round the chance.** That box reaches the grid's edges a few seconds after a noise, at a cell an update, so it would only save those first seconds. The rays are as the brief has them, only for cells that hold some chance. They're also only for cells within a camper's reach and cone, with 2° to spare (`CONE_SLACK`).
+
+**What it changes elsewhere:**
+- **The front** moves a cell an update: 7.5 m/s along the grid's sides, and faster across its corners. That's still at least 5 m/s every way.
+- **A lead's disc** (`LEAD_DISC`, 1 m) is one or two cells: those whose middles are within 0.5 m of the noise. Near the corner of four cells, where no middle is that near, the cell the noise came from takes it.
+- **The walls** are coarser, but nothing's cut off: every open cell can still be reached from the camp's middle (1,926 of 1,926, a scratch check on 10 Dec 2026).
+- **The budget is unchanged.** Measured so far, with one laugh's lead and all four campers clearing, at 30, 60 and 144 fps: 0.36 to 0.45 ms a tick on average, and the most in one tick 1.0 to 1.6 ms. The most is a noise heard right after the spread's first half, which the test makes on purpose. The cost with three leads open is measured in step 7 of the order of work.
+
+**The tests:**
+- `tests/test_occupancy_map.gd`: a spread in parts comes to the same answer as one spread, and till its last part the map is as it was (20 checks).
+- `tests/test_camp_leads.gd`: a noise heard between the halves (37 checks). With the spread not finished first, it fails: the noise's share on its disc falls from 0.80 to 0.24 on the next tick.
+
+(Drafted by Claude Code on 10 Dec 2026 from the camp map's measurements, at my word: "Yes, draft it". Kept by me the same day: "Keep it".)
