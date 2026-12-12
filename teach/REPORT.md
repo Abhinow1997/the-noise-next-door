@@ -6,7 +6,7 @@
 
 ## Who it's for
 
-(Claude Code's draft of the learner, in the brief.)
+(Claude Code's draft of the learner, in the brief, which I kept on 12 Dec 2026: "keep the learner description".)
 - **Who:** a Godot programmer who writes GDScript and has finished the course's first seven assignments.
 - **What they know:** nodes, scenes and signals; `_physics_process` and the physics tick; raycasts; and a finite state machine.
 - **What they don't know:** game AI that keeps track of what it can't see:
