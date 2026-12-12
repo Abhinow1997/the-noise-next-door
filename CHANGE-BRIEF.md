@@ -565,3 +565,40 @@ Step 5 of the order of work, one man to each lead, found one of the brief's rule
 **Still to measure, in step 7:** the cost with three leads open, and with alarmed campers clearing. Alarmed, they see 14 m, so there are far more cells to test than at their routine.
 
 (Drafted by Claude Code on 10 Dec 2026 from step 5's build and its measurements. The rule for when a lead's done and how the box's test measures the carry are my choices, as above. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 11 Dec 2026: the one look after a lost chase
+
+Step 6 of the order of work, one look each after a lost chase, needed one new number and a closer reading of a few rules. This revision says how they're built. The original text stays above, as this file's rule is.
+
+**Which chases:** only a chase that loses him (`camp_person.gd` `_chase()`: nobody's seen him for `LOSE`, 2.5 s).
+- A shoo that loses him (`_after_him()`) still scratches its head and goes back, as before. "What doesn't change" keeps the shoo, and with it the cake's chase and anger past the chase's range.
+
+**Where the chance goes:** all of it onto where he was last seen, on the tick the chase loses him (`camp_leads.gd` `lost()`). The map's update starts again from there.
+- **Tried and dropped:** taking it from the first tick they couldn't see him, 2.5 s sooner. The chasers are alarmed then and see 14 m. In the test they'd cleared all of it before they gave up, so nobody had anywhere to look.
+
+**His look** (`after_look()`, `_after_look()`):
+- **Where:** the map's likeliest cell within `AFTER_NEAR` (4 m) of where he scratched his head. It must hold some chance, not have been seen in this update, and be more than `CLAIM` (2.5 m) from the other men's looks. A tie goes to the lower cell number.
+- **When it's chosen:** as each man finishes his head-scratch. Men who finish on the same tick choose in the camp's order.
+- **His walk:** to `STOP_SHORT` (1.3 m) of it, as to a noise, and like the men at a noise he stops within 0.2 m of that. It can take up to `AFTER_WALK`, a new number: 8 s, as long as the men had to walk to a noise before step 5.
+- **His look:** he looks about there facing it for `AFTER_LOOK` (2 s), then carries on back.
+- **No new state:** it's all part of going back (RETURN), and their cones still come back 5 s after they start back.
+
+**The map** stays awake till every man who was chasing has looked, or gone straight back. The F3 view shows each look as a ring with a line from its man.
+
+| Name | Value | What it is |
+|---|---|---|
+| `AFTER_WALK` | 8 s | how long a man's walk to his one look after a lost chase can take |
+
+**The test** (`tests/test_camp_leads.gd`, now 98 checks) loses him twice:
+- **Round a tent:** he was last seen just behind it. The two men with the shortest walks to there are put on the tent's near side, 1.2 m out from it and 2 m apart, on the tick the chase gives up, as if they'd run there after him. Each scratches his head for 3 s, then takes one look within 4 m for 2 s, and their two looks are more than 2.5 m apart.
+- **In the open:** the two men are 3 m either side of where he was last seen, so they see all round it. By the end of their head-scratch the map has nowhere left for him, and both go straight back with no look. That's the brief's "a man with no place that near goes straight back, as now".
+- **Why they're put there:** at first the test had them run from wherever they were. The keeper got within 1.1 m of where he was last seen before the chase gave up. He and the camper then saw all round it, the map was empty within half a second, and neither looked. So that run tested the straight-back rule, not the look.
+
+**For play:**
+- **The look is rarer than the brief's table suggests.** In a real chase the men run at 3 m/s for the 2.5 s it takes them to give up, so they're usually where they last saw him by then. From there they can often see all round it, and they go straight back, as before. The look shows mainly when they give up short of that spot, round a tent say.
+- **It's round the tent, not behind it.** From the tent's near side, behind it is more than 4 m away. So the looks go to where the chance came round the tent's ends, past the edges of their cones.
+- **Not built, mine to decide:** two ways to show the look more often. The map could start from when they lose sight of him, which needs more than the try above. Or `AFTER_NEAR` could be larger.
+
+(Drafted by Claude Code on 11 Dec 2026 from step 6's build and its measurements. Kept by me on 12 Dec 2026: "Keep it".)
