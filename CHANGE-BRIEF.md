@@ -668,3 +668,26 @@ Step 7 of the order of work measured the cost with three leads open and with ala
 - the same decisions (`DECISIONS`, the 15 as logged).
 
 (Drafted by Claude Code on 12 Dec 2026 from step 7's build and its measurements. The 4 ms where an alarmed camper clears, and comparing who and when, are my choices, as above. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 12 Dec 2026: exercise 3's check and its wrong answers
+
+This is the part of the exercise plan that was still mine to write, before teach/ is built. The original text stays above, as this file's rule is.
+
+**Exercise 3: the spread and the look** (objective 3)
+- **The learner writes:** the wiping, the scaling back up to 1, and the spread, all in `occupancy_map.gd`, as Claude Code proposed. The starter gives which cells each guard can see.
+- **The check asserts:**
+  - "a cell a guard can see goes to zero, and the rest still adds up to 1", with the off-the-map share counted in, as M1 has it. That's Claude Code's line, to which I said "we can go ahead with this".
+  - the chance never gets through a box, not even diagonally between two that touch. That's so the check catches the second wrong answer below. I chose this on 12 Dec 2026, from Claude Code's four options: "Wiping and spread".
+- **Typical wrong answers:** Claude Code's three, which I kept: "yes i agree i would like to consider them".
+  1. **Not scaling back up:** forgetting to scale the chance back up to 1 after wiping, so it shrinks away and every cell looks the same. The check catches it, and its message says what the chance adds up to instead.
+  2. **Leaking:** letting the chance spread through boxes, or squeeze diagonally between two that touch. The check catches it, and its message names the cell behind the box that the chance reached.
+  3. **Wiping behind a box:** wiping cells behind a box, which the guard can't really see. Exercise 3's check doesn't catch it, since the starter gives which cells each guard sees. It stays a prediction, for the tryout.
+- The two messages are Claude Code's, from my answers.
+
+**Predicted learner challenges:** I take these three as my predictions, alongside "too long a search", in Claude Code's words.
+- Two were among its drafts: 2, not normalising, and 3, leaking. Wiping behind a box is new.
+- Its other drafts, 4 to 7, stay its own.
+
+(Drafted by Claude Code on 12 Dec 2026 from my answers in chat that day. The check's first line and the three wrong answers are its words, which I chose and kept, as above. Kept by me the same day: "Keep it".)
