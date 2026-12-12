@@ -2,7 +2,7 @@
 
 The version history of [GDD.md](GDD.md). Every change to the GDD gets an entry here, newest first.
 
-**Current version: 1.0** (19 Oct 2026), the version I'm submitting. Not committed yet.
+**Current version: 1.1** (12 Dec 2026): the search stage, since the occupancy map.
 
 ## How versions work
 
@@ -30,6 +30,19 @@ Every section the brief asks for is now in the GDD. These are the known gaps to 
 - 7.5: where he ends up after being shooed away.
 - 8: the style and mood in my own words; there are no reference images for the city or the block yet.
 - What I'm taking from each inspiration.
+
+---
+
+## 1.1 — 12 Dec 2026, about 17:30 · the search stage
+
+- **Added:** in **7.2,** under "How the NPCs notice him", a part called "The search stage": how the campers search since the occupancy map. It covers what they believe, one man to each noise, the man sent, a noise as a lure, the look after a lost chase, being seen, and F3. My words above it are unchanged.
+- **Changed:** the version line, and **Provenance**, which gains a line for the new part.
+- **Why:** the occupancy map's brief: "Once it's in, the GDD's search stage (§7.2) gets a minor version, with an entry in GDD-CHANGELOG.md" (CHANGE-BRIEF.md, "Order of work"). It's minor because the search is a changed design decision.
+- **Decisions:** the brief's, as it records them:
+  - mine: the occupancy map, picked from Claude Code's ideas ("Yea i like that idea"), and distraction over hunting ("more focus should be on distraction tactics");
+  - Claude Code's picks, kept at my word ("Yes, make the brief"): the girl is never sent, a man at a routine job can be lured off it, and after a lost chase each chaser takes one short look within 4 m.
+- **Edited by:** Claude Code, at my word ("Yes, start them"). The new part's wording is its own, drawn from the brief.
+- **Commit:** the one that adds this entry.
 
 ---
 

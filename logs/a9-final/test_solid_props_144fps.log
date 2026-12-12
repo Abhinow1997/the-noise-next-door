@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The camp's things solid to him, the small ones his to pick up: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the string lights' three poles are solid, on PROP_LAYER alone, which no camper runs into  (got 3)
+PASS  walking at the string lights' middle pole, he's stopped at it (0.34 m from it)  (got 0.33975383639336)
+PASS  walking at the pot stand's near post from outside the pit, he's stopped at it (0.32 m from it)  (got 0.32068824768066)
+PASS  without the camping pack, nothing loose is placed (its checks are skipped)  (got 0)
+RESULT: all checks passed (4 checks)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

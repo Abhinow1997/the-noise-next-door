@@ -1,6 +1,6 @@
 # Game Design Document: The Noise Next Door
 
-`the-noise-next-door` · CSYE 7270 · Version 1.0, 19 Oct 2026 · [Change log](GDD-CHANGELOG.md)
+`the-noise-next-door` · CSYE 7270 · Version 1.1, 12 Dec 2026 · [Change log](GDD-CHANGELOG.md)
 
 ## 1. Name of the game
 
@@ -160,6 +160,16 @@ E is the one action key, to keep the game from getting complicated with too many
 **How the NPCs notice him**
 
 It's a combination of coming into an NPC's sight and making noise, which triggers a search stage. If they find him, the people try to shoo him away and the dogs chase him away (see 7.5).
+
+**The search stage** (since 12 Dec 2026, at the campsite; CHANGE-BRIEF.md has the detail)
+
+- **What they believe:** the campers share a map of where he might be, a grid over the camp. What they can see is wiped off it, the rest spreads to where he could have gone, and a noise they hear puts the chance back where it came from. It's an occupancy map, the technique Damián Isla built the stealth game Third Eye Crime around (Isla 2013).
+- **One man to each noise:** every noise they hear is a lead, and one man is sent to each: the free man with the shortest walk. The others turn and look from where they stand. The girl is never sent.
+- **The man sent** walks up to the noise, or peers into the bush or the box it came from, looks about for 3 s toward where he could have slipped to, and goes back.
+- **So a noise is a lure:** one laugh pulls one man to one spot, and a second laugh somewhere else pulls a second man. He can split them up and draw the keeper off the fire. Laughing from hiding brings a man only to peer in, and his footfalls lead one on.
+- **After a lost chase,** each chaser scratches his head, then takes one look at a different place he might be, within 4 m, on his way back, if there's one that near.
+- **Seen,** it's a fright as before, and the chase takes over.
+- **F3** shows the map in play, for debugging.
 
 In the city, whenever a neighbour sees him, they snap a photo. It's a consequence of being seen, not a task, and it builds his fame as the masked bandit in the beanie. That fame is how the camper finds him at the end.
 
@@ -358,6 +368,7 @@ The prototype is a single forest level with a to-do list and no humans. These sy
   - **Claude's ideas I accepted:** the dogs' barking as the trigger for the block, and the neighbours' photos.
   - The task descriptions are Claude's wording, drawn from the storyboard and CONCEPT.md.
 - **My answer on 19 Oct 2026, losing:** 7.5 and the end of 7.2's search stage are my words, tidied.
+- **7.2's "The search stage", in 1.1 (12 Dec 2026):** drafted by Claude Code from CHANGE-BRIEF.md, at my word ("Yes, start them"). The occupancy map is the technique I picked from Claude Code's ideas ("Yea i like that idea"), turned toward distraction at my word ("more focus should be on distraction tactics"). My words above it are unchanged.
 - **My answers on 19 Oct 2026, what getting caught costs:**
   - I confirmed both costs Claude asked about: the humans take back what he's carrying, and the puzzle resets.
   - There are no power-ups (7.3).

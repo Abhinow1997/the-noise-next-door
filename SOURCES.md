@@ -387,3 +387,16 @@ Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
   - **Lure and slip:** "the closest guard" became "the guard sent"; "their blue vision cone wipe the empty spot back to zero" became "their vision cone wipe the empty spot back to zero, the wiped cells shown in blue". The cones are yellow; the wiped cells show blue in the F3 view.
   - **Watch the spread:** "Make a noise in the open" became "Make a noise from the bush, or from somewhere no guard can see,". In the open, a guard who hears it turns to look, sees the target, and all of the chance jumps onto it.
 - No generative model made any asset here.
+
+### The videos
+
+- **The AI explainer:** `Assign_9__Occupancy_Map.mp4`, 8 min 39 s (1280 × 720, 24 fps, 40,628,003 bytes), a NotebookLM Video Overview I made on 12 Dec 2026 from the pack in [design/a9/notebooklm/](design/a9/notebooklm/): `A9-source.md`, `teach/TUTORIAL.md`, `CHANGE-BRIEF.md` and the two captioned pictures.
+  - Claude Code drafted the pack's source and prompt, captioned my two screenshots (`make_images.py`), and drafted feedback on NotebookLM's producer notes.
+  - It's NotebookLM's summary, made by a generative model, and it may simplify or misstate details.
+  - SHA-256 `6f0e218e00075b574855f348a4045043dd870e2e514b39cde9339159ead1fde1`.
+- **My gameplay example:** `VideoRecording - Assignement -9.mp4`, 1 min 9 s (1024 × 606, 30 fps, with sound, 24,158,236 bytes), my screen recording of the game with F3 on, 12 Dec 2026.
+  - Windows saved it as `Screen Recording 2026-12-12 165512.mp4`, the same file.
+  - The game's source is as at `d95f1c6`: no later commit changes it.
+  - Its corner label shows the map asleep, awake with one lead, and awake with one look after a lost chase.
+  - SHA-256 `d1644e564874aa3a1903c29ec820e38bb6a7ec925420c18e48cbda3b25843803`.
+- Both are kept out of GitHub, as MP4s are, in my Northeastern OneDrive: [the AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQARVDgJ7liCQbB_7bnL_1ZRAQ1Xzz3lzC789qmcrg3qHBk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=SaQcFI) and [my gameplay example](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBchT3DyHTOQLHw4XYiyh1rATtEoZKhltbEKyIFG3Sv5WE?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=I0yjjX).

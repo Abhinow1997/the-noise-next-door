@@ -126,6 +126,26 @@ The map is written from scratch in GDScript, and the tutorial shows all of it.
   - in the greybox: what's off the map, the likeliest cell's chance, and the last update's cost.
 - **It only reads the map,** and changes nothing.
 
+## The pictures: one lure, in play
+
+The author took two screenshots of a windowed run of the game on 12 Dec 2026, with F3 on. The brief leaves whether the view reads well to the author's eyes. The author's verdict: "looks really good".
+
+**01, the camper sent.** The raccoon has just laughed, in the open.
+- **The lead** is the small bright ring round him: the spot the noise put its chance on, 1 m wide.
+- **The fainter ring** is 2.5 m round it. A noise inside it counts as the same lead.
+- **The man sent** is the camper in the red beanie, with a yellow line from him to the lead, and a "?" over him.
+- **The heat** is brightest round the lead, and fades to red as it spreads.
+- **The blue cells** are what the campers can see, just wiped.
+- **The corner** reads "awake, 1 lead".
+  - The most work in one tick was 0.57 ms, against the 2 ms budget.
+  - Its "last update 1.49 ms" is the whole update, all six ticks.
+
+**02, moments later.** The camper has walked up to the lead and looks about there.
+- **His cone** has wiped the cells round it, in blue.
+- **The raccoon** has slipped away, out of everyone's sight.
+- **The chance** has spread over the ground nobody can see, including the spot the raccoon slipped to.
+- **The others** are still at the party by the fire.
+
 ## The brief, written before the build
 
 **When:** committed as `38ea701` on 10 Dec 2026, before the build's first prompt.
@@ -314,6 +334,7 @@ All 15 decisions in the camp's test match at 30, 60 and 144 fps: who's sent, in 
 - the tutorial's explanations;
 - every choice in the five revisions;
 - keeping or changing each of Claude Code's drafts: the learner, the extra checks, three wordings in the tutorial;
+- the two screenshots;
 - recording the film and running the tryout.
 
 **Claude Code, under the author's review:**
@@ -334,7 +355,9 @@ Every edit of Claude Code's the author kept for the tutorial is listed in `SOURC
 ## Limits
 
 - **A passing check** proves a learner's code meets it, not that the learner understood.
-- **Headless runs draw nothing.** Whether the F3 view and a lure read well in play is for the author's eyes, still to come.
+- **Headless runs draw nothing,** so how the game looks is for the author's eyes.
+  - The F3 view: "looks really good", on 12 Dec 2026.
+  - Whether a lure reads as one in play is still to come.
 - **This video is NotebookLM's summary** of these files. It may simplify or misstate details; the repo is the record.
 
 ## Words used

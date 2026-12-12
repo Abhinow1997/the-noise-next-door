@@ -11,7 +11,7 @@
 
 ## Before recording
 
-- **Check the paper.** Its abstract confirms that Third Eye Crime's gameplay relies on occupancy maps. It doesn't say whether the game draws the grid on the floor, which my technique paragraph does. If the paper doesn't say it either, I call that clause my own reading.
+- **The paper: checked by me on 12 Dec 2026** ("i have confirmed it all"), so my technique paragraph's floor clause stays as the paper's. Its abstract also confirms that Third Eye Crime's gameplay relies on occupancy maps.
 - **Rehearse the lure in the game.** Who's sent depends on where everyone is at the moment I laugh. With F3 on, the line to the ring shows who was sent.
 - **Copy the starter for the Try section,** so the repo's own starter stays unsolved. `tests/test_teach.gd` checks that its checks still fail.
   ```powershell
