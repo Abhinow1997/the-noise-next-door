@@ -2,7 +2,7 @@
 
 **A draft.** Claude Code drafted it on 12 Dec 2026, from `CHANGE-BRIEF.md` and the build's measurements.
 - The objectives, the exercises' designs and the first predicted challenge are mine.
-- The tryout is still to come. Until then, every claim about how well this teaches is **predicted**.
+- No tryout was done (12 Dec 2026). So every claim about how well this teaches is **predicted**.
 
 ## Who it's for
 
@@ -23,7 +23,7 @@
 | 3 | understand the working of the system to evade, to attract attention, and the workflow of the gameplay to sneak around and avoid detection | 3, the spread and the look: `clear()`, `normalise()`, `spread()` | A cell a guard can see goes to 0, the rest still adds up to 1, and the chance never gets through a tent, not even diagonally between two that touch |
 
 - **What a check can show:** only what the code does.
-- **What it can't:** whether a learner understands where a noise comes from (1), or how to evade, lure and sneak (3). Only the tryout can show that.
+- **What it can't:** whether a learner understands where a noise comes from (1), or how to evade, lure and sneak (3). Only a tryout can show that, and none was done.
 - **Past my designs,** each check tests a little more. These are Claude Code's additions, which I kept on 12 Dec 2026 ("keep the licence name and extra checks"):
   - **exercise 1:** the chance still adds up to 1 after a noise;
   - **exercise 2:** only one guard goes, the free one with the shortest walk; a look that's too short fails too; and the guard goes back;
@@ -45,7 +45,7 @@
 
 All measured headless.
 
-**In the game,** at 30, 60 and 144 fps (`tests/test_camp_leads.gd`, 12 Dec 2026):
+**In the game,** at 30, 60 and 144 fps (`tests/test_camp_leads.gd`, step 7's runs, 12 Dec 2026; the final run's, on a slower computer, are in `TEST-REPORT.md`):
 
 | What | Measured |
 |---|---|
@@ -71,7 +71,7 @@ The greybox tests each cell's sight in GDScript, with no physics rays, and isn't
 1. Too long a search: "It should not spend too much time in the search." Exercise 2's check catches it.
 2. Not scaling back up after wiping, so the chance shrinks away and every cell looks the same. Exercise 3's check catches it.
 3. Leaking: letting the chance spread through tents, or squeeze diagonally between two that touch. Exercise 3's check catches it.
-4. Wiping cells behind a tent, which the guard can't really see. No check catches it, since the level gives which cells are seen. It's for the tryout.
+4. Wiping cells behind a tent, which the guard can't really see. No check catches it, since the level gives which cells are seen. It was left for a tryout, which wasn't done.
 
 **Claude Code's drafts,** still its own:
 - the edge: losing chance off the grid's edge, or making some there;
@@ -81,16 +81,20 @@ The greybox tests each cell's sight in GDScript, with no physics rays, and isn't
 
 ## The tryout
 
-**Not done yet.** At least one real person works an exercise. For each:
+**Not done** (12 Dec 2026, my answer: "No, label it predicted"). Nobody has worked an exercise, so nothing here shows how well it teaches: each challenge below stays a prediction.
+
+A tryout would be one real person working an exercise, and for each:
 - who, and when;
 - which exercise;
 - where they got stuck, and for how long;
 - what the check printed, and whether its message helped;
 - whether they could say, after, what the exercise's objective asks.
 
+My own playtest of the game (TEST-REPORT.md, "Checked by me") isn't a tryout: it's about the game, not the teaching.
+
 | Predicted challenge | What the tryout showed |
 |---|---|
-| Too long a search | (to come) |
-| Not scaling back up | (to come) |
-| Leaking | (to come) |
-| Wiping behind a tent | (to come) |
+| Too long a search | No tryout: still predicted |
+| Not scaling back up | No tryout: still predicted |
+| Leaking | No tryout: still predicted |
+| Wiping behind a tent | No tryout: still predicted |

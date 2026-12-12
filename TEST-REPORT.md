@@ -120,7 +120,7 @@ Headless, timed with `Time.get_ticks_usec()` round the map's work, in the camp's
   - each exercise's check passes on the solution (3, 9 and 8 checks) and fails on the starter, on its message;
   - the four wrong answers above fail on theirs.
 - **The Try, in a fresh copy of the starter** (Claude Code, 12 Dec 2026): with `hear()` written as the film plan has it, exercise 1's check passes, 3 of 3.
-- **The tryout:** done, at my word on 12 Dec 2026 ("i have confirmed it all"). Its notes go in `teach/REPORT.md`, "The tryout": to come.
+- **The tryout:** not done. Nobody has worked an exercise (my answer on 12 Dec 2026: "No, label it predicted"), so `teach/REPORT.md` labels every claim about how well it teaches predicted. My own playtest of the game is under "Checked by me": it's about the game, not the teaching.
 
 ### Checked by me
 
@@ -131,6 +131,7 @@ Headless, timed with `Time.get_ticks_usec()` round the map's work, in the camp's
 | The greybox's F3 view | `teach/solution`, F5 then F3 | "i have confirmed it all" |
 | Third Eye Crime draws the grid on the floor, as my tutorial says | Isla (2013) | "i have confirmed it all" |
 | The AI explainer's narration | Against the facts table in `design/a9/notebooklm/00-READ-ME-FIRST.md` | "i have confirmed it all" |
+| The search stage in play, against the game before it | My own playtest of the game, sneaking and calling | "it definitely feels better as compared to what we originally had of the sort of static workflow. This is more dynamic and feels more natural. Also, the aspect of sneak or call is working better." "Also feels more enjoyable." |
 
 ### The videos
 
@@ -142,6 +143,6 @@ The AI explainer and my gameplay example are credited in SOURCES.md, "The videos
 - **The times are this computer's,** headless, with the dummy renderer. A tick can take longer when the computer's other work lands in it, which is why a tick over budget is timed again.
 - **Where the 30 fps run falls out of step** isn't tracked down. The decisions match, and the spots of its noises are the test's own input.
 - **The same-decisions check runs only with the camping pack on disk,** which a copy cloned from GitHub doesn't have.
-- **How well it teaches** is the tryout's to show, in `teach/REPORT.md`. No headless check can.
+- **How well it teaches** isn't shown: no tryout was done, and no headless check can show it. Every claim about it is predicted.
 
 (Drafted by Claude Code on 12 Dec 2026 from the final run's logs, the brief and its revisions, at my word: "Yes, start them". The checks of mine, and their words, are mine.)
