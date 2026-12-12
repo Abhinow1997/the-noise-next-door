@@ -29,12 +29,8 @@ PASS  their stamp over, the other men run after him  (got men running true, held
 PASS  once he's up, the camper goes after him too  (got state 18, clip run)
 PASS  they chase him out of the camp and on, not giving up  (got camper 18, 26.2 m off, then 19.0)
 PASS  caught, he drops the beanie (and leaps away)  (got held <null>)
-PASS  through the lane's gate with the beanie, the chase is over: the camper comes and slams it shut behind him, angry at it, and none of them comes through  (got regrabbed true, open true, phase 8, slammed true, camper 0.27 m from his place at it, state 21, came through false)
+PASS  through the lane's gate with the beanie, the chase is over: the camper comes and slams it shut behind him, angry at it, and none of them comes through  (got regrabbed true, open true, phase 8, slammed true, camper 0.26 m from his place at it, state 21, came through false)
 PASS  no going back: walking at the shut gate from outside, he's stopped (0.35 m past it)  (got (78.54508, 0.000274, -36.53272))
 PASS  on across the bare ground past it (22 m), away with it: the keys held, the chase over  (got phase 9, held true, locked true, stood down true)
 PASS  then the screen fades to "To be continued"  (got card true "To be continued", fade 1.00)
 RESULT: all checks passed (32 checks, 0 failed)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

@@ -2,8 +2,8 @@ extends SceneTree
 ## The camp's occupancy map (scripts/camp_leads.gd, occupancy_map.gd, leads_view.gd; CHANGE-BRIEF.md, 10 Dec 2026):
 ## the real level (main.tscn at the developer menu's "free" point, the fire out till the keeper builds it), driven
 ## through the game loop with real key presses (Input.parse_input_event), read each physics tick after the game's. The
-## brief's order of work to step 6: the camp's map, its F3 view, one man to each lead, and one look each after a lost
-## chase.
+## brief's order of work to step 7: the camp's map, its F3 view, one man to each lead, one look each after a lost
+## chase, and the cost and the same decisions at every frame rate.
 ##   - its walls, read from the walkways' colliders: the tents, the table and the stream are walls; the camp's middle,
 ##     the bushes and the keeper's box aren't;
 ##   - asleep at the start, it does nothing;
@@ -32,16 +32,22 @@ extends SceneTree
 ##     has nowhere for him, and after the head-scratch both go straight back, with no look;
 ##   - seen while a man's checking: a fright, and M7, all of the chance onto his cell and every lead dropped, on the
 ##     same tick;
-##   - its cost: no physics tick over 2 ms (the brief's budget; one timed over it is done again on that tick, so the
-##     computer's other work isn't counted as the map's: `_retime`), and the figures printed; who was sent where,
-##     printed.
+##   - three leads open, a man on each: the brief's budget, each camper's part at most 0.2 ms a tick on average, 0.8 ms
+##     in all, no tick over 2 ms (step 7);
+##   - alarmed, a laugh from out of their sight: the map wakes while they see ALERT_SIGHT, and no tick an alarmed
+##     camper clears on is over 4 ms (the brief's revision of 12 Dec 2026);
+##   - their eyes while the map's awake: where their clip has the head on that physics tick, not as it was drawn;
+##   - its cost: no physics tick over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done again on
+##     that tick, so the computer's other work isn't counted as the map's: `_retime`), and the figures printed;
+##   - the same decisions at every frame rate: who was sent, in order, and how many ticks after what sent him, as
+##     DECISIONS has them; where, for the looks after a lost chase (`_decision`).
 ## Each scenario's spot is out of everyone's sight: of those who'd hear him there, as far as they see when wondering,
 ## whichever way they face (they turn to a noise); of the others, as far as they see now, in their cone; either way only
 ## where a ray from their eyes is clear.
 ## Run it from the project folder at 30, 60 and 144 fps:
 ##   bash scripts/run-test.sh test_camp_leads.gd 60
 ## It prints PASS or FAIL per check and a count, and quits with exit code 1 if any check fails.
-## Written by Claude Code on 10 Dec 2026.
+## Written by Claude Code on 10 Dec 2026; step 7's parts on 12 Dec 2026.
 
 signal ticked
 
@@ -72,6 +78,10 @@ const ANGLE_MARGIN := 20.0
 ## it's quicker than the game times it, uninterrupted, by up to this much: in 455 ticks timed both ways (10 Dec 2026),
 ## the game's time was 1.5 to 1.8 times it as a rule and at most 2.6 times, one tick 3.9.
 const TICK_BUDGET := 2000
+## The most a tick an alarmed camper clears on may take, in microseconds (the brief's revision of 12 Dec 2026, "the
+## cost, and the same decisions at every frame rate"): their cone reaches ALERT_SIGHT, some 290 cells, and each cell
+## they can't see takes both its rays.
+const ALARMED_TICK_BUDGET := 4000
 const REPEATS := 5
 const EXTRAS_USEC := 50
 const SLOWER := 3.0
@@ -142,9 +152,62 @@ var _scratch: OccupancyMap
 var _spent_before := PackedInt32Array()
 var _retimed_most := 0
 var _retimed: Array[String] = []
+## The most a tick an alarmed camper cleared on was counted at (`step`), microseconds.
+var _alarmed_most := 0
 ## Written over before each repeat, so the work's data isn't still in the processor's caches from the repeat before:
 ## in the game, the rest of the tick has been through them since the map's last tick.
 var _junk := PackedByteArray()
+
+# Step 7 (12 Dec 2026): their eyes on the clip, the cost with three leads and alarmed, the same decisions.
+
+## Their eyes while the map's awake (CHANGE-BRIEF.md, "How it's built"): within this of where their clip has the head
+## on that physics tick (degrees). The head moves up to 3.6 degrees a tick in look_about (measured 12 Dec 2026), so the
+## drawn head, a frame behind it or blending in, is further off than this.
+const EYES_MARGIN := 0.05
+## At least this many ticks of their eyes compared, over the run.
+const EYES_ENOUGH := 300
+## The brief's budget, with three leads open and all four campers' eyes on the map: a camper's part, and the map's in
+## all, a physics tick on average (microseconds; a tick is a frame at 60 fps).
+const CAMPER_BUDGET := 200
+const ALL_BUDGET := 800
+## How many times each camper's head is read off the clip to time it (`_eyes_usec`), and how many runs of that.
+const EYES_TIMES := 200
+const EYES_RUNS := 3
+## At least this many clearings by alarmed campers measured (`_alarmed`).
+const ALARMED_ENOUGH := 5
+## The decisions, as logged at 30, 60 and 144 fps (12 Dec 2026): who's sent, in order, and how many ticks after the
+## noise or the lost chase that sent him; and where, for each look after a lost chase (camp_leads.gd `sent_log`, as
+## `_decision` has it). A noise's spot is the test's own choice, from where everyone is: from the keeper's lure on, the
+## 30 fps run is out of step with the others (its men sent 22 ticks sooner, then 46 later), and two of its noises come
+## from elsewhere than at 60 and 144 fps, one a cell over and one 7 m off, with the same men sent, as many ticks after
+## (the brief's revision of 12 Dec 2026). Each run prints its own whole ("Sent, in order"); when a change means to
+## decide otherwise, these are set again from the three runs, once they agree.
+const DECISIONS: Array[String] = [
+	"fire_keeper +0", "fire_keeper +0", "lowpoly_man +0", "fire_keeper +0", "lowpoly_man +0", "chubby_boy +0",
+	"fire_keeper +0", "chubby_boy +0", "chubby_boy 48.88 7.38 +181, after a lost chase",
+	"fire_keeper 46.63 5.88 +181, after a lost chase", "fire_keeper +0", "chubby_boy +0", "lowpoly_man +0",
+	"fire_keeper +0", "fire_keeper +0"]
+
+## Each camper's clip as seen from here: its name, how far into it they are (from where it started, on at its
+## speed_scale a tick, as camp_person.gd keeps it), and its speed_scale; by person (`_watch_eyes`).
+var _eye_clips := {}
+## A copy of each camper's rig, off where nothing sees it, posed by its own AnimationPlayer; by model. And each
+## camper's own skeleton.
+var _eye_rigs := {}
+var _skeletons := {}
+var _awake_before := false
+var _eye_ticks := 0
+var _eye_worst := 0.0
+var _eye_worst_note := ""
+## The cost, a tick at a time, while a window's open (`_three_leads`): the most in one tick, as `step` counts it.
+var _window := false
+var _window_most := 0
+## Each camper's clearing so far, as on the tick before (`step`); and while `_alarmed` watches, each clearing by
+## someone alarmed: the tick's figure, as `step` counts it, and the clearing's own (microseconds).
+var _clear_before := PackedInt64Array()
+var _alarmed_watch := false
+var _alarmed_ticks: Array[int] = []
+var _alarmed_clears: Array[int] = []
 
 
 func _initialize() -> void:
@@ -190,12 +253,22 @@ func step() -> void:
 			leads.phase_done + 1, ", ".join(camp.people.map(func(p) -> String: return "%s %s %.1f m%s" % [p.name,
 			CampPerson.State.keys()[p.state], p.most_sight(), " (blind)" if p.eyes.blind else ""]))]
 	if leads and leads.walls_read:
+		var figure := 0
+		var alarmed := _alarmed_cleared()
 		if leads.tick_frame == Engine.get_physics_frames():
-			var figure: int = leads.tick_usec
-			if figure > TICK_BUDGET:
+			figure = leads.tick_usec
+			if figure > (ALARMED_TICK_BUDGET if alarmed else TICK_BUDGET):
 				figure = _retime(figure)
-			_retimed_most = maxi(_retimed_most, figure)
+			if alarmed:
+				_alarmed_most = maxi(_alarmed_most, figure)
+			else:
+				_retimed_most = maxi(_retimed_most, figure)
+			if _window:
+				_window_most = maxi(_window_most, figure)
 		_spent_before = leads.phase_spent_usec.duplicate()
+		_watch_alarmed(figure)
+	if camp and leads:
+		_watch_eyes()
 	ticked.emit()
 
 
@@ -227,13 +300,20 @@ func _run() -> void:
 	await _lure_keeper()
 	await _lost_round_tent()
 	await _lost_in_open()
+	await _three_leads()
 	await _seen()
+	await _alarmed()
 	_watching = false
 	_m1_m4()
 	_cost()
-	print("Sent, in order (physics frame, who, the lead's spot):")
+	_check(("their eyes while the map's awake: where their clip has the head on that physics tick, as a copy of their"
+		+ " rig is posed there by its own player, within %s degrees, not as it was last drawn") % EYES_MARGIN,
+		_eye_ticks >= EYES_ENOUGH and _eye_worst <= EYES_MARGIN, "%d ticks compared, the most apart %.5f deg: %s"
+		% [_eye_ticks, _eye_worst, _eye_worst_note])
+	print("Sent, in order (physics frame, who, the lead's spot, ticks after the noise or the lost chase):")
 	for line in leads.sent_log:
 		print("  " + line)
+	_decisions()
 	_finish()
 
 
@@ -1291,6 +1371,316 @@ func _seen() -> void:
 	_stand(_away)
 
 
+# --- Three leads open: the brief's budget (step 7) ---------------------------------
+
+## Three laughs more than CLAIM apart, each heard by a free man the others weren't: three leads, a man on each. Then,
+## while all three are open, all four campers clearing, the brief's budget, a tick on average: each camper's part (their
+## clearing, and their head read off the clip, once a tick while the map's awake) and the map's in all; and the most in
+## one tick, as `step` counts it. The three spots are chosen at once, before the first laugh, while everyone's at their
+## routine (`_three_spots`), so the later ones don't hang on where the men sent to the first are on the tick a key
+## reaches the game (at 30 fps a tick later now and then). At 30 fps the run's out of step with the others by then, and
+## the third still comes out a cell over (DECISIONS).
+func _three_leads() -> void:
+	await _calm()
+	var spots: Array[Vector2] = []
+	for tries in 60:
+		spots = _three_spots()
+		if not spots.is_empty():
+			break
+		await _wait(30)
+	var men: Array = []
+	for spot in spots:
+		var lead = await _laugh_at(Vector3(spot.x, 0.02, spot.y))
+		if lead == null or lead.man == null or lead.man in men:
+			break
+		men.append(lead.man)
+	var open := men.size() == 3 and leads.leads.size() == 3 and _all_on_leads(men)
+	_check("three leads: three laughs more than CLAIM apart, each heard by a free man, three men sent, one to each",
+		open, _leads_text())
+	if not open:
+		return
+	var ticks: int = leads.awake_ticks
+	var spent: int = leads.spent_usec
+	var cleared := leads.clear_spent_usec.duplicate()
+	_window = true
+	_window_most = 0
+	await _until(func() -> bool: return not _all_on_leads(men), 20 * Engine.physics_ticks_per_second)
+	var eyes := _eyes_usec()
+	_window = false
+	var n: int = maxi(leads.awake_ticks - ticks, 1)
+	var parts: Array[String] = []
+	var most := 0.0
+	for k in camp.people.size():
+		var part: float = float(leads.clear_spent_usec[k] - cleared[k]) / n + eyes
+		most = maxf(most, part)
+		parts.append("%s %.3f" % [camp.people[k].name, part / 1000.0])
+	var whole: float = float(leads.spent_usec - spent) / n + eyes * camp.people.size()
+	print(("  three leads open %d ticks, a tick on average: each camper's part (their clearing, and %.1f us for their"
+		+ " head off the clip) %s ms; in all %.3f ms; the most in one tick %.3f ms") % [n, eyes, ", ".join(parts),
+		whole / 1000.0, _window_most / 1000.0])
+	_check("the budget, with three leads open and all four campers' eyes on the map: each camper's part at most 0.2 ms "
+		+ "a tick (a frame at 60 fps), and 0.8 ms in all", n >= 60 and most <= CAMPER_BUDGET and whole <= ALL_BUDGET,
+		"%d ticks; the most of a camper's %.3f ms, in all %.3f ms" % [n, most / 1000.0, whole / 1000.0])
+	_check("and while they're open, no tick of the map's over 2 ms", _window_most <= TICK_BUDGET,
+		"%.3f ms" % [_window_most / 1000.0])
+
+
+## A spot more than CLAIM and a half from each of `spots`, that a free man not among `men` would surely hear him laugh
+## at.
+func _another_lead(spot: Vector2, men: Array, spots: Array[Vector2]) -> bool:
+	for other in spots:
+		if other.distance_to(spot) <= CampLeads.CLAIM + 0.5:
+			return false
+	return _free_hearers(spot, Campsite.HEAR_CHITTER).any(func(p) -> bool: return not p in men)
+
+
+## Three spots for `_three_leads`, as things are now (`_spot_now`), or none: each more than CLAIM and a half from the
+## others, and surely heard by a free man not sent to the ones before it, as the map would choose him (the shortest walk
+## of them, a tie to the first in the camp's order).
+func _three_spots() -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	var men: Array = []
+	for k in 3:
+		var at := _spot_now(_another_lead.bind(men, spots), [], Campsite.HEAR_CHITTER)
+		if at == Vector3.INF:
+			return [] as Array[Vector2]
+		var spot := Vector2(at.x, at.z)
+		var man = null
+		for p in _free_hearers(spot, Campsite.HEAR_CHITTER):
+			if not p in men and (man == null or leads.walk_length(p, spot) < leads.walk_length(man, spot) - 0.01):
+				man = p
+		spots.append(spot)
+		men.append(man)
+	return spots
+
+
+func _all_on_leads(men: Array) -> bool:
+	return men.all(func(m) -> bool: return leads.lead_of(m) != null)
+
+
+## How long reading a camper's head off the clip takes, once (camp_person.gd `_head_turn`, as their eyes do a tick
+## while the map's awake): EYES_TIMES reads, the quickest of EYES_RUNS runs, on each camper; the most of them
+## (microseconds). It writes nothing.
+func _eyes_usec() -> float:
+	var most := 0.0
+	for person in camp.people:
+		var best := INF
+		for run in EYES_RUNS:
+			var start := Time.get_ticks_usec()
+			for i in EYES_TIMES:
+				person.call("_head_turn")
+			best = minf(best, float(Time.get_ticks_usec() - start) / EYES_TIMES)
+		most = maxf(most, best)
+	return most
+
+
+# --- Alarmed, the map awake: the cost (step 7) ---------------------------------------
+
+## Straight after the fright (`_seen`), whoever took fright is alarmed and sees ALERT_SIGHT, and the map's asleep. He
+## laughs from where nobody sees him, in someone's earshot: the map wakes, and those alarmed clear it as far as they see
+## then. Each of their clearings while it's awake (`_watch_alarmed`), against the 4 ms a tick the brief's revision of
+## 12 Dec 2026 allows where an alarmed camper clears.
+func _alarmed() -> void:
+	# Where he waits between scenarios is in the reach of eyes that see ALERT_SIGHT: first out of it, as far from them
+	# all as the map goes.
+	var far := _far_spot()
+	_stand(far)
+	# Their sight is set as a tick starts, so a fright on the last one shows on this one.
+	await _wait(2)
+	var alarmed := camp.people.filter(func(p) -> bool: return _is_alarmed(p))
+	_check("alarmed: after the fright, someone sees ALERT_SIGHT", not alarmed.is_empty(), _states_text(camp.people))
+	if alarmed.is_empty():
+		return
+	var gap := INF
+	for p in camp.people:
+		gap = minf(gap, _flat(p.global_position - far))
+	print("  alarmed: he waits at (%.2f, %.2f), %.2f m from the nearest of them" % [far.x, far.z, gap])
+	# A laugh someone hears, from where nobody alarmed would see him, whichever way they turned; then back out there.
+	var at := await _find_spot(func(spot: Vector2) -> bool:
+		return not _heard_now(spot, Campsite.HEAR_CHITTER - HEAR_MARGIN).is_empty() and _hid_from_alarmed(spot), 2.0,
+		[], Campsite.HEAR_CHITTER)
+	var lead = (await _laugh_at(at, true, far)) if at != Vector3.INF else null
+	var still := camp.people.filter(func(p) -> bool: return _is_alarmed(p))
+	_check("alarmed: he laughs where nobody sees him, the map wakes, and someone's still alarmed", lead != null
+		and leads.awake and not still.is_empty(), "%s; %s" % [_leads_text(), _states_text(camp.people)])
+	if lead == null:
+		return
+	_alarmed_ticks.clear()
+	_alarmed_clears.clear()
+	_alarmed_watch = true
+	await _until(func() -> bool: return not leads.awake or not camp.people.any(_is_alarmed),
+		10 * Engine.physics_ticks_per_second)
+	_alarmed_watch = false
+	var most_tick := 0
+	var most_clear := 0
+	var all := 0
+	for k in _alarmed_ticks.size():
+		most_tick = maxi(most_tick, _alarmed_ticks[k])
+		most_clear = maxi(most_clear, _alarmed_clears[k])
+		all += _alarmed_clears[k]
+	print("  alarmed, the map awake: %d clearings by someone alarmed, %.3f ms each on average, the most %.3f ms; the most"
+		% [_alarmed_clears.size(), all / 1000.0 / maxi(_alarmed_clears.size(), 1), most_clear / 1000.0]
+		+ " in a tick one of them cleared in %.3f ms" % [most_tick / 1000.0])
+	_check("alarmed campers clearing, as far as they see alarmed: no tick an alarmed camper clears on over 4 ms",
+		_alarmed_clears.size() >= ALARMED_ENOUGH and most_tick <= ALARMED_TICK_BUDGET,
+		"%d clearings; the most in a tick %.3f ms" % [_alarmed_clears.size(), most_tick / 1000.0])
+	_stand(_away)
+
+
+func _is_alarmed(person) -> bool:
+	return not person.eyes.blind and is_equal_approx(person.most_sight(), CampPerson.ALERT_SIGHT)
+
+
+## True if nobody alarmed would see him standing at `spot`, whichever way they turned: they're further from it than they
+## see alarmed (ALERT_SIGHT, and SIGHT_MARGIN more), or every ray their cone would look at him with is blocked
+## (`_rays_clear`). Alarmed, they turn to where he was last seen and go after him, so where they face now isn't counted
+## on; nor their eyes being shut just now.
+func _hid_from_alarmed(spot: Vector2) -> bool:
+	var at := Vector3(spot.x, 0.0, spot.y)
+	for person in camp.people:
+		if not is_equal_approx(person.most_sight(), CampPerson.ALERT_SIGHT):
+			continue
+		var eye: Vector3 = person.eyes.global_position
+		if Vector2(spot.x - eye.x, spot.y - eye.z).length() > CampPerson.ALERT_SIGHT + SIGHT_MARGIN:
+			continue
+		if _rays_clear(person, at):
+			return false
+	return true
+
+
+## True if someone alarmed cleared on this tick: their part of camp_leads.gd `clear_spent_usec` grew since the tick
+## before. Called before `_watch_alarmed`, which moves that tick on.
+func _alarmed_cleared() -> bool:
+	var spent: PackedInt64Array = leads.clear_spent_usec
+	if _clear_before.size() != spent.size():
+		return false
+	for k in spent.size():
+		if spent[k] > _clear_before[k] and _is_alarmed(camp.people[k]):
+			return true
+	return false
+
+
+## Each tick, after the game's: while `_alarmed` watches, each camper who cleared on this tick and is alarmed, their
+## clearing's time and the tick's as `step` counts it (`figure`).
+func _watch_alarmed(figure: int) -> void:
+	var spent: PackedInt64Array = leads.clear_spent_usec
+	if _alarmed_watch and _clear_before.size() == spent.size():
+		for k in spent.size():
+			if spent[k] > _clear_before[k] and _is_alarmed(camp.people[k]):
+				_alarmed_ticks.append(figure)
+				_alarmed_clears.append(spent[k] - _clear_before[k])
+	_clear_before = spent.duplicate()
+
+
+# --- Their eyes on the clip, and the same decisions at every frame rate (step 7) ---------
+
+## Each tick, after the game's: their eyes while the map's awake, against a copy of their rig posed by its own
+## AnimationPlayer at how far into their clip they are on this physics tick (the brief's "their eyes follow the clip
+## on the physics tick, not the drawn head"). Only once it's been awake since the tick before, so that it was as they
+## looked; only in look_about or confused, where their eyes follow their head; and only where they're turned at all
+## (straight, their eyes weren't following it this tick).
+func _watch_eyes() -> void:
+	var awake_now: bool = leads.awake
+	for person in camp.people:
+		var anim: AnimationPlayer = person.anim
+		if anim == null:
+			continue
+		var clip := String(anim.current_animation)
+		var had = _eye_clips.get(person)
+		if had == null or had.clip != clip:
+			had = {"clip": clip, "t": anim.current_animation_position, "rate": anim.speed_scale}
+			_eye_clips[person] = had
+		else:
+			had.t += had.rate / Engine.physics_ticks_per_second
+			had.rate = anim.speed_scale
+		var rig = _rig_for(person)
+		if rig == null or not (_awake_before and awake_now) or not clip in [CampPerson.LOOK_ABOUT, CampPerson.CONFUSED]:
+			continue
+		var eyes_turn := wrapf(person.eyes.rotation.y - PI, -PI, PI)
+		if absf(eyes_turn) < 1e-5:
+			continue
+		var head := _clip_turn(person, rig, clip, had.t)
+		var apart := rad_to_deg(absf(angle_difference(head, eyes_turn)))
+		_eye_ticks += 1
+		if apart >= _eye_worst:
+			_eye_worst = apart
+			_eye_worst_note = "frame %d, %s %.3f s into %s: their eyes %.3f deg, the clip's head %.3f deg" % [
+				Engine.get_physics_frames(), person.name, had.t, clip, rad_to_deg(eyes_turn), rad_to_deg(head)]
+	_awake_before = awake_now
+
+
+## A copy of `person`'s rig (their model, as loaded), off where nothing sees it, its player still: made the first time
+## they're watched, and null till it's had a few ticks in the tree (its player poses nothing before).
+func _rig_for(person):
+	var model: Node = person.anim.owner
+	if model == null or model.scene_file_path.is_empty():
+		return null
+	var path := model.scene_file_path
+	if not _eye_rigs.has(path):
+		var copy: Node3D = (load(path) as PackedScene).instantiate()
+		copy.position = Vector3(0.0, -200.0, 0.0)
+		root.add_child(copy)
+		var player: AnimationPlayer = copy.find_children("*", "AnimationPlayer", true, false)[0]
+		player.speed_scale = 0.0
+		var skeleton: Skeleton3D = copy.find_children("*", "Skeleton3D", true, false)[0]
+		_eye_rigs[path] = {"player": player, "skeleton": skeleton, "head": skeleton.find_bone("testa"),
+			"from": Engine.get_physics_frames()}
+		return null
+	var rig: Dictionary = _eye_rigs[path]
+	return rig if Engine.get_physics_frames() > rig.from + 2 and rig.head >= 0 else null
+
+
+## How far `person`'s head is turned from straight ahead (radians, as their eyes turn), `t` into `clip`: their rig's
+## copy posed there by its own AnimationPlayer, read as camp_person.gd `_head_turn` reads a skeleton.
+func _clip_turn(person, rig: Dictionary, clip: String, t: float) -> float:
+	var player: AnimationPlayer = rig.player
+	var animation := player.get_animation(clip)
+	if player.assigned_animation != clip:
+		player.play(clip, 0.0)
+	var at := t
+	if animation.length > 0.0:
+		at = fposmod(t, animation.length) if animation.loop_mode == Animation.LOOP_LINEAR else minf(t, animation.length)
+	player.seek(at, true)
+	var skeleton: Skeleton3D = rig.skeleton
+	var head: int = rig.head
+	var turned := (skeleton.get_bone_global_pose(head).basis
+		* skeleton.get_bone_global_rest(head).basis.inverse()).orthonormalized()
+	if not _skeletons.has(person):
+		_skeletons[person] = person.find_children("*", "Skeleton3D", true, false)[0]
+	var own: Skeleton3D = _skeletons[person]
+	var to_self: Basis = (person.global_transform.affine_inverse() * own.global_transform).basis.orthonormalized()
+	var ahead: Vector3 = to_self * (turned * (to_self.inverse() * Vector3.BACK))
+	return atan2(ahead.x, ahead.z)
+
+
+## The same decisions at every frame rate: who's sent, in order, and how many ticks after the noise or the lost chase
+## that sent him; and where each look after a lost chase is; as DECISIONS has them from the runs at 30, 60 and 144 fps.
+func _decisions() -> void:
+	var decided: Array[String] = []
+	for line in leads.sent_log:
+		decided.append(_decision(line))
+	var first := -1
+	for i in maxi(decided.size(), DECISIONS.size()):
+		if i >= decided.size() or i >= DECISIONS.size() or decided[i] != DECISIONS[i]:
+			first = i
+			break
+	_check("the same decisions at every frame rate: who's sent, in order, and how many ticks after the noise or the lost "
+		+ "chase that sent him; and where each look after a lost chase is; as logged at 30, 60 and 144 fps (DECISIONS)",
+		first < 0,
+		("all %d the same" % decided.size()) if first < 0 else "number %d: %s, not %s" % [first + 1,
+		decided[first] if first < decided.size() else "none", DECISIONS[first] if first < DECISIONS.size() else "none"])
+
+
+## A line of the sent log (camp_leads.gd `sent_log`: physics frame, who, the lead's spot, ticks after what sent him) as
+## the frame-rate check compares it: who, and the ticks; the spot too for a look after a lost chase, which the map
+## chooses. A noise's spot is where the test laughed, its own choice.
+func _decision(line: String) -> String:
+	var parts := line.split(" ")
+	if line.ends_with("after a lost chase"):
+		return " ".join(parts.slice(1))
+	return "%s %s" % [parts[1], parts[4]]
+
+
 # --- The cost -------------------------------------------------------------------
 
 func _cost() -> void:
@@ -1306,10 +1696,11 @@ func _cost() -> void:
 			leads.phase_spent_usec[p] / 1000.0 / maxf(leads.awake_ticks / float(CampLeads.UPDATE), 1.0)])
 	print("  the dearest tick: " + _worst_note)
 	for line in _retimed.slice(0, 12):
-		print("  timed over 2 ms: " + line)
-	_check("no physics tick of the map's over 2 ms (one timed over it is done again, and counted at %s times that)"
-		% SLOWER, _retimed_most <= TICK_BUDGET, "%.3f ms; %d ticks timed over it" % [_retimed_most / 1000.0,
-		_retimed.size()])
+		print("  timed over its budget: " + line)
+	_check(("no physics tick of the map's over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done"
+		+ " again, and counted at %s times that)") % SLOWER, _retimed_most <= TICK_BUDGET
+		and _alarmed_most <= ALARMED_TICK_BUDGET, "%.3f ms; where an alarmed camper cleared, %.3f ms; %d ticks timed over"
+		% [_retimed_most / 1000.0, _alarmed_most / 1000.0, _retimed.size()])
 
 
 ## A tick the map's work was timed over the budget in, on that tick: its part of an update done again REPEATS times,
@@ -1367,37 +1758,19 @@ func _retime(timed: int) -> int:
 
 
 ## camp_leads.gd `_clear_seen_by`'s work for `person`, done again without marking anything (`_retime`): every cell
-## holding chance within their sight and their cone (with its CONE_SLACK) tested with sees_cell(). It doesn't pass over
-## the cells someone saw first in this update, as the map does, so it's as much work as the map's or more.
+## holding chance within their sight and their cone (with its CONE_SLACK) tested as the map tests them (`in_view`,
+## `sees_cells`). It doesn't pass over the cells someone saw first in this update, as the map does, so it's as much
+## work as the map's or more.
 func _clearing_work(person: CampPerson) -> void:
-	var eyes: VisionCone = person.eyes
-	if eyes.blind:
-		return
-	var exclude: Array[RID] = eyes.ignore.duplicate()
-	exclude.append(player.get_rid())
-	var from := Vector2(eyes.global_position.x, eyes.global_position.z)
-	var ahead := Vector2(-eyes.global_basis.z.x, -eyes.global_basis.z.z)
-	if ahead.length_squared() < 1e-6:
-		return
-	ahead = ahead.normalized()
-	var wide := cos(deg_to_rad(minf(eyes.angle * 0.5 + CampLeads.CONE_SLACK, 180.0)))
-	var map := leads.map
-	var chance := map.chance
-	for i in map.cells_within(from, person.most_sight()):
-		if chance[i] <= 0.0:
-			continue
-		var to := map.centre(i) - from
-		var distance := to.length()
-		if distance > 0.06 and ahead.dot(to) < wide * distance:
-			continue
-		leads.sees_cell(person, i, exclude)
+	leads.sees_cells(person, leads.in_view(person, true))
 
 
 # --- Helpers --------------------------------------------------------------------
 
 ## His laugh, by the Space key, standing at `at`: the lead it made or moved, or null. `_heard` keeps everyone as the
-## tick before it left them. Then, unless `away` is false, he's put out of the way on the tick it's heard.
-func _laugh_at(at: Vector3, away := true):
+## tick before it left them. Then, unless `away` is false, he's put out of the way (at `park`, if it's given) on the
+## tick it's heard.
+func _laugh_at(at: Vector3, away := true, park := Vector3.INF):
 	var seen_before: float = camp.last_seen
 	var sight_before := _sight_text(at)
 	_stand(at)
@@ -1420,7 +1793,7 @@ func _laugh_at(at: Vector3, away := true):
 			_heard = _prev
 			break
 	if away:
-		_stand(_away)
+		_stand(_away if park == Vector3.INF else park)
 	print("  laughed at (%.2f, %.2f): %s %d ticks after the key" % [at.x, at.z, "a lead" if lead else "no lead",
 		Engine.get_physics_frames() - made])
 	_key(KEY_SPACE, false)

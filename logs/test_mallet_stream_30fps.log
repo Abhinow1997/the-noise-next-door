@@ -23,7 +23,7 @@ PASS  after 14.0 s he gives up and goes to have his pizza (pizza), the thought g
 PASS  from then on his pegging's left out (after his pizza: roast), and he can't pitch his tent again  (got roast)
 PASS  chasing him from across the stream for 3 s, the camper can't wade it (1.36 m from its middle at the nearest)  (got (45.51995, 0.0, -12.52227))
 RESULT: all checks passed (21 checks)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

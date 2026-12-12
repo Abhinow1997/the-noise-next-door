@@ -63,6 +63,9 @@ const WALL_LOW := 0.1
 const WALL_HIGH := 1.0
 ## How much wider than a cone the clearing first looks, in degrees: a cell outside that isn't asked of the cone.
 const CONE_SLACK := 2.0
+## How far round the box `in_view` looks through reaches past their cone's slice, in metres: more than the 0.06 m under
+## their eyes it takes whichever way they face.
+const BOX_SLACK := 0.1
 
 
 ## A noise someone heard: where it was (x, z), and on which physics frame it was last heard; the man sent to look at
@@ -91,13 +94,16 @@ var awake := false
 var leads: Array[Lead] = []
 ## True while the tutorial runs, when nothing is a lead (main.gd gives it the tutorial's).
 var tutorial_running := func() -> bool: return false
-## Who's been sent where, in order, for the tests (read only): "<physics frame> <name> <x> <z>", the lead's spot, or
-## where he takes his look after a lost chase, with ", after a lost chase".
+## Who's been sent where, in order, for the tests (read only): "<physics frame> <name> <x> <z> +<ticks>", the lead's
+## spot, or where he takes his look after a lost chase, with ", after a lost chase". The ticks, since 12 Dec 2026, are
+## how many after the noise the lead was last heard on, or after the chase lost him: so that the runs at each frame
+## rate can be held to the same decisions, though a key reaches the game a tick later now and then at 30 fps.
 var sent_log: Array[String] = []
-## A chase that's lost him (lost()), read only: where he was last seen, or INF if no chase has; the men who were after
-## him who are still to take their one look or are taking it; and where each of them has gone to look (x, z), kept till
-## they've all done so, by person.
+## A chase that's lost him (lost()), read only: where he was last seen, or INF if no chase has; the physics frame it
+## lost him on; the men who were after him who are still to take their one look or are taking it; and where each of
+## them has gone to look (x, z), kept till they've all done so, by person.
 var lost_at := Vector2.INF
+var lost_frame := -1
 var chasers: Array[Node] = []
 var looks := {}
 
@@ -124,6 +130,10 @@ var tick_usec := 0
 ## The most each part of an update has taken in one tick, and all it has taken, since the start (microseconds).
 var phase_most_usec := PackedInt32Array()
 var phase_spent_usec := PackedInt32Array()
+## Since 12 Dec 2026, for the brief's budget per camper: each one's clearing, by their place in camp.people, all of it
+## since the start and the most of it in one tick (microseconds).
+var clear_spent_usec := PackedInt64Array()
+var clear_most_usec := PackedInt64Array()
 
 var _player: Node3D
 var _phase := 0
@@ -176,9 +186,16 @@ func _physics_process(_delta: float) -> void:
 		if phase == SPREAD_TICKS:
 			_forget_seen()
 		var people: Array = camp.people
+		if clear_spent_usec.size() != people.size():
+			clear_spent_usec.resize(people.size())
+			clear_most_usec.resize(people.size())
 		for k in people.size():
 			if clears(k, phase):
+				var began := Time.get_ticks_usec()
 				_clear_seen_by(people[k])
+				var took := Time.get_ticks_usec() - began
+				clear_spent_usec[k] += took
+				clear_most_usec[k] = maxi(clear_most_usec[k], took)
 		if phase == UPDATE - 1:
 			_finish_update()
 	var part := Time.get_ticks_usec() - start
@@ -249,7 +266,8 @@ func heard(at: Vector3, heard_by: Array = [], sharp := false, send := true) -> D
 		if man:
 			lead.man = man
 			orders[man] = CampPerson.Heard.SENT
-			sent_log.append("%d %s %.2f %.2f" % [Engine.get_physics_frames(), man.name, spot.x, spot.y])
+			sent_log.append("%d %s %.2f %.2f +%d" % [Engine.get_physics_frames(), man.name, spot.x, spot.y,
+				Engine.get_physics_frames() - lead.heard_frame])
 	_count(Time.get_ticks_usec() - start)
 	return orders
 
@@ -264,7 +282,8 @@ func claim(person: Node, at: Vector3) -> bool:
 	if theirs and theirs != lead:
 		theirs.man = null
 	lead.man = person
-	sent_log.append("%d %s %.2f %.2f" % [Engine.get_physics_frames(), person.name, lead.at.x, lead.at.y])
+	sent_log.append("%d %s %.2f %.2f +%d" % [Engine.get_physics_frames(), person.name, lead.at.x, lead.at.y,
+		Engine.get_physics_frames() - lead.heard_frame])
 	return true
 
 
@@ -351,6 +370,7 @@ func lost(at: Vector3, person: Node) -> bool:
 	_check_men()
 	if chasers.is_empty():
 		lost_at = Vector2(at.x, at.z)
+		lost_frame = Engine.get_physics_frames()
 		looks.clear()
 		map.place(lost_at)
 		awake = true
@@ -395,8 +415,8 @@ func after_look(person: Node) -> Vector3:
 		var middle := map.centre(best)
 		looks[person] = middle
 		at = Vector3(middle.x, (person as Node3D).global_position.y, middle.y)
-		sent_log.append("%d %s %.2f %.2f, after a lost chase" % [Engine.get_physics_frames(), person.name, middle.x,
-			middle.y])
+		sent_log.append("%d %s %.2f %.2f +%d, after a lost chase" % [Engine.get_physics_frames(), person.name, middle.x,
+			middle.y, Engine.get_physics_frames() - lost_frame])
 	_count(Time.get_ticks_usec() - start)
 	return at
 
@@ -560,30 +580,101 @@ func _drop_chaser(person: Node) -> void:
 		lost_at = Vector2.INF
 
 
-## Marks every cell that holds some chance and `person` would see him standing in: rays only for those. Cells well
-## outside their cone (CONE_SLACK wider than it) are passed over first, as sees_cell() would turn them down.
+## Marks every cell that holds some chance and `person` would see him standing in: rays only for those (`in_view`),
+## all on one ray query (`sees_cells`).
 func _clear_seen_by(person: CampPerson) -> void:
+	var cells := in_view(person)
+	var seen := sees_cells(person, cells)
+	for k in cells.size():
+		if seen[k] != 0:
+			_seen_mark[cells[k]] = 1
+			_seen.append(cells[k])
+
+
+## The cells `person` clears from (`_clear_seen_by`): open and holding some chance, not seen yet in this update unless
+## `seen_too`, their middles within the furthest they see (`most_sight`, as map.cells_within() counts it) and within
+## CONE_SLACK of their cone, or under their eyes; cells further round sees_cell() would turn down. Since 12 Dec 2026
+## only the box round that slice of their reach is looked through, not the whole circle: an alarmed camper's reach,
+## ALERT_SIGHT, holds some 920 open cells, and going through them all took 0.9 to 1.5 ms.
+func in_view(person: CampPerson, seen_too := false) -> PackedInt32Array:
+	var found := PackedInt32Array()
 	var eyes := person.eyes
 	if eyes.blind:
-		return
-	var exclude := _exclude_for(person)
+		return found
 	var from := Vector2(eyes.global_position.x, eyes.global_position.z)
 	var ahead := Vector2(-eyes.global_basis.z.x, -eyes.global_basis.z.z)
 	if ahead.length_squared() < 1e-6:
-		return
+		return found
 	ahead = ahead.normalized()
-	var wide := cos(deg_to_rad(minf(eyes.angle * 0.5 + CONE_SLACK, 180.0)))
+	var half := deg_to_rad(minf(eyes.angle * 0.5 + CONE_SLACK, 180.0))
+	var wide := cos(half)
+	var reach := person.most_sight()
+	# The box round the slice: its tip, the ends of its two sides, and the arc's furthest along x and z, where it has them.
+	var turn := ahead.angle()
+	var ends: Array[Vector2] = [from + Vector2.from_angle(turn - half) * reach,
+		from + Vector2.from_angle(turn + half) * reach]
+	for k in 4:
+		if absf(angle_difference(turn, k * PI * 0.5)) <= half:
+			ends.append(from + Vector2.from_angle(k * PI * 0.5) * reach)
+	var low := from
+	var high := from
+	for end in ends:
+		low = low.min(end)
+		high = high.max(end)
+	var size := map.cell_size
+	var corner := map.corner
+	var columns := map.columns
+	var first := Vector2i(maxi(floori((low.x - BOX_SLACK - corner.x) / size), 0),
+		maxi(floori((low.y - BOX_SLACK - corner.y) / size), 0))
+	var last := Vector2i(mini(floori((high.x + BOX_SLACK - corner.x) / size), columns - 1),
+		mini(floori((high.y + BOX_SLACK - corner.y) / size), map.rows - 1))
+	var walls := map.walls
 	var chance := map.chance
-	for i in map.cells_within(from, person.most_sight()):
-		if chance[i] <= 0.0 or _seen_mark[i] != 0:
+	var furthest := reach * reach + 1e-9
+	for row in range(first.y, last.y + 1):
+		for column in range(first.x, last.x + 1):
+			var i := row * columns + column
+			if walls[i] != 0 or chance[i] <= 0.0 or not seen_too and _seen_mark[i] != 0:
+				continue
+			# As map.centre(i), step for step, so the same cells pass as through map.cells_within().
+			var to := corner + Vector2(column + 0.5, row + 0.5) * size - from
+			if to.length_squared() > furthest:
+				continue
+			var distance := to.length()
+			if distance > 0.06 and ahead.dot(to) < wide * distance:
+				continue
+			found.append(i)
+	return found
+
+
+## sees_cell() for each of `cells`, all on one ray query (vision_cone.gd `sees_points`): 1 where `person` would see
+## him standing in its middle, 0 where not.
+func sees_cells(person: CampPerson, cells: PackedInt32Array, exclude: Array[RID] = []) -> PackedByteArray:
+	var seen := PackedByteArray()
+	seen.resize(cells.size())
+	seen.fill(0)
+	var eyes := person.eyes
+	if eyes.blind or cells.is_empty():
+		return seen
+	if exclude.is_empty():
+		exclude = _exclude_for(person)
+	var body := Vector2(person.global_position.x, person.global_position.z)
+	var asked := PackedInt32Array()
+	var points := PackedVector3Array()
+	var within := PackedFloat64Array()
+	for k in cells.size():
+		var spot := _spot_of[cells[k]]
+		if spot >= 0 and body.distance_to(_spots[spot]) > PEEK:
 			continue
-		var to := map.centre(i) - from
-		var distance := to.length()
-		if distance > 0.06 and ahead.dot(to) < wide * distance:
-			continue
-		if sees_cell(person, i, exclude):
-			_seen_mark[i] = 1
-			_seen.append(i)
+		var middle := map.centre(cells[k])
+		var at := Vector3(middle.x, 0.0, middle.y)
+		asked.append(k)
+		points.append(at)
+		within.append(person.standing_sight(at))
+	var sees := eyes.sees_points(points, within, exclude)
+	for n in asked.size():
+		seen[asked[n]] = sees[n]
+	return seen
 
 
 ## What `person`'s sight passes through: themselves, and him.

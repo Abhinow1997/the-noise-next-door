@@ -487,6 +487,16 @@ var _hand: BoneAttachment3D
 ## Their skeleton and its head bone, for where the head looks while confused.
 var _skeleton: Skeleton3D
 var _head := -1
+## Since 12 Dec 2026, for their eyes while the occupancy map's awake (`_head_turn`; CHANGE-BRIEF.md, "How it's built"):
+## the clip `_play` last started, and how far into it they are as of this physics tick: from where the player started
+## it, on at its speed_scale a tick. Their AnimationPlayer poses the skeleton on the process tick, so what's drawn hangs
+## on the frame rate; this doesn't.
+var _clip := ""
+var _clip_t := 0.0
+## The head's bones, the head first and the skeleton's root last; and by clip, each one's rotation and scale track in
+## it, two to a bone, -1 for none (`_clip_head`).
+var _head_chain := PackedInt32Array()
+var _head_tracks := {}
 ## Called to look somewhere (`call_out`, `called`): where (INF when not), the spot round it
 ## they search from (INF until worked out), and whether they've got there.
 var _called_to := Vector3.INF
@@ -595,6 +605,8 @@ func _physics_process(delta: float) -> void:
 		if player == null:
 			return
 	_t += delta
+	if anim:
+		_clip_t += delta * anim.speed_scale
 	_log_tick(delta)
 	# Flat on his back, or getting up, he sees nothing (the cake, 23 Nov 2026).
 	# Since 29 Nov 2026 taking the keeper's box away too: his eyes on it (STOW).
@@ -2267,6 +2279,9 @@ func head_at(up := 0.0) -> Vector3:
 
 ## How far their head's turned from straight ahead, about the vertical (radians, as
 ## rotation.y turns), from their skeleton's head bone; 0 without one.
+## Since 12 Dec 2026, while the occupancy map's awake, the head as their clip has it on this physics tick
+## (`_clip_head`), not as it was last drawn, so that what they see, and so what the map clears, doesn't hang on the
+## frame rate (CHANGE-BRIEF.md, "How it's built"). Asleep, as before.
 func _head_turn() -> float:
 	if _skeleton == null:
 		var skeletons := find_children("*", "Skeleton3D", true, false)
@@ -2276,12 +2291,60 @@ func _head_turn() -> float:
 		_head = _skeleton.find_bone("testa")
 	if _head < 0:
 		return 0.0
-	var turned := (_skeleton.get_bone_global_pose(_head).basis
-		* _skeleton.get_bone_global_rest(_head).basis.inverse()).orthonormalized()
+	var leads = camp.get("leads") if camp else null
+	var pose := _clip_head() if leads and leads.awake else _skeleton.get_bone_global_pose(_head).basis
+	var turned := (pose * _skeleton.get_bone_global_rest(_head).basis.inverse()).orthonormalized()
 	var to_self := (global_transform.affine_inverse() * _skeleton.global_transform).basis.orthonormalized()
 	# They face +Z.
 	var ahead := to_self * (turned * (to_self.inverse() * Vector3.BACK))
 	return atan2(ahead.x, ahead.z)
+
+
+## Since 12 Dec 2026: their head bone's pose in the skeleton (its basis), as their clip has it `_clip_t` into it, read
+## from the clip's own keys (`_head_turn`, while the occupancy map's awake): each bone from the skeleton's root to the
+## head as the clip has it then, or as it rests where the clip has no track for it. The drawn head, as before, if the
+## clip playing isn't the one `_play` started (their falls and getting up play their own).
+func _clip_head() -> Basis:
+	if anim == null or _clip == "" or anim.current_animation != _clip:
+		return _skeleton.get_bone_global_pose(_head).basis
+	var clip := anim.get_animation(_clip)
+	if not _head_tracks.has(_clip):
+		_head_tracks[_clip] = _tracks_of(clip)
+	var tracks: PackedInt32Array = _head_tracks[_clip]
+	var t := _clip_t
+	if clip.length > 0.0:
+		match clip.loop_mode:
+			Animation.LOOP_LINEAR:
+				t = fposmod(t, clip.length)
+			Animation.LOOP_PINGPONG:
+				t = pingpong(t, clip.length)
+			_:
+				t = minf(t, clip.length)
+	var pose := Basis()
+	for k in range(_head_chain.size() - 1, -1, -1):
+		var rest := _skeleton.get_bone_rest(_head_chain[k]).basis
+		var turn := rest.get_rotation_quaternion() if tracks[k * 2] < 0 \
+			else clip.rotation_track_interpolate(tracks[k * 2], t)
+		var size := rest.get_scale() if tracks[k * 2 + 1] < 0 else clip.scale_track_interpolate(tracks[k * 2 + 1], t)
+		pose = pose * Basis(turn) * Basis.from_scale(size)
+	return pose
+
+
+## The head's bones, the head first (`_head_chain`, found once), and each one's rotation and scale track in `clip`, two
+## to a bone, -1 for none.
+func _tracks_of(clip: Animation) -> PackedInt32Array:
+	if _head_chain.is_empty():
+		var bone := _head
+		while bone >= 0:
+			_head_chain.append(bone)
+			bone = _skeleton.get_bone_parent(bone)
+	var to_skeleton := String(anim.get_node(anim.root_node).get_path_to(_skeleton))
+	var tracks := PackedInt32Array()
+	for bone in _head_chain:
+		var path := NodePath("%s:%s" % [to_skeleton, _skeleton.get_bone_name(bone)])
+		tracks.append(clip.find_track(path, Animation.TYPE_ROTATION_3D))
+		tracks.append(clip.find_track(path, Animation.TYPE_SCALE_3D))
+	return tracks
 
 
 func _return(delta: float) -> void:
@@ -2531,6 +2594,8 @@ func _play(clip: String, rate := 1.0, blend := 0.25) -> void:
 		return
 	if anim.current_animation != clip:
 		anim.play(clip, blend)
+		_clip = clip
+		_clip_t = anim.current_animation_position
 	anim.speed_scale = rate
 
 

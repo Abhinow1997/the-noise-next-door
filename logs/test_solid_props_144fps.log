@@ -12,3 +12,7 @@ PASS  E again drops it, and it lands on the ground, loose (-0.01 m up)  (got (51
 PASS  up on the picnic table, SM_Apple2 isn't his from the ground  (got <null>)
 PASS  walking at a split log by the woodpile, he's stopped at it (0.51 m from its middle); no bucket there (0)  (got 0.50938564538956)
 RESULT: all checks passed (10 checks)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

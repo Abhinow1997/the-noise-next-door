@@ -63,8 +63,12 @@
   - asleep till a noise someone hears (`campsite.gd` `noise()` → `heard()`; not the music cutting out, nor while the
     tutorial runs); seen (`saw()` → `seen()`), all of it goes on him and it sleeps;
   - an update every 6 ticks: the spread in two halves (a noise between them finishes it first), each camper's clearing
-    on its own tick (`vision_cone.gd` `sees_point()` at `camp_person.gd` `standing_sight()`; the bush and the box only
-    from `PEEK`), the end with the last clearing;
+    on its own tick (`in_view()`: the cells with chance in the box round their cone; `sees_cells()`: `vision_cone.gd`
+    `sees_points()`, `sees_point()`'s test for them all on one ray query, at `camp_person.gd` `standing_sight()`; the
+    bush and the box only from `PEEK`), the end with the last clearing;
+  - their eyes while it's awake: `camp_person.gd` `_head_turn()` reads the head off their clip's keys (`_clip_head()`,
+    `_clip_t` kept on the physics tick from where `_play()` started it), not the drawn skeleton; a clip blending in,
+    the new one's; one `_play()` didn't start (a fall, getting up), as drawn;
   - `CELL` 0.75 m, not the brief's 0.5 m, which cost up to 3.6 ms in one tick, and the spread over two ticks: the
     brief's own fallbacks, in its revision of 10 Dec 2026 ("cells of 0.75 m, and the spread over two ticks");
   - one man to each lead (`heard()`, its order to each who heard it a `camp_person.gd` `Heard`): of the free men who
@@ -80,13 +84,18 @@
     near, straight back. The brief's revision of 11 Dec 2026 ("the one look after a lost chase").
 - **The F3 view, `scripts/leads_view.gd`** (`ai_debug`, in `main.gd` `INPUTS`): the chance as heat, cleared cells blue,
   each lead a ring with a line from its man, so too each look after a lost chase, a label in the corner.
-- **Their test:** `tests/test_camp_leads.gd`, 98 checks: walls, asleep, F3, M1, M4 against the cones, leads kept and
+- **Their test:** `tests/test_camp_leads.gd`, 106 checks: walls, asleep, F3, M1, M4 against the cones, leads kept and
   moved, a noise between the spread's halves, step 5's scenarios (one laugh all three men hear, two laughs,
   footfalls, the bush, the box, the keeper lured off the fire, seen while checking, M7), step 6's two lost chases
   (round a tent, its two men put on its near side as it gives up: one look each; in the open, a man either side of
-  where he was last seen: straight back), the cost. A tick timed over
-  2 ms is done again on that tick and counted at three times that (`_retime`): three runs had one interrupted.
-  Measured headless (10 Dec 2026): awake, 0.22 to 0.31 ms a tick on average; the most in one tick 1.2 to 1.9 ms.
+  where he was last seen: straight back), and step 7's: three leads open (a camper's part 0.2 ms a tick on average,
+  0.8 ms in all), alarmed campers clearing, their eyes against a posed copy of each rig (within 0.05°), the cost, and
+  the same decisions at 30, 60 and 144 (`DECISIONS`: who's sent, in order, and how many ticks after what sent him;
+  where, only for the looks after a lost chase). A tick timed over its budget, 2 ms, or 4 ms where an alarmed camper
+  clears (`ALARMED_TICK_BUDGET`), is done again on that tick and counted at three times that (`_retime`): three runs
+  had one interrupted. The brief's revision of 12 Dec 2026 ("the cost, and the same decisions at every frame rate").
+  Measured headless (12 Dec 2026): awake, 0.22 to 0.25 ms a tick on average; the most in one tick 0.83 to 0.88 ms,
+  and 2.1 to 2.6 ms where an alarmed camper cleared; three leads open, 0.22 to 0.27 ms a tick in all.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -108,7 +117,7 @@ bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
 bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone, 20 checks; also at 30 and 144
-bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 98 checks; also at 30, 144
+bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 106 checks; also at 30, 144
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
@@ -134,6 +143,13 @@ bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads 
   the same as discrete; with linear, cells change halfway between keys. Only the update-mode check catches it.
 - GDScript's `%` has no `%g` or `%e` (10 Dec 2026): a format string with one prints `ERROR: String formatting error`,
   even when its check passes, and the wrapper doesn't catch it. Use `%s` for a float that may be tiny.
+- On the headless 64 × 64 canvas, the "!" over an alarmed camper (`camp_input.gd` :168 → `scribbles.gd` :230) now and
+  then prints `ERROR: Invalid polygon data, triangulation failed`: its marks are a few pixels across. The wrapper
+  doesn't catch it. Seen 12 Dec 2026 in the camp test's alarmed scenario (17, 45 and 96 times at 30, 60 and 144 fps),
+  and once before, in `bearbag-test` at 144. Not the map's.
+- At `--fixed-fps 30` a key pressed through `Input.parse_input_event()` reaches the game a tick or two later now and
+  then (12 Dec 2026): a frame runs two physics ticks, and the key arrives as a frame starts. Compare decisions by the
+  ticks after what caused them, not by the physics frame.
 ## Current change
 @CHANGE-BRIEF.md
 

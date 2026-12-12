@@ -8,8 +8,8 @@ PASS  left alone for 2 s, they stay on their logs (the most any moved: 0.000 m);
 PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@1257:<RigidBody3D#123832635631>)
 PASS  seen just now, he can't eat it: E drops it, as ever  (got [false, <null>])
 PASS  unseen and still, he could eat it, and a tap of E still drops it  (got [true, true, <null>])
-PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@1695:<Node3D#186864637395>])
-PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@1695:<Node3D#186864637395>])
+PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@1695:<Node3D#188810794451>])
+PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@1695:<Node3D#188810794451>])
 ERROR: Attempted to find an invalid (previously freed?) object instance into a 'TypedArray'.
    at: _internal_validate_object (./core/variant/container_type_validate.h:97)
    GDScript backtrace (most recent call first):
