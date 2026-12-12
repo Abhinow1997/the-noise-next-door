@@ -94,6 +94,9 @@
   where, only for the looks after a lost chase). A tick timed over its budget, 2 ms, or 4 ms where an alarmed camper
   clears (`ALARMED_TICK_BUDGET`), is done again on that tick and counted at three times that (`_retime`): three runs
   had one interrupted. The brief's revision of 12 Dec 2026 ("the cost, and the same decisions at every frame rate").
+  `DECISIONS` was logged with the camping pack on disk: without it the campers walk round none of its props and decide
+  otherwise, so that one check is skipped, saying why (105 checks). Its revision of 12 Dec 2026 ("the camp's test
+  without the camping pack").
   Measured headless (12 Dec 2026): awake, 0.22 to 0.25 ms a tick on average; the most in one tick 0.83 to 0.88 ms,
   and 2.1 to 2.6 ms where an alarmed camper cleared; three leads open, 0.22 to 0.27 ms a tick in all.
 - **teach/** (step 9, from 12 Dec 2026; its `.gdignore` keeps it out of this project): `teach/starter/` and
@@ -128,7 +131,8 @@ bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
 bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone, 20 checks; also at 30 and 144
-bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 106 checks; also at 30, 144
+bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 106 checks (105 without the
+  # camping pack: the decisions skipped); also at 30, 144
 bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and their checks, 14 checks
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`

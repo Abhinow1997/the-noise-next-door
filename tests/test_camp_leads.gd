@@ -40,7 +40,8 @@ extends SceneTree
 ##   - its cost: no physics tick over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done again on
 ##     that tick, so the computer's other work isn't counted as the map's: `_retime`), and the figures printed;
 ##   - the same decisions at every frame rate: who was sent, in order, and how many ticks after what sent him, as
-##     DECISIONS has them; where, for the looks after a lost chase (`_decision`).
+##     DECISIONS has them; where, for the looks after a lost chase (`_decision`). DECISIONS was logged with the
+##     camping pack on disk, so without it this one check is skipped, and says why.
 ## Each scenario's spot is out of everyone's sight: of those who'd hear him there, as far as they see when wondering,
 ## whichever way they face (they turn to a noise); of the others, as far as they see now, in their cone; either way only
 ## where a ray from their eyes is clear.
@@ -123,6 +124,9 @@ const M4_SEEN := 1
 const M4_UNTOLD := 2
 ## True while M4 is skipping the update under way (`_watch_m4`).
 var _m4_skipping := false
+## The hiding-spot cells seen marked so far in the update under way: a mark is the camper's on whose clearing tick
+## it first shows (`_watch_m4`).
+var _m4_spot_marked := {}
 ## M1: updates checked, and the worst sum's distance from 1.
 var _m1_updates := 0
 var _m1_worst := 0.0
@@ -175,13 +179,14 @@ const EYES_TIMES := 200
 const EYES_RUNS := 3
 ## At least this many clearings by alarmed campers measured (`_alarmed`).
 const ALARMED_ENOUGH := 5
-## The decisions, as logged at 30, 60 and 144 fps (12 Dec 2026): who's sent, in order, and how many ticks after the
-## noise or the lost chase that sent him; and where, for each look after a lost chase (camp_leads.gd `sent_log`, as
-## `_decision` has it). A noise's spot is the test's own choice, from where everyone is: from the keeper's lure on, the
-## 30 fps run is out of step with the others (its men sent 22 ticks sooner, then 46 later), and two of its noises come
-## from elsewhere than at 60 and 144 fps, one a cell over and one 7 m off, with the same men sent, as many ticks after
-## (the brief's revision of 12 Dec 2026). Each run prints its own whole ("Sent, in order"); when a change means to
-## decide otherwise, these are set again from the three runs, once they agree.
+## The decisions, as logged at 30, 60 and 144 fps with the camping pack on disk (12 Dec 2026): who's sent, in order,
+## and how many ticks after the noise or the lost chase that sent him; and where, for each look after a lost chase
+## (camp_leads.gd `sent_log`, as `_decision` has it). A noise's spot is the test's own choice, from where everyone is:
+## from the keeper's lure on, the 30 fps run is out of step with the others (its men sent 22 ticks sooner, then 46
+## later), and two of its noises come from elsewhere than at 60 and 144 fps, one a cell over and one 7 m off, with the
+## same men sent, as many ticks after (the brief's revision of 12 Dec 2026). Each run prints its own whole ("Sent, in
+## order"); when a change means to decide otherwise, these are set again from the three runs, once they agree. Without
+## the pack, the check is skipped (`_decisions`).
 const DECISIONS: Array[String] = [
 	"fire_keeper +0", "fire_keeper +0", "lowpoly_man +0", "fire_keeper +0", "lowpoly_man +0", "chubby_boy +0",
 	"fire_keeper +0", "chubby_boy +0", "chubby_boy 48.88 7.38 +181, after a lost chase",
@@ -580,6 +585,7 @@ func _watch_m4() -> void:
 		return
 	if phase == CampLeads.SPREAD_TICKS:
 		_m4_expected.fill(M4_NOT)
+		_m4_spot_marked.clear()
 	var map := leads.map
 	var home := player.global_position
 	for k in camp.people.size():
@@ -597,10 +603,14 @@ func _watch_m4() -> void:
 			var spot := leads.spot_of(i)
 			if spot >= 0:
 				_m4_spot_cells += 1
-				var far: bool = Vector2(person.global_position.x, person.global_position.z).distance_to(
-					leads.spot_middles()[spot]) > CampLeads.PEEK
-				if far and leads.seen_so_far(i) and _m4_expected[i] == M4_NOT:
-					_m4_wrong.append("spot cell %d marked from beyond PEEK by %s" % [i, person.name])
+				# Marked on this camper's clearing tick, so by them: only from PEEK or nearer. One marked on an earlier
+				# camper's tick this update was theirs, and checked then.
+				if leads.seen_so_far(i) and not _m4_spot_marked.has(i):
+					_m4_spot_marked[i] = true
+					var far: bool = Vector2(person.global_position.x, person.global_position.z).distance_to(
+						leads.spot_middles()[spot]) > CampLeads.PEEK
+					if far:
+						_m4_wrong.append("spot cell %d marked from beyond PEEK by %s" % [i, person.name])
 				continue
 			# Asked with him put there, the cone sees as far as it does for him as he really is: sneaking or not, lit
 			# or not where he is when their tick sets its reach. Where that isn't how far they'd see him standing in
@@ -1656,6 +1666,13 @@ func _clip_turn(person, rig: Dictionary, clip: String, t: float) -> float:
 ## The same decisions at every frame rate: who's sent, in order, and how many ticks after the noise or the lost chase
 ## that sent him; and where each look after a lost chase is; as DECISIONS has them from the runs at 30, 60 and 144 fps.
 func _decisions() -> void:
+	# DECISIONS was logged with the camping pack's props in the camp. Without them the campers walk other ways, and
+	# at 30 fps they fall out of step sooner, outside the map: two of the 15 send another man. So the check is
+	# skipped, and the run's own log, printed above, stands (the brief's revision of 12 Dec 2026, "the camp's test
+	# without the camping pack").
+	if camp.dressing.placed == 0:
+		print("(The camping pack isn't on disk: DECISIONS was logged with it, so the same-decisions check is skipped.)")
+		return
 	var decided: Array[String] = []
 	for line in leads.sent_log:
 		decided.append(_decision(line))
