@@ -367,3 +367,23 @@ Picked on 30 Nov 2026 for the highway between the forest and the town, and the t
 
 - **CC0, so they can be committed,** unlike the camping pack. CC0 needs no credit; they'll be credited here all the same.
 - **Their look:** they're to be made matte like the camping pack (rough, no specular). Whether they sit right beside the code-built forest at night is for the author's eyes at the game camera. If they don't, the road can be built in code instead, keeping only the cars.
+
+## The occupancy map's tutorial: teach/ (Assignment 9)
+
+Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
+
+- **What's in it:** two Godot 4.7 projects, `teach/starter/` and `teach/solution/`, with their exercise checks, and `TUTORIAL.md`, `DEBUGGING.md` and `REPORT.md`.
+- **Who made what:**
+  - Claude Code wrote the projects' code, the checks, and the drafts of `DEBUGGING.md` and `REPORT.md`, and laid out `TUTORIAL.md`.
+  - The learning objectives, the exercises' designs and the tutorial's explanations are mine.
+- **The map:** `teach/solution/occupancy_map.gd` is the game's own `scripts/occupancy_map.gd`, byte for byte. The starter's copy has its four exercise functions emptied.
+- **Its licence:** MIT (`teach/LICENSE`).
+- **Assets:** none. It's all shapes made in code: no camping pack, no raccoon model, no textures or sounds.
+- **The engine:** Godot, under the MIT licence (godotengine.org).
+- **The technique comes from:** Isla, D. (2013). "Third Eye Crime: Building a Stealth Game Around Occupancy Maps." *Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE 2013)*, 9(1). https://ojs.aaai.org/index.php/AIIDE/article/view/12663 (DOI 10.1609/aiide.v9i1.12663).
+- **Edits of Claude Code's kept in the tutorial** (`teach/TUTORIAL.md`). The explanations are mine, given in chat on 12 Dec 2026. Claude Code pointed out where they didn't match the greybox, and I kept its wordings: "Yes, change them".
+  - "Damian" is spelled "Damián", as the paper has it.
+  - **Exercise 2:** "the closest free guard" became "the free guard with the shortest walk", which is the guard the code and its check send.
+  - **Lure and slip:** "the closest guard" became "the guard sent"; "their blue vision cone wipe the empty spot back to zero" became "their vision cone wipe the empty spot back to zero, the wiped cells shown in blue". The cones are yellow; the wiped cells show blue in the F3 view.
+  - **Watch the spread:** "Make a noise in the open" became "Make a noise from the bush, or from somewhere no guard can see,". In the open, a guard who hears it turns to look, sees the target, and all of the chance jumps onto it.
+- No generative model made any asset here.

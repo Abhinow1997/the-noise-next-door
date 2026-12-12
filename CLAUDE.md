@@ -96,6 +96,17 @@
   had one interrupted. The brief's revision of 12 Dec 2026 ("the cost, and the same decisions at every frame rate").
   Measured headless (12 Dec 2026): awake, 0.22 to 0.25 ms a tick on average; the most in one tick 0.83 to 0.88 ms,
   and 2.1 to 2.6 ms where an alarmed camper cleared; three leads open, 0.22 to 0.27 ms a tick in all.
+- **teach/** (step 9, from 12 Dec 2026; its `.gdignore` keeps it out of this project): `teach/starter/` and
+  `teach/solution/`, two standalone Godot 4.7 greybox projects (gl_compatibility; a fenced 18 x 12 m floor, three
+  tents, B and C touching at a corner, a bush, three guards, a target moved with the keys, Space a noise, F3 the
+  map), the same but for `occupancy_map.gd`, `search.gd` and `project.godot`'s name. The solution's map is the
+  game's, byte for byte; the starter's has `hear()`, `spread()`, `clear()` and `normalise()` emptied. Each has
+  `checks/exercise_1.gd` to `exercise_3.gd` (3, 9 and 8 checks on the solution; on the starter each fails at its
+  first, on its message), run from the project's folder:
+  `godot --headless --fixed-fps 60 --path . --script res://checks/exercise_1.gd`. Its documents: `TUTORIAL.md` (an
+  outline: its explanations are the author's to write), `DEBUGGING.md`, `REPORT.md` (drafts), `LICENSE` (MIT).
+  `tests/test_teach.gd` (14 checks) runs each check on both projects, and on four wrong answers made in copies of
+  the solution under `user://teach_mutants`, cleared after.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -118,6 +129,7 @@ bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-s
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
 bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone, 20 checks; also at 30 and 144
 bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 106 checks; also at 30, 144
+bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and their checks, 14 checks
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
