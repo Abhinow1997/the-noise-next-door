@@ -2,7 +2,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 log times: [12.8666666666669, 21.8166666666667, 30.7666666666662, 40.1166666666657]
 
-Campfire check, 2026-12-10T19:00:23
+Campfire check, 2026-12-11T01:05:18
   pass  Start: the cycle on, the fire out                            expected true 0.00      got true 0.00
   pass  Start: no flames, no light                                   expected false 0.00     got false 0.00
   pass  Start: the bucket doesn't twinkle with the fire out          expected true           got true

@@ -247,7 +247,9 @@ func _rustle() -> void:
 	rustles += 1
 	box.rustle()
 	var at: Vector3 = box.global_position
-	camp.noise(at, HEAR_RUSTLE, 0.0, true)
+	# Since 10 Dec 2026 a lead for the occupancy map, which sends nobody to it: the one who comes is this rule's
+	# (camp_person.gd `check`, camp_leads.gd `claim`), and the others who heard it look from where they stand.
+	camp.noise(at, HEAR_RUSTLE, 0.0, true, true, false)
 	var near: Array = []
 	for person: CampPerson in camp.people:
 		if _flat(person.global_position - at).length() <= HEAR_RUSTLE:

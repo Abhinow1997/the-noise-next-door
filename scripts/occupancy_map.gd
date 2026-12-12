@@ -84,11 +84,7 @@ func set_walls(solid: PackedByteArray) -> void:
 ## room, so it all still sums to 1. From a solid spot, the nearest open cell takes it; from off the
 ## grid, the noise's share goes off the map.
 func hear(at: Vector2) -> void:
-	var spot := cells_within(at, LEAD_DISC / 2.0)
-	if spot.is_empty():
-		var nearest := nearest_open(at)
-		if nearest >= 0:
-			spot.append(nearest)
+	var spot := disc(at)
 	_scale(1.0 - HEARD)
 	if spot.is_empty():
 		off += HEARD
@@ -227,6 +223,17 @@ func cells_within(at: Vector2, radius: float) -> PackedInt32Array:
 			if walls[i] == 0 and centre(i).distance_squared_to(at) <= radius * radius + 1e-9:
 				found.append(i)
 	return found
+
+
+## The cells a noise from `at` puts its share on (`hear`): the open cells whose middles are within
+## LEAD_DISC / 2 of it; if none, the nearest open cell (its own, if that's open); none off the grid.
+func disc(at: Vector2) -> PackedInt32Array:
+	var spot := cells_within(at, LEAD_DISC / 2.0)
+	if spot.is_empty():
+		var nearest := nearest_open(at)
+		if nearest >= 0:
+			spot.append(nearest)
+	return spot
 
 
 ## How likely it is he's within `radius` of `at`: the chance in those cells.

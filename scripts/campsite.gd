@@ -744,18 +744,21 @@ func cones_shown_until() -> float:
 ## unless it's `sharp`, as his laugh is): whoever's within it hears it and wonders.
 ## `freeze` catches dancers mid-move first (camp_person.gd `hear`).
 ## Since 10 Dec 2026 a noise anyone hears is a lead for the occupancy map (camp_leads.gd), before they hear it; but
-## not with `lead` false, as the music cutting out (camp_puzzles.gd), which tells them nothing of where he is.
-func noise(at: Vector3, radius: float, freeze := 0.0, sharp := false, lead := true) -> void:
+## not with `lead` false, as the music cutting out (camp_puzzles.gd), which tells them nothing of where he is. The map
+## sends one man to it, and the others who hear it look from where they stand (camp_leads.gd `heard`); with `send`
+## false (the keeper's box, which sends its own: camp_box.gd `_rustle`), it sends nobody.
+func noise(at: Vector3, radius: float, freeze := 0.0, sharp := false, lead := true, send := true) -> void:
 	var r := radius * (PARTY_MASK if music_on and not sharp else 1.0)
 	var heard_by: Array[CampPerson] = []
 	for person in people:
 		var d := person.global_position - at
 		if Vector2(d.x, d.z).length() <= r:
 			heard_by.append(person)
+	var orders := {}
 	if lead and leads and not heard_by.is_empty():
-		leads.heard(at)
+		orders = leads.heard(at, heard_by, sharp, send)
 	for person in heard_by:
-		person.hear(at, freeze, sharp)
+		person.hear(at, freeze, sharp, orders.get(person, CampPerson.Heard.AS_NOW))
 
 
 ## His laugh: heard HEAR_CHITTER round, the music or not.

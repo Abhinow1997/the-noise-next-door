@@ -8,9 +8,16 @@ extends Node
 ##   the rest made to sum to 1, and the leads. A noise heard between the spread's halves finishes it first.
 ## - Seen, all of the chance goes onto where he is, every lead is dropped, and it sleeps (seen()): there's nothing to
 ##   track while they can see him.
-## - A lead nobody's heard again for LEAD_KEEP is dropped. With none left, it sleeps.
-## Who's sent to each lead comes in the next step of the brief's order of work.
-## Written by Claude Code on 10 Dec 2026.
+## - One man is sent to each lead (heard(): CHANGE-BRIEF.md, "Who's sent: one to a cell"), and everyone else who heard
+##   it looks from where they stand. He walks up to it, looks about there facing its likeliest cell (look_spot()), and
+##   it's done (looked()). One nobody's sent to, or whose man was taken off it, is done once its spot's been seen, or
+##   once nobody's heard it again for LEAD_KEEP (the brief's revision of 10 Dec 2026, "when a lead's done, and the man
+##   sent"). With none left, and no lost chase being looked into (below), it sleeps.
+## - A chase that's lost him (lost(), from camp_person.gd `_chase`: nobody's seen him for LOSE) puts all of the chance
+##   where he was last seen, and wakes it. Each man who was after him, once he's scratched his head, takes one look on
+##   his way back: at its likeliest place within AFTER_NEAR of him, more than CLAIM from the others' (after_look(); the
+##   brief's "After a lost chase", S7). It stays awake till they've all looked, or been taken off it.
+## Written by Claude Code on 10 Dec 2026; the looks after a lost chase on 11 Dec 2026.
 
 const OccupancyMap := preload("res://scripts/occupancy_map.gd")
 const Forest := preload("res://scripts/forest.gd")
@@ -36,8 +43,13 @@ const SPREAD_TICKS := 2
 const CLEAR_TICKS := UPDATE - SPREAD_TICKS
 ## A noise this near a lead is the same lead (m).
 const CLAIM := 2.5
-## A lead nobody's heard again for this long is dropped (s).
+## How far round its lead the man sent there looks for where he could have slipped to (m).
+const LEAD_NEAR := 2.0
+## A lead nobody's on, heard again by nobody for this long, is dropped (s).
 const LEAD_KEEP := 12.0
+## After a lost chase, how far from where each man who was after him scratched his head his one look can be (m). How
+## long the look lasts is camp_person.gd AFTER_LOOK.
+const AFTER_NEAR := 4.0
 ## How close a camper has to be to see into the bush or the keeper's box (m): as close as the box's check comes
 ## (camp_person.gd CHECK_NEAR).
 const PEEK := 1.25
@@ -53,10 +65,15 @@ const WALL_HIGH := 1.0
 const CONE_SLACK := 2.0
 
 
-## A noise someone heard: where it was (x, z), and on which physics frame it was last heard.
+## A noise someone heard: where it was (x, z), and on which physics frame it was last heard; the man sent to look at
+## it (a camp_person.gd), or null if nobody's on it; the cells the noise put its chance on (occupancy_map.gd `disc`),
+## and those of them nobody's seen since.
 class Lead:
 	var at: Vector2
 	var heard_frame: int
+	var man: Node
+	var spot := PackedInt32Array()
+	var unseen := PackedInt32Array()
 
 	func _init(where: Vector2, frame: int) -> void:
 		at = where
@@ -74,6 +91,15 @@ var awake := false
 var leads: Array[Lead] = []
 ## True while the tutorial runs, when nothing is a lead (main.gd gives it the tutorial's).
 var tutorial_running := func() -> bool: return false
+## Who's been sent where, in order, for the tests (read only): "<physics frame> <name> <x> <z>", the lead's spot, or
+## where he takes his look after a lost chase, with ", after a lost chase".
+var sent_log: Array[String] = []
+## A chase that's lost him (lost()), read only: where he was last seen, or INF if no chase has; the men who were after
+## him who are still to take their one look or are taking it; and where each of them has gone to look (x, z), kept till
+## they've all done so, by person.
+var lost_at := Vector2.INF
+var chasers: Array[Node] = []
+var looks := {}
 
 ## For the view and the tests, read only:
 ## - the cells the last update wiped, and how many updates there have been;
@@ -82,7 +108,8 @@ var tutorial_running := func() -> bool: return false
 ##   is all the map did in it: its part of an update, and any noise heard or sighting in it;
 ## - how long reading the walls took;
 ## - which part of an update ran on the last physics tick (below SPREAD_TICKS a part of the spread, then a clearing,
-##   the last with the update's end), or -1 if none did.
+##   the last with the update's end), or -1 if none did;
+## - the physics tick the map last worked in, and its work in it so far (microseconds).
 var cleared := PackedInt32Array()
 var updates := 0
 var last_update_usec := 0
@@ -92,6 +119,8 @@ var worst_tick_usec := 0
 var awake_ticks := 0
 var walls_usec := 0
 var phase_done := -1
+var tick_frame := -1
+var tick_usec := 0
 ## The most each part of an update has taken in one tick, and all it has taken, since the start (microseconds).
 var phase_most_usec := PackedInt32Array()
 var phase_spent_usec := PackedInt32Array()
@@ -103,15 +132,14 @@ var _parts_done := 0
 ## The cells seen so far in this update, as a list and marked a byte a cell.
 var _seen := PackedInt32Array()
 var _seen_mark := PackedByteArray()
-## The hiding spot each cell is in (an index into _spots, their middles), or -1; and the cells marked.
+## The hiding spot each cell is in (an index into _spots, their middles), or -1; and the cells marked. How far from
+## each spot's middle he could be in it (its shape and SPOT_MARGIN).
 var _spot_of := PackedInt32Array()
 var _spot_cells := PackedInt32Array()
 var _spots: Array[Vector2] = []
+var _spot_reach := PackedFloat32Array()
 var _spot_radii := {}
-## The physics tick the map last worked in, and its work in it so far; the work in this update so far, all of it and
-## the most in one tick (microseconds).
-var _frame := -1
-var _frame_usec := 0
+## The work in this update so far, all of it and the most in one tick (microseconds).
 var _update_usec := 0
 var _update_most := 0
 
@@ -134,6 +162,7 @@ func _physics_process(_delta: float) -> void:
 	if not awake:
 		return
 	var start := Time.get_ticks_usec()
+	_check_men()
 	var phase := _phase
 	phase_done = phase
 	_phase = (_phase + 1) % UPDATE
@@ -165,21 +194,30 @@ func _physics_process(_delta: float) -> void:
 		updates += 1
 
 
-## A noise someone heard, at `at`: a lead, unless the tutorial's running. Within CLAIM of a lead, it's that lead,
-## moved to it; otherwise it's a new one. HEARD of the chance goes onto it (occupancy_map.gd `hear`), added to what
-## was there, and the map wakes, knowing nothing till then. A spread half done is finished first, so the noise goes
-## onto the new grid.
-func heard(at: Vector3) -> void:
+## A noise at `at`, heard by `heard_by` (campsite.gd `noise`, in the camp's order of its people): a lead, unless the
+## tutorial's running. Within CLAIM of a lead, it's that lead, moved to it; otherwise it's a new one. HEARD of the
+## chance goes onto it (occupancy_map.gd `hear`), added to what was there, and the map wakes, knowing nothing till
+## then. A spread half done is finished first, so the noise goes onto the new grid.
+## Who's sent to it, on this tick (CHANGE-BRIEF.md, "Who's sent: one to a cell"), as what each who heard it is to do
+## (camp_person.gd `Heard`), by person; empty if it's no lead, and they hear it as they always have:
+## - a lead with a man on it: a sharp noise sends him on to it, and nobody else (S4);
+## - a lead without: of the free men who heard it (`free_for`), the one with the shortest walk to it (S1, S3); if
+##   there's none, for a sharp noise, the man on another lead who heard it with the shortest walk switches to it (S5);
+##   with `send` false (the keeper's box, whose own rule sends its nearest, `claim`), nobody;
+## - a man on another lead keeps to his; everyone else who heard it looks from where they stand (S2).
+func heard(at: Vector3, heard_by: Array = [], sharp := false, send := true) -> Dictionary:
 	if not walls_read or tutorial_running.call():
-		return
+		return {}
 	var start := Time.get_ticks_usec()
+	_check_men()
 	var spot := Vector2(at.x, at.z)
 	var lead := lead_near(spot)
 	if lead:
 		lead.at = spot
 		lead.heard_frame = Engine.get_physics_frames()
 	else:
-		leads.append(Lead.new(spot, Engine.get_physics_frames()))
+		lead = Lead.new(spot, Engine.get_physics_frames())
+		leads.append(lead)
 	if not awake:
 		map.forget()
 		awake = true
@@ -187,10 +225,106 @@ func heard(at: Vector3) -> void:
 		_parts_done = 0
 		_update_usec = 0
 		_update_most = 0
+		_find_spots()
 	elif _parts_done > 0:
 		_spread_to(SPREAD_TICKS)
 	map.hear(spot)
+	lead.spot = map.disc(spot)
+	lead.unseen = lead.spot.duplicate()
+	var orders := {}
+	for person: CampPerson in heard_by:
+		var theirs := lead_of(person)
+		orders[person] = CampPerson.Heard.KEEP if theirs and theirs != lead else CampPerson.Heard.LOOK
+	var man := lead.man as CampPerson
+	if man:
+		if orders.has(man):
+			orders[man] = CampPerson.Heard.SENT if sharp else CampPerson.Heard.KEEP
+	elif send:
+		man = _shortest_walk(heard_by.filter(func(p: CampPerson) -> bool: return free_for(p, sharp)), spot)
+		if man == null and sharp:
+			man = _shortest_walk(heard_by.filter(func(p: CampPerson) -> bool:
+				return lead_of(p) != null and p.can_be_sent(true)), spot)
+			if man:
+				lead_of(man).man = null
+		if man:
+			lead.man = man
+			orders[man] = CampPerson.Heard.SENT
+			sent_log.append("%d %s %.2f %.2f" % [Engine.get_physics_frames(), man.name, spot.x, spot.y])
 	_count(Time.get_ticks_usec() - start)
+	return orders
+
+
+## The keeper's box's own rule (camp_box.gd `_rustle`) has sent `person` to look in it, at `at`: they're the man of the
+## lead there, so the map sends nobody else to it. True if there's a lead there for them.
+func claim(person: Node, at: Vector3) -> bool:
+	var lead := lead_near(Vector2(at.x, at.z))
+	if lead == null:
+		return false
+	var theirs := lead_of(person)
+	if theirs and theirs != lead:
+		theirs.man = null
+	lead.man = person
+	sent_log.append("%d %s %.2f %.2f" % [Engine.get_physics_frames(), person.name, lead.at.x, lead.at.y])
+	return true
+
+
+## `person` has looked about at the lead they were sent to (camp_person.gd `_investigate`): it's done.
+func looked(person: Node) -> void:
+	var lead := lead_of(person)
+	if lead:
+		leads.erase(lead)
+
+
+## The lead `person` is the man sent to, or null.
+func lead_of(person: Node) -> Lead:
+	for lead in leads:
+		if lead.man == person:
+			return lead
+	return null
+
+
+## True if `person` can be sent to a new lead: a man (the girl never is), on no lead, whom the noise would set
+## wondering (or, `sharp`, turn to it), and who isn't busy (camp_person.gd `can_be_sent`).
+func free_for(person: CampPerson, sharp: bool) -> bool:
+	return person.role == "guy" and lead_of(person) == null and person.can_be_sent(sharp)
+
+
+## How far `person` would walk to `spot`: along the walkways (NavigationServer3D, as camp_person.gd `_go` goes), and
+## straight on from where they end to it.
+func walk_length(person: Node3D, spot: Vector2) -> float:
+	var from := person.global_position
+	var path := NavigationServer3D.map_get_path(camp.get_world_3d().navigation_map, from,
+		Vector3(spot.x, from.y, spot.y), true)
+	var length := 0.0
+	var last := Vector2(from.x, from.z)
+	for point in path:
+		var next := Vector2(point.x, point.z)
+		length += last.distance_to(next)
+		last = next
+	return length + last.distance_to(spot)
+
+
+## Where `person`, looking about at their lead, faces: the likeliest cell within LEAD_NEAR of it (a tie to the lower
+## cell number), where he could have slipped to; the lead's own spot if none of them holds any chance. INF if they're
+## on no lead.
+func look_spot(person: Node) -> Vector3:
+	var lead := lead_of(person)
+	if lead == null:
+		return Vector3.INF
+	var i := map.likeliest_within(lead.at, LEAD_NEAR)
+	var at := map.centre(i) if i >= 0 else lead.at
+	return Vector3(at.x, 0.0, at.y)
+
+
+## The middle of the hiding spot (a bush, the keeper's box) that a noise at `at` could have come from, which a man sent
+## there comes up to within PEEK of, to see into it: the first whose reach the noise's spot (LEAD_DISC across) reaches
+## into, as he'd be laughing right by it, then diving in. INF if there's none.
+func peek_at(at: Vector3) -> Vector3:
+	var spot := Vector2(at.x, at.z)
+	for k in _spots.size():
+		if spot.distance_to(_spots[k]) <= _spot_reach[k] + OccupancyMap.LEAD_DISC * 0.5:
+			return Vector3(_spots[k].x, at.y, _spots[k].y)
+	return Vector3.INF
 
 
 ## He's been seen at `at`: all of the chance goes there, every lead is dropped, and the map sleeps. Asleep, there's
@@ -203,6 +337,73 @@ func seen(at: Vector3) -> void:
 	leads.clear()
 	_sleep()
 	_count(Time.get_ticks_usec() - start)
+
+
+## A chase has lost him (camp_person.gd `_chase`: nobody's seen him for LOSE): `person` was after him, and he was last
+## seen at `at`. The first of them puts all of the chance there and wakes the map, its update begun afresh: it slept
+## while they could see him, and anything it had is moved. The others join him. True if `person` is to take one look on
+## his way back once he's scratched his head (after_look()); false while the tutorial runs, as for a noise, or before
+## the walls are read.
+func lost(at: Vector3, person: Node) -> bool:
+	if not walls_read or tutorial_running.call():
+		return false
+	var start := Time.get_ticks_usec()
+	_check_men()
+	if chasers.is_empty():
+		lost_at = Vector2(at.x, at.z)
+		looks.clear()
+		map.place(lost_at)
+		awake = true
+		_phase = 0
+		_parts_done = 0
+		_forget_seen()
+		_update_usec = 0
+		_update_most = 0
+		_find_spots()
+	if not chasers.has(person):
+		chasers.append(person)
+	_count(Time.get_ticks_usec() - start)
+	return true
+
+
+## `person`, after him in a chase that lost him (lost()), has scratched his head (camp_person.gd `_search`): where he
+## takes his one look on his way back (the brief's "After a lost chase", S7). The likeliest cell within AFTER_NEAR of
+## him that's more than CLAIM from where each of the others has gone to look, and that nobody's seen so far in this
+## update; a tie to the lower cell number. INF if none of those holds any chance: he goes straight back, and is done.
+func after_look(person: Node) -> Vector3:
+	if not chasers.has(person):
+		return Vector3.INF
+	var start := Time.get_ticks_usec()
+	var from := Vector2((person as Node3D).global_position.x, (person as Node3D).global_position.z)
+	var chance := map.chance
+	var best := -1
+	for i in map.cells_within(from, AFTER_NEAR):
+		if chance[i] <= 0.0 or _seen_mark[i] != 0 or best >= 0 and chance[i] <= chance[best]:
+			continue
+		var middle := map.centre(i)
+		var apart := true
+		for other: Vector2 in looks.values():
+			if middle.distance_to(other) <= CLAIM:
+				apart = false
+				break
+		if apart:
+			best = i
+	var at := Vector3.INF
+	if best < 0:
+		_drop_chaser(person)
+	else:
+		var middle := map.centre(best)
+		looks[person] = middle
+		at = Vector3(middle.x, (person as Node3D).global_position.y, middle.y)
+		sent_log.append("%d %s %.2f %.2f, after a lost chase" % [Engine.get_physics_frames(), person.name, middle.x,
+			middle.y])
+	_count(Time.get_ticks_usec() - start)
+	return at
+
+
+## `person` has taken his one look after a lost chase (camp_person.gd `_after_look`): he's done.
+func looked_after(person: Node) -> void:
+	_drop_chaser(person)
 
 
 ## The lead within CLAIM of `spot`, the nearest; a tie goes to the one made first. Null if there's none.
@@ -288,6 +489,7 @@ func _find_spots() -> void:
 		_spot_of[i] = -1
 	_spot_cells.clear()
 	_spots.clear()
+	_spot_reach.clear()
 	for node in get_tree().get_nodes_in_group("hide_spot"):
 		var spot := node as HideSpot
 		if spot == null or spot.closed or not spot.monitoring or spot.needs_sneak:
@@ -295,7 +497,8 @@ func _find_spots() -> void:
 		var middle := Vector2(spot.global_position.x, spot.global_position.z)
 		var number := _spots.size()
 		_spots.append(middle)
-		for i in map.cells_within(middle, _spot_radius(spot) + SPOT_MARGIN):
+		_spot_reach.append(_spot_radius(spot) + SPOT_MARGIN)
+		for i in map.cells_within(middle, _spot_reach[number]):
 			if _spot_of[i] < 0:
 				_spot_of[i] = number
 				_spot_cells.append(i)
@@ -322,6 +525,39 @@ func _spread_to(parts: int) -> void:
 	while _parts_done < parts:
 		map.spread_part(_parts_done, SPREAD_TICKS)
 		_parts_done += 1
+
+
+## Of `men`, the one with the shortest walk to `spot` (`walk_length`); a tie, within a centimetre, to the first of them
+## in the camp's order of its people (the camper, the low-poly man, the keeper). Null if there are none.
+func _shortest_walk(men: Array, spot: Vector2) -> CampPerson:
+	var best: CampPerson = null
+	var shortest := INF
+	for man: CampPerson in men:
+		var length := walk_length(man, spot)
+		if length < shortest - 0.01:
+			best = man
+			shortest = length
+	return best
+
+
+## A man taken off his lead by anything but its end (a fright, a call to look elsewhere): it's his no longer, and it
+## waits, as one nobody was sent to, for its spot to be seen or LEAD_KEEP to pass.
+func _check_men() -> void:
+	for lead in leads:
+		if lead.man and not (lead.man as CampPerson).on_lead():
+			lead.man = null
+	# A man who lost him in a chase taken off his look by anything but its end (a noise, a fright): he's done with it.
+	for k in range(chasers.size() - 1, -1, -1):
+		if not (chasers[k] as CampPerson).after_chase():
+			_drop_chaser(chasers[k])
+
+
+## `person`'s done with his look after a lost chase, or won't take one. Once they all are, the lost chase is over.
+func _drop_chaser(person: Node) -> void:
+	chasers.erase(person)
+	if chasers.is_empty():
+		looks.clear()
+		lost_at = Vector2.INF
 
 
 ## Marks every cell that holds some chance and `person` would see him standing in: rays only for those. Cells well
@@ -361,7 +597,9 @@ func _exclude_for(person: CampPerson) -> Array[RID]:
 
 
 ## The end of an update, after its last clearing: what they saw is wiped and the rest made to sum to 1 again; then
-## the leads. What they saw stays marked till the next update's clearing starts.
+## the leads: the cells of each one's spot that were seen are crossed off it, and one nobody's on is done once they all
+## are, or once LEAD_KEEP has passed since it was last heard. With none left, and no lost chase being looked into, the
+## map sleeps. What they saw stays marked till the next update's clearing starts.
 func _finish_update() -> void:
 	map.clear(_seen)
 	map.normalise()
@@ -369,9 +607,15 @@ func _finish_update() -> void:
 	var keep := roundi(LEAD_KEEP * Engine.physics_ticks_per_second)
 	var now := Engine.get_physics_frames()
 	for k in range(leads.size() - 1, -1, -1):
-		if now - leads[k].heard_frame >= keep:
+		var lead := leads[k]
+		var unseen := PackedInt32Array()
+		for i in lead.unseen:
+			if _seen_mark[i] == 0:
+				unseen.append(i)
+		lead.unseen = unseen
+		if lead.man == null and (now - lead.heard_frame >= keep or not lead.spot.is_empty() and unseen.is_empty()):
 			leads.remove_at(k)
-	if leads.is_empty():
+	if leads.is_empty() and chasers.is_empty():
 		_sleep()
 
 
@@ -385,17 +629,20 @@ func _sleep() -> void:
 	awake = false
 	_phase = 0
 	_parts_done = 0
+	chasers.clear()
+	looks.clear()
+	lost_at = Vector2.INF
 
 
 ## Counts `usec` of the map's work toward the physics tick it was done in (the brief's budget is a tick's), all of
 ## it, and the update's.
 func _count(usec: int) -> void:
 	var frame := Engine.get_physics_frames()
-	if frame != _frame:
-		_frame = frame
-		_frame_usec = 0
-	_frame_usec += usec
+	if frame != tick_frame:
+		tick_frame = frame
+		tick_usec = 0
+	tick_usec += usec
 	spent_usec += usec
-	worst_tick_usec = maxi(worst_tick_usec, _frame_usec)
+	worst_tick_usec = maxi(worst_tick_usec, tick_usec)
 	_update_usec += usec
-	_update_most = maxi(_update_most, _frame_usec)
+	_update_most = maxi(_update_most, tick_usec)

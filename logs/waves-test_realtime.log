@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Sound waves check, 2026-12-10T19:04:50
+Sound waves check, 2026-12-11T19:55:24
   pass  The party plays from the start (no title)                          expected true   got true
   pass  In bursts: 3 sets every 8 beats (5.22 s): 3 in 5.22 s, give or take one expected true   got true
   pass  Each on one of the burst's first 3 beats, then quiet (on beats [2, 0, 1] of 8) expected true   got true
@@ -15,6 +15,6 @@ Sound waves check, 2026-12-10T19:04:50
   pass  at the camp (1 m off): kept to the speaker, a little way to each side, not toward him expected true   got true
   pass  at the camp: out of the speaker itself                             expected true   got true
   pass  At the camp's far side (8 m off), the speaker off the screen: no waves at the edge expected off the screen, none got off the screen, none
-  pass  The music stopped: no new sets                                     expected 9      got 9
+  pass  The music stopped: no new sets                                     expected 12     got 12
   pass  The music stopped: the last ones have faded                        expected 0      got 0
 RESULT: all checks passed (15 checks)

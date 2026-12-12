@@ -42,7 +42,3 @@ PASS  at the loaf's table's end, on the ground, it isn't his (0.64 m under it)  
 PASS  up on the table by it, E picks it up, and held, he eats it there (0.64 m up)  (got [true, 4])
 PASS  the wooden bucket by the woodpile is gone  (got 0)
 RESULT: all checks passed (16 checks)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

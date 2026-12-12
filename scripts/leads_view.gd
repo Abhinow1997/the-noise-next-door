@@ -3,7 +3,9 @@ extends Node3D
 ## (main.gd INPUTS), shows and hides it.
 ## - On the ground: the chance he's there, as heat, brightest in the likeliest cell and fading over DECADES powers of
 ##   ten below it; the cells the last update wiped, in blue; the walls the map read, faintly; and each lead as a ring
-##   the width of the spot a noise puts the chance on, inside a fainter one CLAIM round, where a noise is the same lead.
+##   the width of the spot a noise puts the chance on, inside a fainter one CLAIM round, where a noise is the same lead,
+##   with a line to it from the man sent to it, if someone is. Since 11 Dec 2026, after a lost chase, each man's one
+##   look (camp_leads.gd `after_look`) as a ring of its own colour, with a line to it from him, till he's looked.
 ## - In the bottom-left corner: whether the map's asleep, how many leads there are, and the last update's cost.
 ## It reads the map (camp_leads.gd) and writes nothing to it. Made in code, with unshaded StandardMaterial3Ds.
 ## Written by Claude Code on 10 Dec 2026.
@@ -24,6 +26,11 @@ const CLEARED := Color(0.3, 0.7, 1.0, 0.4)
 const WALL := Color(0.0, 0.0, 0.0, 0.3)
 const LEAD := Color(1.0, 1.0, 1.0, 0.95)
 const CLAIM_RING := Color(1.0, 1.0, 1.0, 0.35)
+## A look after a lost chase.
+const LOOK := Color(0.45, 1.0, 0.75, 0.95)
+## The line from a lead's man to it, and how wide.
+const MAN_LINE := Color(1.0, 0.85, 0.2, 0.95)
+const LINE_WIDTH := 0.06
 
 ## The map's authority, which this reads.
 var leads: CampLeads
@@ -109,13 +116,17 @@ func _process(_delta: float) -> void:
 		_drawn = leads.updates
 		_drawn_awake = leads.awake
 		_draw_heat()
-		_draw_rings()
+	# The men move every frame, so the leads are drawn every frame.
+	_draw_rings()
 	if not leads.walls_read:
 		_label.text = "Occupancy map (F3)\nreading its walls"
 	elif leads.awake:
-		_label.text = "Occupancy map (F3)\nawake, %d %s\nlast update %.2f ms, most in one tick %.2f ms" % [
-			leads.leads.size(), "lead" if leads.leads.size() == 1 else "leads", leads.last_update_usec / 1000.0,
-			leads.last_most_usec / 1000.0]
+		var looking := _looking()
+		_label.text = "Occupancy map (F3)\nawake, %d %s%s\nlast update %.2f ms, most in one tick %.2f ms" % [
+			leads.leads.size(), "lead" if leads.leads.size() == 1 else "leads",
+			"" if leads.chasers.is_empty() else ", %d %s after a chase" % [looking.size(),
+				"look" if looking.size() == 1 else "looks"],
+			leads.last_update_usec / 1000.0, leads.last_most_usec / 1000.0]
 	else:
 		_label.text = "Occupancy map (F3)\nasleep"
 
@@ -151,16 +162,49 @@ func _draw_heat() -> void:
 	_texture.update(_image)
 
 
-## Each lead's two rings.
+## Each lead's two rings, and the line from its man; each look after a lost chase that's still to come or under way,
+## and the line from its man.
 func _draw_rings() -> void:
 	_rings.clear_surfaces()
-	if leads.leads.is_empty():
+	var looking := _looking()
+	if leads.leads.is_empty() and looking.is_empty():
 		return
 	_rings.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for lead in leads.leads:
 		_ring(lead.at, OccupancyMap.LEAD_DISC * 0.5, LEAD)
 		_ring(lead.at, CampLeads.CLAIM, CLAIM_RING)
+		var man := lead.man as Node3D
+		if man:
+			_line(Vector2(man.global_position.x, man.global_position.z), lead.at, MAN_LINE)
+	for man: Node3D in looking:
+		var at: Vector2 = leads.looks[man]
+		_ring(at, OccupancyMap.LEAD_DISC * 0.5, LOOK)
+		_line(Vector2(man.global_position.x, man.global_position.z), at, MAN_LINE)
 	_rings.surface_end()
+
+
+## The men who lost him in a chase who've gone to take their one look and haven't yet.
+func _looking() -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for man in leads.chasers:
+		if leads.looks.has(man):
+			found.append(man as Node3D)
+	return found
+
+
+## A flat strip from `from` to the edge of the ring round `to`.
+func _line(from: Vector2, to: Vector2, colour: Color) -> void:
+	var along := to - from
+	var length := along.length() - OccupancyMap.LEAD_DISC * 0.5
+	if length <= 0.0:
+		return
+	along = along.normalized()
+	var end := from + along * length
+	var side := along.orthogonal() * LINE_WIDTH * 0.5
+	var corners: Array[Vector2] = [from - side, from + side, end + side, from - side, end + side, end - side]
+	for corner in corners:
+		_rings.surface_set_color(colour)
+		_rings.surface_add_vertex(Vector3(corner.x, RING_UP, corner.y))
 
 
 func _ring(at: Vector2, radius: float, colour: Color) -> void:

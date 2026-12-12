@@ -66,12 +66,27 @@
     on its own tick (`vision_cone.gd` `sees_point()` at `camp_person.gd` `standing_sight()`; the bush and the box only
     from `PEEK`), the end with the last clearing;
   - `CELL` 0.75 m, not the brief's 0.5 m, which cost up to 3.6 ms in one tick, and the spread over two ticks: the
-    brief's own fallbacks, in its revision of 10 Dec 2026 ("cells of 0.75 m, and the spread over two ticks").
+    brief's own fallbacks, in its revision of 10 Dec 2026 ("cells of 0.75 m, and the spread over two ticks");
+  - one man to each lead (`heard()`, its order to each who heard it a `camp_person.gd` `Heard`): of the free men who
+    heard it (`free_for()`), the shortest walk on the walkways; the others look from where they stand. He walks up to
+    it, or into `PEEK` of a hiding spot it came from (`peek_at()`), looks about facing `look_spot()`, and it's done
+    (`looked()`). One nobody's on is done once its spot's been seen, or after `LEAD_KEEP`; `DONE` is dropped. The
+    keeper's box sends its own (`camp_box.gd` → `claim()`). The brief's revision of 10 Dec 2026 ("when a lead's done,
+    and the man sent").
+  - after a lost chase (`camp_person.gd` `_chase()` → `lost()`; a shoo's, `_after_him()`, is as before): all of the
+    chance where he was last seen, and each man who was after him, once he's scratched his head, takes one look on
+    his way back (`after_look()`, `_after_look()`): the likeliest cell within `AFTER_NEAR` of him, more than `CLAIM`
+    from the others', walked to within `AFTER_WALK` and looked at for `AFTER_LOOK`, all in RETURN; with none that
+    near, straight back. The brief's revision of 11 Dec 2026 ("the one look after a lost chase").
 - **The F3 view, `scripts/leads_view.gd`** (`ai_debug`, in `main.gd` `INPUTS`): the chance as heat, cleared cells blue,
-  each lead a ring, a label in the corner.
-- **Their test:** `tests/test_camp_leads.gd`, 37 checks (walls, asleep, F3, a laugh's lead, M1, M4 against the cones,
-  leads kept and moved, a noise between the spread's halves, M7, the cost). Measured headless (10 Dec 2026): awake,
-  0.36 to 0.45 ms a tick on average; the most in one tick 1.1 to 1.6 ms, with a noise heard on a spread's tick.
+  each lead a ring with a line from its man, so too each look after a lost chase, a label in the corner.
+- **Their test:** `tests/test_camp_leads.gd`, 98 checks: walls, asleep, F3, M1, M4 against the cones, leads kept and
+  moved, a noise between the spread's halves, step 5's scenarios (one laugh all three men hear, two laughs,
+  footfalls, the bush, the box, the keeper lured off the fire, seen while checking, M7), step 6's two lost chases
+  (round a tent, its two men put on its near side as it gives up: one look each; in the open, a man either side of
+  where he was last seen: straight back), the cost. A tick timed over
+  2 ms is done again on that tick and counted at three times that (`_retime`): three runs had one interrupted.
+  Measured headless (10 Dec 2026): awake, 0.22 to 0.31 ms a tick on average; the most in one tick 1.2 to 1.9 ms.
 
 ### Tests: always `bash scripts/run-test.sh <test> <fps|realtime> [timeout-s]`, from the repo root
 - `--name` runs `main.tscn` with that flag (parsed in `scripts/main.gd:410-483`): `--x-test` runs `scripts/x_test.gd`
@@ -93,7 +108,7 @@ bash scripts/run-test.sh cost_effects.gd 60 300   # also --tent-test, --bearbag-
 bash scripts/run-test.sh --cones-test 30          # and 60, 144; so too --cone-shader-test and test_jump_edges.gd
 bash scripts/run-test.sh --waves-test realtime    # and --title-test; under --fixed-fps each fails one check: expected
 bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone, 20 checks; also at 30 and 144
-bash scripts/run-test.sh test_camp_leads.gd 60    # the camp's map and F3, 37 checks; also at 30 and 144
+bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 98 checks; also at 30, 144
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.

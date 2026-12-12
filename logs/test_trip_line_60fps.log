@@ -22,3 +22,7 @@ PASS  up again (4.4 s), he's after him again (PURSUE)  (got 18)
 PASS  the picnic table's two north legs are places to tie at, at its north leg frame's feet  (got [(34.9, 0.15, 0.74), (36.9, 0.15, 0.74)])
 PASS  the camper on the move with the cake goes over it only while he carries it lit to her (not fetching it out to the table, nor taking it back)  (got { 2: false, 14: true, 16: false })
 RESULT: all checks passed (20 checks)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
