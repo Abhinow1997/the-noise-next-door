@@ -522,3 +522,46 @@ The camp's map (`scripts/camp_leads.gd`), measured by `tests/test_camp_leads.gd`
 - `tests/test_camp_leads.gd`: a noise heard between the halves (37 checks). With the spread not finished first, it fails: the noise's share on its disc falls from 0.80 to 0.24 on the next tick.
 
 (Drafted by Claude Code on 10 Dec 2026 from the camp map's measurements, at my word: "Yes, draft it". Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 10 Dec 2026: when a lead's done, and the man sent
+
+Step 5 of the order of work, one man to each lead, found one of the brief's rules can't work as written, and a few others needed reading more closely. This revision says how they're built. The original text stays above, as this file's rule is.
+
+**When a lead's done,** in place of the three ways under "A lead is done when any of these happens":
+- **its man has looked about at it,** as before;
+- **a lead nobody's on** is done once every cell its noise put chance on has been seen since it was last heard, or once `LEAD_KEEP` (12 s) has passed since then. That's a lead no free man heard, or one whose man was taken off it, by a fright or a call to look somewhere else.
+- **`DONE` is dropped.** A lead's chance spreads off its spot on its own. Measured, it falls to a quarter of what it had with nobody looking within 0.1 to 0.2 s on the camp's 0.75 m cells (0.4 s on the brief's 0.5 m). So every lead would be done before its man got there.
+- I chose this on 10 Dec 2026, from Claude Code's three options: "His look, or spot seen".
+
+**The man sent:**
+- **How near he comes:** to `STOP_SHORT` (1.3 m) of the noise, as the men always have, and like them he stops within 0.2 m of that. So S6's "within 1.3 m" is measured as within 1.5 m.
+- **A noise from hiding** is one whose disc (`LEAD_DISC`) reaches into a hiding spot: the bush or the keeper's box, as far as its shape reaches and 0.25 m more. He comes up to 1.0 m of the spot's middle (`PEEK_STOP`), so he stops within 1.2 m of it, inside `PEEK` (1.25 m).
+- **How long his walk can take:** up to 15 s (`CHECK_WALK`), as long as the keeper's box gives the one who comes to it. The men had 8 s, which at their pace is 9.7 m. That was enough while everyone who heard a noise walked over, but the one man sent can have the long way round a tent.
+- **Only a sharp noise moves him (S4, S5),** as a man already wondering has only ever turned to a sharp one: his laugh, his footfalls, the box's rustle.
+  - A noise that isn't sharp near a lead, such as the fire doused, moves the lead, and its man keeps on to where he was going.
+  - If nobody free heard a new lead's noise and it isn't sharp, nobody's sent. The lead waits, as one nobody's on.
+  - A noise near a lead whose man didn't hear it moves the lead too. He keeps on, and nobody else is sent.
+
+**The keeper's box:** its rustle keeps its own rule, as above: the nearest who heard it and isn't busy comes right up and bends over it. That can be the girl, as it could before. Whoever comes counts as the lead's man, so nobody else is sent. "The girl is never sent" is about who the map sends.
+
+**The tests:** `tests/test_camp_leads.gd` has 70 checks now, with step 5's scenarios: one laugh all three men hear, two laughs, footfalls, the bush, the box, the keeper lured off the fire, and seen while checking. Two of them measure something the brief didn't spell out:
+- **The keeper's lure checks the keeper.** He's the one sent, he sets off, and the pot's tipped while he's on his lead, more than 2 m from it, without his seeing it.
+  - Pushing the pot, the raccoon can't sneak (`player.gd`), and the push is a noise of its own, 2 m round. A free man who hears it is sent to it, as to any noise.
+  - In the 60 fps run that was the camper, whose roasting spot is beside the pot. He saw the raccoon just after it tipped. The test prints who sees him then, and doesn't check it.
+  - So "the fire's unwatched while he's gone" holds for the keeper. Anyone else near the fire can still hear the pushing and come to look.
+- **The 2 ms check is timed by the clock,** as the brief says, and now and then the computer's other work lands in a tick.
+  - Three runs each had a tick timed at 3.0, 3.3 or 4.3 ms, in parts of an update that average under 0.45 ms.
+  - So a tick timed over 2 ms is done again on that tick, five times on the same state without changing anything, and the quickest counted at three times that.
+  - The game times the same work at 1.5 to 1.8 times its redone time as a rule, and at most 2.6 times but for one tick, 3.9 times (455 ticks timed both ways). So a tick is taken as interrupted only if its work, done again, is within a third of the budget. A tick whose work is really over 2 ms still fails.
+
+**An earlier test, measured differently:** `tests/test_box_scare.gd` failed one check at 30, 60 and 144 fps: "once it's calm again, a man comes back for it and carries it to a tent in both hands".
+- With one man sent to each noise, the men are elsewhere when the box is taken away, and now the camper comes back for it. Before, the low-poly man did.
+- The camper has no `lift`, so he bends for the box and straightens up into `carry` as he sets off. Traced, the box rose from 0.74 m to its height in his first 0.38 s, then rode at 1.27 to 1.29 m. The check measured it from his first step.
+- So the box's height in his hands is now measured from 0.5 s into his walk (`UP_AFTER`). Its limits are as they were: 0.85 to 1.4 m up, and less than 0.15 m to the side.
+- I chose this on 10 Dec 2026, from Claude Code's two options: "Measure from when up". The other was to have him stand up before he walks.
+
+**Still to measure, in step 7:** the cost with three leads open, and with alarmed campers clearing. Alarmed, they see 14 m, so there are far more cells to test than at their routine.
+
+(Drafted by Claude Code on 10 Dec 2026 from step 5's build and its measurements. The rule for when a lead's done and how the box's test measures the carry are my choices, as above. Kept by me the same day: "Keep it".)
