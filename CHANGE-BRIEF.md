@@ -602,3 +602,69 @@ Step 6 of the order of work, one look each after a lost chase, needed one new nu
 - **Not built, mine to decide:** two ways to show the look more often. The map could start from when they lose sight of him, which needs more than the try above. Or `AFTER_NEAR` could be larger.
 
 (Drafted by Claude Code on 11 Dec 2026 from step 6's build and its measurements. Kept by me on 12 Dec 2026: "Keep it".)
+
+---
+
+### Revised 12 Dec 2026: the cost, and the same decisions at every frame rate
+
+Step 7 of the order of work measured the cost with three leads open and with alarmed campers clearing, held the runs at 30, 60 and 144 fps to the same decisions, and put the campers' eyes on their clip while the map's awake. Two of the brief's rules couldn't be met as written, and one needed reading more closely. This revision says how they're built and measured. The original text stays above, as this file's rule is.
+
+**Their eyes, while the map's awake** (as "How it's built" has it):
+- **What they read:** the head as their clip has it on that physics tick, read off the clip's own keys (`camp_person.gd` `_head_turn()`, `_clip_head()`), not off the drawn skeleton. Asleep, as before.
+- **How far into the clip:** from where `_play()` started it, on by each tick's length times its `speed_scale` (`_clip_t`). Their AnimationPlayer still poses the skeleton on the process tick and stays its one writer. The eyes only read.
+- **Two edges:**
+  - while a new clip blends in (0.25 s), the eyes follow the new clip, not the blend;
+  - a clip `_play()` didn't start, such as a fall or getting up, is read as drawn, as before.
+- **Checked:** the test poses a copy of each camper's rig, out of everyone's sight, with its own AnimationPlayer at the same point of the same clip, on every tick the map's awake. Their eyes agree with it within 0.05°. Over 4,311 to 4,350 ticks a run, the most apart was 0.00002°. The head turns up to 3.6° a tick in `look_about`, so a head a frame behind would be caught.
+- **Its cost:** 3.4 to 4.6 µs a camper a tick.
+
+**The budget with three leads open,** "at most 0.2 ms per camper per frame, 0.8 ms in all":
+- **How it's read:** as an average over the ticks the three leads are open. Each camper's clearing comes on one tick in six, and their eyes on every tick. The most in any one tick is held by "no physics tick over 2 ms", as before. Read as the most in a tick, the 0.8 ms would leave the 2 ms nothing to do.
+- **Measured** with three laughs more than `CLAIM` apart, a man on each, and all four campers clearing, over 402 ticks at each rate:
+  - each camper's part: 0.019 to 0.028 ms a tick;
+  - in all: 0.22 to 0.27 ms a tick;
+  - the most in one tick: 0.64 to 0.88 ms.
+
+**Alarmed campers clearing:**
+- **Why it's dearer:** alarmed, a camper sees 14 m (`ALERT_SIGHT`). Their cone can hold some 290 cells with chance in them, and each cell they can't see takes both its rays.
+- **Measured first,** with the map woken just after a fright by a laugh out of their sight: an alarmed camper's clearing took 1.2 ms on average, and up to 2.6 ms in one tick.
+- **Made quicker, with the same answers:**
+  - `camp_leads.gd` `in_view()` looks only through the box round their cone's slice. Before, it went through every cell within their reach: some 920 open cells at 14 m, which took 0.9 to 1.5 ms.
+  - `sees_cells()` asks all of a clearing's rays on one ray query (`vision_cone.gd` `sees_points()`: the same test as `sees_point()`, for many points).
+  - The cone's own sight is unchanged: `can_see()` still asks `sees_point()`.
+  - Side by side in a scratch check, the old way and the new found the same cells, and saw the same ones. The agreement check (M4) still holds.
+- **Measured after:**
+  - in that scenario alone, 0.45 ms on average and at most 0.95 ms;
+  - in the whole test, 98 clearings by alarmed campers at each rate, 0.52 to 0.58 ms on average;
+  - but the most in one tick was 2.1 to 2.6 ms, and in an earlier run 3.5 ms. Done again on the same tick, it still took up to 2.5 ms. So it's the work, not the computer's other work landing in the tick. The dearest were the girl fleeing and a man on guard facing a tent, with much of their cone behind something.
+- **The rule, my choice:** no physics tick of the map's over 2 ms, as before, but up to 4 ms on a tick where an alarmed camper clears (`ALARMED_TICK_BUDGET`). The averages are as above.
+- I chose this on 12 Dec 2026, from Claude Code's three options: "4 ms while alarmed". The others were:
+  - to cap the rays a tick, so an alarmed clearing runs on into the next ticks and the update waits for it;
+  - to keep 2 ms and report the miss.
+
+**Not counted in the 2 ms:** reading the walls, once, on the camp's first physics tick, before there's anything to track: 11 to 12 ms.
+
+**The whole run,** step 7's test at 30, 60 and 144 fps:
+- the map awake 4,841 to 4,877 ticks, at 0.22 to 0.25 ms a tick on average;
+- the most in a tick no alarmed camper cleared on: 0.83 to 0.88 ms.
+
+**The same decisions at every frame rate** (as "The evidence split" has it):
+- **What's logged:** each man sent, and how many physics ticks after the noise that sent him, or after the chase lost him (`camp_leads.gd` `sent_log`). Not the tick itself: at 30 fps a key reaches the game a tick or two later now and then. A frame there runs two physics ticks, and a key pressed through `Input.parse_input_event()` arrives as a frame starts.
+- **What's compared, my choice:**
+  - who's sent, in order, and how many ticks after what sent him;
+  - where, only for the looks after a lost chase: the one place the map chooses. A noise's spot is the test's own input, chosen from where everyone is at the time.
+- **Why:** from the keeper's lure on, the 30 fps run is out of step with the others. Its men are sent 22 ticks sooner, then 46 ticks later. So the test chooses two of its 15 noises' spots elsewhere: one a cell over, one 7 m off. The same men are sent, as many ticks after. Where the 22 ticks come from isn't tracked down.
+- I chose this on 12 Dec 2026, from Claude Code's two options: "Who and when". The other was who, when and where, as the brief has it, which fails at 30 fps until the 22 ticks are tracked down.
+- **Measured:** all 15 decisions the same at 30, 60 and 144 fps.
+  - Every man sent to a noise was sent on the tick it was heard (S1).
+  - Each look after a lost chase came 181 ticks after the chase lost him: the 3 s head-scratch, and a tick (S7).
+  - The 60 and 144 fps runs agree on everything, the ticks and spots included.
+
+**The tests:** `tests/test_camp_leads.gd` has 106 checks now. Step 7's are:
+- three leads open, and their budget;
+- alarmed campers clearing;
+- their eyes on the clip;
+- the cost;
+- the same decisions (`DECISIONS`, the 15 as logged).
+
+(Drafted by Claude Code on 12 Dec 2026 from step 7's build and its measurements. The 4 ms where an alarmed camper clears, and comparing who and when, are my choices, as above. Kept by me the same day: "Keep it".)
