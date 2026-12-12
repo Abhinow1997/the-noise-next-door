@@ -691,3 +691,26 @@ This is the part of the exercise plan that was still mine to write, before teach
 - Its other drafts, 4 to 7, stay its own.
 
 (Drafted by Claude Code on 12 Dec 2026 from my answers in chat that day. The check's first line and the three wrong answers are its words, which I chose and kept, as above. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 12 Dec 2026: the camp's test without the camping pack
+
+The final run, on a clean copy of the repo, has no camping pack. Its licence keeps it on disk only (CLAUDE.md, "Ownership"), so a copy cloned from GitHub has none. There the camp's test (`tests/test_camp_leads.gd`) found two things in itself. This revision says how it handles them. The original text stays above, as this file's rule is.
+
+**The same decisions, without the pack:**
+- **Logged with the pack:** `DECISIONS`, the 15 decisions every run is held to, came from runs with the pack's props in the camp.
+- **Without it,** the campers stand and walk elsewhere when each noise comes. So each rate logs 14 decisions, not 15, with other men at some of them.
+  - At 60 and 144 fps the 14 are the same, the looks' spots too.
+  - At 30 fps two send another man, the 4th and the 14th. The two looks after a lost chase go to other spots, with the same men, as many ticks after.
+- **My choice:** "Skip it, say why". Without the pack the test skips that one check and prints why, as `test_camp_food.gd` and `test_solid_props.gd` skip theirs. It has 105 checks then, and 106 with the pack. Each run still prints its own decisions.
+- The other was to change those scenarios so the same men are sent with or without the pack, and to log a second `DECISIONS` for the camp without it.
+
+**The agreement check (M4), corrected:**
+- **What it did:** on each camper's clearing tick, it took every hiding-spot cell marked seen so far in that update as that camper's. At 60 and 144 fps without the pack, it blamed a camper too far off for a cell of a hiding spot that a camper within `PEEK` had seen on an earlier tick of the same update.
+- **Now** each hiding-spot cell is checked once, on the tick it's first marked, against the camper clearing on that tick.
+- **The map was right:** it clears the bush and the box only from `PEEK` or nearer, as M4 has it.
+
+**Measured** on 12 Dec 2026: without the pack, the test passes 105 of 105 at 30, 60 and 144 fps. With it, all 15 decisions are `DECISIONS`' at all three rates.
+
+(Drafted by Claude Code on 12 Dec 2026 from the final run's logs. Skipping the check without the pack is my choice, as above. Kept by me the same day: "Keep it".)
