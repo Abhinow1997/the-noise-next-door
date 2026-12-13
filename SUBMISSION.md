@@ -1,127 +1,111 @@
-# SUBMISSION: the animation
+# SUBMISSION: the occupancy map
 
-> The full SHA of the submitted commit, `e21bb3a`, and the source ZIP's checksum, are in the note sent to Canvas with `submission.zip`. A commit can't contain its own SHA, and the ZIP is made from `e21bb3a`. The particle effects' version of this file is at `1578035` (8 Nov 2026).
+> The full SHA of the submitted commit, and the source ZIP's checksum, are in the note sent to Canvas with `submission.zip`. A commit can't contain its own SHA, and the ZIP is made from the commit tagged `a9`. The animation's version of this file is at `e21bb3a` (22 Nov 2026).
 
-**Assignment:** the animation, "Doing Animation with Claude and Godot", submitted at `e21bb3a` (22 Nov 2026)
+**Assignment:** Assignment 9, "Teach One Game-AI Technique: Explain, Show, Try" (CSYE 7270, Fall 2026), tagged `a9`
 
 **Student:** Abhinav Gangurde (GitHub: Abhinow1997)
 
 **Project name:** The Noise Next Door
 
-**GitHub repository URL:** https://github.com/Abhinow1997/the-noise-next-door
+**GitHub repository URL:** https://github.com/Abhinow1997/the-noise-next-door (branch `assignment-9`)
 
-**Git tag and submitted commit SHA:** `e21bb3a` (22 Nov 2026). Its full SHA is in the Canvas note.
+**Git tag and submitted commit SHA:** `a9`. Its full SHA is in the Canvas note.
 
-**Game-source revision shown in the films:** the game source as at `8bf28c9`, for both videos. My film was recorded on 22 Nov 2026 with the branch at `7a0aca2`; the AI explainer was made from the docs as at `160c0eb`. No commit after `8bf28c9` changes the game source: the later ones add only docs, the NotebookLM pack and logs, and the Canvas note confirms it for `e21bb3a`.
+**Game-source revision shown in the films:** the game source as at `d95f1c6`, for both videos. No later commit changes it: they add tests, `teach/`, docs and logs.
+- **My film** was recorded on 12 Dec 2026 at 16:55, with the branch at `d8277e2`.
+- **The AI explainer** was made the same day from the NotebookLM pack in `design/a9/notebooklm/`, as committed in `201042e` and unchanged since 16:30 that day, with `teach/TUTORIAL.md` and `CHANGE-BRIEF.md` as at `d8277e2`.
 
-**Godot version, renderer, and operating system:** Godot 4.7.2 stable (official build `ed1daf0bf`), Forward+ (`project.godot`, `config/features`), Windows 11 Home (build 26300). The checks run in Git Bash through `scripts/run-test.sh`. The captures are windowed Movie Maker runs at 1280 × 720.
+**Godot version, renderer, and operating system:** Godot 4.7.2 stable (official build `ed1daf0bf`), on Windows 11 Home (build 26300).
+- **The game:** Forward+ (`project.godot`, `config/features`). Its checks run in Git Bash through `scripts/run-test.sh`.
+- **`teach/`'s two projects:** the Compatibility renderer. Their checks run from each project's folder: `godot --headless --fixed-fps 60 --path . --script res://checks/exercise_1.gd` (and `_2`, `_3`).
 
-**Sprite clip: route, node, scene, frame rate:**
-- **Route:** a `Sprite3D` with an `AnimationPlayer` frame track. The clip is the value track on the sprite's `frame`, with discrete updates, saved as `animations/moth_flutter.tres`.
-- **Node:** `Moths/Pivot0/Moth`, a `Sprite3D` on `assets/sprites/moth_lowpoly/moth_lowpoly.png`, sliced `hframes` 2 × `vframes` 2. Its own `AnimationPlayer` is on `callback_mode_process` IDLE.
-- **Scene:** `props/moths.tscn`, added to the level (`main.tscn`) by `scripts/main.gd`.
-- **Frame rate:** 24 fps, `step` 1/24 s. Six keys over four cells, out and back: 0, 1, 2, 3, 2, 1, one frame each, so the loop is 6/24 s.
+**The technique:** an occupancy map, a grid holding the chance the raccoon is in each cell, as the campers believe it. It comes from Isla (2013), "Third Eye Crime: Building a Stealth Game Around Occupancy Maps" (AIIDE 2013), cited in CHANGE-BRIEF.md.
+- **Where it does real work:** it decides which of the three men goes to look when they hear something.
+  - One man is sent to each noise, the free one with the shortest walk, and the others look from where they stand. So a laugh is a lure.
+  - After a lost chase, each chaser takes one look at a likely place on his way back.
+- **The code:**
+  - `scripts/occupancy_map.gd`: the map alone, plain arithmetic;
+  - `scripts/camp_leads.gd`: the camp's map, its leads and who's sent, the map's one writer, on the physics tick;
+  - `scripts/leads_view.gd`: the debug view.
+- **The debug view:** F3 (`ai_debug`). It shows the chance as heat, the cleared cells in blue, each lead as a ring with a line from its man, and a label with the map's state and cost.
+- **Deterministic tests,** at 30, 60 and 144 fps:
+  - `tests/test_occupancy_map.gd`: 20 checks;
+  - `tests/test_camp_leads.gd`: 106 checks with the camping pack, 105 without it. With the pack, the same 15 decisions at all three rates.
+- **The measured cost,** headless, in step 7's runs (TEST-REPORT.md has the final run's, on a slower computer):
+  - with three leads open, 0.22 to 0.27 ms a tick in all, against 0.8 ms;
+  - the most in one tick, 0.83 to 0.88 ms, against 2 ms;
+  - where an alarmed camper clears, 2.1 to 2.6 ms, against 4 ms (my choice);
+  - asleep, nothing.
 
-**Rig clip: route, rig source, node, scene, frame rate:**
-- **Route:** an imported 3D rig. The clips are `jump` and `jump_land`, as actions in the `.glb`.
-- **Rig source:** `assets/characters/raccoon_v2.blend`, exported by `assets/characters/export_raccoon_v2.py` to `assets/characters/raccoon_v2.glb`. The actions are keyed in Blender 5.2.3 by `design/character/raccoon_v2/anim.py`.
-- **Node:** the `AnimationPlayer` inside the instanced rig, found and played by `scripts/raccoon_model.gd`.
-- **Scene:** `raccoon_model.tscn`, the player's model in `main.tscn`.
-- **Frame rate:** 24 fps (`animation/fps=24`, `step` 1/24 s):
-  - `jump`: 10 frames, keys at 0, 3, 6 and 10;
-  - `jump_land`: 4 frames.
-
-**Which clip loops and which commits:** the moth's flutter loops (`LOOP_LINEAR`). The jump commits: `jump` and `jump_land`, both `LOOP_NONE`.
-
-**The one authority over each animated node:**
-- **The rig's `AnimationPlayer`:** `scripts/raccoon_model.gd` only. `scripts/player.gd` writes the model's inputs, never the player.
-- **The moth's `AnimationPlayer`:** `props/moths.gd` only. It plays `flutter` and seeks it half a frame in.
-- **Not graded:** each balloon's player is written by its own script (`props/party_balloon.gd`), and the bunch's by `scripts/camp_balloons.gd`.
-
-**Sprite sheet source and licence (or model, version, and terms):**
-- **Generated by me** with Google Gemini (its version wasn't recorded), under Google's Terms of Service, from Claude Code's prompt `design/a7/moth-prompt.txt`, which I used word for word.
-- **As generated:** `moth_lowpoly_generated.webp`, SHA-256 `369695c8c84b4be32013d3c452414a8cb7ca95078253297973242a08b0fe7d1c`.
-- **As used:** `moth_lowpoly.png`, SHA-256 `48da1c9c5f4a261ddf210567ded705234a970a4019b807eac7b40a508cfccc7d`, made from it by `tools/make_moth_sheet.gd` (the green keyed out and the cell lines cleared; nothing moved or resampled).
-- **Credits:** `assets/sprites/moth_lowpoly/ATTRIBUTION.md`.
-- **The sheets used and then replaced** (in history, credited in SOURCES.md, under the animation):
-  - madameberry's CC0 "Ambient Pixel Art Insects" moth (at `c14faf9`);
-  - metalx1000's CC-BY-SA 4.0 balloons (at `d878213`);
-  - my Gemini balloon sheet (at `7bd4aea`).
+**The teaching, `teach/`** (MIT, `teach/LICENSE`):
+- **`starter/` and `solution/`:** two standalone greybox projects. The solution's `occupancy_map.gd` is the game's, byte for byte.
+- **Three exercises,** each with a headless check that fails on the starter, with a message saying what to fix, and passes on the solution (3, 9 and 8 checks):
+  1. the source: `hear()`;
+  2. the search: `send_guard()` and `search_over()`;
+  3. the spread and the look: `clear()`, `normalise()` and `spread()`.
+- **The documents:** `TUTORIAL.md` (its explanations are mine), `DEBUGGING.md` (from failures that really happened) and `REPORT.md`.
+- **From the game's repo:** `tests/test_teach.gd` (14 checks) runs each check on both projects, and on four typical wrong answers.
 
 **Final film URL and filename:**
-- **My film:** https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQDh3g9v5CjdSoc_wf69fjn1AfPQL-eozaA0xLDam-3FWho?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=5xesxV
-  - Filename: `VideoRecording - Assignement -7.mp4` (2 min 56 s, 191,845,067 bytes)
-- **An AI explainer,** a NotebookLM Video Overview made from this repo's animation docs (SOURCES.md): https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC4lwa9p-i1QrWaftKZpkMzAeOxTeK8lDKBQIsIRVsB0tc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=7TudRp
-  - Filename: `AI Explainer - Assignement - 7.mp4` (8 min 15 s, 38,470,678 bytes)
+- **My film:** https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBchT3DyHTOQLHw4XYiyh1rATtEoZKhltbEKyIFG3Sv5WE?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=I0yjjX
+  - Filename: `VideoRecording - Assignement -9.mp4` (1 min 9 s, 24,158,236 bytes)
+  - The game with F3 on: the map asleep, a laugh's lead and the man sent to it, the heat spreading, two leads, the looks after a lost chase, and hiding in the keeper's box.
+- **An AI explainer,** a NotebookLM Video Overview made from this repo's Assignment 9 docs (SOURCES.md, "The videos"): https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQARVDgJ7liCQbB_7bnL_1ZRAQ1Xzz3lzC789qmcrg3qHBk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=SaQcFI
+  - Filename: `Assign_9__Occupancy_Map.mp4` (8 min 39 s, 40,628,003 bytes)
+  - The map, the brief and its evidence, and `teach/`'s exercises.
 
 **Final film SHA-256:**
-- My film: `dee8934c5b8916787866406b74c0aa546688991b087b741b339aece4ea663306`
-- The AI explainer: `46c1c69fa997e26388168c6989e013728238e2ac7257499b6a89f4b65ea9b0ba`
+- My film: `d1644e564874aa3a1903c29ec820e38bb6a7ec925420c18e48cbda3b25843803`
+- The AI explainer: `6f0e218e00075b574855f348a4045043dd870e2e514b39cde9339159ead1fde1`
 
 **Summary of my work:**
-- **My specification** (CHANGE-BRIEF.md), committed before the first prompt (`599da06`), with a dated revision for every change since, each kept by me.
-  - **Mine:** the choice of clips; both jobs, in my own words (the jump, "airborne, to reach things not generally reachable"; the moth, "he helps user navigate to the main area"); the jump going back to the game's own jump; the balloons' redesigns; the new moth and its guide; and my pick for every option.
-  - **Claude Code's, kept at my word:** the numbers in the phase table and cycle specs, the tests, tools and previews, and the drafts of the brief and the short answers. Each revision says which.
-- **CLAUDE.md:** the `claude -p` agent's draft (`f87aaf1`), then my review (`21867cb`), later updates, and trimmed to 119 lines (`9e5fd21`).
-- **The pins:** committed before the change (`1232706`), and re-pinned in their own commit as the brief predicted (`1c858ed`).
-- **The clips and the wiring,** built by `claude -p` sessions and committed unedited before each review:
-  - the jump (`ce74242`);
-  - Step 5's steps (`16ee0fe` to `94bb565`);
-  - the jump as before (`4044bf3`);
-  - every raccoon loop's requirements (`d2a306b`);
-  - the edge tests (`5c06182`).
-
-  The prompts and transcripts are in `design/a7/`.
-- **Tuning:** one revision, driven by what I saw in play ("The hind legs don't particularly move"). It has Claude's prediction, my strips r0 and r1, Claude's comparison and my verdict in the running game, "Yes, keep r1" (`ab5de2b`, TUNING.md).
-- **The raccoon's seven loops:** a strip of each and my verdict on each, all kept (`74297f9`, TUNING.md).
-- **The moth:** I generated its sheet with Gemini and asked for one moth over the fire (`b1736e3`). Then I asked for it to guide him to the camp, played it, and kept it (`b1865bf`).
-- **My checks in play** (TEST-REPORT.md): the cycle seam, the jump in play with interrupts, the strips' verdicts, and where I disagreed with Claude's readings.
-- **The films:** my film, and an AI explainer that NotebookLM made from this repo's animation docs.
-- **Claude Code's other work:** the reviews; the game work at my requests ("Let the balloons go", the waves' bursts, `--dev-unseen`); the clean before-and-after baseline; and the write-ups. SOURCES.md and FRICTIONAL.md say who did what.
+- **My specification** (CHANGE-BRIEF.md), committed before the build (`38ea701`), with a dated revision for every change since, each kept by me (`dc3cb5f`, `1a62f86`, `04400c5`, `9e70e85`, `570e904`, `3f827c8`).
+  - **Mine:** the technique, picked from Claude Code's ideas and turned toward distraction ("more focus should be on distraction tactics"); the three learning objectives and the exercise designs, in my own words; exercise 3's check and its wrong answers; and my pick at every choice since, among them when a lead's done, the 4 ms where an alarmed camper clears, and comparing who's sent and when.
+  - **Claude Code's, kept at my word:** the rules and numbers, the tests, and the drafts of the brief, its revisions and the short answers. Each revision says which.
+- **The build,** by Claude Code at my requests:
+  - the map and its F3 view (`db809a7`);
+  - one man to each noise, and one look each after a lost chase (`da0929c`);
+  - their eyes on the clip, the cost, and the same decisions at every frame rate (`d95f1c6`);
+  - `teach/` (`d7e2dd1`);
+  - the camp's test without the camping pack (`de5d470`).
+- **The tutorial's explanations** are mine, in `teach/TUTORIAL.md`, with four small edits of Claude Code's that I kept (SOURCES.md).
+- **My checks** (TEST-REPORT.md, "Checked by me"): the F3 view in the game and in the greybox, a lure in play, the paper, the AI explainer's narration, and my playtest of the game.
+- **The GDD:** 1.1, with §7.2's "The search stage", drafted by Claude Code from the brief at my word.
+- **The films:** my gameplay recording, and an AI explainer that NotebookLM made from the pack Claude Code drafted.
+- **Claude Code's other work:** the reviews, the final run and the write-ups. SOURCES.md says who did what.
 
 **Checks run (command and result):** from the repo root in Git Bash, all through `bash scripts/run-test.sh`, with the mode stated:
-- **Read-backs:**
-  - `test_raccoon_rig.gd 60`: 51 of 51. Every bone track resolves; `step` is exactly 1/24; the seven loops are `LOOP_LINEAR` and the jump's two `LOOP_NONE`; the jump's keys sit at its phase frames; each loop's seam holds.
-  - `test_moth_flutter.gd 60`: 22 of 22. One value track on `frame`, discrete; every key is a cell of the sheet; the key times; `step`; `LOOP_LINEAR`; the seam.
-- **Pins:** `jump_pins.gd 60`, 26 of 26.
-- **State machine:** `test_jump_states.gd 60`, 89 of 89 (the structure test against the rig's clips, plus real input through `Input.parse_input_event`).
-- **Edges:** `test_jump_edges.gd` at 30, 60 and 144: 239, 238 and 238.
-- **The moth and the balloons:**
-  - `test_moths_state.gd 60`: 15 of 15;
-  - `test_moth_guide.gd 60`: 9 of 9;
-  - `test_balloon_3d.gd 60`: 35 of 35;
-  - `test_balloon_task.gd 60`: 71 of 71.
-- **Mutations, each in its own git worktree, each exiting 1:**
-  - a broken subname: the moth's `frame` property, and a bone of the rig's `jump` (`pelvis_x`, renamed in the clip only by an import script);
-  - the cycle's loop flipped (the moth's, and each raccoon loop's in the importer);
-  - a key on a cell the sheet doesn't have.
+- **The map:** `test_occupancy_map.gd` at 30, 60 and 144: 20 of 20.
+- **The camp's map:** `test_camp_leads.gd` at 30, 60 and 144, with 300 s: 106 of 106 with the camping pack, and 105 of 105 without it, where the decisions check is skipped and says why.
+- **`teach/`:** `test_teach.gd 60 300`, 14 of 14. Each exercise's check, run in its project, passes on the solution and fails on the starter on its first step, on its message.
+- **The final run** (TEST-REPORT.md, `logs/a9-final/`): every test in a clean worktree of `d8277e2`, with no camping pack, from an empty cache.
+  - Every earlier test gives the count it gave at `829bfe1`, but two that skip the pack's checks without it: `test_camp_food.gd` 13 of 16 and `test_solid_props.gd` 4 of 10.
+  - `cost_effects.gd` fails 1 of 4, as it did there.
+  - Waves and title pass in realtime.
+- **Broken on purpose, each failing:** the map four ways (corners cut, the spread done in place, a noise multiplied in, no guard on an empty map); a noise between the spread's halves; and four wrong answers in copies of `teach/solution`.
+- **No test log contains `SHADER ERROR`, `SCRIPT ERROR` or `Failed loading resource`,** but `logs/mutation-semicolon_60fps.log` (29 Oct 2026): the cone shader broken on purpose, in the shaders' mutations.
 
-  The empty-cache reimport passes, which shows the loop modes survived; its contrast, with them taken out of the importer, fails 7. The logs are in `logs/a7-mutations/`, `logs/a7-mutations-moth/` and `logs/a7-mutations-bone/`.
-- **Fresh cache:** the rig's read-back passes 51 of 51 after `--import` from no `.godot/`, last at `160c0eb`.
-- **The baseline,** each side run in a clean worktree from an empty cache (`logs/a7-baseline-before/` and `logs/a7-baseline-after/`), and the after side again at `160c0eb` in a fresh clone (`logs/a7-baseline-final/`):
-  - every earlier test gives the same count before and after this change;
-  - waves (15 of 15, its timing changed with the brief) and title (53 of 53) pass in realtime;
-  - `cost_effects.gd` fails 1 of 4 on both sides.
-- **No current test log contains `SHADER ERROR`, `SCRIPT ERROR` or `Failed loading resource`.**
-
-**My fresh-clone check of `e21bb3a`:** in the Canvas note, since it can only be run once that commit exists.
+**My fresh-clone check of `a9`:** in the Canvas note, since it can only be run once that commit exists.
 
 **Known limitations:**
-- **`tests/cost_effects.gd` fails 1 of its 4 checks:** its smoke case finds the fire out. It failed the same way before the animation's first change, and it's still open.
-- **Climb needs more work, in my view:** "Maybe we'll need to work on climb in the future".
-- **The jump's distance:** maybe a little more, not decided ("Or maybe keep it. I will let you know.").
-- **The sleep clip holds one pose,** with no breathing. I kept it.
-- **At an exact wrap Godot shows the moth's last cell,** an engine quirk. The moth starts half a frame in, which avoids it at 24, 30 and 60 fps. At 144 fps it still drops one frame of the wings-raised pose in 48.
-- **No headless run shows the look.** How the clips read is checked only by the strips and my eyes.
+- **No tryout:** nobody has worked an exercise, so every claim about how well it teaches is predicted (`teach/REPORT.md`).
+- **The Try isn't on film:** neither video shows `teach/starter`, a check failing and the fix passing. I chose to hand them in as they are ("Hand in as they are", 12 Dec 2026). `design/a9/FILM.md` has the plan for it.
+- **`tests/cost_effects.gd` fails 1 of its 4 checks:** its smoke case finds the fire out. It failed the same way before this assignment, and it's still open.
+- **The same-decisions check runs only with the camping pack on disk,** which a clone doesn't have.
+- **At 30 fps the camp falls out of step** from the keeper's lure on, outside the map. The decisions match; where it comes from isn't tracked down.
+- **The cost is this computer's,** headless. In the final run the computer ran slower than in step 7, and its figures are higher for it (TEST-REPORT.md).
+- **The look after a lost chase is rarer in play** than the brief's table suggests: the chasers usually see all round where they lost him (the brief's revision of 11 Dec 2026).
+- **No headless run shows the look.** Whether the view and a lure read is only what I saw.
 - **The AI explainer is NotebookLM's summary of my docs.** It may simplify or misstate details; the repo is the record.
-- **The new moth's seam:** its read-back checks the seam rule, and I watched it in play as it guided him ("Feels right"). A five-wrap look at its seam on its own isn't recorded.
-- **Two earlier checks fail under `--fixed-fps`,** as before the animation's first change: waves and title. Both pass in realtime.
+- **Two earlier checks fail under `--fixed-fps`,** as before this assignment: waves and title. Both pass in realtime.
 
 **Changed games since the asset slice:** No. It's still The Noise Next Door.
 
 ---
 
 **Source ZIP:** `submission.zip`
-- Made with `git archive --format=zip --prefix=the-noise-next-door/ -o submission.zip e21bb3a`.
+- Made with `git archive --format=zip --prefix=the-noise-next-door/ -o submission.zip a9`.
+- The camping pack isn't in it: its licence keeps it on disk only, and git ignores it.
 - Its size, number of files and SHA-256 are in the Canvas note.
 - If the submitted commit changes, the ZIP is made again and the Canvas note is updated.

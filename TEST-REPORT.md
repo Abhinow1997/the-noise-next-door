@@ -135,7 +135,7 @@ Headless, timed with `Time.get_ticks_usec()` round the map's work, in the camp's
 
 ### The videos
 
-The AI explainer and my gameplay example are credited in SOURCES.md, "The videos", with their links and SHA-256s. The walkthrough film is to come.
+The AI explainer and my gameplay example are credited in SOURCES.md, "The videos", with their links and SHA-256s. They're the hand-in's films (SUBMISSION.md): my gameplay recording as my film, which shows the game with F3 on, and the AI explainer. Neither shows the Try, `teach/starter` with a check failing and then passing: I chose to hand them in as they are ("Hand in as they are", 12 Dec 2026).
 
 ### Limits
 

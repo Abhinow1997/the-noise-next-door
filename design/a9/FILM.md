@@ -1,6 +1,8 @@
 # The film: Explain → Show → Try (Assignment 9)
 
 **What it is:** this assignment's Godot walkthrough film, at most 15 minutes, mine to record. This plan comes to 14:30.
+
+**Not recorded as planned** (12 Dec 2026): the hand-in's films are my gameplay recording and the AI explainer (SUBMISSION.md), handed in as they are, at my word ("Hand in as they are"). Neither shows the Try. This plan stays as the plan.
 - **It's all about this assignment:** the occupancy map, the brief I wrote before building it, the build and its evidence, and `teach/`. The game's earlier layers appear only as the place the map works.
 - **The last table** maps every part of the assignment to the segment that shows it.
 
