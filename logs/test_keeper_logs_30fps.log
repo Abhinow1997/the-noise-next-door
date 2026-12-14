@@ -13,7 +13,3 @@ PASS  frightened with a log in his hands (true), it's gone from them  (got NONE)
 PASS  the camper walking to his pizza thinks of it ("pizza"); walking to roast ("") or there (""), he doesn't  (got pizza)
 PASS  the thoughts' drawings: a filled bubble with the log in it, and with the pizza (as with the mallet)  (got true)
 RESULT: all checks passed (11 checks)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

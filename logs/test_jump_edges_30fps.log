@@ -289,3 +289,7 @@ PASS  the buffer's edge (7.2 ticks before landing), F again wanted on 21, seen o
 The two clocks: the clip showed each change of the game's state after 1 tick(s): 81, 2 tick(s): 56; the largest lag 2 tick(s), 0.0333 s
 PASS  the two clocks: every lag is the ticks to the next process frame (the clip shows the state at the last tick before it)  (got [])
 RESULT: all checks passed (239 checks, 0 failed)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

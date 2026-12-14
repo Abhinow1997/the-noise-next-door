@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Raid the cooler on its picnic table: the real level at the developer menu's "free" point
+PASS  the cooler stands on the picnic table's top, at its south end (0.64 m up, 1.25 m south of its middle)  (got (0.0, 1.25))
+PASS  on the ground by the cooler: E doesn't open it (he's not up there)  (got false false)
+PASS  walking into the east bench without jumping, he stays on the ground, stopped at it (0.001 m up at most, 1.51 m east of the table's middle)  (got 0.00056445837254)
+PASS  from the north end, F hops him up onto the top (0.638 m up, 2.46 m from the cooler)  (got 0.63827341794968)
+PASS  from the south end, the cooler's, beside the cooler, F hops him up onto the top (0.638 m up, 0.56 m from the cooler)  (got 0.63768750429153)
+PASS  from the west side, F doesn't hop him to the top: a plain jump (up 0.31 m, down at 0.000 m)  (got 0.00001879781485)
+PASS  walking at the east bench and jumping, he lands on the bench (0.316 m up)  (got 0.31593397259712)
+PASS  on the bench: still not up there with the cooler, so E doesn't open it  (got false false)
+PASS  jumping again, he's on the top, up there with the cooler (0.639 m up)  (got 0.63893353939056)
+PASS  by the cooler on the top, E is his to use  (got (35.92484, 0.638934, 2.739687))
+PASS  holding E noses the lid open  (got 1.0)
+PASS  not done yet: the task waits for the fish  (got )
+PASS  with the lid up, E at its rim is his to dig in it  (got (35.92484, 0.638934, 2.739687))
+PASS  holding E, he's up over its rim digging, his rummage clip on (184 ticks digging, 184 on the clip), ice flying out (15 bits)  (got 184 184 15)
+PASS  not before 3.5 s of it, and the move key doesn't take him off it (0.060 m at most)  (got false 0.060)
+PASS  done, he comes up with the fish in his mouth, and the task's done  (got true true false)
+PASS  standing still with it, unseen, E is his to eat it  (got true)
+PASS  holding E he sits up and eats it from his paws (143 ticks), and its bones are left lying there  (got 143 true true)
+RESULT: all checks passed (18 checks, 0 failed)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

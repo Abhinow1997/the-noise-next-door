@@ -45,8 +45,8 @@ extends Node3D
 ## and the camper hanging it up again (scripts/bear_bag_test.gd, camp_bear_bag.gd).
 ## `-- --dev-start=<point>` starts at a point of the developer menu (F1, dev_menu.gd):
 ## den, camp, roast, free (the fire out) or fire (burning); F9 turns vsync off and on. Since 23 Nov
-## 2026, also cake: free play with the fire burning and five of the camp's tasks done, the camper
-## going straight for his cake (camp_finale.gd).
+## 2026, also cake: free play with the fire burning and the camp's tasks done (all eight since 9 Dec
+## 2026, five till then), the cake out on the picnic table and Happy Birthday playing (camp_finale.gd).
 ## `-- --dev-unseen`, with `--dev-start=free`, `fire` or `cake`, in a debug run: the campers can't see
 ## him (campsite.gd `cones_on` off, as the tests and previews have it), so their reactions
 ## don't break off a check (the author, 22 Nov 2026). It changes nothing in normal play.
@@ -255,6 +255,8 @@ const INPUTS := {
 	"grab": [KEY_E],
 	"chitter": [KEY_SPACE],
 	"jump": [KEY_F],
+	# The occupancy map's debug view (leads_view.gd, since 10 Dec 2026). F1 and F9 are the developer menu's.
+	"ai_debug": [KEY_F3],
 }
 
 var player: Player
@@ -529,6 +531,8 @@ func _ready() -> void:
 		# Under the title the night's quiet; the party starts with New Game (start_party).
 		campsite.party_from_start = not title_mode
 		add_child(campsite)
+		# No leads for the occupancy map while the tutorial runs (camp_leads.gd, since 10 Dec 2026).
+		campsite.leads.tutorial_running = tutorial_running
 		# The leaf burst listens to the bush; it writes no game state (CHANGE-BRIEF.md,
 		# revised 7 Nov 2026: the wiring Step 3 needs).
 		var leaf_bursts := LeafBursts.new()
@@ -690,6 +694,10 @@ func _ready() -> void:
 	_start_music()
 	if campsite:
 		campsite.music = _music
+	# Since 10 Dec 2026: at the developer menu's cake start the camp's tasks were all done before there was any music to
+	# change (camp_finale.gd `_check_unlock`), so Happy Birthday takes over from the forest loop here, as it would have.
+	if finale and finale.phase != CampFinale.Phase.WAIT:
+		birthday_music()
 	if title_mode:
 		title = TitleScreen.new()
 		title.level = self

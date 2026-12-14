@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS M1: after every one of 120 updates, the grid's chance and the off-the-map share sum to 1 (within 1e-5)
+PASS M1: no cell's chance, and not the off-the-map share, is ever negative or NaN
+PASS no solid cell ever holds any chance
+PASS a spread in parts: till its last part, the map is as it was
+PASS a spread in parts (2, and 5 over 12 rows) comes to spread()'s answer, to the last digit, edge share and all
+PASS M2: from outside, nothing gets into a walled-off room in 200 updates
+PASS M2: from inside, nothing gets out of it
+PASS M2: nothing slips between two walls that meet at a corner (a wall drawn corner to corner, 200 updates)
+PASS M3: from one cell, chance reaches every cell n steps away after n updates, and none further (n = 1 to 8)
+  the front: a cell (0.50 m) an update (0.1 s), so 5.0 m/s every way, and more on the diagonals
+PASS M5: every cell cleared after a noise: all of it off the map, and no NaN
+PASS M5: every cell cleared with nothing off the map to share it out: all of it off the map, nothing divided by zero
+PASS M6: a noise from a spot that was crossed off puts HEARD (0.8) on its disc all the same, and it all still sums to 1
+PASS a noise's disc, 1 m wide (LEAD_DISC), is the 5 cells whose middles are within 0.5 m of a cell's middle
+PASS seen (M7, on the map): all of the chance goes on his cell
+PASS seen off the grid: all of it off the map
+PASS cell_at() finds each cell from its middle, on a grid whose corner isn't the origin
+PASS off the grid, cell_at() is -1
+PASS a tie in likeliest_within() goes to the lower cell number
+PASS a noise from a solid spot goes to the nearest open cell, a tie going to the lower cell number
+PASS a noise from off the grid: its share goes off the map
+  measured, not checked: on a 74 x 74 grid of open cells, all holding chance, a spread takes 2.19 ms and a normalise 0.56 ms
+RESULT: all checks passed (20 checks, 0 failed)

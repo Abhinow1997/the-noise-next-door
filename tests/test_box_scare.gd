@@ -34,9 +34,10 @@ extends SceneTree
 ##     the box; the box is theirs now: walking into it, he's stopped at it, and E at it doesn't take it. Here the girl
 ##     came: she gets up and flees, and doesn't take it. Once the camp's calm, a man at his routine comes and lifts it
 ##     into his hands; frightened with it, he puts it down in front of him, still theirs; once it's calm again, a man
-##     comes back for it and carries it in both hands to a tent's door, riding in them all the way; he bends in, it's
-##     gone into the tent for good, and he's back at his routine. Then, a fresh box by the camper: rustled, he comes to
-##     look; E, and he goes over backwards; he gets up and takes it away into a tent himself.
+##     comes back for it and carries it in both hands to a tent's door, riding in them all the way (its height from
+##     UP_AFTER into his walk, once he's up); he bends in, it's gone into the tent for good, and he's back at his
+##     routine. Then, a fresh box by the camper: rustled, he comes to look; E, and he goes over backwards; he gets up
+##     and takes it away into a tent himself.
 ## Run it from the project folder (its run, with the box taken away twice, takes longer than the default 120 s allows):
 ##   bash scripts/run-test.sh test_box_scare.gd 60 300
 ## It prints PASS or FAIL per check and a count, and quits with exit code 1 if any check fails.
@@ -54,6 +55,12 @@ const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
 ## How far off its side he stands to take it in his jaws (m): within E's reach of it, his nose short of
 ## the box (walking into it dives him in).
 const GRIP_FROM := 0.55
+## How far into his walk with it the box's height in his hands is measured from (s): once he's up. Since 10 Dec 2026
+## (the occupancy map sends one man to a noise, so the men are elsewhere when it's taken away; CHANGE-BRIEF.md, its
+## revision "when a lead's done, and the man sent") the one who comes back for it can be the camper, who has no `lift`:
+## he bends for it and straightens up into `carry` as he sets off. Traced, the box rose from 0.74 m to its height in his
+## first 0.38 s, then rode at 1.27 to 1.29 m. The low-poly man's `lift` ends standing. The limits are as they were.
+const UP_AFTER := 0.5
 
 var level: Node
 var camp: Node
@@ -616,16 +623,17 @@ func _run() -> void:
 		await ticked
 		ticks += 1
 		var at: Vector3 = _in_hands(man)
-		lowest = minf(lowest, at.y)
-		highest = maxf(highest, at.y)
+		if ticks > roundi(UP_AFTER * Engine.physics_ticks_per_second):
+			lowest = minf(lowest, at.y)
+			highest = maxf(highest, at.y)
 		off_most = maxf(off_most, absf(at.z))
 		if man.anim.current_animation == ("carry" if man.anim.has_animation("carry") else "walk"):
 			carried_ticks += 1
 	_check("once it's calm again, a man comes back for it and carries it to a tent in both hands, riding in them",
 		again and man != null and ticks > 60 and carried_ticks > ticks * 0.8 and lowest > 0.85 and highest < 1.4
 		and off_most < 0.15,
-		"%s, %d ticks carrying it (%d playing carry), its bottom %.2f–%.2f m up, up to %.2f m to the side" % [
-			man.name if man else "nobody", ticks, carried_ticks, lowest, highest, off_most])
+		"%s, %d ticks carrying it (%d playing carry), its bottom %.2f–%.2f m up from %.1f s in, up to %.2f m to the side"
+		% [man.name if man else "nobody", ticks, carried_ticks, lowest, highest, UP_AFTER, off_most])
 	var gone := await _until(func() -> bool: return task_node.stowed, 60 * 5)
 	var at_door: float = _flat(man.global_position, task_node.door_stand()) if man else INF
 	var bending: String = man.anim.current_animation if man else "-"

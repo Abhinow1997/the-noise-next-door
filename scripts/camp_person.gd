@@ -55,6 +55,9 @@ extends CharacterBody3D
 ##     author: "the confusion where they have lost the sight animation for the npcs should
 ##     be head scratching and only the head should look around with the '?' sign over the
 ##     head". Their eyes (the cone) go where the head looks.
+##   - Since 11 Dec 2026 (CHANGE-BRIEF.md, "Who's sent: one to a cell", after a lost chase): when a chase loses him,
+##     each man who was after him, once he's scratched his head, takes one look on his way back: at the occupancy
+##     map's likeliest place within 4 m of him, a different one each (camp_leads.gd `after_look`), for AFTER_LOOK.
 ##   - Their cones (vision_cone.gd), since the same day: none, and no seeing him, until
 ##     the tutorial at the camp is done (campsite.gd `cones_on`). When one of them spots
 ##     him while watching for him, every cone shows until that one's red is over and has
@@ -94,6 +97,11 @@ const Player := preload("res://scripts/player.gd")
 ## they go to it; the camper slams it behind him (`to_gate`, `_at_gate`), and they're angry there.
 enum State { WORK, STARTLED, GUARD, CHASE, SHOO, RETURN, FLEE, COWER, INVESTIGATE, TAKE, FIX, SEARCH, TEND, PITCH,
 	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW, GATE }
+## Since 10 Dec 2026, what they're to do about a noise they hear (`hear`), from the occupancy map's leads (camp_leads.gd
+## `heard`; CHANGE-BRIEF.md, "Who's sent: one to a cell"): AS_NOW, a noise that's no lead (the music cutting out, a
+## noise in the tutorial), and the men walk over to it as they always have; SENT, they're the one man sent to look at
+## it; LOOK, they turn to it and look from where they stand; KEEP, they're on another lead, and keep to it.
+enum Heard { AS_NOW, SENT, LOOK, KEEP }
 
 ## The camper's started to fall with the lit cake in his hands (camp_finale.gd): since 7 Dec 2026, over the rope across
 ## his way (`trip_over`); till then, his laces tied together.
@@ -135,6 +143,13 @@ const HUH := 0.6
 const STOP_SHORT := 1.3
 const LOOK_TIME := 3.0
 const LOOK_SWING := 50.0
+## What they're doing when a noise sets them wondering (`hear`, `can_be_sent`).
+const HEARS: Array[State] = [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.GATHER,
+	State.LOOK]
+## Since 10 Dec 2026, sent to a noise from a hiding spot (the bush, the keeper's box: camp_leads.gd `peek_at`), how
+## near its middle they stop, to see into it: within the occupancy map's PEEK (as near as CHECK_NEAR, 1.25 m), with
+## the 0.2 m they stop within.
+const PEEK_STOP := CHECK_NEAR - 0.25
 ## Since 8 Dec 2026 they look about in their own clip, 3 s (LOOK_TIME) a loop (`_investigate`);
 ## turning to the noise while it's more than HUH_STEP (radians) round, they step round as they turn.
 const LOOK_ABOUT := "look_about"
@@ -148,6 +163,11 @@ const CHECK_WALK := 15.0
 ## clip they do it in (it loops; 3 s, one look each way).
 const SEARCH_TIME := 3.0
 const CONFUSED := "confused"
+## Since 11 Dec 2026 (CHANGE-BRIEF.md, "Who's sent: one to a cell", S7), after a lost chase: how long each man who was
+## after him looks about at his one look (`_after_look`), and how long he may take to get there, as long as the men
+## always had to walk to a noise (`_investigate`).
+const AFTER_LOOK := 2.0
+const AFTER_WALK := 8.0
 ## Since 24 Nov 2026 the "?" over their heads (camp_input.gd) comes with a "huh?" (SFX-HUH): "Huh SFX"
 ## by mrstokes302 (Pixabay 418238), made by tools/make_task_sounds.gd. The author: "whenever the NPCs
 ## are confused, human NPCs specifically ... we can use that". It plays as the "?" comes up, wondering
@@ -364,6 +384,11 @@ var _look_found := Vector3.INF
 var player: Player
 var anim: AnimationPlayer
 var eyes: VisionCone
+## Set with their eyes' reach each tick (`_physics_process`): how far they'd see him standing up, not sneaking, out of
+## the firelight; and whether the firelight would make it further (it does only at their calm). Since 10 Dec 2026, for
+## the occupancy map (`standing_sight`).
+var _standing_sight := SIGHT
+var _firelit_sight := true
 ## What they have in their hand (something snatched back, or the plug), or null.
 var carrying: Node3D
 ## The way to where they're going, round things (campsite.gd bakes where they can
@@ -392,7 +417,20 @@ var _goal := Vector3.ZERO
 var _noise_at := Vector3.ZERO
 ## Going to look at the keeper's box close up (`check`), not just wondering about a noise.
 var _checking := false
+## Since 10 Dec 2026, wondering about a noise (`hear`): whether they walk to it; whether they're the man on its lead
+## (sent, or come to the keeper's box: camp_leads.gd); the middle of the hiding spot it came from, if they're sent into
+## one, or INF; and where they face as they look about there, once they've got there, or INF for the noise itself.
+var _walks := true
+var _sent := false
+var _peek := Vector3.INF
+var _look_at := Vector3.INF
 var _look_t := -1.0
+## Since 11 Dec 2026, after a lost chase: whether they were after him when it lost him (camp_leads.gd `lost`), and so
+## take one look once they've scratched their heads; where it is, on their way back, or INF; and how long they've
+## looked about there, or -1 while they're on their way.
+var _lost_chase := false
+var _after_at := Vector3.INF
+var _after_t := -1.0
 var _huh := HUH
 var _frozen := false
 var _treed := false
@@ -449,6 +487,16 @@ var _hand: BoneAttachment3D
 ## Their skeleton and its head bone, for where the head looks while confused.
 var _skeleton: Skeleton3D
 var _head := -1
+## Since 12 Dec 2026, for their eyes while the occupancy map's awake (`_head_turn`; CHANGE-BRIEF.md, "How it's built"):
+## the clip `_play` last started, and how far into it they are as of this physics tick: from where the player started
+## it, on at its speed_scale a tick. Their AnimationPlayer poses the skeleton on the process tick, so what's drawn hangs
+## on the frame rate; this doesn't.
+var _clip := ""
+var _clip_t := 0.0
+## The head's bones, the head first and the skeleton's root last; and by clip, each one's rotation and scale track in
+## it, two to a bone, -1 for none (`_clip_head`).
+var _head_chain := PackedInt32Array()
+var _head_tracks := {}
 ## Called to look somewhere (`call_out`, `called`): where (INF when not), the spot round it
 ## they search from (INF until worked out), and whether they've got there.
 var _called_to := Vector3.INF
@@ -539,30 +587,51 @@ func hide_cone() -> void:
 	_cone_back_at = INF
 
 
+## How far their eyes, as they are this tick, would see him standing at `at`: their reach as `_physics_process` sets it,
+## but for him there and not sneaking. The occupancy map asks it of a cell's middle (camp_leads.gd), so a sneaking
+## raccoon fools it as he fools them. Since 10 Dec 2026 (CHANGE-BRIEF.md, "How the map works").
+func standing_sight(at: Vector3) -> float:
+	return _standing_sight * (FIRELIT_SIGHT if _firelit_sight and camp.in_firelight(at) else 1.0)
+
+
+## The furthest standing_sight() gives this tick, anywhere.
+func most_sight() -> float:
+	return _standing_sight * (FIRELIT_SIGHT if _firelit_sight else 1.0)
+
+
 func _physics_process(delta: float) -> void:
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
 		if player == null:
 			return
 	_t += delta
+	if anim:
+		_clip_t += delta * anim.speed_scale
 	_log_tick(delta)
 	# Flat on his back, or getting up, he sees nothing (the cake, 23 Nov 2026).
 	# Since 29 Nov 2026 taking the keeper's box away too: his eyes on it (STOW).
 	eyes.blind = not camp.cones_on or state in [State.FALLEN, State.RISE, State.STOW]
 	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.CAKE,
 		State.GATHER, State.LOOK]
+	# What they'd see him at standing, kept beside it for the occupancy map (`standing_sight`).
 	if calm:
 		eyes.reach = SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
+		_standing_sight = SIGHT
 		if state == State.GATHER and _gathered or state == State.CAKE and _cake_stage in [14, 15]:
 			eyes.reach *= SONG_SIGHT
+			_standing_sight *= SONG_SIGHT
 		elif anim and anim.current_animation == "dance":
 			eyes.reach *= DANCE_SIGHT
+			_standing_sight *= DANCE_SIGHT
 		if not player.sneaking and camp.in_firelight(player.global_position):
 			eyes.reach *= FIRELIT_SIGHT
 	elif state in [State.INVESTIGATE, State.SEARCH]:
 		eyes.reach = CURIOUS_SIGHT * (SNEAK_SIGHT if player.sneaking else 1.0)
+		_standing_sight = CURIOUS_SIGHT
 	else:
 		eyes.reach = ALERT_SIGHT
+		_standing_sight = ALERT_SIGHT
+	_firelit_sight = calm
 	var watching := calm or state == State.INVESTIGATE
 	if watching:
 		_watch_length = eyes.reach
@@ -709,23 +778,57 @@ func _physics_process(delta: float) -> void:
 ## them (the author: "that should draw their attendtion to the location of the laugh").
 ## Other noises don't: some come again and again (a job held with E, the bag crinkling as
 ## he runs), and would keep pulling the one going to look back to the same place.
-func hear(at: Vector3, freeze := 0.0, sharp := false) -> void:
-	if camp.let_be():
+## Since 10 Dec 2026 the occupancy map says who walks (`order`, camp_leads.gd `heard`): the one man sent, to the noise
+## or, from a hiding spot, right up to it (PEEK_STOP); everyone else who hears it looks from where they stand, and a man
+## on another lead keeps to his. A noise that's no lead (AS_NOW) is as before: the men walk over to it.
+func hear(at: Vector3, freeze := 0.0, sharp := false, order := Heard.AS_NOW) -> void:
+	if camp.let_be() or order == Heard.KEEP:
 		return
 	if sharp and state == State.INVESTIGATE:
 		_noise_at = at
+		_heard_as(order)
 		if _t > _huh:
 			# Looking again from now: the men set off toward it, for a fresh while.
 			_t = _huh
 			_look_t = -1.0
 		return
-	var calm := state in [State.WORK, State.RETURN, State.FIX, State.TEND, State.PITCH, State.HANG, State.GATHER,
-		State.LOOK]
-	if calm or sharp and state == State.SEARCH:
+	if state in HEARS or sharp and state == State.SEARCH:
 		_frozen = freeze > 0.0 and anim != null and anim.current_animation == "dance"
 		_huh = freeze if _frozen else HUH
 		_noise_at = at
 		_to_state(State.INVESTIGATE)
+		_heard_as(order)
+
+
+## Who walks to the noise they've just heard at _noise_at, and how near, by the map's `order` (`hear`).
+func _heard_as(order: Heard) -> void:
+	_sent = order == Heard.SENT
+	_walks = _sent or order == Heard.AS_NOW and role == "guy"
+	_peek = camp.leads.peek_at(_noise_at) if _sent else Vector3.INF
+	_look_at = Vector3.INF
+
+
+## Since 10 Dec 2026: true if a noise now would set them wondering (`hear`; turn them to it, if it's `sharp`), and they
+## could be sent to look at it (camp_leads.gd `free_for`): not carrying a log or the speaker, and not round the cake.
+## Carrying anything else, they don't hear.
+func can_be_sent(sharp: bool) -> bool:
+	if camp.let_be() or state == State.GATHER:
+		return false
+	if state == State.TEND and log_at == Log.HELD or state == State.FIX and _music_task and _music_task.held_by(self):
+		return false
+	return state in HEARS or sharp and state in [State.INVESTIGATE, State.SEARCH]
+
+
+## Since 10 Dec 2026: true while they're the man on one of the occupancy map's leads (camp_leads.gd), on their way to it
+## or looking about there.
+func on_lead() -> bool:
+	return state == State.INVESTIGATE and _sent
+
+
+## Since 11 Dec 2026: true while they're one of the men a chase lost him from who's still to take his one look, or is
+## taking it (camp_leads.gd `lost`, `after_look`): scratching their heads, then on their way to it or looking about.
+func after_chase() -> bool:
+	return state == State.SEARCH and _lost_chase or state == State.RETURN and _after_at != Vector3.INF
 
 
 ## Since 23 Nov 2026: a rustle in the keeper's box at `at` (camp_box.gd; the author: "If anybody
@@ -743,6 +846,9 @@ func check(at: Vector3) -> bool:
 	_noise_at = at
 	_to_state(State.INVESTIGATE)
 	_checking = true
+	# Since 10 Dec 2026 the one who comes is the man on the occupancy map's lead there (camp_leads.gd `claim`).
+	var map_leads = camp.get("leads")
+	_sent = map_leads != null and map_leads.claim(self, at)
 	return true
 
 
@@ -1917,13 +2023,25 @@ func _investigate(delta: float) -> void:
 		_play("bend")
 		_face(_noise_at, delta)
 		if _look_t > CHECK_TIME:
-			_to_state(State.RETURN)
+			_done_looking()
 		return
-	if _look_t < 0.0 and role == "guy" and to.length() > STOP_SHORT + 0.2 and _t < _huh + 8.0:
-		_go(_noise_at - to.normalized() * STOP_SHORT, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural, 0.2)
+	# Since 10 Dec 2026 only the man sent walks (`hear`), to STOP_SHORT of it, or into PEEK_STOP of a hiding spot it
+	# came from; he may take as long as the keeper's box gives (CHECK_WALK) to get there.
+	var goal := _noise_at if _peek == Vector3.INF else _peek
+	var stop := STOP_SHORT if _peek == Vector3.INF else PEEK_STOP
+	var to_goal := _flat(goal - global_position)
+	if _look_t < 0.0 and _walks and to_goal.length() > stop + 0.2 and _t < _huh + (CHECK_WALK if _sent else 8.0):
+		_go(goal - to_goal.normalized() * stop, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural, 0.2)
 		return
 	if _look_t < 0.0:
 		_look_t = 0.0
+		if _sent:
+			# Facing where he's likeliest to have slipped to, round it (camp_leads.gd `look_spot`).
+			_look_at = camp.leads.look_spot(self)
+	if _look_at != Vector3.INF:
+		var to_look := _flat(_look_at - global_position)
+		if to_look.length() > 0.1:
+			toward = atan2(to_look.x, to_look.z)
 	_look_t += delta
 	if _has(LOOK_ABOUT):
 		_play(LOOK_ABOUT, 1.0, 0.2)
@@ -1933,7 +2051,15 @@ func _investigate(delta: float) -> void:
 		_play(_stand())
 		rotation.y = rotate_toward(rotation.y, toward + deg_to_rad(LOOK_SWING) * sin(_look_t * 2.1), TURN * 0.5 * delta)
 	if _look_t > LOOK_TIME:
-		_to_state(State.RETURN)
+		_done_looking()
+
+
+## Done looking about at a noise, or bent over the keeper's box: the lead they were on is done (camp_leads.gd
+## `looked`), and back they go.
+func _done_looking() -> void:
+	if _sent:
+		camp.leads.looked(self)
+	_to_state(State.RETURN)
 
 
 func _guard(delta: float) -> void:
@@ -2003,6 +2129,9 @@ func _chase(delta: float) -> void:
 		return
 	if not camp.seen_within(LOSE):
 		_to_state(State.SEARCH)
+		# Since 11 Dec 2026 the occupancy map takes him from where he was last seen, and has each of them take one look
+		# once he's scratched his head (`_search`, `_after_look`).
+		_lost_chase = camp.leads.lost(camp.last_seen_at, self)
 		return
 	var toward := _flat(target - global_position)
 	if toward.length() > 2.0:
@@ -2132,7 +2261,10 @@ func _search(delta: float) -> void:
 	_play(CONFUSED if anim and anim.has_animation(CONFUSED) else _stand(), 1.0, 0.3)
 	eyes.rotation.y = PI + _head_turn()
 	if _t > SEARCH_TIME:
+		# Since 11 Dec 2026, after a lost chase: one look on the way back first (`_return`), where the map has it.
+		var look: Vector3 = camp.leads.after_look(self) if _lost_chase else Vector3.INF
 		_to_state(State.RETURN)
+		_after_at = look
 
 
 ## Since 27 Nov 2026: where their head is now (its bone, in the world), `up` over it; standing height without a
@@ -2147,6 +2279,9 @@ func head_at(up := 0.0) -> Vector3:
 
 ## How far their head's turned from straight ahead, about the vertical (radians, as
 ## rotation.y turns), from their skeleton's head bone; 0 without one.
+## Since 12 Dec 2026, while the occupancy map's awake, the head as their clip has it on this physics tick
+## (`_clip_head`), not as it was last drawn, so that what they see, and so what the map clears, doesn't hang on the
+## frame rate (CHANGE-BRIEF.md, "How it's built"). Asleep, as before.
 func _head_turn() -> float:
 	if _skeleton == null:
 		var skeletons := find_children("*", "Skeleton3D", true, false)
@@ -2156,12 +2291,60 @@ func _head_turn() -> float:
 		_head = _skeleton.find_bone("testa")
 	if _head < 0:
 		return 0.0
-	var turned := (_skeleton.get_bone_global_pose(_head).basis
-		* _skeleton.get_bone_global_rest(_head).basis.inverse()).orthonormalized()
+	var leads = camp.get("leads") if camp else null
+	var pose := _clip_head() if leads and leads.awake else _skeleton.get_bone_global_pose(_head).basis
+	var turned := (pose * _skeleton.get_bone_global_rest(_head).basis.inverse()).orthonormalized()
 	var to_self := (global_transform.affine_inverse() * _skeleton.global_transform).basis.orthonormalized()
 	# They face +Z.
 	var ahead := to_self * (turned * (to_self.inverse() * Vector3.BACK))
 	return atan2(ahead.x, ahead.z)
+
+
+## Since 12 Dec 2026: their head bone's pose in the skeleton (its basis), as their clip has it `_clip_t` into it, read
+## from the clip's own keys (`_head_turn`, while the occupancy map's awake): each bone from the skeleton's root to the
+## head as the clip has it then, or as it rests where the clip has no track for it. The drawn head, as before, if the
+## clip playing isn't the one `_play` started (their falls and getting up play their own).
+func _clip_head() -> Basis:
+	if anim == null or _clip == "" or anim.current_animation != _clip:
+		return _skeleton.get_bone_global_pose(_head).basis
+	var clip := anim.get_animation(_clip)
+	if not _head_tracks.has(_clip):
+		_head_tracks[_clip] = _tracks_of(clip)
+	var tracks: PackedInt32Array = _head_tracks[_clip]
+	var t := _clip_t
+	if clip.length > 0.0:
+		match clip.loop_mode:
+			Animation.LOOP_LINEAR:
+				t = fposmod(t, clip.length)
+			Animation.LOOP_PINGPONG:
+				t = pingpong(t, clip.length)
+			_:
+				t = minf(t, clip.length)
+	var pose := Basis()
+	for k in range(_head_chain.size() - 1, -1, -1):
+		var rest := _skeleton.get_bone_rest(_head_chain[k]).basis
+		var turn := rest.get_rotation_quaternion() if tracks[k * 2] < 0 \
+			else clip.rotation_track_interpolate(tracks[k * 2], t)
+		var size := rest.get_scale() if tracks[k * 2 + 1] < 0 else clip.scale_track_interpolate(tracks[k * 2 + 1], t)
+		pose = pose * Basis(turn) * Basis.from_scale(size)
+	return pose
+
+
+## The head's bones, the head first (`_head_chain`, found once), and each one's rotation and scale track in `clip`, two
+## to a bone, -1 for none.
+func _tracks_of(clip: Animation) -> PackedInt32Array:
+	if _head_chain.is_empty():
+		var bone := _head
+		while bone >= 0:
+			_head_chain.append(bone)
+			bone = _skeleton.get_bone_parent(bone)
+	var to_skeleton := String(anim.get_node(anim.root_node).get_path_to(_skeleton))
+	var tracks := PackedInt32Array()
+	for bone in _head_chain:
+		var path := NodePath("%s:%s" % [to_skeleton, _skeleton.get_bone_name(bone)])
+		tracks.append(clip.find_track(path, Animation.TYPE_ROTATION_3D))
+		tracks.append(clip.find_track(path, Animation.TYPE_SCALE_3D))
+	return tracks
 
 
 func _return(delta: float) -> void:
@@ -2171,11 +2354,42 @@ func _return(delta: float) -> void:
 			camp.spot(self)
 		_to_state(State.FLEE if role == "girl" else State.GUARD)
 		return
+	if _after_at != Vector3.INF and _after_look(delta):
+		return
 	var spot := activity_spot()
 	if _flat(spot - global_position).length() > ARRIVE:
 		_go(spot, WALK, delta, "walk", WALK / walk_natural)
 		return
 	_to_state(State.WORK)
+
+
+## Since 11 Dec 2026 (CHANGE-BRIEF.md, "Who's sent: one to a cell", S7): a man's one look on his way back after a lost
+## chase, at `_after_at` (camp_leads.gd `after_look`). He walks to STOP_SHORT of it, as to a noise, taking AFTER_WALK at
+## most, then looks about there facing it for AFTER_LOOK, as at a noise, and the map's told he's done (`looked_after`).
+## True while it's under way; false once it's over, and he carries on back.
+func _after_look(delta: float) -> bool:
+	var to := _flat(_after_at - global_position)
+	if _after_t < 0.0 and to.length() > STOP_SHORT + 0.2 and _t < AFTER_WALK:
+		_go(_after_at - to.normalized() * STOP_SHORT, WALK * 1.1, delta, "walk", WALK * 1.1 / walk_natural, 0.2)
+		return true
+	if _after_t < 0.0:
+		_after_t = 0.0
+	_after_t += delta
+	var toward := atan2(to.x, to.z) if to.length() > 0.1 else rotation.y
+	if _has(LOOK_ABOUT):
+		_play(LOOK_ABOUT, 1.0, 0.2)
+		rotation.y = rotate_toward(rotation.y, toward, TURN * 0.5 * delta)
+		eyes.rotation.y = PI + _head_turn()
+	else:
+		_play(_stand())
+		rotation.y = rotate_toward(rotation.y, toward + deg_to_rad(LOOK_SWING) * sin(_after_t * 2.1), TURN * 0.5 * delta)
+	if _after_t <= AFTER_LOOK:
+		return true
+	_after_at = Vector3.INF
+	_after_t = -1.0
+	eyes.rotation.y = PI
+	camp.leads.looked_after(self)
+	return false
 
 
 func _to_state(to: State) -> void:
@@ -2196,6 +2410,13 @@ func _to_state(to: State) -> void:
 		# they are, and left for a man to come back for (camp_box.gd).
 		_stow_box.let_go_of(self)
 	_checking = false
+	_sent = false
+	_walks = role == "guy"
+	_peek = Vector3.INF
+	_look_at = Vector3.INF
+	_lost_chase = false
+	_after_at = Vector3.INF
+	_after_t = -1.0
 	if state == State.CAKE and to != State.CAKE and _finale and _finale.carrying() and not _cake_fall:
 		# Frightened with the cake in his hands: he puts it down on its table (camp_finale.gd). Over the rope with it, it
 		# stays in his hands for his fall (since 7 Dec 2026).
@@ -2373,6 +2594,8 @@ func _play(clip: String, rate := 1.0, blend := 0.25) -> void:
 		return
 	if anim.current_animation != clip:
 		anim.play(clip, blend)
+		_clip = clip
+		_clip_t = anim.current_animation_position
 	anim.speed_scale = rate
 
 

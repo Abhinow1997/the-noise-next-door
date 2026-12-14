@@ -1,0 +1,430 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The camp's occupancy map: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  the map's walls are read on its first ticks  (got )
+Walls: 574 of 2500 cells, read in 21.8 ms
+PASS  the camper's tent is a wall  (got )
+PASS  the green tent is a wall  (got )
+PASS  the party table is a wall  (got )
+PASS  the stream is a wall where it crosses the grid  (got (25.48819, -13.61269))
+PASS  the camp's middle is open  (got )
+PASS  the bush is open  (got )
+PASS  the bush behind the camp is open  (got )
+PASS  the keeper's box is open (not solid since the walkways were baked)  (got )
+PASS  where he laughs from is open  (got )
+PASS  a sensible share of the grid is walls (5% to 40%)  (got 574)
+PASS  asleep at the start: no leads, awake false  (got )
+PASS  asleep, it costs nothing: no work over 60 ticks  (got 0)
+PASS  the F3 view is hidden at the start  (got )
+PASS  F3 shows the view  (got )
+PASS  the view says the map's asleep  (got Occupancy map (F3)
+asleep)
+PASS  F3 again hides it  (got )
+PASS  main.gd gives the map the tutorial's running (main.gd `tutorial_running`)  (got Node3D(main.gd)::tutorial_running)
+Out of the way: (43.63, 11.88)
+PASS  a spot all three men would hear him laugh from, free, out of everyone's sight  (got )
+  laughed at (47.38, -1.63): a lead 1 ticks after the key
+PASS  his laugh is heard, and wakes the map: one lead, where he laughed  (got 1 leads: (47.38, -1.63) fire_keeper)
+PASS  most of the chance is on where he laughed  (got 0.800)
+PASS  a laugh all three men hear: one man's sent on the tick it's heard, the free man who heard it with the shortest walk (S1)  (got fire_keeper sent; free and heard it: chubby_boy 7.80, lowpoly_man 7.66, fire_keeper 6.67)
+PASS  a laugh all three men hear: everyone else who heard it at their routine wonders, on no lead (S2)  (got chubby_boy INVESTIGATE, lowpoly_man INVESTIGATE, simple_girl INVESTIGATE)
+PASS  a laugh all three men hear: everyone else who heard it stays within 0.5 m of where they were till they go back (S2)  (got chubby_boy 0.00 m, lowpoly_man 0.00 m, simple_girl 0.00 m)
+PASS  a laugh all three men hear: the one sent comes within 1.50 m of it, looks about for LOOK_TIME, goes back, and the lead's done (S6)  (got fire_keeper 1.50 m off, looked 3.00 s, then RETURN, leads 0 leads: )
+PASS  a laugh all three men hear: he looks about facing the likeliest cell within LEAD_NEAR of it, as the map stood (S6)  (got faced (46.625, 0.0, -3.125), the likeliest (46.625, 0.0, -3.125), 0.0 degrees off at the end)
+PASS  its lead done and no other, the map sleeps at the update's end  (got 0 leads: )
+PASS  a noise nobody heard: a lead, and nobody's sent to it  (got 1 leads: (48.87, 5.36) nobody on it)
+PASS  its spot in someone's sight: it's done once they've seen it, within two updates  (got 0.10 s)
+PASS  a noise nobody heard, far from everyone: a lead nobody's on  (got (62.375, 0.02, -12.875): 1 leads: (62.38, -12.88) nobody on it)
+PASS  its spot unseen: it's done once LEAD_KEEP has passed since it was heard, within an update  (got 12.00 s)
+PASS  a noise heard makes a lead and wakes the map  (got 1 leads: (41.50, 8.20) nobody on it)
+PASS  a noise within CLAIM of it is the same lead, moved to it  (got 1 leads: (43.50, 8.20) nobody on it)
+PASS  a noise more than CLAIM from it is a new lead  (got 2 leads: (43.50, 8.20) nobody on it, (46.50, 8.20) nobody on it)
+PASS  no lead while the tutorial runs  (got 2 leads: (43.50, 8.20) nobody on it, (46.50, 8.20) nobody on it)
+PASS  the map stays awake while it has leads  (got )
+PASS  heard between the spread's halves: the spread's finished first, the noise's share still on its disc after the second half's tick, and all of it sums to 1  (got phase 1, on its disc 0.8021 then 0.8021, sum 1.0 then 1.0)
+  laughed at (42.88, 9.63): a lead 1 ticks after the key
+PASS  two laughs: the first sends a man  (got 1 leads: (42.88, 9.63) fire_keeper)
+  laughed at (47.38, -1.63): a lead 1 ticks after the key
+PASS  two laughs more than CLAIM apart, each heard by a free man: two men, one to each, and the first keeps to his (S3)  (got fire_keeper to the first, lowpoly_man to the second; 2 leads: (42.88, 9.63) fire_keeper, (47.38, -1.63) lowpoly_man)
+PASS  footfalls: a run out of everyone's sight, starting where a free man hears it  (got )
+PASS  footfalls: the first is a lead, and one man's sent to it  (got 1 leads: (38.20, -4.06) fire_keeper)
+PASS  footfalls: each later one within CLAIM moves the lead, and its man goes on to it (S4)  (got 3 footfalls, followed true, 1 leads: (38.20, -4.06) fire_keeper)
+PASS  footfalls: nobody else is sent  (got ["4964 fire_keeper 41.14 -5.28 +0"])
+PASS  by the bush: a spot a free man hears him from, out of everyone's sight all the way in  (got )
+  laughed at (39.30, 6.20): a lead 1 ticks after the key
+PASS  a laugh by the bush: one man's sent on the tick it's heard, the free man who heard it with the shortest walk (S1)  (got lowpoly_man sent; free and heard it: chubby_boy 6.48, lowpoly_man 5.78, fire_keeper 8.78)
+PASS  a laugh by the bush: everyone else who heard it at their routine wonders, on no lead (S2)  (got chubby_boy INVESTIGATE, simple_girl INVESTIGATE, fire_keeper INVESTIGATE)
+PASS  by the bush: the one sent is to peer into it  (got (38.0, 0.000273, 6.2))
+PASS  he dives into the bush  (got )
+PASS  into the bush: everyone else who heard it stays within 0.5 m of where they were till they go back (S2)  (got chubby_boy 0.00 m, simple_girl 0.00 m, fire_keeper 0.00 m)
+PASS  into the bush: the one sent comes within 1.25 m of the hiding spot's middle, looks about for LOOK_TIME, goes back, and the lead's done (S6)  (got lowpoly_man 1.20 m off, looked 3.00 s, then RETURN, leads 0 leads: )
+PASS  into the bush: he looks about facing the likeliest cell within LEAD_NEAR of it, as the map stood (S6)  (got faced (40.625, 0.0, 7.375), the likeliest (40.625, 0.0, 7.375), 0.0 degrees off at the end)
+PASS  into the bush: he isn't seen, and the one sent peered into it, crossing it off  (got seen false, still in it true, its cells cleared true)
+PASS  a place for the box that two or more hear a rustle in, out of everyone's sight  (got )
+PASS  he's in the box  (got )
+PASS  a rustle in the box: a lead, and the one its own rule sends is that lead's man, logged once  (got 1 leads: (45.13, 2.88) chubby_boy; 1 checking; sent ["9688 chubby_boy 45.13 2.88 +0"])
+PASS  a rustle in the box: everyone else who heard it wonders where they stand, nobody else walks  (got lowpoly_man 0.00 m, simple_girl 0.00 m)
+PASS  a rustle in the box: the one who comes bends over it, then goes back, and the lead's done  (got chubby_boy RETURN, 0 leads: )
+PASS  the keeper at the fire, it burning, and a spot to lure him from  (got keeper WORK 0.00 m from the fire)
+  laughed at (49.63, 4.38): a lead 1 ticks after the key
+PASS  the keeper lured: he's the one sent, off his post at the fire  (got 1 leads: (49.63, 4.38) fire_keeper; chubby_boy WORK, lowpoly_man WORK, simple_girl INVESTIGATE, fire_keeper INVESTIGATE)
+PASS  the keeper lured: he sets off for it  (got 1.01 m from his post)
+PASS  the keeper lured off the fire: the pot tipped while he's off looking into the laugh, more than 2 m from it, and he didn't see it  (got tipped true after 5.02 s; the keeper not away: no; he saw it false)
+  the pot tipped: seen by anyone, after 0.15 s, by chubby_boy STARTLED; chubby_boy STARTLED 0.44 m 47 deg reach 4.50; lowpoly_man WORK 3.12 m 18 deg reach 3.15; simple_girl INVESTIGATE 3.51 m 159 deg reach 4.50; fire_keeper INVESTIGATE 3.08 m 143 deg reach 4.50
+PASS  lost round a tent: a spot just behind a tent, on the walkways, hidden by it from two places on its near side, and the two men with the shortest walks to it  (got { "spot": (45.875, 11.125), "tent": (45.1, 9.0), "men": [fire_keeper:<CharacterBody3D#132825223652>, chubby_boy:<CharacterBody3D#128295375199>], "places": [(43.48951, 6.33376), (45.4428, 5.904037)], "walks": [7.78069537505507, 9.80626663193107] })
+PASS  lost round a tent: somewhere off the map for him, further than anyone sees  (got (22.0, 0.02, 4.8))
+  lost round a tent: seen at (45.88, 11.13), behind the tent at (45.10, 9.00); after him: fire_keeper, chubby_boy, from (43.49, 6.33), (45.44, 5.90)
+PASS  the chase loses him: all of the chance onto where he was last seen, the map awake, on that tick  (got awake true, lost at (45.875, 11.125), cell 1727: 1.0, off 0.0, chasers chubby_boy, fire_keeper)
+PASS  lost round a tent: the fire_keeper scratches his head first, then goes back  (got CHASE SEARCH RETURN TEND)
+PASS  S7: the fire_keeper's head-scratch lasts SEARCH_TIME  (got 3.017 s)
+PASS  S7: then he takes one look, within AFTER_NEAR of where he scratched his head  (got (46.63, 5.88), 3.17 m from him)
+PASS  he looks from as near it as a man sent to a noise comes (STOP_SHORT, within 0.2 m)  (got 1.49 m)
+PASS  S7: and looks about there for AFTER_LOOK  (got 2.000 s)
+    the fire_keeper's look: (46.63, 5.88), 3.17 m from where he lost him, 5.30 m from where he was last seen, this side of the tent seen from the camp's middle
+PASS  lost round a tent: the chubby_boy scratches his head first, then goes back  (got CHASE SEARCH RETURN WORK)
+PASS  S7: the chubby_boy's head-scratch lasts SEARCH_TIME  (got 3.017 s)
+PASS  S7: then he takes one look, within AFTER_NEAR of where he scratched his head  (got (48.88, 7.38), 3.73 m from him)
+PASS  he looks from as near it as a man sent to a noise comes (STOP_SHORT, within 0.2 m)  (got 1.49 m)
+PASS  S7: and looks about there for AFTER_LOOK  (got 2.000 s)
+    the chubby_boy's look: (48.88, 7.38), 3.73 m from where he lost him, 4.80 m from where he was last seen, this side of the tent seen from the camp's middle
+PASS  S7: no two looks within CLAIM of each other  (got 2.70 m apart)
+PASS  their looks are in the log of who's sent where  (got ["17544 chubby_boy 48.88 7.38 +181, after a lost chase", "17544 fire_keeper 46.63 5.88 +181, after a lost chase"])
+PASS  then they carry on back to their routines, and the map sleeps  (got 0 leads: ; chasers 0; fire_keeper TEND, chubby_boy WORK)
+PASS  lost in the open: a spot in the camp's clearing with room for a man either side of it, each with his rays clear to it and the cells round it, and the two men with the shortest walks to it  (got { "spot": (44.375, 4.375), "men": [fire_keeper:<CharacterBody3D#132825223652>, chubby_boy:<CharacterBody3D#128295375199>], "places": [(42.25368, 6.49632), (46.49632, 2.25368)], "walks": [3.41871563345194, 5.02574641234423] })
+  lost in the open: seen at (44.38, 4.38); after him: fire_keeper, chubby_boy, from (42.25, 6.50), (46.50, 2.25)
+PASS  the chase loses him: all of the chance onto where he was last seen, the map awake, on that tick  (got awake true, lost at (44.375, 4.375), cell 1275: 1.0, off 0.0, chasers chubby_boy, fire_keeper)
+PASS  lost in the open: the fire_keeper scratches his head first, then goes back  (got CHASE SEARCH RETURN TEND)
+PASS  S7: the fire_keeper's head-scratch lasts SEARCH_TIME  (got 3.017 s)
+PASS  lost in the open: by the end of the fire_keeper's head-scratch the map has nowhere for him, all of it off the map  (got off 1.0)
+PASS  so the fire_keeper takes no look, and goes straight back  (got look (inf, inf), straight true)
+PASS  lost in the open: the chubby_boy scratches his head first, then goes back  (got CHASE SEARCH RETURN WORK)
+PASS  S7: the chubby_boy's head-scratch lasts SEARCH_TIME  (got 3.017 s)
+PASS  lost in the open: by the end of the chubby_boy's head-scratch the map has nowhere for him, all of it off the map  (got off 1.0)
+PASS  so the chubby_boy takes no look, and goes straight back  (got look (inf, inf), straight true)
+PASS  no look in the log of who's sent where  (got [])
+PASS  they're back at their routines, and the map sleeps  (got 0 leads: ; chasers 0; fire_keeper TEND, chubby_boy WORK)
+  laughed at (48.13, 0.63): a lead 1 ticks after the key
+  laughed at (41.38, 8.88): a lead 1 ticks after the key
+  laughed at (45.88, -2.38): a lead 1 ticks after the key
+PASS  three leads: three laughs more than CLAIM apart, each heard by a free man, three men sent, one to each  (got 3 leads: (48.13, 0.63) fire_keeper, (41.38, 8.88) chubby_boy, (45.88, -2.38) lowpoly_man)
+  three leads open 402 ticks, a tick on average: each camper's part (their clearing, and 3.5 us for their head off the clip) chubby_boy 0.026, lowpoly_man 0.022, simple_girl 0.019, fire_keeper 0.019 ms; in all 0.226 ms; the most in one tick 0.633 ms
+PASS  the budget, with three leads open and all four campers' eyes on the map: each camper's part at most 0.2 ms a tick (a frame at 60 fps), and 0.8 ms in all  (got 402 ticks; the most of a camper's 0.026 ms, in all 0.226 ms)
+PASS  and while they're open, no tick of the map's over 2 ms  (got 0.633 ms)
+  laughed at (48.13, 5.88): a lead 1 ticks after the key
+PASS  before he's seen: the map's awake, a man sent to look at his laugh  (got 1 leads: (48.13, 5.88) fire_keeper)
+PASS  he's seen  (got )
+PASS  M7: on the tick he's seen, all of the chance is on his cell  (got cell 1118: 1.0, off 0.0)
+PASS  M7: and every lead is dropped, the man sent off his, the map asleep  (got 0 leads: )
+PASS  a fright, as ever: someone's alarmed  (got chubby_boy INVESTIGATE, lowpoly_man STARTLED, simple_girl STARTLED, fire_keeper INVESTIGATE)
+PASS  alarmed: after the fright, someone sees ALERT_SIGHT  (got chubby_boy INVESTIGATE, lowpoly_man STARTLED, simple_girl STARTLED, fire_keeper INVESTIGATE)
+  alarmed: he waits at (62.38, -12.88), 25.04 m from the nearest of them
+  laughed at (45.88, 10.38): a lead 1 ticks after the key
+PASS  alarmed: he laughs where nobody sees him, the map wakes, and someone's still alarmed  (got 1 leads: (45.88, 10.38) fire_keeper; chubby_boy INVESTIGATE, lowpoly_man STARTLED, simple_girl STARTLED, fire_keeper INVESTIGATE)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:168)
+       [2] _draw (res://scripts/camp_input.gd:65)
+  alarmed, the map awake: 98 clearings by someone alarmed, 0.528 ms each on average, the most 1.988 ms; the most in a tick one of them cleared in 1.995 ms
+PASS  alarmed campers clearing, as far as they see alarmed: no tick an alarmed camper clears on over 4 ms  (got 98 clearings; the most in a tick 1.995 ms)
+PASS  M1: after every update, the grid's chance and the off-the-map share sum to 1 within 1e-5  (got 804 updates, worst 0.00000000000001)
+M4: 176727 cells compared with the cones, 23085 of them seen; 1947 cells in hiding spots held chance; 19385 not told, the cone's reach then not how far they'd see him there
+PASS  M4: compared over enough cells, some seen and some not  (got 23085 / 176727)
+PASS  M4: every cell cleared exactly when some camper's cone would see him standing in it  (got )
+Cost: reading the walls 21.8 ms once; awake 4841 ticks, 0.271 ms a tick on average, the most in one tick 3.177 ms
+  spread, part 1: the most in one tick 2.841 ms, 0.471 ms on average
+  spread, part 2: the most in one tick 2.495 ms, 0.456 ms on average
+  clear 1: the most in one tick 0.561 ms, 0.163 ms on average
+  clear 2: the most in one tick 1.247 ms, 0.120 ms on average
+  clear 3: the most in one tick 1.995 ms, 0.122 ms on average
+  clear 4 and the end: the most in one tick 3.177 ms, 0.283 ms on average
+  the dearest tick: frame 2449, part 6 of the update; everyone's sight: chubby_boy INVESTIGATE 4.5 m, lowpoly_man INVESTIGATE 4.5 m, simple_girl INVESTIGATE 4.5 m, fire_keeper INVESTIGATE 4.5 m
+  timed over its budget: frame 1877, part 1 of the update: 2.841 ms as timed, 2.841 ms of it its part; that done again, 0.639 ms; counted at 1.917 ms
+  timed over its budget: frame 2415, part 2 of the update: 2.495 ms as timed, 2.495 ms of it its part; that done again, 0.401 ms; counted at 1.203 ms
+  timed over its budget: frame 2431, part 6 of the update: 2.292 ms as timed, 2.292 ms of it its part; that done again, 0.423 ms; counted at 1.269 ms
+  timed over its budget: frame 2449, part 6 of the update: 3.177 ms as timed, 3.177 ms of it its part; that done again, 0.361 ms; counted at 1.083 ms
+PASS  no physics tick of the map's over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done again, and counted at 3.0 times that)  (got 1.917 ms; where an alarmed camper cleared, 1.995 ms; 4 ticks timed over)
+PASS  their eyes while the map's awake: where their clip has the head on that physics tick, as a copy of their rig is posed there by its own player, within 0.05 degrees, not as it was last drawn  (got 4311 ticks compared, the most apart 0.00002 deg: frame 20045, lowpoly_man 0.683 s into confused: their eyes 40.000 deg, the clip's head 40.000 deg)
+Sent, in order (physics frame, who, the lead's spot, ticks after the noise or the lost chase):
+  79 fire_keeper 47.38 -1.63 +0
+  2383 fire_keeper 42.88 9.63 +0
+  2389 lowpoly_man 47.38 -1.63 +0
+  4964 fire_keeper 41.14 -5.28 +0
+  8834 lowpoly_man 39.30 6.20 +0
+  9688 chubby_boy 45.13 2.88 +0
+  15170 fire_keeper 49.63 4.38 +0
+  15263 chubby_boy 40.92 3.78 +0
+  17544 chubby_boy 48.88 7.38 +181, after a lost chase
+  17544 fire_keeper 46.63 5.88 +181, after a lost chase
+  19000 fire_keeper 48.13 0.63 +0
+  19006 chubby_boy 41.38 8.88 +0
+  19012 lowpoly_man 45.88 -2.38 +0
+  19756 fire_keeper 48.13 5.88 +0
+  19766 fire_keeper 45.88 10.38 +0
+PASS  the same decisions at every frame rate: who's sent, in order, and how many ticks after the noise or the lost chase that sent him; and where each look after a lost chase is; as logged at 30, 60 and 144 fps (DECISIONS)  (got all 15 the same)
+RESULT: all checks passed (106 checks, 0 failed)

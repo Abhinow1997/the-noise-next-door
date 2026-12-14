@@ -367,3 +367,36 @@ Picked on 30 Nov 2026 for the highway between the forest and the town, and the t
 
 - **CC0, so they can be committed,** unlike the camping pack. CC0 needs no credit; they'll be credited here all the same.
 - **Their look:** they're to be made matte like the camping pack (rough, no specular). Whether they sit right beside the code-built forest at night is for the author's eyes at the game camera. If they don't, the road can be built in code instead, keeping only the cars.
+
+## The occupancy map's tutorial: teach/ (Assignment 9)
+
+Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
+
+- **What's in it:** two Godot 4.7 projects, `teach/starter/` and `teach/solution/`, with their exercise checks, and `TUTORIAL.md`, `DEBUGGING.md` and `REPORT.md`.
+- **Who made what:**
+  - Claude Code wrote the projects' code, the checks, and the drafts of `DEBUGGING.md` and `REPORT.md`, and laid out `TUTORIAL.md`.
+  - The learning objectives, the exercises' designs and the tutorial's explanations are mine.
+- **The map:** `teach/solution/occupancy_map.gd` is the game's own `scripts/occupancy_map.gd`, byte for byte. The starter's copy has its four exercise functions emptied.
+- **Its licence:** MIT (`teach/LICENSE`).
+- **Assets:** none. It's all shapes made in code: no camping pack, no raccoon model, no textures or sounds.
+- **The engine:** Godot, under the MIT licence (godotengine.org).
+- **The technique comes from:** Isla, D. (2013). "Third Eye Crime: Building a Stealth Game Around Occupancy Maps." *Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE 2013)*, 9(1). https://ojs.aaai.org/index.php/AIIDE/article/view/12663 (DOI 10.1609/aiide.v9i1.12663).
+- **Edits of Claude Code's kept in the tutorial** (`teach/TUTORIAL.md`). The explanations are mine, given in chat on 12 Dec 2026. Claude Code pointed out where they didn't match the greybox, and I kept its wordings: "Yes, change them".
+  - "Damian" is spelled "Damián", as the paper has it.
+  - **Exercise 2:** "the closest free guard" became "the free guard with the shortest walk", which is the guard the code and its check send.
+  - **Lure and slip:** "the closest guard" became "the guard sent"; "their blue vision cone wipe the empty spot back to zero" became "their vision cone wipe the empty spot back to zero, the wiped cells shown in blue". The cones are yellow; the wiped cells show blue in the F3 view.
+  - **Watch the spread:** "Make a noise in the open" became "Make a noise from the bush, or from somewhere no guard can see,". In the open, a guard who hears it turns to look, sees the target, and all of the chance jumps onto it.
+- No generative model made any asset here.
+
+### The videos
+
+- **The AI explainer:** `Assign_9__Occupancy_Map.mp4`, 8 min 39 s (1280 × 720, 24 fps, 40,628,003 bytes), a NotebookLM Video Overview I made on 12 Dec 2026 from the pack in [design/a9/notebooklm/](design/a9/notebooklm/): `A9-source.md`, `teach/TUTORIAL.md`, `CHANGE-BRIEF.md` and the two captioned pictures.
+  - Claude Code drafted the pack's source and prompt, captioned my two screenshots (`make_images.py`), and drafted feedback on NotebookLM's producer notes.
+  - It's NotebookLM's summary, made by a generative model, and it may simplify or misstate details.
+  - SHA-256 `6f0e218e00075b574855f348a4045043dd870e2e514b39cde9339159ead1fde1`.
+- **My gameplay example:** `VideoRecording - Assignement -9.mp4`, 1 min 9 s (1024 × 606, 30 fps, with sound, 24,158,236 bytes), my screen recording of the game with F3 on, 12 Dec 2026.
+  - Windows saved it as `Screen Recording 2026-12-12 165512.mp4`, the same file.
+  - The game's source is as at `d95f1c6`: no later commit changes it.
+  - Its corner label shows the map asleep, awake with one lead, and awake with one look after a lost chase.
+  - SHA-256 `d1644e564874aa3a1903c29ec820e38bb6a7ec925420c18e48cbda3b25843803`.
+- Both are kept out of GitHub, as MP4s are, in my Northeastern OneDrive: [the AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQARVDgJ7liCQbB_7bnL_1ZRAQ1Xzz3lzC789qmcrg3qHBk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=SaQcFI) and [my gameplay example](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBchT3DyHTOQLHw4XYiyh1rATtEoZKhltbEKyIFG3Sv5WE?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=I0yjjX).

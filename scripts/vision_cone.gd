@@ -100,21 +100,52 @@ func red() -> bool:
 func can_see(body: Node3D) -> bool:
 	if hidden(body):
 		return false
+	var exclude: Array[RID] = ignore.duplicate()
+	if body is CollisionObject3D:
+		exclude.append((body as CollisionObject3D).get_rid())
+	return sees_point(body.global_position, reach, exclude)
+
+
+## True if it would see him standing at `at` (his feet), not hidden, within `within` metres: within that of its eyes
+## on the ground, within half its angle each side, and either of its rays to him clear, its rays passing through
+## `exclude`. can_see() is this for where he is, with `reach`. Since 10 Dec 2026 the occupancy map asks it of a cell's
+## middle too (camp_leads.gd; CHANGE-BRIEF.md, "How the map works"), so the map and the cone can't disagree.
+func sees_point(at: Vector3, within: float, exclude: Array[RID]) -> bool:
 	var eye := global_position
 	var forward := -global_basis.z
 	forward.y = 0.0
-	var flat := body.global_position - eye
+	return _sees(at, within, eye, forward, PhysicsRayQueryParameters3D.create(eye, eye, blocked_by, exclude),
+		get_world_3d().direct_space_state)
+
+
+## Since 12 Dec 2026: sees_point() for many points at once, for the occupancy map (camp_leads.gd `sees_cells`), each
+## with its own `within`: the same test, with one ray query for them all. 1 where it would see him, 0 where not. An
+## alarmed camper's cone can hold some 290 of the map's cells.
+func sees_points(points: PackedVector3Array, within: PackedFloat64Array, exclude: Array[RID]) -> PackedByteArray:
+	var seen := PackedByteArray()
+	seen.resize(points.size())
+	var eye := global_position
+	var forward := -global_basis.z
+	forward.y = 0.0
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye, blocked_by, exclude)
+	var space := get_world_3d().direct_space_state
+	for k in points.size():
+		seen[k] = 1 if _sees(points[k], within[k], eye, forward, ray, space) else 0
+	return seen
+
+
+## The test sees_point() and sees_points() make of `at`, from `eye` looking along `forward` (level), with `ray` (its
+## start at `eye`) in `space`.
+func _sees(at: Vector3, within: float, eye: Vector3, forward: Vector3, ray: PhysicsRayQueryParameters3D,
+		space: PhysicsDirectSpaceState3D) -> bool:
+	var flat := at - eye
 	flat.y = 0.0
-	if flat.length() > reach or forward.length_squared() < 1e-6:
+	if flat.length() > within or forward.length_squared() < 1e-6:
 		return false
 	if flat.length() > 0.05 and rad_to_deg(forward.angle_to(flat)) > angle * 0.5:
 		return false
-	var exclude := ignore.duplicate()
-	if body is CollisionObject3D:
-		exclude.append((body as CollisionObject3D).get_rid())
-	var space := get_world_3d().direct_space_state
 	for height: float in LOOK_AT:
-		var ray := PhysicsRayQueryParameters3D.create(eye, body.global_position + Vector3.UP * height, blocked_by, exclude)
+		ray.to = at + Vector3.UP * height
 		if space.intersect_ray(ray).is_empty():
 			return true
 	return false
