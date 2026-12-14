@@ -118,6 +118,8 @@
   `res://tests/<file>` with `--script`. Headless; `<fps>` adds `--fixed-fps <fps>`, `realtime` omits it (audio, the
   clock); timeout 120 s; log `logs/<name>_<fps>fps.log` or `_realtime.log`; exit 1 on `SHADER ERROR`, `SCRIPT ERROR`
   or `Failed loading resource`, 124 on timeout. `tests/track_check.gd` is a shared helper, not run on its own.
+- `logs/` keeps each test's latest run and the preview tools' frame logs. Earlier runs kept as evidence are consolidated
+  in `logs/CONSOLIDATED.md` (14 Dec 2026), each log's result line; the raw logs are at the tag it names.
 ```
 bash scripts/run-test.sh <test> 60  # each: a3_asset_check.gd normal_map_calibration.gd test_materials.gd test_raccoon_rig.gd
   # test_leaf_burst_config.gd test_campfire_smoke_config.gd jump_pins.gd test_jump_states.gd test_moth_flutter.gd
@@ -135,7 +137,7 @@ bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads 
   # camping pack: the decisions skipped); also at 30, 144
 bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and their checks, 14 checks
 ```
-- **Baseline** (22 Nov, `logs/a7-baseline-final/`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
+- **Baseline** (22 Nov, `logs/a7-baseline-final/` at tag `a7`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
 ## Headless facts
 - Headless is a dummy renderer: no GPU particle process (a GPU effect's CPU price is near zero), and on 4.7.2 a one-shot
@@ -151,7 +153,7 @@ bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and
 - Under `--fixed-fps`, game time follows frames, not the clock; physics runs at 60 ticks a second at every rate.
 - A one-shot that has run out reads `current_animation` as `""`; `assigned_animation` keeps its name (21 Nov 2026).
 - The glb importer keeps each clip's `settings/loop_mode` from `_subresources` after an empty-cache `--import`; without
-  it the loops import as `LOOP_NONE` (21 Nov, `logs/a7-mutations/`, M4 and its contrast). It drops a key its neighbours
+  it the loops import as `LOOP_NONE` (21 Nov, `logs/a7-mutations/` at tag `a7`, M4 and its contrast). It drops a key its neighbours
   already give (a shin within 0.04° of straight lost its frame-3 key), so the rig's read-back allows 0.1° for a hold.
 - The two clocks, measured (21 Nov): the rig's clip changes one physics tick (0.017 s) after the game, for the jump at
   60 and 144 fps and a gait change at 60; for the jump at 30 fps, one or two ticks (up to 0.033 s).

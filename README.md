@@ -189,7 +189,7 @@ The docs, each with its animation work:
 
 The `claude -p` prompts and transcripts are in [design/a7/](design/a7/).
 
-- **The films,** both showing the game at `8bf28c9` (filenames and SHA-256s in [SUBMISSION.md](SUBMISSION.md)):
+- **The films,** both showing the game at `8bf28c9` (filenames and SHA-256s in [SUBMISSION.md at tag a7](https://github.com/Abhinow1997/the-noise-next-door/blob/a7/SUBMISSION.md)):
   - [my film](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQDh3g9v5CjdSoc_wf69fjn1AfPQL-eozaA0xLDam-3FWho?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=5xesxV), 2 min 56 s;
   - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQC4lwa9p-i1QrWaftKZpkMzAeOxTeK8lDKBQIsIRVsB0tc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=7TudRp), 8 min 15 s, a NotebookLM Video Overview made from this repo's docs for the animation. It may simplify or misstate details; the repo is the record.
 
@@ -263,7 +263,7 @@ The docs, each with a section on the particle effects:
 - the log, [FRICTIONAL.md](https://github.com/Abhinow1997/the-noise-next-door/blob/15780350fccfb80e6c182cc46c78290c16abd688/FRICTIONAL.md#assignment-6-particle-effects-and-the-bigger-camp);
 - the provenance, [SOURCES.md](SOURCES.md#the-bigger-camp-and-particle-effects).
 
-The `claude -p` prompts and transcripts are in [design/a6/](design/a6/). The films, mine and a NotebookLM explainer, are linked in [SUBMISSION.md](SUBMISSION.md). Neither effect uses a sourced or generated texture: the smoke's soft disc is a `GradientTexture2D` written in its scene file.
+The `claude -p` prompts and transcripts are in [design/a6/](design/a6/). The films, mine and a NotebookLM explainer, are linked in [SUBMISSION.md at tag a6](https://github.com/Abhinow1997/the-noise-next-door/blob/a6/SUBMISSION.md). Neither effect uses a sourced or generated texture: the smoke's soft disc is a `GradientTexture2D` written in its scene file.
 
 ## The shaders and materials
 
@@ -292,7 +292,7 @@ Submitted at `62ee5fb` (1 Nov 2026).
   - [my film](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQCnzYL7ey7LT7zVEVrO0jFmAbKyXsnhUe-laTWk6OFZZLM?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=K6LDBs);
   - [an AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBgIvE33j6oSbSy8me5VXouATxUTQ1MJgl4lw_25iPwa88?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=JOdeRB), a NotebookLM Video Overview made from this repo's docs for the shaders and materials.
 
-  Their filenames and SHA-256 are in [SUBMISSION.md](SUBMISSION.md).
+  Their filenames and SHA-256 are in [SUBMISSION.md at tag a5](https://github.com/Abhinow1997/the-noise-next-door/blob/a5/SUBMISSION.md).
 
 ### For the grader: seeing it
 
