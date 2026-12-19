@@ -11,6 +11,7 @@ extends CanvasLayer
 ## main.gd reads the point (`take_point`) as the level starts, and sets it up.
 
 const CampPerson := preload("res://scripts/camp_person.gd")
+const TitleMenu := preload("res://scripts/title_menu.gd")
 const POINTS := [
 	["den", "From the den (no title)"],
 	["camp", "Arriving at the camp"],
@@ -18,8 +19,20 @@ const POINTS := [
 	["free", "Free play: the fire out"],
 	["fire", "Free play: the fire burning"],
 	# 23 Nov 2026: the camper's cake (camp_finale.gd). Since 9 Dec 2026 with all eight of the camp's tasks done (till
-	# then five, and this button said so), the cake out on the picnic table, waiting for the rope across his way.
+	# then five, and this button said so), the cake out on the picnic table, waiting for the rope across his way; since
+	# 14 Dec 2026 its party starting at once, the rope deciding (camp_finale.gd).
 	["cake", "The cake: all tasks done"],
+	# 16 Dec 2026 (the author: "give me the dev option to go directly yo the stage"): the downhill run, the chase on from
+	# its mouth with the beanie on his head (camp_finale.gd `run_now`).
+	["run", "The run: the chase on"],
+	# 17 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city"): Level 2, where Level 1's roll leaves him (main.gd `_ready_city`).
+	["city", "The city: where he lands"],
+	# 18 Dec 2026 (CHANGE-BRIEF.md, "what phase 5 of the city builds, its third piece, the dogs in the town"): Level 2,
+	# him in the back lane, the three dogs loose (main.gd `_ready_city`, dogs.gd `loose`).
+	["dogs", "The dogs: after him"],
+	# 18 Dec 2026 (CHANGE-BRIEF.md, "what phase 5 of the city builds, its fourth piece, the wrong tree"): the same,
+	# the dogs asleep and restless, four of the town's six ticked (main.gd DOGS_RESTLESS_TASKS, dogs.gd `_restless`).
+	["restless", "The dogs: restless"],
 ]
 
 ## The point the level restarts at, kept across the reload.
@@ -47,6 +60,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()
 	_panel.position = Vector2(12, 12)
+	_panel.theme = TitleMenu.hand_theme()
 	_panel.visible = false
 	add_child(_panel)
 	var box := VBoxContainer.new()
@@ -102,6 +116,10 @@ func _process(_delta: float) -> void:
 func _restart(point: String) -> void:
 	_next = point
 	Engine.time_scale = 1.0
+	# Paused (Esc), the game carries on first, through main.gd's own toggle_pause(), so the music isn't left muffled
+	# and 8 dB down after the reload (16 Dec 2026).
+	if get_tree().paused and level and level.has_method("toggle_pause"):
+		level.toggle_pause()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

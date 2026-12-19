@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's arrival: the real game, 60 physics ticks a second
+PASS  F1's city start builds his arrival and the city's TO DO page, with the city's tasks  (got )
+PASS  the city's nine tasks, the canvas's, names 4 to 7 words, hints 5 at most: seven on the list, the finale's two to come  (got Cross the road like a chicken; Order off the dumpster's secret menu; Pinch the pie while they scroll; Swipe the cook's coffee-break donut; Prove the raccoon-proof bin wrong; Wash dinner in the birdbath, obviously; Topple the bins like dominoes; Send the dogs up the wrong tree; Slip past the dogcatcher's van; )
+PASS  as Level 2 opens the list shows the road's alone, the key task at the bottom of the screen  (got listed 1, key "road")
+PASS  his rig has his two new clips, sniff and rub_paws, each played once (not looping)  (got sniff 1.000 s; rub_paws 1.250 s; )
+PASS  C11: sneaking through the fence's gap, on the kerb strip he's arrived (0.51 m past the fence): the road's task ticked, the town's six on the list, the keys held  (got x 21.51)
+PASS  the road's chime as it ticks  (got 1 chimes)
+PASS  he stops dead and stays put through it (moved 0.000 m, at most 0.000 m/s after a tick)  (got )
+PASS  he stands, then sniffs (sniff, from 0.25 s), then rubs his paws (rub_paws, from 1.25 s)  (got )
+PASS  he grins as he rubs his paws, his face's (70 of 70 ticks), and not as he sniffs  (got )
+PASS  C11: ARRIVAL (2.5 s) on, the keys are his again (2.483 s)  (got )
+PASS  C11: then the TO DO page comes up on its own, once, with seven on it, the road crossed off and the town's six (2.483 s)  (got 7 listed)
+PASS  he walks on, the page up, nothing at the bottom of the screen: the finale's two not yet on  (got 1.82 m, key "")
+PASS  the page goes on its own, PAGE_UP (5.0 s) after it came up (5.00 s)  (got )
+PASS  once: back through the gap and in again, no second arrival  (got x 22.68)
+PASS  the finale's task put on (add_finale), it's the key task at the bottom of the screen, not on the page  (got key "dogs", 7 listed)
+PASS  out of the kerb drain, the same: he's arrived within a tick of his coming out, the road's task ticked, the keys held  (got 0 ticks after he's out, at (23.0, 22.8))
+RESULT: all checks passed (16 checks)

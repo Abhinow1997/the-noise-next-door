@@ -1,10 +1,10 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Dismantle the tent check, 2026-11-29T18:46:01
+Dismantle the tent check, 2026-12-17T15:02:06
   pass  Start: four pegs in, the tent up                             expected 4 0 false      got 4 0 false
   pass  Start: far off, no peg twinkles                              expected false          got false
-  pass  The task names either tent                                   expected Bring one of the tents down got Bring one of the tents down
+  pass  The task names a tent, any tent                              expected Turn a tent into a pancake got Turn a tent into a pancake
   pass  The green tent: four pegs in, the tent up                    expected 4 0 false      got 4 0 false
   pass  The green tent's fourth peg out: it falls flat, every one of them alerted, and the task's done expected true true true true got true true true true
   pass  The camper's tent stands, all its pegs in                    expected 0 false        got 0 false

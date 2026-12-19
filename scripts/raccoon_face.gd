@@ -1,7 +1,8 @@
 extends Node
 ## His laughing face, while he laughs (when he chitters), from the author's mock-up of
 ## him laughing: his mouth pops open in a wide smile, dark inside with a pink tongue,
-## and his eyes squeeze shut, for about as long as the laugh; never in his sleep. It's
+## and his eyes squeeze shut, for about as long as the laugh; never in his sleep. Since 17 Dec 2026 it's his grin too,
+## while he rubs his paws (player.gd `gesture` "rub_paws", Level 2's arrival: "He grins"). It's
 ## built onto the rigged model's head at run time (raccoon_v2.glb is untouched), so it
 ## turns and bobs with his head.
 
@@ -87,7 +88,7 @@ func _process(delta: float) -> void:
 		return
 	# Hopping up into the hollow to sleep ends a laugh at once.
 	_left = 0.0 if player.resting else maxf(_left - delta, 0.0)
-	var laughing := _left > 0.0
+	var laughing: bool = _left > 0.0 or player.get("gesture") == "rub_paws"
 	# The mouth pops open and shut at once, as the thought icons pop; the eyes ease.
 	_mouth.visible = laughing
 	_shut = move_toward(_shut, 1.0 if laughing else 0.0, delta / (SQUEEZE if laughing else RELAX))

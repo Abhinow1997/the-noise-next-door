@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The city's highway traffic: the real game, 60 physics ticks a second
+PASS  F1's city start builds the highway's traffic, in the city  (got 7 cars)
+PASS  the camera opens pulled back CITY_PULL (1.4x) as far, 26.88 m, the haze pushed out as far  (got 26.88 m, the haze from 25.68 m)
+PASS  C8: on each of 720 ticks every car is where its lane's timetable puts it, within 0.005 m (5300 car-ticks)  (got worst 0.00011 m, Car1_3 on tick 391)
+    the traffic's digest over those ticks (the same at every rate): 4377715
+PASS  C8: each car comes out of its bore on its timetable's tick, every lane busy  (got lane 0: 4 out; lane 1: 3 out; lane 2: 3 out; lane 3: 3 out; 0 late)
+PASS  the gaps between cars in a lane are the brief's, 2.5 to 5.0 s  (got lane 0: 4 out; lane 1: 3 out; lane 2: 3 out; lane 3: 3 out; )
+PASS  southbound cars come out of the north bore's dark and go into the south's, northbound the other way  (got 6 followed the whole way)
+PASS  lanes at 10 and 12 m/s south, 9.5 and 8 m/s north, the 8 m/s lane's trucks  (got 2 trucks on the road)
+PASS  each car on the road has its engine, a car's or a truck's loop, playing, heard from where it is, and its own horn  (got 27 cars, 0 not: [])
+PASS  the zoom: its engine's pitch raised as it comes and dropped as it goes, on every tick as from the game's ear  (got at worst 0.000000 off; the nearest car past him 2.25 m off, 1.154 7 m before and 0.879 7 m after, a drop of 4.7 semitones)
+PASS  random horns: each car that honks on its own does it once, where its sounds have it, the others not  (got 4 of 4 honked where due, 23 silent; 3_705 at 29.6 m (truck-horn.wav), 0_875 at 29.8 m (car-horn-3.wav), 1_880 at 30.8 m (car-horn-3.wav), 1_1325 at 30.6 m (car-horn-2.wav))
+PASS  crossing in a gap: running across southbound when its lanes are clear, he's on the median, not hit  (got x 7.46, 0 hits)
+PASS  crossing in a gap: over the barrier (F), then across northbound when its lanes are clear, he's on the east side  (got x 17.16, 0 hits)
+PASS  C9: from the verge, by a car in southbound's slow lane, the car startles him while it's still more than HIT_REACH off him, and he tumbles back onto that strip curled up in his roll ball, level with where he was  (got 1 hits, by Car0_23 at (1.62, -3.00), 1.67 m off it, landed (-0.50, -3.00), the roll clip true, curled true)
+PASS  C9: then he's on his feet facing the road, nothing hurts him, and he walks on  (got facing (1.0, 0.0), settled true, walked 0.89 m)
+PASS  C9: from the median's west side, by a car in southbound's fast lane, the car startles him while it's still more than HIT_REACH off him, and he tumbles back onto that strip curled up in his roll ball, level with where he was  (got 1 hits, by Car1_23 at (5.38, -3.00), 2.00 m off it, landed (7.40, -3.00), the roll clip true, curled true)
+PASS  C9: then he's on his feet facing the road, nothing hurts him, and he walks on  (got facing (-1.0, 0.0), settled true, walked 0.89 m)
+PASS  C9: from the median's east side, by a car in northbound's fast lane, the car startles him while it's still more than HIT_REACH off him, and he tumbles back onto that strip curled up in his roll ball, level with where he was  (got 1 hits, by Car2_23 at (10.62, -3.00), 1.58 m off it, landed (8.60, -3.00), the roll clip true, curled true)
+PASS  C9: then he's on his feet facing the road, nothing hurts him, and he walks on  (got facing (1.0, 0.0), settled true, walked 0.89 m)
+PASS  C9: from the east side, by a truck in northbound's slow lane, the car startles him while it's still more than HIT_REACH off him, and he tumbles back onto that strip curled up in his roll ball, level with where he was  (got 1 hits, by Car3_26 at (14.38, -3.00), 1.47 m off it, landed (16.50, -3.00), the roll clip true, curled true)
+PASS  C9: then he's on his feet facing the road, nothing hurts him, and he walks on  (got facing (-1.0, 0.0), settled true, walked 0.89 m)
+PASS  one lane back: running from the verge into southbound's fast lane, a car about to hit him bowls him into the slow lane's middle, level with where he was, curled up in his roll ball  (got 1 hits, by Car1_32 at (4.93, 2.00), 2.00 m off it, landed (1.75, 2.00), the roll clip true, curled true)
+PASS  one lane back: standing in the slow lane, its next car startles him again, onto the verge  (got 1 hits, by Car0_33 at (1.75, 2.00), landed (-0.50, 2.00))
+PASS  C5: a step into the north bore off southbound's lane, he's tumbled back out onto the verge, not walled  (got 1 hits, by "", 0.00 m into it, landed (-0.50, -18.50))
+PASS  each hit honked: the car that hit him its own horn, in a bore the bore's long horn  (got car 1 car-horn-2.wav, car 1 car-horn-2.wav, car 1 car-horn-2.wav, car 2 truck-horn.wav, car 1 car-horn-3.wav, car 1 car-horn-1.wav, bore car-horn-3.wav)
+PASS  through the fence's gap, past the fence the camera eases in over CITY_PULL_TIME (2.5 s): halfway 1.2x, then as it is, 19.2 m, the haze as it is  (got 26.88 m on the verge, 22.96 m halfway, 19.20 m past it, the haze from 18.00 m)
+PASS  back through the gap, pulled back out again, 26.88 m  (got 26.88 m)
+PASS  past the town fence, the highway behind him, no car honks on its own; back on the verge, they do again  (got past it 2 due, 0 honked; back 1 due, 1 honked)
+PASS  each car coming into view has its mark up first, WARN (1.5 s) before, and none for a car that doesn't come in  (got 18 cars, 1.500 to 1.500 s before, 0 marked and never in view)
+PASS  a mark never shows while its car's in view: it's gone as its car comes in  (got 0 frames)
+PASS  each mark where its car comes in, at the screen's edge or a tunnel's mouth, its arrow the way the car's coming  (got 18 placed (6 at the top, 9 at a side, 3 at the bottom), 0 not; at most 6 px (at 720 high) off its front, the arrow at worst 1.000 along its way)
+    measured: running across southbound at a random moment, hit 56% of the time; the longest wait for a clear run 2.4 s
+    measured: walking across southbound at a random moment, hit 79% of the time; the longest wait for a clear run 6.1 s
+    measured: running across northbound at a random moment, hit 65% of the time; the longest wait for a clear run 3.8 s
+    measured: walking across northbound at a random moment, hit 90% of the time; the longest wait for a clear run 21.8 s
+    measured: a car's front on screen 9.7 m before it reaches him, 0.97 s at 10.0 m/s (southbound's slow lane, from the top, him on the verge)
+    measured: a car's front on screen 6.8 m before it reaches him, 0.72 s at 9.5 m/s (northbound's fast lane, from the bottom, him on the median)
+RESULT: all checks passed (30 checks)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

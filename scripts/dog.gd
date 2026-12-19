@@ -1,0 +1,685 @@
+extends CharacterBody3D
+## One of Level 2's three dogs (since 18 Dec 2026; CHANGE-BRIEF.md, "what phase 5 of the city builds, its third piece,
+## the dogs in the town"). The canvas: "Three dogs, three senses: the sausage dog's nose, the big dog's ears, the tiny
+## dog's eyes. They bark, never bite." The pack (dogs.gd) says when they're loose, when they've cornered him and when
+## they go home; what each does while it hunts (HUNT) is its own, by its sense (`doing` says what, for the tests):
+##   - **The sausage dog's nose:** it follows his trail (scent.gd) point by point, scurrying (`run`) at its RUN speed.
+##     Lost (the trail washed out, broken, gone stale or out of its reach), it sniffs where it is for SNIFF_TIME, picking
+##     the trail up from any point within SNIFF_REACH; then it casts about, nose down (`track`), toward the pack's last
+##     word of him, picking the trail up as it crosses it. At the trail's head with him there, it has him.
+##   - **The big dog's ears:** it goes to the newest noise it's heard (town_folk.gd, as the town's people hear), slow to
+##     get going (BIG_ACCEL), and looks about there; with nothing to go on it trots after the sausage dog. No eyes: the
+##     fringe is over them. Its one huge bark (BIG_BARK_HEARD) as it sets off after waking.
+##   - **The tiny dog's eyes:** a cone as the town's people's (vision_cone.gd), TINY_SIGHT, less while he sneaks, never
+##     him hidden. Seeing him, it's after him yapping (a noise YAP_HEARD round every YAP_EVERY), the fastest of them;
+##     losing him, it runs to where it last saw him and looks about; otherwise it trots after the sausage dog.
+##   - **Out of reach:** a dog can't get at him up off the ground past its REACH_UP (the tiny dog "can't reach 0.6 m up",
+##     the canvas), climbing a tree or past a wall; near him then, it bays: barks up the trunk (`bark_up`) at a tree,
+##     barks (`bark`) at anything else. The others come to a bay.
+##   - **Touching him** (`touches()`): its capsule, lying along its body (the sheet's sizes), within his and its reach,
+##     the same side of any wall. The pack corners him then.
+##   - **The wrong tree** (since 18 Dec 2026; CHANGE-BRIEF.md, "what phase 5 of the city builds, its fourth piece, the
+##     wrong tree"): a scent ring (scent.gd) is the strongest scent. The sausage dog, hunting, smells one RING_SMELL from
+##     its tree and is sure he's up it: it barks up it (`_bay_up`), whether he's there or not. The others come to a bay
+##     at a tree and bark up it too, each its own side of the trunk (SPREAD), unless their own sense has him elsewhere.
+##     Fooled (the pack's, `treed()`), it stays barking up that tree (TREED).
+## Each dog is placed only here, and its AnimationPlayer played only here (`_play`), as Level 2's C16 has it.
+
+const VisionCone := preload("res://scripts/vision_cone.gd")
+const ChaseLane := preload("res://scripts/chase_lane.gd")
+
+enum State { REST, WAKE, HUNT, BARK, HOME, WAIT, TREED }
+
+## Each dog's: its rig; its speeds (m/s) running, trotting (home, and after the sausage dog) and casting about nose down
+## (the sausage dog's); its
+## clips' own speeds at their rate (animate_dogs.py, measured from planted paws); its capsule (the sheet's: its radius,
+## and half the length of its middle line); how high up it can get at him; how far its bark is heard; how far ahead of
+## its middle a trunk's face is as it barks up it, and how high its front paws are on it at least (animate_dogs.py
+## `bark_up`); how wide its body is against walls (the tiny dog's fluff is softer than its capsule); its height; whether
+## it fits through the lots' squeezes.
+const KINDS := {
+	"sausage": {"rig": "res://assets/characters/dog_sausage.glb", "run": 2.2, "trot": 1.5, "cast": 0.6,
+		"natural": {"walk": 0.47, "run": 1.08, "track": 0.29}, "radius": 0.125, "half": 0.225, "reach_up": 0.6,
+		"bark_heard": 10.0, "trunk_face": 0.199, "paws_up": 0.48, "body": 0.125, "high": 0.44, "small": true},
+	"big": {"rig": "res://assets/characters/dog_big.glb", "run": 3.0, "trot": 1.6, "cast": 0.8,
+		"natural": {"walk": 0.83, "run": 2.11, "track": 0.40}, "radius": 0.275, "half": 0.275, "reach_up": 1.0,
+		"bark_heard": 20.0, "trunk_face": 0.491, "paws_up": 0.86, "body": 0.275, "high": 1.16, "small": false},
+	"tiny": {"rig": "res://assets/characters/dog_tiny.glb", "run": 3.6, "trot": 1.6, "cast": 0.5,
+		"natural": {"walk": 0.31, "run": 1.08, "track": 0.20}, "radius": 0.1, "half": 0.075, "reach_up": 0.6,
+		"bark_heard": 10.0, "trunk_face": 0.095, "paws_up": 0.21, "body": 0.06, "high": 0.34, "small": true},
+}
+
+## The tiny dog's eyes: how far it sees him and how wide; times SNEAK_SIGHT while he sneaks (as the people's); where its
+## eyes are.
+const TINY_SIGHT := 6.0
+const TINY_ANGLE := 120.0
+const SNEAK_SIGHT := 0.55
+const TINY_EYES := Vector3(0, 0.28, 0.12)
+## Its yaps while it sees him: one every YAP_EVERY, heard YAP_HEARD round (the canvas's 10 m).
+const YAP_EVERY := 0.5
+const YAP_HEARD := 10.0
+## The big dog: how fast it gets going (m/s each second); its bark as it sets off after waking, heard this far (the
+## canvas's 20 m).
+const BIG_ACCEL := 2.0
+const ACCEL := 10.0
+const BIG_BARK_HEARD := 20.0
+## The sausage dog's nose: how near a trail point it has to be to have reached it; how far round it finds the trail
+## sniffing; how long it sniffs before it casts about.
+const TRAIL_NEAR := 0.35
+const SNIFF_REACH := 1.5
+const SNIFF_TIME := 2.0
+## Looking about where it last saw him or heard something.
+const LOOK_FOR := 2.0
+## Casting about: further than this from the pack's word of him it trots there, nearer it goes nose down.
+const CAST_NEAR := 4.0
+## Trotting after the sausage dog: how far behind it keeps, and past how far it runs.
+const FOLLOW_GAP := 1.2
+const FOLLOW_RUN := 3.0
+## A town tree's trunk as town.gd draws it: its radius at its foot (times its "r0") and how high up it's narrowed to "r0".
+const TRUNK_FLARE := 1.15
+const FLARE_UP := 1.4
+## How far round him a dog that can't get at him bays, and how near a trunk he is for it to bark up the tree.
+const BAY_NEAR := 1.5
+const AT_TREE := 1.2
+## Up off the ground, a dog jumping up at him reaches this much further.
+const LEAN := 0.35
+## His capsule (player.gd `_ready`): its radius, half its middle line and how far its middle is behind him, each times
+## his size.
+const HIS_RADIUS := 0.2
+const HIS_HALF := 0.2
+const HIS_BACK := 0.04
+## Turning, and short of where it's going how near is there.
+const GO_TURN := 12.0
+const ARRIVE := 0.15
+## A path that ends this much short of where it's going can't get there.
+const SHORT := 0.5
+## How far from a ringed tree's trunk the sausage dog smells the ring (the strongest scent: past the crown it's laid
+## under, scent.gd RING_REACH, as far again as it finds his trail, SNIFF_REACH).
+const RING_SMELL := 4.3
+## Barking up a tree with another dog there: how far round the trunk from it it stands (radians).
+const SPREAD := 0.9
+## The lots' squeezes are on this navigation layer, for the two small dogs only (dogs.gd's links).
+const SMALL_WAY := 2
+
+## Set before it's added.
+var kind := "sausage"
+var pack: Node
+var player: Node3D
+var scent: Node
+## Where it lies or sits before the hunt, which way it faces then, and its clip there.
+var rest_at := Vector3.ZERO
+var rest_facing := 0.0
+var rest_clip := "sleep"
+
+var state := State.REST
+## What it's doing while it hunts: "follow", "sniff", "cast", "chase", "seek", "look", "tag", "bay"; "" otherwise.
+var doing := ""
+var model: Node3D
+var anim: AnimationPlayer
+var eyes: VisionCone
+var spec: Dictionary
+## The trail point it's on (the sausage dog), -1 lost.
+var follow_id := -1
+## Where it last saw him (the tiny dog) or heard something (the big dog), and when; INF none.
+var lead := Vector3.INF
+## How many yaps and barks it's made (for the tests).
+var barks := 0
+## Where it bays from and at, while it does.
+var bay_from := Vector3.INF
+## The tree it's barking up, while it does ({} otherwise).
+var bay_tree := {}
+
+var _t := 0.0
+var _clock := 0.0
+var _shape: CollisionShape3D
+var _path := PackedVector3Array()
+var _path_i := 0
+var _path_to := Vector3.INF
+var _path_age := 0.0
+var _speed_now := 0.0
+var _yap_t := 0.0
+var _woofed := false
+var _home_to := Vector3.ZERO
+
+
+func _ready() -> void:
+	spec = KINDS[kind]
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	# Solid to nothing, so he and the people walk through them, and they through each other; they run into walls and
+	# fences, and the big dog into the squeezes too.
+	collision_layer = 0
+	collision_mask = 1 | ChaseLane.BARRIER_LAYER | (0 if spec.small else ChaseLane.GAP_LAYER)
+	model = (load(spec.rig) as PackedScene).instantiate()
+	add_child(model)
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	anim = null if players.is_empty() else players[0]
+	_shape = CollisionShape3D.new()
+	var body := CylinderShape3D.new()
+	body.radius = spec.body
+	body.height = spec.high
+	_shape.shape = body
+	_shape.position = Vector3(0, spec.high * 0.5, 0)
+	add_child(_shape)
+	# He doesn't stop them, nor they him: touching him is the pack's to decide (`touches()`).
+	if player is CollisionObject3D:
+		add_collision_exception_with(player)
+	if kind == "tiny":
+		eyes = VisionCone.new()
+		eyes.reach = TINY_SIGHT
+		eyes.angle = TINY_ANGLE
+		eyes.position = TINY_EYES
+		# The cone looks along its -Z; the dogs face +Z.
+		eyes.rotation.y = PI
+		eyes.target = player
+		eyes.blind = true
+		add_child(eyes)
+		eyes.show_on_ground(false)
+	global_position = rest_at
+	rotation.y = rest_facing
+	_play(rest_clip, 1.0, 0.0)
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	_clock += delta
+	velocity = Vector3.ZERO
+	bay_from = Vector3.INF
+	bay_tree = {}
+	if eyes:
+		var looking := state == State.HUNT
+		eyes.blind = not looking
+		eyes.show_on_ground(looking)
+		eyes.reach = TINY_SIGHT * (SNEAK_SIGHT if player.get("sneaking") == true else 1.0)
+	match state:
+		State.REST:
+			_play(rest_clip)
+		State.WAKE:
+			_wake()
+		State.HUNT:
+			match kind:
+				"sausage":
+					_nose(delta)
+				"big":
+					_ears(delta)
+				"tiny":
+					_eyes(delta)
+		State.BARK:
+			doing = ""
+			_face(player.global_position, delta)
+			_play("bark")
+		State.HOME:
+			doing = ""
+			if _flat(_home_to - global_position).length() > ARRIVE + 0.05:
+				_go(_home_to, spec.trot, delta, _gait(spec.trot))
+			else:
+				_face(player.global_position, delta)
+				_play("idle")
+		State.WAIT:
+			doing = ""
+			_face(player.global_position, delta)
+			_play("idle")
+		State.TREED:
+			# Fooled: barking up the tree the pack's sure he's in, for good.
+			_bay_up(pack.fooled_tree, delta, spec.run)
+	move_and_slide()
+	global_position.y = 0.0
+
+
+# --- What the pack tells it -------------------------------------------------------------------------------------------
+
+## Loose: the big and the sausage dog get up (`wake`), the tiny dog's straight off.
+func loose() -> void:
+	if state != State.REST:
+		return
+	if rest_clip == "sleep":
+		_to(State.WAKE)
+	else:
+		hunt()
+
+
+## After him, by its sense, from where it is.
+func hunt() -> void:
+	_to(State.HUNT)
+	follow_id = -1
+	lead = pack.word if kind != "sausage" else Vector3.INF
+	doing = "sniff" if kind == "sausage" else ("seek" if lead != Vector3.INF else "tag")
+
+
+## Barking at him where it stands: the pack's cornered him.
+func bark_at() -> void:
+	_to(State.BARK)
+
+
+## Trotting back to `spot`, then standing there.
+func go_home(spot: Vector3) -> void:
+	_home_to = spot
+	_to(State.HOME)
+
+
+func wait_here() -> void:
+	_to(State.WAIT)
+
+
+## Fooled: barking up the pack's wrong tree from now on.
+func treed() -> void:
+	_to(State.TREED)
+
+
+func at_home() -> bool:
+	return _flat(_home_to - global_position).length() <= ARRIVE + 0.05
+
+
+## A noise heard at `at` (town_folk.gd `noise`). Only the big dog acts on it: asleep, the pack's to say if it wakes
+## (restless, dogs.gd); while it hunts, it goes there, but not to its own pack's barks at a bay (it comes to a bay as
+## the others do, `_tag_along`).
+func hear(at: Vector3, _sharp := false) -> void:
+	if kind == "big" and state == State.REST:
+		pack.heard_asleep(at)
+		return
+	if kind != "big" or state != State.HUNT or _flat(at - global_position).length() < 0.6:
+		return
+	if pack.making_noise and pack.noise_dog != null and pack.noise_dog.doing == "bay":
+		return
+	# His noise, not one of theirs: the pack's word of him.
+	if not pack.making_noise:
+		pack.tell(at)
+	lead = at
+	doing = "seek"
+	_t = 0.0
+
+
+# --- The big dog getting up -------------------------------------------------------------------------------------------
+
+func _wake() -> void:
+	var length := _clip_length("wake")
+	if _t < length:
+		_play("wake", 1.0, 0.1)
+		return
+	if kind == "big":
+		# Its one huge bark as it's up, standing, then it's off.
+		if not _woofed:
+			_woofed = true
+			_bark(BIG_BARK_HEARD)
+		if _t < length + _clip_length("bark"):
+			_play("bark", 1.0, 0.15)
+			return
+	hunt()
+
+
+# --- The sausage dog's nose -------------------------------------------------------------------------------------------
+
+func _nose(delta: float) -> void:
+	if _bay_if_near(delta):
+		return
+	# A ring (the strongest scent) within its smell: he's up that tree.
+	var ring: Dictionary = scent.ring_near(global_position, RING_SMELL)
+	if not ring.is_empty():
+		follow_id = -1
+		_bay_up(ring.tree, delta, spec.run)
+		return
+	if follow_id >= 0 and not scent.has(follow_id):
+		follow_id = -1
+		_lost()
+	if follow_id < 0:
+		var found: int = scent.newest_near(global_position, SNIFF_REACH)
+		if found >= 0:
+			follow_id = found
+			doing = "follow"
+	if follow_id >= 0:
+		var point: Vector3 = scent.at(follow_id)
+		if _flat(point - global_position).length() <= TRAIL_NEAR:
+			var next: int = scent.after(follow_id)
+			if next >= 0:
+				follow_id = next
+				point = scent.at(follow_id)
+			elif follow_id != scent.head():
+				# The trail breaks here (washed out, or started afresh past the water).
+				follow_id = -1
+				_lost()
+				_sniff(delta)
+				return
+			else:
+				# At its head and he isn't here: he's moved on, and it'll be laid on ahead.
+				doing = "follow"
+				_speed_now = 0.0
+				_play("sniff")
+				return
+		doing = "follow"
+		if _go(point, spec.run, delta, "run"):
+			# Can't get to it (past a wall or a fence it can't get through): it bays there.
+			_bay(delta)
+		return
+	if doing == "sniff" and _t < SNIFF_TIME:
+		_sniff(delta)
+		return
+	# Casting about, nose down, toward the pack's last word of him.
+	var word: Vector3 = pack.word
+	if pack.bay_at != Vector3.INF:
+		word = pack.bay_at
+	if word == Vector3.INF or _flat(word - global_position).length() <= ARRIVE + 0.2:
+		doing = "sniff"
+		_play("sniff")
+		return
+	doing = "cast"
+	if _flat(word - global_position).length() > CAST_NEAR:
+		_go(word, spec.trot, delta, _gait(spec.trot))
+	else:
+		_go(word, spec.cast, delta, "track")
+
+
+func _lost() -> void:
+	doing = "sniff"
+	_t = 0.0
+
+
+func _sniff(_delta: float) -> void:
+	doing = "sniff"
+	_play("sniff")
+
+
+# --- The big dog's ears -----------------------------------------------------------------------------------------------
+
+func _ears(delta: float) -> void:
+	if _bay_if_near(delta):
+		return
+	if doing == "seek" and lead != Vector3.INF:
+		if _flat(lead - global_position).length() <= ARRIVE + 0.6 or _go(lead, spec.run, delta, "run", BIG_ACCEL):
+			lead = Vector3.INF
+			doing = "look"
+			_t = 0.0
+		return
+	if doing == "look" and _t < LOOK_FOR:
+		_play("sniff")
+		return
+	_tag_along(delta)
+
+
+# --- The tiny dog's eyes ----------------------------------------------------------------------------------------------
+
+func _eyes(delta: float) -> void:
+	if eyes.seeing:
+		# Where its eyes saw him (this tick's, or the last's).
+		lead = eyes.seen_at
+		pack.tell(lead)
+		_yap_t -= delta
+		if _yap_t <= 0.0:
+			_yap_t = YAP_EVERY
+			_bark(YAP_HEARD)
+		if _bay_if_near(delta):
+			return
+		doing = "chase"
+		if _go(lead, spec.run, delta, "run", ACCEL, -1.0):
+			_bay(delta)
+		return
+	_yap_t = 0.0
+	if _bay_if_near(delta):
+		return
+	if lead != Vector3.INF and doing in ["chase", "seek", "tag", ""]:
+		doing = "seek"
+		if _flat(lead - global_position).length() <= ARRIVE + 0.3 or _go(lead, spec.run, delta, "run"):
+			lead = Vector3.INF
+			doing = "look"
+			_t = 0.0
+		return
+	if doing == "look" and _t < LOOK_FOR:
+		_play("sniff")
+		return
+	_tag_along(delta)
+
+
+# --- Shared -----------------------------------------------------------------------------------------------------------
+
+## Trotting after the sausage dog, FOLLOW_GAP behind it; or to a bay, barking up the tree if it's at one.
+func _tag_along(delta: float) -> void:
+	if not pack.bay_tree.is_empty():
+		_bay_up(pack.bay_tree, delta, spec.run, pack.bay_real)
+		return
+	if pack.bay_at != Vector3.INF:
+		doing = "tag"
+		_go(pack.bay_at, spec.run, delta, "run", ACCEL, BAY_NEAR * 0.6)
+		return
+	doing = "tag"
+	var leader: Node3D = pack.sausage
+	var gap := _flat(leader.global_position - global_position).length()
+	if gap <= FOLLOW_GAP:
+		_face(leader.global_position, delta)
+		_play("idle")
+		_speed_now = 0.0
+		return
+	var speed: float = spec.run if gap > FOLLOW_RUN else spec.trot
+	_go(leader.global_position, speed, delta, _gait(speed), ACCEL, FOLLOW_GAP)
+
+
+## True (and baying) if he's within BAY_NEAR and it can't get at him: up off the ground past its reach, or up a tree.
+## Nothing to bay at while he's hidden.
+func _bay_if_near(delta: float) -> bool:
+	if VisionCone.hidden(player) and player.get("on_limb") != true:
+		return false
+	var him := player.global_position
+	if _flat(him - global_position).length() > BAY_NEAR + spec.half + spec.radius:
+		return false
+	if not (him.y > spec.reach_up or player.get("climbing") == true or player.get("on_limb") == true):
+		return false
+	# The others can't see or smell him up there either: only the one that's under him knows.
+	_bay(delta)
+	return true
+
+
+## Baying where it is at him: up the trunk at a tree he's up (standing its trunk's face off it), at him at anything
+## else.
+func _bay(delta: float) -> void:
+	var tree: Dictionary = pack.tree_near(player.global_position, AT_TREE)
+	if not tree.is_empty():
+		_bay_up(tree, delta, spec.trot, true)
+		return
+	doing = "bay"
+	_face(player.global_position, delta)
+	_play("bark")
+	_bayed(delta, true)
+
+
+## Barking up `tree`, whether he's up it (`real`) or not: to its own side of the trunk at `speed` (trotting once it's
+## near), its front paws on the trunk's face, then `bark_up`.
+func _bay_up(tree: Dictionary, delta: float, speed: float, real := false) -> void:
+	doing = "bay"
+	bay_tree = tree
+	var base: Vector3 = tree.base
+	base.y = 0.0
+	var off := _flat(global_position - base)
+	var a := atan2(off.z, off.x) if off.length() > 0.05 else PI / 2.0
+	a = _spread(tree, base, a)
+	var stand: Vector3 = base + Vector3(cos(a), 0.0, sin(a)) * stand_off(tree)
+	var far := _flat(stand - global_position).length()
+	if far > 0.06:
+		var pace: float = speed if far > FOLLOW_RUN else spec.trot
+		if not _go(stand, pace, delta, _gait(pace), ACCEL, 0.0):
+			return
+	_face(base, delta)
+	_play("bark_up")
+	_bayed(delta, real)
+
+
+## Round the trunk from the other dogs already standing there barking up the same tree: SPREAD from each, the big dog
+## and the sausage dog one way, the tiny dog the other. The one that was there first stays.
+func _spread(tree: Dictionary, base: Vector3, a: float) -> float:
+	var way := -1.0 if kind == "tiny" else 1.0
+	for other: Node3D in pack.dogs:
+		if other == self or other.bay_tree != tree or other.bay_from == Vector3.INF:
+			continue
+		var o := _flat(other.global_position - base)
+		if o.length() < 0.05:
+			continue
+		var ao := atan2(o.z, o.x)
+		if absf(angle_difference(ao, a)) < SPREAD - 0.05:
+			a = ao + SPREAD * way
+	return a
+
+
+## Baying this tick: the pack told, its bark every bark clip's length.
+func _bayed(delta: float, real: bool) -> void:
+	bay_from = global_position
+	pack.bayed(global_position, bay_tree, real)
+	_yap_t -= delta
+	if _yap_t <= 0.0:
+		_yap_t = _clip_length("bark")
+		_bark(spec.bark_heard)
+
+
+## How far from a tree's middle it stands to bark up it: its front paws on the trunk's face, the trunk as wide as it's
+## drawn where they are (its foot flares).
+func stand_off(tree: Dictionary) -> float:
+	var r0: float = tree.r0
+	var up := clampf(float(spec.paws_up) / FLARE_UP, 0.0, 1.0)
+	return r0 * lerpf(TRUNK_FLARE, 1.0, up) + float(spec.trunk_face)
+
+
+## A bark (or a yap) heard `radius` round, from where it is.
+func _bark(radius: float) -> void:
+	barks += 1
+	pack.noise(self, radius)
+
+
+## True if it touches him: its capsule within reach of his (and up to its REACH_UP), with no wall between.
+func touches() -> bool:
+	if player.call("is_hopping") or player.get("resting") == true or player.get("climbing") == true \
+			or player.get("crawling") == true or player.get("knocked") == true or VisionCone.hidden(player):
+		return false
+	var feet := player.global_position.y
+	if feet > spec.reach_up:
+		return false
+	var size: float = player.get("size")
+	var his_fwd: Vector3 = -player.global_basis.z
+	his_fwd.y = 0.0
+	his_fwd = his_fwd.normalized() if his_fwd.length() > 0.01 else Vector3(0, 0, -1)
+	var his_mid := _flat(player.global_position) - his_fwd * HIS_BACK * size
+	var my_fwd := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+	var my_mid := _flat(global_position)
+	var apart := _segments(my_mid - my_fwd * spec.half, my_mid + my_fwd * spec.half,
+		his_mid - his_fwd * HIS_HALF * size, his_mid + his_fwd * HIS_HALF * size)
+	var lean := LEAN if feet > 0.1 else 0.0
+	if apart > spec.radius + HIS_RADIUS * size + lean:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.15,
+		player.global_position + Vector3.UP * 0.15, 1 | ChaseLane.BARRIER_LAYER | ChaseLane.GAP_LAYER,
+		[player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## The level distance between segments a0-a1 and b0-b1.
+static func _segments(a0: Vector3, a1: Vector3, b0: Vector3, b1: Vector3) -> float:
+	var best := INF
+	for pair: Array in [[a0, b0, b1], [a1, b0, b1], [b0, a0, a1], [b1, a0, a1]]:
+		best = minf(best, _to_segment(pair[0], pair[1], pair[2]))
+	# Crossing.
+	var d1 := a1 - a0
+	var d2 := b1 - b0
+	var den := d1.x * d2.z - d1.z * d2.x
+	if absf(den) > 1e-9:
+		var w := b0 - a0
+		var s := (w.x * d2.z - w.z * d2.x) / den
+		var u := (w.x * d1.z - w.z * d1.x) / den
+		if s >= 0.0 and s <= 1.0 and u >= 0.0 and u <= 1.0:
+			return 0.0
+	return best
+
+
+static func _to_segment(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var ab := b - a
+	var t := 0.0 if ab.length_squared() < 1e-9 else clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return _flat(p - (a + ab * t)).length()
+
+
+func _to(to: State) -> void:
+	state = to
+	_t = 0.0
+	_path_to = Vector3.INF
+	_speed_now = 0.0 if to != State.HUNT else _speed_now
+
+
+## Going toward `to` along the town's walkways (the small dogs through the lots' squeezes too), as the town's people go
+## (town_person.gd `_go`), at up to `speed`, getting going at `accel`, slowing to stop within `arrive` (or not, below 0),
+## playing `clip` at its own speed's rate. True if it's at the end of a path that can't get there (SHORT of it).
+func _go(to: Vector3, speed: float, delta: float, clip: String, accel := ACCEL, arrive := ARRIVE) -> bool:
+	to.y = 0.0
+	if kind == "big":
+		# Slow to get going, always.
+		accel = minf(accel, BIG_ACCEL)
+	var natural: float = spec.natural[clip]
+	_path_age += delta
+	var map := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		# The walkways aren't ready yet (the level's first tick).
+		_play("idle")
+		return false
+	# Not while it's off the walkways, crossing a squeeze: a path from there would take it back to the squeeze's start.
+	var off := _flat(NavigationServer3D.map_get_closest_point(map, global_position) - global_position).length() > 0.1
+	if (_flat(to - _path_to).length() > 0.3 or _path_age > 0.5) and not (off and _path_i < _path.size()):
+		_path = NavigationServer3D.map_get_path(map, global_position, to, true, 1 | (SMALL_WAY if spec.small else 0))
+		_path_to = to
+		_path_i = 0
+		_path_age = 0.0
+	var end := to if _path.is_empty() else _path[_path.size() - 1]
+	var stuck := _flat(end - to).length() > SHORT
+	var goal := end if stuck else to
+	var to_goal := _flat(goal - global_position).length()
+	if to_goal <= maxf(arrive, 0.05):
+		_speed_now = 0.0
+		_play("idle")
+		return stuck
+	while _path_i < _path.size() and _flat(_path[_path_i] - global_position).length() < 0.25:
+		_path_i += 1
+	var next: Vector3 = goal if _path_i >= _path.size() else _path[_path_i]
+	var d := _flat(next - global_position)
+	if d.length() < 0.01:
+		_play("idle")
+		return stuck
+	var want := atan2(d.x, d.z)
+	rotation.y = rotate_toward(rotation.y, want, GO_TURN * delta)
+	var top := speed * clampf(1.0 - absf(angle_difference(rotation.y, want)) / 1.75, 0.0, 1.0)
+	if arrive >= 0.0:
+		top = minf(top, sqrt(0.16 * speed * speed + 2.0 * accel * maxf(to_goal - arrive, 0.0)))
+	_speed_now = move_toward(_speed_now, top, (accel if top > _speed_now else ACCEL * 1.5) * delta)
+	velocity = Vector3(sin(rotation.y), 0.0, cos(rotation.y)) * minf(_speed_now, to_goal / delta)
+	_play(clip, maxf(_speed_now, 0.45 * speed) / natural)
+	return false
+
+
+## Its clip at `speed`: walking up to twice its walk's own speed, running past that.
+func _gait(speed: float) -> String:
+	return "walk" if speed <= 2.0 * float(spec.natural.walk) else "run"
+
+
+## Put at `at` facing `facing` (the pack's start, and a test setting a scene), its path forgotten.
+func put(at: Vector3, facing: float) -> void:
+	global_position = Vector3(at.x, 0.0, at.z)
+	rotation.y = facing
+	velocity = Vector3.ZERO
+	_speed_now = 0.0
+	_path_to = Vector3.INF
+	_path = PackedVector3Array()
+
+
+func _face(point: Vector3, delta: float) -> void:
+	var d := _flat(point - global_position)
+	if d.length() > 0.05:
+		rotation.y = rotate_toward(rotation.y, atan2(d.x, d.z), GO_TURN * 0.6 * delta)
+	_speed_now = 0.0
+
+
+## Plays `clip` at `rate`, unless it's what it's playing already (`wake` once holds its last pose till another).
+func _play(clip: String, rate := 1.0, blend := 0.2) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	if anim.assigned_animation != clip:
+		anim.play(clip, blend)
+	anim.speed_scale = rate
+
+
+func _clip_length(clip: String) -> float:
+	if anim == null or not anim.has_animation(clip):
+		return 1.0
+	return anim.get_animation(clip).length
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)

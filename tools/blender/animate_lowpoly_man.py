@@ -297,7 +297,8 @@ def animate(rig, body, only=None, log=print):
     L["EXTRA_GAITS"] = {}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
                   ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"] + [("drink", DRINK_FRAMES, False)] + L["TRIP_LINE_LIST"] \
-        + [("lift", LIFT_FRAMES, False), ("carry", CARRY["frames"], True), ("toss", TOSS_FRAMES, False)]
+        + [("lift", LIFT_FRAMES, False), ("carry", CARRY["frames"], True), ("toss", TOSS_FRAMES, False)] \
+        + [("climb", L["CLIMB_FRAMES"], False)]     # over the chase's stone (16 Dec 2026), as animate_chubby.py's
     # carry's arms are solved to the log's hold, which a plain gait can't do: animate_chubby.animate keys EXTRA_GAITS
     # through cycle_pose, so for this one gait cycle_pose hands over to _carry_hold's poses.
     carry_pose = None

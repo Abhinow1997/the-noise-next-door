@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's moth: the real game, 60 physics ticks a second
+PASS  F1's city start builds the moth, guiding him, its home the streetlight at the back lane's mouth  (got )
+PASS  the streetlight at the lane's mouth (30.9, 0.7), the moth's circle 0.35 m under its lamp, 4.14 m up  (got )
+PASS  as Level 2 opens, standing on the verge, it's with him, buzzing round his head (at most 0.49 m), never within MIN_REACH (0.25 m) of it  (got )
+PASS  walking east toward the gap (6.9 m): it's ahead of him at least 3 frames in 4 (59 ahead, 0 behind), never more than LEASH (4.5 m) from him (at most 2.15 m)  (got )
+PASS  through the gap, his arrival: it's with him till MOTH_AT (2.0 s) into it, then leaves him (1.983 s)  (got guiding till 118 ticks, left at 119, want 120)
+PASS  it flies to the streetlight and circles under its lamp (there 1.92 s on; at most 0.050 m off its circle after), shown  (got )
+PASS  it stays: he walks off down the back lane (7.2 m from it), and 10 s on it's still circling under the lamp (at most 0.050 m off its circle), shown  (got )
+PASS  through the culvert: it keeps within LEASH of him as he crawls (at most 4.59 m), and leaves him MOTH_AT into his arrival out of the kerb drain (2.000 s)  (got )
+RESULT: all checks passed (8 checks)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

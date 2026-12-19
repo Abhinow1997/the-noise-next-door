@@ -2,7 +2,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 The camp's occupancy map: the real level at the developer menu's "free" point, 60 physics ticks a second
 PASS  the map's walls are read on its first ticks  (got )
-Walls: 574 of 2500 cells, read in 11.1 ms
+Walls: 574 of 2500 cells, read in 11.5 ms
 PASS  the camper's tent is a wall  (got )
 PASS  the green tent is a wall  (got )
 PASS  the party table is a wall  (got )
@@ -70,8 +70,8 @@ PASS  the keeper at the fire, it burning, and a spot to lure him from  (got keep
 PASS  the keeper lured: he's the one sent, off his post at the fire  (got 1 leads: (49.63, 4.38) fire_keeper; chubby_boy WORK, lowpoly_man WORK, simple_girl INVESTIGATE, fire_keeper INVESTIGATE)
 PASS  the keeper lured: he sets off for it  (got 1.01 m from his post)
 PASS  the keeper lured off the fire: the pot tipped while he's off looking into the laugh, more than 2 m from it, and he didn't see it  (got tipped true after 5.02 s; the keeper not away: no; he saw it false)
-  the pot tipped: seen by anyone, after 0.15 s, by chubby_boy STARTLED; chubby_boy STARTLED 0.44 m 47 deg reach 4.50; lowpoly_man WORK 3.12 m 18 deg reach 3.15; simple_girl INVESTIGATE 3.51 m 159 deg reach 4.50; fire_keeper INVESTIGATE 3.08 m 143 deg reach 4.50
-PASS  lost round a tent: a spot just behind a tent, on the walkways, hidden by it from two places on its near side, and the two men with the shortest walks to it  (got { "spot": (45.875, 11.125), "tent": (45.1, 9.0), "men": [fire_keeper:<CharacterBody3D#132825223652>, chubby_boy:<CharacterBody3D#128295375199>], "places": [(43.48951, 6.33376), (45.4428, 5.904037)], "walks": [7.78069537505507, 9.80626663193107] })
+  the pot tipped: seen by anyone, after 0.15 s, by chubby_boy STARTLED; chubby_boy STARTLED 0.44 m 48 deg reach 4.50; lowpoly_man WORK 3.12 m 18 deg reach 3.15; simple_girl INVESTIGATE 3.51 m 158 deg reach 4.50; fire_keeper INVESTIGATE 3.09 m 143 deg reach 4.50
+PASS  lost round a tent: a spot just behind a tent, on the walkways, hidden by it from two places on its near side, and the two men with the shortest walks to it  (got { "spot": (45.875, 11.125), "tent": (45.1, 9.0), "men": [fire_keeper:<CharacterBody3D#175305136665>, chubby_boy:<CharacterBody3D#170741733778>], "places": [(43.48951, 6.33376), (45.4428, 5.904037)], "walks": [7.77977833896875, 9.80626663193107] })
 PASS  lost round a tent: somewhere off the map for him, further than anyone sees  (got (22.0, 0.02, 4.8))
   lost round a tent: seen at (45.88, 11.13), behind the tent at (45.10, 9.00); after him: fire_keeper, chubby_boy, from (43.49, 6.33), (45.44, 5.90)
 PASS  the chase loses him: all of the chance onto where he was last seen, the map awake, on that tick  (got awake true, lost at (45.875, 11.125), cell 1727: 1.0, off 0.0, chasers chubby_boy, fire_keeper)
@@ -90,7 +90,7 @@ PASS  S7: and looks about there for AFTER_LOOK  (got 2.000 s)
 PASS  S7: no two looks within CLAIM of each other  (got 2.70 m apart)
 PASS  their looks are in the log of who's sent where  (got ["17544 chubby_boy 48.88 7.38 +181, after a lost chase", "17544 fire_keeper 46.63 5.88 +181, after a lost chase"])
 PASS  then they carry on back to their routines, and the map sleeps  (got 0 leads: ; chasers 0; fire_keeper TEND, chubby_boy WORK)
-PASS  lost in the open: a spot in the camp's clearing with room for a man either side of it, each with his rays clear to it and the cells round it, and the two men with the shortest walks to it  (got { "spot": (44.375, 4.375), "men": [fire_keeper:<CharacterBody3D#132825223652>, chubby_boy:<CharacterBody3D#128295375199>], "places": [(42.25368, 6.49632), (46.49632, 2.25368)], "walks": [3.41871563345194, 5.02574641234423] })
+PASS  lost in the open: a spot in the camp's clearing with room for a man either side of it, each with his rays clear to it and the cells round it, and the two men with the shortest walks to it  (got { "spot": (44.375, 4.375), "men": [fire_keeper:<CharacterBody3D#175305136665>, chubby_boy:<CharacterBody3D#170741733778>], "places": [(42.25368, 6.49632), (46.49632, 2.25368)], "walks": [3.41857320442796, 5.02572897821665] })
   lost in the open: seen at (44.38, 4.38); after him: fire_keeper, chubby_boy, from (42.25, 6.50), (46.50, 2.25)
 PASS  the chase loses him: all of the chance onto where he was last seen, the map awake, on that tick  (got awake true, lost at (44.375, 4.375), cell 1275: 1.0, off 0.0, chasers chubby_boy, fire_keeper)
 PASS  lost in the open: the fire_keeper scratches his head first, then goes back  (got CHASE SEARCH RETURN TEND)
@@ -107,9 +107,9 @@ PASS  they're back at their routines, and the map sleeps  (got 0 leads: ; chaser
   laughed at (41.38, 8.88): a lead 1 ticks after the key
   laughed at (45.88, -2.38): a lead 1 ticks after the key
 PASS  three leads: three laughs more than CLAIM apart, each heard by a free man, three men sent, one to each  (got 3 leads: (48.13, 0.63) fire_keeper, (41.38, 8.88) chubby_boy, (45.88, -2.38) lowpoly_man)
-  three leads open 402 ticks, a tick on average: each camper's part (their clearing, and 3.4 us for their head off the clip) chubby_boy 0.020, lowpoly_man 0.017, simple_girl 0.016, fire_keeper 0.015 ms; in all 0.187 ms; the most in one tick 0.421 ms
-PASS  the budget, with three leads open and all four campers' eyes on the map: each camper's part at most 0.2 ms a tick (a frame at 60 fps), and 0.8 ms in all  (got 402 ticks; the most of a camper's 0.020 ms, in all 0.187 ms)
-PASS  and while they're open, no tick of the map's over 2 ms  (got 0.421 ms)
+  three leads open 402 ticks, a tick on average: each camper's part (their clearing, and 3.5 us for their head off the clip) chubby_boy 0.025, lowpoly_man 0.020, simple_girl 0.018, fire_keeper 0.019 ms; in all 0.213 ms; the most in one tick 0.552 ms
+PASS  the budget, with three leads open and all four campers' eyes on the map: each camper's part at most 0.2 ms a tick (a frame at 60 fps), and 0.8 ms in all  (got 402 ticks; the most of a camper's 0.025 ms, in all 0.213 ms)
+PASS  and while they're open, no tick of the map's over 2 ms  (got 0.552 ms)
   laughed at (48.13, 5.88): a lead 1 ticks after the key
 PASS  before he's seen: the map's awake, a man sent to look at his laugh  (got 1 leads: (48.13, 5.88) fire_keeper)
 PASS  he's seen  (got )
@@ -660,57 +660,21 @@ ERROR: Invalid polygon data, triangulation failed.
        [0] draw (res://scripts/scribbles.gd:230)
        [1] _draw_on (res://scripts/camp_input.gd:168)
        [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-ERROR: Invalid polygon data, triangulation failed.
-   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
-   GDScript backtrace (most recent call first):
-       [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:168)
-       [2] _draw (res://scripts/camp_input.gd:65)
-  alarmed, the map awake: 98 clearings by someone alarmed, 0.488 ms each on average, the most 1.942 ms; the most in a tick one of them cleared in 1.947 ms
-PASS  alarmed campers clearing, as far as they see alarmed: no tick an alarmed camper clears on over 4 ms  (got 98 clearings; the most in a tick 1.947 ms)
+  alarmed, the map awake: 98 clearings by someone alarmed, 0.522 ms each on average, the most 1.688 ms; the most in a tick one of them cleared in 1.697 ms
+PASS  alarmed campers clearing, as far as they see alarmed: no tick an alarmed camper clears on over 4 ms  (got 98 clearings; the most in a tick 1.697 ms)
 PASS  M1: after every update, the grid's chance and the off-the-map share sum to 1 within 1e-5  (got 804 updates, worst 0.00000000000001)
-M4: 176727 cells compared with the cones, 23085 of them seen; 1947 cells in hiding spots held chance; 19385 not told, the cone's reach then not how far they'd see him there
-PASS  M4: compared over enough cells, some seen and some not  (got 23085 / 176727)
+M4: 176727 cells compared with the cones, 23086 of them seen; 1948 cells in hiding spots held chance; 19385 not told, the cone's reach then not how far they'd see him there
+PASS  M4: compared over enough cells, some seen and some not  (got 23086 / 176727)
 PASS  M4: every cell cleared exactly when some camper's cone would see him standing in it  (got )
-Cost: reading the walls 11.1 ms once; awake 4841 ticks, 0.182 ms a tick on average, the most in one tick 1.947 ms
-  spread, part 1: the most in one tick 0.728 ms, 0.317 ms on average
-  spread, part 2: the most in one tick 0.874 ms, 0.310 ms on average
-  clear 1: the most in one tick 0.305 ms, 0.103 ms on average
-  clear 2: the most in one tick 1.129 ms, 0.085 ms on average
-  clear 3: the most in one tick 1.947 ms, 0.091 ms on average
-  clear 4 and the end: the most in one tick 0.431 ms, 0.178 ms on average
-  the dearest tick: frame 20089, part 5 of the update; everyone's sight: chubby_boy WORK 5.3 m, lowpoly_man SEARCH 4.5 m, simple_girl COWER 14.0 m, fire_keeper INVESTIGATE 4.5 m
-PASS  no physics tick of the map's over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done again, and counted at 3.0 times that)  (got 0.874 ms; where an alarmed camper cleared, 1.947 ms; 0 ticks timed over)
+Cost: reading the walls 11.5 ms once; awake 4841 ticks, 0.202 ms a tick on average, the most in one tick 1.914 ms
+  spread, part 1: the most in one tick 1.914 ms, 0.341 ms on average
+  spread, part 2: the most in one tick 1.132 ms, 0.333 ms on average
+  clear 1: the most in one tick 0.316 ms, 0.124 ms on average
+  clear 2: the most in one tick 1.697 ms, 0.101 ms on average
+  clear 3: the most in one tick 1.696 ms, 0.100 ms on average
+  clear 4 and the end: the most in one tick 0.441 ms, 0.199 ms on average
+  the dearest tick: frame 9177, part 1 of the update; everyone's sight: chubby_boy WORK 3.2 m, lowpoly_man INVESTIGATE 4.5 m, simple_girl WORK 5.3 m, fire_keeper WORK 3.2 m
+PASS  no physics tick of the map's over 2 ms, or 4 ms where an alarmed camper clears (one timed over it is done again, and counted at 3.0 times that)  (got 1.914 ms; where an alarmed camper cleared, 1.697 ms; 0 ticks timed over)
 PASS  their eyes while the map's awake: where their clip has the head on that physics tick, as a copy of their rig is posed there by its own player, within 0.05 degrees, not as it was last drawn  (got 4311 ticks compared, the most apart 0.00002 deg: frame 20045, lowpoly_man 0.683 s into confused: their eyes 40.000 deg, the clip's head 40.000 deg)
 Sent, in order (physics frame, who, the lead's spot, ticks after the noise or the lost chase):
   79 fire_keeper 47.38 -1.63 +0
@@ -730,7 +694,3 @@ Sent, in order (physics frame, who, the lead's spot, ticks after the noise or th
   19766 fire_keeper 45.88 10.38 +0
 PASS  the same decisions at every frame rate: who's sent, in order, and how many ticks after the noise or the lost chase that sent him; and where each look after a lost chase is; as logged at 30, 60 and 144 fps (DECISIONS)  (got all 15 the same)
 RESULT: all checks passed (106 checks, 0 failed)
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

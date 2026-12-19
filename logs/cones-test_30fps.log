@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Tutorial and cones check, 2026-12-12T14:25:37
+Tutorial and cones check, 2026-12-17T15:21:38
   pass  Before the tutorial: no cones                                  expected false false false got false false false
   pass  Before the tutorial: only the music's task on the list         expected investigate      got investigate
   pass  Before the tutorial: in plain sight, nobody sees him           expected false false false got false false false
@@ -12,7 +12,7 @@ Tutorial and cones check, 2026-12-12T14:25:37
   pass  Tutorial: the TO DO list isn't up yet                          expected false            got false
   pass  Tutorial: Esc doesn't pause it or end it                       expected true             got true
   pass  Tutorial: Tab brings up the TO DO list                         expected true             got true
-  pass  Tutorial: the list shows the camp's tasks                      expected investigate marshmallows music pizza cooler mallet tent bearbag scare got investigate marshmallows music pizza cooler mallet tent bearbag scare
+  pass  Tutorial: the list shows the camp's tasks                      expected investigate marshmallows music pizza cooler mallet tent trip scare got investigate marshmallows music pizza cooler mallet tent trip scare
   pass  Tutorial: the note says to pick one, the marshmallows marked   expected Pick the marshmallows / marshmallows got Pick the marshmallows / marshmallows
   pass  Tutorial: still slowed down while he reads                     expected true             got true
   pass  Tutorial: still no cones                                       expected false false false got false false false

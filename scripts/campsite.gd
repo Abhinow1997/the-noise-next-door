@@ -1148,18 +1148,33 @@ func _bake_walkways() -> void:
 	nav.agent_max_climb = WALK_CELL.y * 2.0
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	# Since 27 Nov 2026 the stream's water too (forest.gd WATER_LAYER), where it runs past the camp's north edge; since
-	# 30 Nov 2026 the chase's lane's fences, on the water's layer, and its broken board's gap (chase_lane.gd GAP_LAYER).
-	nav.geometry_collision_mask = 1 | Forest.WATER_LAYER | Player.GAP_LAYER
+	# 30 Nov 2026 the chase's lane's fences, on the water's layer, and its broken board's gap (chase_lane.gd GAP_LAYER);
+	# since 14 Dec 2026 the chase's run's walls on the water's layer, its fallen trunk's gap on the gap's, and the lip's
+	# edge on its own (chase_lane.gd EDGE_LAYER), so the walkways stop at the lip. Since 16 Dec 2026 (CHANGE-BRIEF.md,
+	# "the men climb the stone, and he rolls down to the road") not the gap's layer, which holds only the stone's gap
+	# now: their way runs through it, it stops them, and they climb over (camp_person.gd `_stone_tick`).
+	nav.geometry_collision_mask = 1 | Forest.WATER_LAYER | Player.EDGE_LAYER
 	var reach := CAMP_ZONE + 6.0
 	var box := Rect2(Forest.CAMP.x - reach, Forest.CAMP.y - reach, reach * 2.0, reach * 2.0)
 	# Since 30 Nov 2026 on along the chase's lane (chase_lane.gd), from the camp's east edge to the forest's north-east,
-	# so chasing him they follow it, round its fences and round by its paddock's gate (camp_person.gd PURSUE).
+	# so chasing him they follow it, round its fences (camp_person.gd PURSUE); since 14 Dec 2026 down its gully, round
+	# its fallen trunk over the bank (since 16 Dec 2026 through the stone), to the lip. Its box is the fenced lane's (chase_lane.gd BAKE_BOX), and from 3 m
+	# lower down (the lip's at -3), a whole number of cells, so the camp's part is baked on the same cells as before.
 	var lane = forest.lane if forest else null
 	if lane:
 		box = box.merge(lane.bounds())
-	nav.filter_baking_aabb = AABB(Vector3(box.position.x, -1.0, box.position.y), Vector3(box.size.x, 4.0, box.size.y))
+	nav.filter_baking_aabb = AABB(Vector3(box.position.x, -4.0, box.position.y), Vector3(box.size.x, 7.0, box.size.y))
 	var source := NavigationMeshSourceGeometryData3D.new()
+	# Since 14 Dec 2026 the ground's solid (forest.gd `ground_body`: tiles over the flat ground and down the slope),
+	# where it was a plane the bake never saw: left out of it, as the plane was, so the walkways are only the floors
+	# added below.
+	var ground: StaticBody3D = forest.ground_body if forest else null
+	var ground_layer := ground.collision_layer if ground else 0
+	if ground:
+		ground.collision_layer = 0
 	NavigationServer3D.parse_source_geometry_data(nav, source, get_parent())
+	if ground:
+		ground.collision_layer = ground_layer
 	var a := Vector3(Forest.CAMP.x - reach, 0.0, Forest.CAMP.y - reach)
 	var b := Vector3(Forest.CAMP.x + reach, 0.0, Forest.CAMP.y + reach)
 	source.add_faces(PackedVector3Array([a, Vector3(b.x, 0, a.z), b, a, b, Vector3(a.x, 0, b.z)]),

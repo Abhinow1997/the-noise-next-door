@@ -32,7 +32,9 @@ extends Node3D
 ##     the flames while it burns, gone while it's out.
 ## Since 23 Nov 2026 (scripts/camp_finale.gd, the chase out of the camp with the camper's beanie),
 ## guide_along() leads him the same way along another path, till it's told he's there; then it goes
-## back to the fire.
+## back to the fire. Since 14 Dec 2026 (the chase's run downhill, CHANGE-BRIEF.md, "the trunk raised
+## to 0.6 m"), it can be given how high the open air goes over the way: under the run's fallen trunk
+## it ducks under the log, DUCK under its underside, and rises again past it.
 ## Built on 21 Nov 2026 by Claude Code; one moth on the new sheet, and the guide, since 22 Nov 2026.
 
 const Forest := preload("res://scripts/forest.gd")
@@ -55,6 +57,9 @@ const LEASH := 4.5
 const MIN_REACH := 0.25
 const HEAD := 0.42
 const MAX_SPEED := 6.5
+## Under something low over the way (guide_along()'s `ceiling`): how far under it its middle keeps (m):
+## half its spread wings and a little.
+const DUCK := 0.12
 ## Buzzing round his head: how far out (m), how high over it (m), how fast round (rad/s), how often
 ## it dips as if to land (s) and for how long, and how far out it darts after (m).
 const BUZZ_RADIUS := 0.42
@@ -102,6 +107,9 @@ const COMES_FROM := Vector3(2.5, 1.6, -3.0)
 
 ## Set before it's added (main.gd): the campfire it reads.
 var fire: Node3D
+## Since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, the moth at the streetlight"), `fire` is whatever
+## it circles: the campfire in Level 1, the back lane's streetlight in Level 2 (town.gd `streetlight`, street_lamp.gd,
+## whose burning() is always true).
 
 enum Mode { FIRE, GUIDE, TO_FIRE }
 
@@ -113,7 +121,12 @@ var _tasks: Object
 var _way := PackedVector2Array()
 ## True once he's where it's leading him (guide: the camp reached; guide_along: what it's given).
 var _done := Callable()
+## How high the open air goes over a point on the ground (x and z), from guide_along(): none on the
+## trail.
+var _ceiling := Callable()
 var _out := false
+## Where it flutters in from, from him, as it starts guiding (COMES_FROM, or guide_along()'s `comes_from`).
+var _comes_from := COMES_FROM
 var _pos := Vector3.ZERO
 var _vel := Vector3.ZERO
 var _last_at := Vector3.ZERO
@@ -182,6 +195,8 @@ func guide(player: Node3D, tasks: Object) -> void:
 	for p: Vector2 in Forest.TRAIL_POINTS:
 		_way.append(p)
 	_done = func() -> bool: return bool(tasks.call("is_done", "investigate"))
+	_ceiling = Callable()
+	_comes_from = COMES_FROM
 	_mode = Mode.GUIDE
 	_out = false
 	visible = false
@@ -189,11 +204,17 @@ func guide(player: Node3D, tasks: Object) -> void:
 
 
 ## Since 23 Nov 2026 (camp_finale.gd): guides him as guide() does, along `way` (points on the ground,
-## x and z) instead of the trail, till `done` says he's there.
-func guide_along(player: Node3D, way: PackedVector2Array, done: Callable) -> void:
+## x and z) instead of the trail, till `done` says he's there. Since 14 Dec 2026, `ceiling` (a point
+## on the ground, x and z, to a height) says how high the open air goes over the way: it ducks under
+## anything lower (chase_lane.gd ceiling(), the run's fallen trunk). Since 17 Dec 2026, `comes_from` (from him) says where
+## it flutters in from if it isn't out with him yet (Level 2's opening: down the bank behind him).
+func guide_along(player: Node3D, way: PackedVector2Array, done: Callable, ceiling := Callable(),
+		comes_from := COMES_FROM) -> void:
 	_player = player
 	_way = way
 	_done = done
+	_ceiling = ceiling
+	_comes_from = comes_from
 	_mode = Mode.GUIDE
 	_out = false
 	_moving = false
@@ -232,7 +253,7 @@ func _guide(delta: float) -> void:
 	if not _out:
 		# Out of the hollow: it flutters in from the trees.
 		_out = true
-		_pos = at + COMES_FROM
+		_pos = at + _comes_from
 		_vel = Vector3.ZERO
 		_last_at = at
 	# How fast he's going, from where he's been (so a raccoon put somewhere counts as moving).
@@ -270,12 +291,39 @@ func _guide(delta: float) -> void:
 		target = head + Vector3(cos(_orbit) * radius, high, sin(_orbit) * radius)
 	# A moth's wobble.
 	target += Vector3(sin(_t * 7.3) * 0.05, sin(_t * 9.1) * 0.04, cos(_t * 6.7) * 0.05)
+	# Something low over the way (the run's fallen trunk): it heads under it.
+	if _ceiling.is_valid():
+		target.y = minf(target.y, _top(target))
 	_steer(target, stiff, delta, damp)
 	# Never within reach of his head.
 	var off := _pos - head
 	if off.length() < MIN_REACH:
 		_pos = head + (off.normalized() if off.length() > 0.001 else Vector3.UP) * MIN_REACH
+	_duck(head)
 	_place_alone()
+
+
+## The highest its middle goes over `p` (x and z), DUCK under the open air there.
+func _top(p: Vector3) -> float:
+	return float(_ceiling.call(Vector2(p.x, p.z))) - DUCK
+
+
+## Under something low over the way, never up into it: down under it, and if that's by his head, out
+## to the side, still MIN_REACH from it.
+func _duck(head: Vector3) -> void:
+	if not _ceiling.is_valid() or _pos.y <= _top(_pos):
+		return
+	_pos.y = _top(_pos)
+	_vel.y = minf(_vel.y, 0.0)
+	var flat := Vector2(_pos.x - head.x, _pos.z - head.z)
+	var reach := sqrt(maxf(MIN_REACH * MIN_REACH - (_pos.y - head.y) * (_pos.y - head.y), 0.0))
+	if flat.length() < reach:
+		var side := flat.normalized() if flat.length() > 0.001 else Vector2(_going.x, _going.z).normalized()
+		if side == Vector2.ZERO:
+			side = Vector2.RIGHT
+		_pos.x = head.x + side.x * reach
+		_pos.z = head.z + side.y * reach
+		_pos.y = minf(_pos.y, _top(_pos))
 
 
 ## Where it heads for as it leads him (LEAD_* and the rest, above): somewhere on ahead of him on the

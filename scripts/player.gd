@@ -20,6 +20,8 @@ signal took(thing: Node3D)
 
 const RaccoonModel := preload("res://scripts/raccoon_model.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
+## Since 14 Dec 2026, for the ground's height east of the camp (chase_lane.gd `height`) and its lip, where he leaps.
+const ChaseLane := preload("res://scripts/chase_lane.gd")
 ## The stream's water's physics layer (forest.gd WATER_LAYER, 27 Nov 2026), kept here as a number so player.gd
 ## doesn't load the forest.
 const WATER_LAYER := 1 << 10
@@ -31,6 +33,11 @@ const PROP_LAYER := 1 << 11
 ## fence"). Kept here as numbers, as WATER_LAYER is.
 const GAP_LAYER := 1 << 12
 const GAP_BIT := 13
+## Since 14 Dec 2026: the lip's edge at the end of the chase's run (chase_lane.gd EDGE_LAYER, layer 14), which the
+## people and the beanie always run into and he does but while he holds the beanie (CHANGE-BRIEF.md, 14 Dec 2026, R5),
+## so he goes down the bank only with it, and is never stuck below without it.
+const EDGE_LAYER := 1 << 13
+const EDGE_BIT := 14
 
 ## The author's generated sounds (CHANGE-BRIEF.md v2): two loops that play while he
 ## runs or climbs, and take A of the laugh for the chitter.
@@ -49,6 +56,13 @@ const LOOP_HOLD := 0.12
 const STARTLE_LEAPS := [1.6, 1.1, 0.7]
 const STARTLE_TIME := 0.42
 const STARTLE_HEIGHT := 0.35
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "caught, he keeps the beanie, and never leaps through a wall"): his leap never goes
+## through what the people can't reach across (STARTLE_WALLS: the chase's run's walls, its lane's fences and the stream,
+## the stone's gap, the lip's edge; camp_person.gd `_reach_clear`), tested at STARTLE_RAYS over his feet. Straight away
+## first, as before; if every leap that way is walled, turned off it by each of STARTLE_TURNS (radians) in turn.
+const STARTLE_WALLS := WATER_LAYER | GAP_LAYER | EDGE_LAYER
+const STARTLE_RAYS := [0.25, 0.6]
+const STARTLE_TURNS := [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]
 ## Diving into a hiding spot and out of it (dive_into): how long each hop takes, how
 ## high it goes, how far out of its middle he lands (clear of it, nose and tail), and
 ## how long after coming out before he can dive in again (seconds).
@@ -98,6 +112,9 @@ const RUN_TURN := 0.7
 const ACCEL := 10.0
 ## How fast he backs away dragging something in his jaws, or eases back toward it (m/s; `grip`).
 const DRAG_SPEED := 0.45
+## Since 14 Dec 2026: dragging something free, his steps turn round only once he's going toward it or away from it
+## by more than this share of his speed (about 17 degrees off going sideways); between, they keep their way.
+const DRAG_WAY_SURE := 0.3
 ## Since 24 Nov 2026: holding E at a job he shoves at (interactable.gd `push`, the pot's post), he's
 ## turned and moved so it's here, in his own space at model scale 1: at his front paws, ahead of his
 ## right shoulder, as his `push` clip has them (design/character/raccoon_v2/anim.py POST). He gets
@@ -146,6 +163,32 @@ const JUMP_BUFFER := 0.12
 const JUMP_COYOTE := 0.1
 const AIR_CONTROL := 0.35
 const LAND_TIME := 0.2
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road", D3 to D5), his roll down
+## the run (`roll`), out of the player's hands: down the slope he gathers speed at ROLL_GATHER (m/s each second) to
+## ROLL_TOP (m/s), steering for the way ROLL_AHEAD (m) on from where he is along it; coming down off something after
+## ROLL_LANDING (s) in the air, he keeps ROLL_BOUNCE of his speed; and he slows to rest at the way's end, braking at no
+## more than ROLL_BRAKE (m/s each second). He turns head over heels once for each TUMBLE_TURN (m) he rolls: since
+## CHANGE-BRIEF.md's revision "the roll gets a ball of his own" (16 Dec 2026), once round his ball (raccoon_model.gd
+## ROLL_REACH, on average 0.42 of the model's units, at his size 0.8: 2π · 0.336 m), so he rolls rather than skids; till
+## then 1.2 m. At rest he finishes the turn he's in, UNCURL turns a second, and uncurls.
+const ROLL_TOP := 6.0
+const ROLL_GATHER := 2.5
+const ROLL_AHEAD := 1.0
+const ROLL_LANDING := 0.15
+const ROLL_BOUNCE := 0.5
+const ROLL_BRAKE := 4.0
+const TUMBLE_TURN := 2.1
+const UNCURL := 1.5
+## How far the ground must tip under him for him to gather speed rolling: its normal's height under this (about 2°).
+const ROLL_TIPPED := 0.9995
+## Since 17 Dec 2026, bowled back by a car on the city's highway (`knock_back`): his flight's time, KNOCK_TIME and
+## KNOCK_PER_M for each metre (s); how high, KNOCK_RISE of how far, within KNOCK_HIGH (m); a turn heels over head for each
+## KNOCK_TURN he flies (m).
+const KNOCK_TIME := 0.3
+const KNOCK_PER_M := 0.07
+const KNOCK_RISE := 0.15
+const KNOCK_HIGH := Vector2(0.3, 0.9)
+const KNOCK_TURN := 1.6
 ## Since 27 Nov 2026 (the author: "the jump up to the table is also difficult clunky can't do it from the sides"),
 ## the hop-up: F on the ground with a ledge ahead of him that's higher than he can jump onto, but not too high
 ## (HOP_UP_HIGH over his feet), on a body in the "hop_up" group (the picnic table, campsite.gd), scrambles him up
@@ -235,7 +278,8 @@ var _toss_t := -1.0
 ## marshmallow, roast_plate.gd): while he has it, E doesn't grab or drop; holding E
 ## eats it there (an Interactable), once it's allowed.
 var snack: Node3D
-## Since 30 Nov 2026, set, it also lets him under the broken board in the chase's lane (GAP_LAYER) while it's true.
+## Since 30 Nov 2026, set, it also lets him under the broken board in the chase's lane (GAP_LAYER) while it's true;
+## since 14 Dec 2026 under the fallen trunk in the chase's run.
 var sneaking := false:
 	set(value):
 		sneaking = value
@@ -251,7 +295,42 @@ var keep_asleep := false
 ## nobody can catch him (camp_person.gd).
 var input_locked := false:
 	get:
-		return input_locked or fetching != null
+		return input_locked or fetching != null or keys_held or crawling
+## Since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the finale", F6): set by the finale (camp_finale.gd)
+## from the tick the bag lands on her head: the keys are held, as `input_locked` has it, till the finale hands them back.
+## Since 17 Dec 2026 the city's arrival holds them too, through it (city_arrival.gd).
+var keys_held := false
+## Since 17 Dec 2026: true in Level 1, where his leap when caught (`startle`) reads the chase's run's slope and lip by x
+## (chase_lane.gd). The city, in its own coordinates and on the flat, sets it false (main.gd `_ready_city`).
+var slope := true
+## Since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, the arrival"): set by whatever holds the keys for
+## it (city_arrival.gd), he stands still on the spot, and his model plays the clip of that name (raccoon_model.gd): "sniff",
+## "rub_paws"; any other, such as "stop", his idle. "" is himself.
+var gesture := ""
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road"): rolling down the run on
+## his own (`roll`), curled up, till he's uncurled at rest at its end; `rolled` from then. Whoever starts it holds the
+## keys (`keys_held`). The way (x, z), the piece of it he's on, his speed along it (m/s), how long he's been in the air
+## (s), how far he's turned head over heels (radians), and whether he's at rest, uncurling.
+var rolling := false
+var rolled := false
+var _roll_way := PackedVector2Array()
+var _roll_i := 0
+var _roll_speed := 0.0
+var _roll_air := 0.0
+var _tumble := 0.0
+var _uncurling := false
+## Since 17 Dec 2026, bowled back by a car on the city's highway (`knock_back`): till he lands, and how many turns heels
+## over head he makes on the way.
+var knocked := false
+var _knock_turns := 1.0
+## Since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, the culvert"): through the city's culvert
+## (`crawl`, culvert.gd), out of sight and the keys held, till he's out of the kerb drain. The way, how long each piece of
+## it takes, the piece he's on, and whether he was drawn before.
+var crawling := false
+var _crawl_way := PackedVector3Array()
+var _crawl_times := PackedFloat32Array()
+var _crawl_i := 0
+var _crawl_shown := true
 ## Since 26 Nov 2026 (the author: "the tuturial is out of wack completely free roam ... make it stricter in
 ## terms of what level of frredom user can have interms of actions when he reaches the campsite"): what the
 ## camp's tutorial lets him do at its step, on top of `input_locked` (camp_tutorial.gd sets it every frame).
@@ -374,8 +453,11 @@ func _ready() -> void:
 	collision_mask |= WATER_LAYER
 	# Since 29 Nov 2026 so is the girl's chair (camp_chair.gd), and nobody else runs into it.
 	collision_mask |= PROP_LAYER
-	# Since 30 Nov 2026 the broken board in the chase's lane, but for while he's sneaking (`sneaking`).
+	# Since 30 Nov 2026 the broken board in the chase's lane, but for while he's sneaking (`sneaking`); since 14 Dec
+	# 2026 the fallen trunk's gap in the chase's run instead.
 	collision_mask |= GAP_LAYER
+	# Since 14 Dec 2026 the lip's edge at the run's end, but for while he holds the beanie (`_physics_process`).
+	collision_mask |= EDGE_LAYER
 
 	_voice = _sound(CHITTER_SOUND, CHITTER_DB)
 	_run_sfx = _sound(RUN_LOOP, RUN_DB)
@@ -402,14 +484,22 @@ func _physics_process(delta: float) -> void:
 	_dive_wait = maxf(_dive_wait - delta, 0.0)
 	_run_off_left = maxf(_run_off_left - delta, 0.0)
 	_fetch_process(delta)
+	# Since 14 Dec 2026 the lip's edge (EDGE_LAYER): solid to him but while he holds what lets him over it, the beanie
+	# (its "over_the_lip", camp_finale.gd).
+	set_collision_mask_value(EDGE_BIT, not (held != null and bool(held.get_meta("over_the_lip", false))))
 	model.hopping = _hop_t >= 0.0
+	model.gesture = gesture
 	model.climbing = climbing and not on_limb
 	# Only walking sets these.
 	model.yaw_rate = 0.0
 	model.look = 0.0
 	model.accel = 0.0
-	if _hop_t >= 0.0:
+	if rolling:
+		_roll_process(delta)
+	elif _hop_t >= 0.0:
 		_hop_process(delta)
+	elif gesture != "":
+		_gesture_process(delta)
 	elif resting:
 		_rest_process(delta)
 	elif hiding_in:
@@ -517,9 +607,12 @@ func _drag_process(delta: float) -> void:
 		velocity.x = step.x
 		velocity.z = step.z
 	elif free:
+		# Since 14 Dec 2026 his speed builds up along the way the keys point, not along x and z apart, which
+		# set him off up to 31 degrees askew of it for his first few ticks (the girl's chair, camp_chair.gd).
 		var want := Vector3(dir.x, 0.0, dir.z).limit_length(1.0) * speed
-		velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
-		velocity.z = move_toward(velocity.z, want.z, ACCEL * delta)
+		var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(want, ACCEL * delta)
+		velocity.x = flat.x
+		velocity.z = flat.z
 	else:
 		var axis: Vector3 = gripping.call("pull_axis")
 		var amount := clampf(dir.dot(axis), -1.0, 1.0) if dir.length_squared() > 0.01 else 0.0
@@ -538,8 +631,15 @@ func _drag_process(delta: float) -> void:
 	model.speed = _speed
 	# Dragged free (the keeper's box), he steps with it (his `drag_walk` clip): backing off, or easing
 	# forward toward it. Not the tablecloth: it's pulled by how far his mouth goes back in `drag`.
+	# Since 14 Dec 2026 (the girl's chair, dragged the way the keys point, camp_chair.gd): going sideways to
+	# it, his steps keep the way they had, so they don't flip back and forth tick to tick. Only going clearly
+	# toward it or away from it (DRAG_WAY_SURE of his speed) turns them round.
 	if free:
-		model.drag_way = -1.0 if velocity.dot(-global_basis.z) > 0.0 else 1.0
+		var toward := velocity.dot(-global_basis.z)
+		if toward > DRAG_WAY_SURE * _speed:
+			model.drag_way = -1.0
+		elif toward < -DRAG_WAY_SURE * _speed or model.drag_way == 0.0:
+			model.drag_way = 1.0
 	else:
 		model.drag_way = 0.0
 	model.walk_amount = 0.0
@@ -816,10 +916,126 @@ func running_off() -> bool:
 	return _run_off_left > 0.0
 
 
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road", D3 and D4; camp_finale.gd,
+## past the gully's bend in the chase with the beanie, chase_lane.gd `rolls_from`): he loses his footing and rolls on his own, curled up, along `way`
+## (x, z; chase_lane.gd `roll_way`) down the run, under the stone, over the lip and down the bank, and comes to rest at
+## its end. Whoever starts it holds the keys. Curled up he's under the stone, as if sneaking (GAP_LAYER out of his mask
+## while he rolls), and over the lip's edge, holding the beanie.
+func roll(way: PackedVector2Array) -> void:
+	if jumping or _land_tick >= 0:
+		_end_jump()
+	_run_off_left = 0.0
+	rolling = true
+	rolled = false
+	_uncurling = false
+	_roll_way = way
+	_roll_i = 0
+	_roll_speed = Vector2(velocity.x, velocity.z).length()
+	_roll_air = 0.0
+	_tumble = 0.0
+	sneaking = false
+	set_collision_mask_value(GAP_BIT, false)
+	model.curled = true
+	model.tumble = 0.0
+	model.tumble_was = 0.0
+
+
+## Each tick of his roll (`roll`): along the way, gathering speed down the slope, braking to rest at its end, turning
+## head over heels as he goes; then uncurling.
+func _roll_process(delta: float) -> void:
+	set_collision_mask_value(GAP_BIT, false)
+	var at := Vector2(global_position.x, global_position.z)
+	if _uncurling:
+		var whole := ceilf(_tumble / TAU - 0.001) * TAU
+		_tumble = move_toward(_tumble, whole, UNCURL * TAU * delta)
+		model.tumble_was = model.tumble
+		model.tumble = _tumble
+		velocity = Vector3(0.0, velocity.y - _gravity * delta if not is_on_floor() else 0.0, 0.0)
+		move_and_slide()
+		_carry()
+		if is_equal_approx(_tumble, whole):
+			_tumble = 0.0
+			model.tumble = 0.0
+			model.tumble_was = 0.0
+			model.curled = false
+			rolling = false
+			rolled = true
+			_uncurling = false
+			sneaking = false
+		return
+	# On along the way: onto the next piece once he's level with this one's end.
+	while _roll_i < _roll_way.size() - 2:
+		var from := _roll_way[_roll_i]
+		var to := _roll_way[_roll_i + 1]
+		if (at - to).dot(to - from) < 0.0:
+			break
+		_roll_i += 1
+	var a := _roll_way[_roll_i]
+	var b := _roll_way[mini(_roll_i + 1, _roll_way.size() - 1)]
+	var ab := b - a
+	var t := clampf((at - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	# Where he steers for, ROLL_AHEAD on along it, and how far it is still to its end.
+	var ahead := ROLL_AHEAD
+	var aim := b
+	var left := ab.length() * (1.0 - t)
+	var on := left
+	for i in range(_roll_i + 1, _roll_way.size()):
+		if i > _roll_i + 1:
+			left += _roll_way[i].distance_to(_roll_way[i - 1])
+	if on >= ahead:
+		aim = a + ab * (t + ahead / maxf(ab.length(), 0.0001))
+	else:
+		ahead -= on
+		for i in range(_roll_i + 2, _roll_way.size()):
+			var piece := _roll_way[i].distance_to(_roll_way[i - 1])
+			aim = _roll_way[i]
+			if piece >= ahead:
+				aim = _roll_way[i - 1].lerp(_roll_way[i], ahead / maxf(piece, 0.0001))
+				break
+			ahead -= piece
+	var dir := aim - at
+	if dir.length() > 0.01:
+		dir = dir.normalized()
+		rotation.y = atan2(-dir.x, -dir.y)
+	else:
+		dir = Vector2(-sin(rotation.y), -cos(rotation.y))
+	if is_on_floor():
+		if _roll_air > ROLL_LANDING:
+			_roll_speed *= ROLL_BOUNCE
+		_roll_air = 0.0
+		# Downhill he gathers speed, as soon as it tips at all (ROLL_TIPPED); on the flat he doesn't.
+		if get_floor_normal().y < ROLL_TIPPED:
+			_roll_speed = minf(_roll_speed + ROLL_GATHER * delta, ROLL_TOP)
+		_roll_speed = minf(_roll_speed, sqrt(2.0 * ROLL_BRAKE * left))
+		velocity.y = 0.0
+	else:
+		_roll_air += delta
+		velocity.y -= _gravity * delta
+	velocity.x = dir.x * _roll_speed
+	velocity.z = dir.y * _roll_speed
+	var was := global_position
+	move_and_slide()
+	_carry()
+	var moved := Vector2(global_position.x - was.x, global_position.z - was.z).length()
+	_tumble += moved / TUMBLE_TURN * TAU
+	model.tumble_was = model.tumble
+	model.tumble = _tumble
+	model.speed = moved / maxf(delta, 0.0001)
+	model.walk_amount = 0.0
+	model.crouch = 0.0
+	model.pitch = 0.0
+	# At rest at its end: he finishes the turn he's in and uncurls.
+	if is_on_floor() and (left < 0.05 or (_roll_speed < 0.05 and _roll_i >= _roll_way.size() - 2)):
+		_roll_speed = 0.0
+		velocity = Vector3.ZERO
+		_uncurling = true
+
+
 ## Since 7 Dec 2026 (camp_finale.gd, the camper's fall with the cake: his beanie flies off, and the raccoon takes it on
 ## his own; the author: "us grabbing it on its own and starting the sequence of running away"): sends him for `item`.
 ## Whoever sends him holds the keys meanwhile (`input_locked`). He lets go of whatever he has, comes out of a hiding
-## spot or down from a tree, runs to it along the campers' walkways (run_off) and takes it in his jaws (`_grab`).
+## spot or down from a tree, runs to it along the campers' walkways (run_off) and takes it in his jaws (`_grab`); since
+## 14 Dec 2026 the beanie goes onto his head (its hold, camp_finale.gd), and he still holds it (`held`).
 func fetch(item: RigidBody3D) -> void:
 	fetching = item
 	_fetch_t = 0.0
@@ -984,6 +1200,10 @@ func start_asleep(spot: Transform3D, exit: Transform3D) -> void:
 ## Shooed by one of the campers standing at `from` (camp_person.gd): he drops what he's
 ## carrying and leaps away from them, as far as STARTLE_LEAPS allows without landing
 ## in anything. Not while he's up a tree, in the hollow or already in the air.
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "caught, he keeps the beanie, and never leaps through a wall"; the author: "user is
+## able to go through this also when caught dont let the benie drop other thing can be dropped but not the benie"): he
+## keeps the beanie he wears (`keeps_held`), and never leaps through a wall (STARTLE_WALLS). Till then the hop, its
+## collider off, could carry him through the gully's bank and out of the run, where the men couldn't follow.
 func startle(from: Vector3) -> void:
 	if resting or climbing or is_hopping():
 		return
@@ -991,29 +1211,166 @@ func startle(from: Vector3) -> void:
 	# one: camp_person.gd).
 	if hiding_in:
 		_stop_hiding()
-	if held:
+	if held and not keeps_held():
 		_drop()
 	let_go()
 	var away := global_position - from
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else global_basis.z
-	var facing := Basis(Vector3.UP, atan2(-away.x, -away.z))
 	var space := get_world_3d().direct_space_state
 	var probe := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.25
 	probe.shape = ball
 	probe.exclude = [get_rid()]
-	for far: float in STARTLE_LEAPS:
-		var land := global_position + away * far
-		probe.transform = Transform3D(Basis(), land + Vector3.UP * 0.3)
-		if space.intersect_shape(probe, 1).is_empty():
-			_hop(global_transform, Transform3D(facing, land), STARTLE_TIME, STARTLE_HEIGHT, _end_startle)
-			return
+	var here := Vector2(global_position.x, global_position.z)
+	for turn: float in STARTLE_TURNS:
+		var way := away.rotated(Vector3.UP, turn)
+		var facing := Basis(Vector3.UP, atan2(-way.x, -way.z))
+		for far: float in STARTLE_LEAPS:
+			var land := global_position + way * far
+			# Since 14 Dec 2026, where the ground falls east of the camp (chase_lane.gd `height`), he lands on it as it
+			# is there; and never over the lip or back up the bank from below it, so he's never left on the verge
+			# without the beanie, nor back up without the chase. On the flat, as before.
+			var there := Vector2(land.x, land.z)
+			if slope and (there.x >= ChaseLane.LIP) != (here.x >= ChaseLane.LIP):
+				continue
+			if slope:
+				land.y += ChaseLane.height(there) - ChaseLane.height(here)
+			probe.transform = Transform3D(Basis(), land + Vector3.UP * 0.3)
+			if space.intersect_shape(probe, 1).is_empty() and not _walled(space, land):
+				_hop(global_transform, Transform3D(facing, land), STARTLE_TIME, STARTLE_HEIGHT, _end_startle)
+				return
+
+
+## Since 16 Dec 2026: true if a wall the people can't reach across (STARTLE_WALLS) stands between him and `land`, at any
+## of STARTLE_RAYS over his feet and the ground there. A ray that starts inside a wall's box doesn't see that box, so
+## pressed against a wall he can still leap away from it.
+func _walled(space: PhysicsDirectSpaceState3D, land: Vector3) -> bool:
+	for up: float in STARTLE_RAYS:
+		var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * up, land + Vector3.UP * up,
+			STARTLE_WALLS, [get_rid()])
+		if not space.intersect_ray(query).is_empty():
+			return true
+	return false
+
+
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "caught, he keeps the beanie, and never leaps through a wall"): true if what he
+## holds stays with him when he's caught (camp_person.gd PURSUE, `startle`): the beanie he wears (its "kept_when_caught",
+## camp_finale.gd). Anything else he drops, as before.
+func keeps_held() -> bool:
+	return held != null and bool(held.get_meta("kept_when_caught", false))
 
 
 func _end_startle() -> void:
 	_shape.disabled = false
+
+
+## Since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, its first piece, the traffic"; Level 2's C9, a
+## thing the city needs that he couldn't yet do): hit by a car on the city's highway (highway.gd `_hit`, which decides it
+## and where: since 17 Dec 2026 as it's about to hit him, and one lane back, CHANGE-BRIEF.md's "a car about to hit him
+## startles him back one lane"), he's bowled back onto `to`. He turns to face the way he was hit from and flies
+## backwards, curled up in his `roll` ball and tumbling heels over head (model `curled`, `tumble`, as he rolls down the
+## run), a hop as the startle's: KNOCK_TIME and KNOCK_PER_M a metre long, KNOCK_RISE of its length high within KNOCK_HIGH,
+## a turn for each KNOCK_TURN, at least one. He lets go of what he's dragging, and keeps what he holds. Nothing hurts him.
+## (On 17 Dec 2026 it was his startle leap for a while, and back to this at the author's word: "revert bacj to roll for
+## the highyway".)
+func knock_back(to: Vector3) -> void:
+	if knocked or resting or climbing or rolling or is_hopping():
+		return
+	if hiding_in:
+		_stop_hiding()
+	let_go()
+	var back := Vector3(global_position.x - to.x, 0.0, global_position.z - to.z)
+	var far := back.length()
+	var facing := Basis(Vector3.UP, atan2(-back.x, -back.z)) if far > 0.01 else global_basis
+	knocked = true
+	_knock_turns = maxf(1.0, roundf(far / KNOCK_TURN))
+	_hop(global_transform, Transform3D(facing, to), KNOCK_TIME + far * KNOCK_PER_M,
+		clampf(far * KNOCK_RISE, KNOCK_HIGH.x, KNOCK_HIGH.y), _end_knock)
+	model.curled = true
+	model.tumble = 0.0
+	model.tumble_was = 0.0
+
+
+## Down after `knock_back`: uncurled, solid again, and landing as from a jump (no `landed`: nobody hears it yet).
+func _end_knock() -> void:
+	knocked = false
+	_shape.disabled = false
+	model.curled = false
+	model.tumble = 0.0
+	model.tumble_was = 0.0
+	_land_tick = 0
+	_land_hard = 0.6
+	_land_pitch = 0.0
+
+
+## Since 17 Dec 2026: standing still on the spot for a `gesture`, stopped dead, his model playing it.
+func _gesture_process(delta: float) -> void:
+	velocity = Vector3.ZERO
+	_speed = 0.0
+	_yaw_rate = 0.0
+	sneaking = false
+	model.speed = 0.0
+	model.walk_amount = 0.0
+	model.turn = 0.0
+	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
+
+
+## The way the move keys point, on the ground, turned by the camera as his walking turns them (zero while they're held).
+## Since 17 Dec 2026, for what asks which way he's going in (culvert.gd).
+func keys_way() -> Vector3:
+	var input := _move_input()
+	var dir := Vector3(input.x, 0.0, input.y)
+	if camera:
+		dir = dir.rotated(Vector3.UP, camera.global_rotation.y)
+	return dir
+
+
+## Since 17 Dec 2026 (Level 2's culvert, C10; culvert.gd decides when): through it on his own, out of sight and the keys
+## held (`crawling`, `input_locked`), along `way`, each piece of it taking its time in `times` (s), rounded to whole
+## physics ticks. Flat hops one after the other (`_hop`), his collider off, so nothing stops him on the way and no car
+## hits him (highway.gd skips him while he hops). He isn't drawn meanwhile, nor what he holds: the beanie on his head
+## goes with him. He lets go of what he's dragging, and comes out facing the way of the last piece.
+func crawl(way: PackedVector3Array, times: PackedFloat32Array) -> void:
+	if crawling or way.is_empty() or way.size() != times.size() or is_hopping() or resting or climbing or rolling \
+			or knocked:
+		return
+	if hiding_in:
+		_stop_hiding()
+	let_go()
+	crawling = true
+	_crawl_way = way
+	_crawl_times = times
+	_crawl_i = 0
+	_crawl_shown = model.visible
+	model.visible = false
+	if held:
+		held.visible = false
+	_crawl_leg()
+
+
+## The crawl's next piece, or its end. A piece that goes nowhere is a wait there, facing as he was.
+func _crawl_leg() -> void:
+	if _crawl_i >= _crawl_way.size():
+		_end_crawl()
+		return
+	var to := _crawl_way[_crawl_i]
+	var way := Vector3(to.x - global_position.x, 0.0, to.z - global_position.z)
+	var facing := Basis(Vector3.UP, atan2(-way.x, -way.z)) if way.length() > 0.01 else global_basis
+	var ticks := maxi(1, roundi(_crawl_times[_crawl_i] * Engine.physics_ticks_per_second))
+	_crawl_i += 1
+	# Half a tick short, so it ends on its last tick, not one after.
+	_hop(global_transform, Transform3D(facing, to), (ticks - 0.5) / Engine.physics_ticks_per_second, 0.0, _crawl_leg)
+
+
+## Out at the crawl's end: solid, drawn and his keys again.
+func _end_crawl() -> void:
+	crawling = false
+	_shape.disabled = false
+	model.visible = _crawl_shown
+	if held:
+		held.visible = true
 
 
 ## Into a hiding spot with `dive` on (hide_spot.gd calls it as he walks in): a little hop
@@ -1107,6 +1464,10 @@ func _hop_process(delta: float) -> void:
 		model.sleep = move_toward(model.sleep, 1.0, delta * DOZE_RATE)
 	var pos := _hop_from.origin.lerp(_hop_to.origin, _hop_t) + Vector3.UP * sin(PI * _hop_t) * _hop_height
 	global_transform = Transform3D(_hop_from.basis.slerp(_hop_to.basis, minf(_hop_t * 1.5, 1.0)), pos)
+	# Since 17 Dec 2026, bowled back by a car (`knock_back`): heels over head as he flies, whole turns by the landing.
+	if knocked:
+		model.tumble_was = model.tumble
+		model.tumble = -_knock_turns * TAU * _hop_t
 	_carry()
 	if _hop_t >= 1.0:
 		_hop_t = -1.0

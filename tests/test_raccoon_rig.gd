@@ -5,8 +5,10 @@ extends SceneTree
 ## modes it sees are the importer's, from raccoon_v2.glb.import's _subresources) and reads back:
 ##   - every track in every clip resolves to a real node and property, bone or blend shape (the
 ##     course's check, as in tests/test_balloon_float.gd, branching on track type);
-##   - all fourteen clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
-##     `rummage`, 27 Nov 2026; twelve until `drag_walk`, the same day; thirteen until `tie`, 7 Dec 2026);
+##   - all seventeen clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
+##     `rummage`, 27 Nov 2026; twelve until `drag_walk`, the same day; thirteen until `tie`, 7 Dec 2026; fourteen until
+##     `roll`, 16 Dec 2026, CHANGE-BRIEF.md's revision "the roll gets a ball of his own"; fifteen until `sniff` and
+##     `rub_paws`, 17 Dec 2026, its revision "what phase 2 of the city builds, the arrival");
 ##   - jump's length is 10/24 s and jump_land's 4/24 s (within half a frame); every clip's step is
 ##     1/24 s exactly (is_equal_approx). (jump was 12/24 s, keyed at 0, 2, 4, 6 and 12, until the
 ##     brief's revision of 21 Nov 2026, "the jump plays as it did before, in three phases of its own");
@@ -14,11 +16,15 @@ extends SceneTree
 ##     (1/48 s), never ==, on every track not held through that frame (the importer drops the keys
 ##     of a hold); each key time is printed beside the frame it comes from;
 ##   - jump's last pose is its own, not a copy of its first (a one-shot);
-##   - loop modes: the twelve loops (the seven, `drag`, `push`, `rummage`, `drag_walk` and `tie`) LOOP_LINEAR, jump
-##     and jump_land LOOP_NONE;
+##   - loop modes: the thirteen loops (the seven, `drag`, `push`, `rummage`, `drag_walk`, `tie` and `roll`) LOOP_LINEAR,
+##     jump and jump_land LOOP_NONE, and so are the arrival's two, `sniff` and `rub_paws`;
+##   - each of the arrival's two (17 Dec 2026): its length is its frames / 24 (within half a frame), and it starts and
+##     ends on his stand, idle's first pose, on every track idle has too (rotations within 0.1 degrees, positions and
+##     scales within 1 mm), so he goes into it and back out of it without a jump;
 ##   - value_track_get_update_mode asked only of value tracks (CLAUDE.md, "Headless facts");
-##   - each of the twelve loops (the seven, `drag` since 23 Nov 2026, `push` since 24 Nov 2026, `rummage` and
-##     `drag_walk` since 27 Nov 2026, and `tie` since 7 Dec 2026; the brief's revision of 21 Nov 2026, "every raccoon animation
+##   - each of the thirteen loops (the seven, `drag` since 23 Nov 2026, `push` since 24 Nov 2026, `rummage` and
+##     `drag_walk` since 27 Nov 2026, `tie` since 7 Dec 2026, and `roll` since 16 Dec 2026; the brief's revision of 21 Nov
+##     2026, "every raccoon animation
 ##     meets the assignment's requirements"): its length is its cycle spec's frames / 24 (within
 ##     half a frame), and its seam: every track's value at 0 and at the length match, read with
 ##     the Animation's own *_track_interpolate() for the track's type (rotations is_equal_approx,
@@ -39,17 +45,21 @@ const RIG := "res://assets/characters/raccoon_v2.glb"
 const FPS := 24.0
 const HALF_FRAME := 1.0 / 48.0
 ## `drag` since 23 Nov 2026 (design/character/raccoon_v2/anim_drag.py), `push` since 24 Nov 2026
-## (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py, anim_drag_walk.py), and `tie` since
-## 7 Dec 2026 (anim_tie.py): loops like the seven.
+## (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py, anim_drag_walk.py), `tie` since
+## 7 Dec 2026 (anim_tie.py), and `roll` since 16 Dec 2026 (anim_roll.py; a whole turn, sought, never played on its own):
+## loops like the seven.
 const LOOPS: Array[String] = ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "push", "rummage",
-	"drag_walk", "tie"]
+	"drag_walk", "tie", "roll"]
 const ONE_SHOTS: Array[String] = ["jump", "jump_land"]
+## The arrival's two, since 17 Dec 2026 (anim_arrival.py): each played once, from his stand and back to it.
+const GESTURES: Array[String] = ["sniff", "rub_paws"]
+const GESTURE_FRAMES := {"sniff": 24, "rub_paws": 30}
 ## Each one-shot's length and the phase table's frames it must have keys on.
 const FRAMES := {"jump": 10, "jump_land": 4}
 const KEY_FRAMES := {"jump": [0, 3, 6, 10], "jump_land": [0, 4]}
 ## Each loop's cycle spec, in frames at 24 fps (the brief's revision of 21 Nov 2026).
 const LOOP_FRAMES := {"idle": 96, "walk": 24, "run": 16, "sneak": 48, "bored": 96, "sleep": 96, "climb": 24, "drag": 24, "push": 24,
-	"rummage": 48, "drag_walk": 16, "tie": 24}
+	"rummage": 48, "drag_walk": 16, "tie": 24, "roll": 24}
 ## The seam's tolerance for positions and scales: 1 mm.
 const SEAM_MM := 0.001
 
@@ -103,16 +113,17 @@ func _run() -> void:
 	_check(problems.is_empty(), "every track in every clip resolves to a real node and property, bone or blend shape",
 			"; ".join(problems))
 
-	# All fourteen clips (nine until drag, 23 Nov 2026; ten until push, 24 Nov 2026; eleven until rummage, 27 Nov 2026;
-	# twelve until drag_walk, the same day; thirteen until tie, 7 Dec 2026).
+	# All seventeen clips (nine until drag, 23 Nov 2026; ten until push, 24 Nov 2026; eleven until rummage, 27 Nov 2026;
+	# twelve until drag_walk, the same day; thirteen until tie, 7 Dec 2026; fourteen until roll, 16 Dec 2026; fifteen
+	# until sniff and rub_paws, 17 Dec 2026).
 	var missing: Array[String] = []
-	for clip_name in LOOPS + ONE_SHOTS:
+	for clip_name in LOOPS + ONE_SHOTS + GESTURES:
 		if not player.has_animation(clip_name):
 			missing.append(clip_name)
-	_check(missing.is_empty(), "all fourteen clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS),
+	_check(missing.is_empty(), "all seventeen clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS + GESTURES),
 			"missing %s; the list is %s" % [missing, player.get_animation_list()])
 
-	for clip_name in LOOPS + ONE_SHOTS:
+	for clip_name in LOOPS + ONE_SHOTS + GESTURES:
 		if not player.has_animation(clip_name):
 			continue
 		var clip := player.get_animation(clip_name)
@@ -133,6 +144,57 @@ func _run() -> void:
 	for clip_name in LOOPS:
 		if player.has_animation(clip_name):
 			_check_loop(clip_name, player.get_animation(clip_name))
+
+	for clip_name in GESTURES:
+		if player.has_animation(clip_name) and player.has_animation("idle"):
+			_check_gesture(clip_name, player.get_animation(clip_name), player.get_animation("idle"))
+
+
+## One of the arrival's two: its length, and its first and last pose his stand, idle's first pose, on every track idle
+## has too.
+func _check_gesture(clip_name: String, clip: Animation, idle: Animation) -> void:
+	var frames: int = GESTURE_FRAMES[clip_name]
+	_check(_near(clip.length, frames / FPS), "%s: length is %d/24 s (%.4f s, within 1/48 s)" % [
+			clip_name, frames, frames / FPS], "%.10f" % clip.length)
+	var stand := {}
+	for t in idle.get_track_count():
+		if idle.track_get_key_count(t) > 0:
+			stand[str(idle.track_get_path(t)) + "|" + str(idle.track_get_type(t))] = _interpolate(idle, t, 0.0)
+	var bad: Array[String] = []
+	var compared := 0
+	var worst_deg := 0.0
+	var worst_mm := 0.0
+	for t in clip.get_track_count():
+		var key := str(clip.track_get_path(t)) + "|" + str(clip.track_get_type(t))
+		if clip.track_get_key_count(t) == 0 or not stand.has(key):
+			continue
+		compared += 1
+		var want: Variant = stand[key]
+		for when: float in [0.0, clip.length]:
+			var got: Variant = _interpolate(clip, t, when)
+			var off := ""
+			if typeof(want) == TYPE_QUATERNION:
+				var deg := rad_to_deg((want as Quaternion).angle_to(got as Quaternion))
+				worst_deg = maxf(worst_deg, deg)
+				if deg > HELD_DEG:
+					off = "%.3f deg" % deg
+			elif typeof(want) == TYPE_VECTOR3:
+				var d := (want as Vector3).distance_to(got as Vector3)
+				worst_mm = maxf(worst_mm, d * 1000.0)
+				if d > SEAM_MM:
+					off = "%.2f mm" % (d * 1000.0)
+			elif typeof(want) == TYPE_FLOAT:
+				if absf(float(want) - float(got)) > SEAM_MM:
+					off = "%.4f" % absf(float(want) - float(got))
+			elif not _same(want, got):
+				off = "%s, not %s" % [got, want]
+			if off != "":
+				bad.append("%s at %s: %s off" % [clip.track_get_path(t), "its start" if when == 0.0 else "its end", off])
+	print("  %s against his stand: %d tracks compared; largest rotation off %.4f deg, position or scale off %.4f mm" % [
+			clip_name, compared, worst_deg, worst_mm])
+	_check(bad.is_empty() and compared > 0,
+			"%s: it starts and ends on his stand, idle's first pose (%d tracks)" % [clip_name, compared],
+			"; ".join(bad.slice(0, 6)) + (" (and %d more)" % (bad.size() - 6) if bad.size() > 6 else ""))
 
 
 ## A loop's length against its cycle spec, and its seam: every track the same at 0 and at the

@@ -12,6 +12,7 @@ const SETTINGS := [
 	["camera_ahead", "Looks past him", 0.0, 8.0, 0.1, " m"],
 ]
 const TEXT := Color("3b3630")
+const TitleMenu := preload("res://scripts/title_menu.gd")
 
 ## main.gd, whose camera settings the sliders change. Untyped, since the settings
 ## are its own properties.
@@ -25,6 +26,7 @@ var _note: Label
 
 
 func _ready() -> void:
+	theme = TitleMenu.hand_theme()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("f4eedc")
 	style.set_corner_radius_all(6)

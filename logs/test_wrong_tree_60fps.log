@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's wrong tree: the real game, 60 physics ticks a second
+PASS  the pack knows the city's tasks, and his scent the park's two trees to ring, the oak and the maple  (got 2 trees)
+PASS  2.5 laps round the oak lay no ring  (got 2.51 laps, 0 rings)
+PASS  three laps round the oak, under its crown, lay a ring there  (got 1 rings)
+PASS  the ring drawn faint on the ground where he ran, unlit, deciding nothing  (got radius 1.41, alpha 0.40)
+PASS  stepping out from under its crown starts the count again: two laps of the maple, out, and two more lay none  (got 2.01 laps, 0.00 out from under it, 1 rings)
+PASS  three laps the other way round the maple lay a ring there too: either tree  (got 2 rings)
+PASS  the ring fades over its last 20 s, and is gone 60 s after it was laid  (got alpha 0.200 at 50 s, gone at 60.02 s)
+PASS  three of the town's six done: the dogs aren't restless, and sleep on  (got 3 done)
+PASS  not restless, his laugh by the big dog doesn't wake it  (got true)
+PASS  the fourth done: restless on its next tick, the dogs still asleep, task 7 not on the list yet  (got restless 1 tick(s) after)
+PASS  restless, the next noise the big dog hears (his laugh 5 m off) wakes it, and the finale starts  (got woken 1 tick(s) after the laugh: [[4489, "restless"], [4550, "woken by a noise"], [4550, "loose"]])
+PASS  task 7 at the bottom of the screen, the key task, not on the page  (got Send the dogs up the wrong tree)
+PASS  setting the scene: the oak ringed, him up the maple, the dogs out of the way  (got (81.54713, 2.304, 9.578844) up)
+PASS  the sausage dog smells the ring and barks up the oak, its paws on the trunk, though he's up the maple  (got 2.15 s on, 0.053 m off)
+PASS  the others come to its bay and bark up the oak too, each its own side of the trunk  (got all three up it 5.37 s after they set off, 0.058 m off at worst, 0.85 rad apart at least)
+PASS  5 s of all three barking up it, him up the maple out of the tiny dog's sight: task 7 ticks  (got 5.000 s after all three were up it: [[4489, "restless"], [4550, "woken by a noise"], [4550, "loose"], [6775, "fooled up the oak"]])
+PASS  fooled, they stay barking up it, the tiny dog's eyes shut to him  (got 10 s on: 0.058 m off at worst)
+PASS  he climbs down and walks past them, laughing: they don't move, nor corner him  (got 2.28 m from the oak, corners 0)
+The pack's decisions (city): [[4489, "restless"], [4550, "woken by a noise"], [4550, "loose"], [6775, "fooled up the oak"]]
+PASS  F1's "The dogs: restless": four of the six ticked, the dogs asleep and restless, him in the back lane  (got 4 done)
+PASS  with no noise, 40 s after they grew restless the big dog wakes, and task 7 is on  (got 40.017 s: [[1, "restless"], [2402, "woken by 40 s"], [2402, "loose"]])
+PASS  the right tree: him up the ringed oak himself, all three bark up it, and 8 s on they aren't fooled  (got all up 7.27 s on, the tiny dog seeing him up it true, [[1, "restless"], [2402, "woken by 40 s"], [2402, "loose"]])
+PASS  either tree: the maple ringed and him up the oak, they're fooled up the maple, and task 7 ticks  (got [[1, "restless"], [2402, "woken by 40 s"], [2402, "loose"], [7601, "fooled up the maple"]])
+The pack's decisions (restless): [[1, "restless"], [2402, "woken by 40 s"], [2402, "loose"], [7601, "fooled up the maple"]]
+22 checks, 0 failed

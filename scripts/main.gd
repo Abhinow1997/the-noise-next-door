@@ -54,6 +54,25 @@ extends Node3D
 const LowPoly := preload("res://scripts/lowpoly.gd")
 const Player := preload("res://scripts/player.gd")
 const Forest := preload("res://scripts/forest.gd")
+## Since 17 Dec 2026, Level 2 (CHANGE-BRIEF.md, "Level 2, the city, from where the roll leaves him").
+const City := preload("res://scripts/city.gd")
+const Town := preload("res://scripts/town.gd")
+## Since 17 Dec 2026, its highway's traffic (CHANGE-BRIEF.md, "what phase 2 of the city builds, its first piece, the traffic").
+const Highway := preload("res://scripts/highway.gd")
+const CarMarks := preload("res://scripts/car_marks.gd")
+## Since 17 Dec 2026, his beanie, part of him in Level 2, and the squeezes' Ctrl there (CHANGE-BRIEF.md, "the beanie he
+## wears in Level 2, and the Ctrl at the squeezes").
+const WornBeanie := preload("res://scripts/worn_beanie.gd")
+const CampInput := preload("res://scripts/camp_input.gd")
+## Since 17 Dec 2026, the city's nine tasks and his arrival on the kerb strip (CHANGE-BRIEF.md, "what phase 2 of the city
+## builds, the arrival").
+const CityTasks := preload("res://scripts/city_tasks.gd")
+const CityArrival := preload("res://scripts/city_arrival.gd")
+const TownFolk := preload("res://scripts/town_folk.gd")
+const Cook := preload("res://scripts/cook.gd")
+const Customer := preload("res://scripts/customer.gd")
+const Dogs := preload("res://scripts/dogs.gd")
+const Scent := preload("res://scripts/scent.gd")
 const CameraTuner := preload("res://scripts/camera_tuner.gd")
 const RaccoonSprite := preload("res://scripts/raccoon_sprite.gd")
 ## Draw the raccoon with the author's generated cut-outs (the asset slice, 6 Oct)
@@ -89,12 +108,15 @@ const Campsite := preload("res://scripts/campsite.gd")
 ## notebook page on Tab, with scraps at the bottom of the screen (24 Oct 2026).
 const CampTasks := preload("res://scripts/camp_tasks.gd")
 const PlanNote := preload("res://scripts/plan_note.gd")
+## Esc's pause page, torn from the same notebook (pause_menu.gd, 16 Dec 2026).
+const PauseMenu := preload("res://scripts/pause_menu.gd")
 const CampTutorial := preload("res://scripts/camp_tutorial.gd")
 ## The cake, and how level 1 ends at the camp (camp_finale.gd, 23 Nov 2026).
 const CampFinale := preload("res://scripts/camp_finale.gd")
 ## The developer menu's cake start (23 Nov 2026): these of the camp's tasks done. Since 9 Dec 2026 all eight, as the
-## cake now waits for every one (camp_finale.gd); till then the first five here.
-const CAKE_START_TASKS := ["marshmallows", "music", "cooler", "tent", "bearbag", "pizza", "scare", "mallet"]
+## cake now waits for every one (camp_finale.gd); till then the first five here. Since 15 Dec 2026 the rope's (`trip`)
+## in the bear bag's place (CHANGE-BRIEF.md's revision of that day).
+const CAKE_START_TASKS := ["marshmallows", "music", "cooler", "tent", "trip", "pizza", "scare", "mallet"]
 ## Effect A, the leaves bursting out of the bush as he dives in or out (leaf_bursts.gd).
 const LeafBursts := preload("res://scripts/leaf_bursts.gd")
 ## Effect B, the smoke over the campfire, following its strength (campfire_smoke.gd).
@@ -163,6 +185,19 @@ const ZOOM_MIN := 0.5
 const ZOOM_MAX := 1.6
 ## The point on the raccoon that the camera follows and zooms around.
 const PIVOT := Vector3(0, 0.27, 0)
+## Since 17 Dec 2026, the city's highway (CHANGE-BRIEF.md, "what phase 2 of the city builds, its second piece, the
+## warnings"; Level 2's revision, "The camera: 1.4x, then 1.0x"): west of the town fence the camera is CITY_PULL as far
+## away, so more of the road shows, and past the fence it eases in to as it is over CITY_PULL_TIME (the arrival's
+## ARRIVAL, 2.5 s), and back out if he goes back through. The haze is pushed out by as much, so he's no hazier for it.
+const CITY_PULL := 1.4
+const CITY_PULL_TIME := 2.5
+## Since 17 Dec 2026, where the moth flutters in from as Level 2 opens, from him: down the forest's bank behind him.
+const CITY_MOTH_FROM := Vector3(-1.4, 1.5, -1.0)
+## Since 18 Dec 2026, F1's "The dogs: after him": where he starts, in the back lane west of the big dog asleep there.
+const DOGS_START := Vector3(56.0, 0.02, -1.0)
+## Since 18 Dec 2026, F1's "The dogs: restless": the town's four ticked by hand, so the dogs are restless (dogs.gd
+## RESTLESS_AT), leaving the birdbath and the dominoes.
+const DOGS_RESTLESS_TASKS := ["dumpster", "pie", "donut", "bin"]
 ## When he's near a camper (a node in the "camper" group), the camera leans this
 ## share of the way toward the camper, so you can keep watching his routine...
 const LEAN := 0.3
@@ -224,6 +259,24 @@ const SLEEP_MUSIC_PATH := "res://assets/audio/music/lullaby-loop.wav"
 ## (91.94 a minute, its first beat MUSIC_DOWNBEAT in, campsite.gd), in place of the forest loop from the speaker
 ## (`birthday_music`).
 const BIRTHDAY_MUSIC_PATH := "res://assets/audio/music/happy-birthday.wav"
+## Since 16 Dec 2026 (CHANGE-BRIEF.md's revision "the chase gets music of its own"; the author: "the chase still has the
+## happy birth music as soon as the thing hits the head we need some other music for the chase and all", and "as soon
+## as the raccon drops from the tree after the task is done this should initate"): from his drop off the bear bag's
+## limb to the end's card, the chase's own music, heard wherever he is, not from the speaker (`chase_music`). It's the
+## author's Suno take, "Cartoon Gallop", cut by design/music/make_chase_loop.py: from its first beat, then looping.
+## CHASE_MUSIC_DB is the forest loop's level, MUSIC_DB, and a decibel for the take being 0.9 LU quieter (-15.6 LUFS to
+## its -14.7), so the two are about as loud.
+const CHASE_MUSIC_PATH := "res://assets/audio/music/chase-loop.wav"
+const CHASE_MUSIC_DB := MUSIC_DB + 1.0
+## Since 17 Dec 2026 (the author: "use this music for the city level"): Level 2's own music, the town's theme, heard
+## wherever he is from its start (`_start_city_music`), fading in over MUSIC_FADE_IN, on the music's bus. It's the
+## author's Suno take, "City Unknown", cut by design/music/make_city_loop.py: from its start, then round and round
+## from 46.06 s to 107.76 s, 24 bars, the loop in its .import. CITY_MUSIC_DB is the forest loop's level, MUSIC_DB, and
+## a decibel for the take being 1.1 LU quieter in its loop (-15.8 LUFS to its -14.7), as the chase's is.
+const CITY_MUSIC_PATH := "res://assets/audio/music/city-loop.wav"
+const CITY_MUSIC_DB := MUSIC_DB + 1.0
+## How quickly the song from the speaker stops as the chase's music starts, on its first beat.
+const SONG_OUT := 0.25
 const SLEEP_MUSIC_DB := MUSIC_DB
 const SLEEP_FADE := 3.0
 const WAKE_FADE := 1.5
@@ -263,6 +316,31 @@ var player: Player
 var camera: Camera3D
 var forest: Forest
 var campsite: Campsite
+## Level 2, built in place of the forest and the camp when it's chosen (`_ready_city`); else null.
+var city: City
+## Since 17 Dec 2026, the city's highway traffic (highway.gd), a child of the city; else null.
+var highway: Highway
+## Since 17 Dec 2026, the highway's warning marks at the screen's edge (car_marks.gd), in the city.
+var car_marks: CarMarks
+## Since 17 Dec 2026, his arrival on the kerb strip (city_arrival.gd), in the city.
+var arrival: CityArrival
+## Since 17 Dec 2026, the town's people (town_folk.gd: who hears what, who saw him), and the diner's cook (cook.gd).
+var town_folk: TownFolk
+var cook: Cook
+## Since 18 Dec 2026, the diner's customer on its patio (customer.gd).
+var customer: Customer
+## Since 18 Dec 2026, the three dogs (dogs.gd, dog.gd) and his scent for their noses (scent.gd), in the city.
+var dogs: Dogs
+var scent: Scent
+## F1's point Level 2 starts at ("city", "dogs", "restless"), for `_ready_city`.
+var _city_point := ""
+## Since 17 Dec 2026: how much further away the camera is just now than camera_distance and the zoom put it (1 but in the
+## city, CITY_PULL on the highway), and how far it's eased out (0 to 1). Presentation: read by the camera alone.
+var camera_pull := 1.0
+var _pull_w := 0.0
+## The level the scene starts again with: Continue's (`continue_game`), kept across the reload, as the developer
+## menu's point is. Taken as the level starts, so the title after it is over Level 1 again.
+static var _chosen_level := 1
 ## Effect B's driver (campfire_smoke.gd), or null without the campsite.
 var campfire_smoke: CampfireSmokeDriver
 ## The moths round the campfire (props/moths.tscn), or null without the campsite.
@@ -329,13 +407,18 @@ var _anchor := Vector3.ZERO
 var _music: AudioStreamPlayer3D
 var _music_tween: Tween
 var _sleep_music: AudioStreamPlayer
+## The chase's music (CHASE_MUSIC_PATH, null till it's in), and its player once the chase has started (`chase_music`).
+var chase_stream: AudioStream
+var _chase_music: AudioStreamPlayer
+## Level 2's music (CITY_MUSIC_PATH), null in Level 1 and till it's imported (`_start_city_music`).
+var _city_music: AudioStreamPlayer
 var _sleep_tween: Tween
 ## Whether he's napping in the hollow, and how far (0..1) the camera has eased
 ## toward the sleeping close-up.
 var _napping := false
 var _sleep_view := 0.0
 var _task_sound: AudioStreamPlayer
-var _paused_label: Label
+var _pause: PauseMenu
 ## How many times each sound effect has started, by asset ID.
 var sound_counts := {}
 var sprite: RaccoonSprite
@@ -370,9 +453,7 @@ class Keys extends Node:
 			return
 		match event.physical_keycode:
 			KEY_ESCAPE:
-				# The tutorial has the game paused already, until Tab.
-				if not level.tutorial_running():
-					level.toggle_pause()
+				level.escape()
 			KEY_M:
 				level.toggle_mute("Music")
 			KEY_N:
@@ -510,6 +591,16 @@ func _ready() -> void:
 	if dev_point != "":
 		title_mode = false
 	_rng.seed = 7
+	# Since 17 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city"): Continue's level, or F1's city start, builds the city in
+	# place of the forest and the camp. Under the title, and every other start, it's Level 1, as before.
+	var level_n := _chosen_level
+	_chosen_level = 1
+	if dev_point in ["city", "dogs", "restless"]:
+		level_n = 2
+		_city_point = dev_point
+	if level_n == 2:
+		_ready_city()
+		return
 	if title_mode and not MUSIC_ON_AT_START and not Array(OS.get_cmdline_user_args()).any(
 			func(arg: String) -> bool: return arg.ends_with("-test")):
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
@@ -542,17 +633,18 @@ func _ready() -> void:
 		leaf_bursts.more_bushes.append(campsite.back_bush)
 		add_child(leaf_bursts)
 		if sound_test or camp_test or tasks_test or waves_test or plan_test or leaf_burst_test or tent_test or bearbag_test \
-				or dev_point in ["free", "fire", "cake"]:
+				or dev_point in ["free", "fire", "cake", "run"]:
 			# These skip the tutorial at the camp: everything's as it is after it.
 			tasks.reveal()
 			campsite.cones_on = true
 	tasks.ticked.connect(_on_task_ticked)
-	if campsite and dev_point in ["roast", "free", "fire", "cake"]:
+	if campsite and dev_point in ["roast", "free", "fire", "cake", "run"]:
 		tasks.done("investigate")
-	if campsite and dev_point in ["free", "fire", "cake"]:
+	if campsite and dev_point in ["free", "fire", "cake", "run"]:
 		# The open world: the fire cold, as after the tutorial, or burning (camp_fire.gd).
 		campsite.campfire.start_cycle(dev_point == "free")
-	if campsite and dev_point == "cake":
+	# Since 16 Dec 2026 the run's start too (dev_menu.gd): the chase comes once every one of the camp's tasks is done.
+	if campsite and dev_point in ["cake", "run"]:
 		for id: String in CAKE_START_TASKS:
 			tasks.done(id)
 	if campsite:
@@ -589,8 +681,14 @@ func _ready() -> void:
 	player.camera = camera
 	# The forest's trunks, and (since 10 Nov 2026) the bear bag's tree with its limb
 	# (camp_bear_bag.gd), which isn't on the forest's list: the checks pick their trees
-	# from that.
-	player.trees = forest.climbable.duplicate()
+	# from that. Since 14 Dec 2026 (CHANGE-BRIEF.md, "only his tree and the bear bag's are
+	# his to climb"; the author: "remove the ability to get up or climb on the trees apart
+	# from the home one and the one with bear bag") only the home pine of the forest's (the
+	# one with the hollow, `rest_spot`): the rest are still on its list, and solid, but not
+	# his to climb.
+	for tree: Dictionary in forest.climbable:
+		if tree.has("rest_spot"):
+			player.trees.append(tree)
 	if campsite:
 		player.trees.append(campsite.bear_bag.tree)
 	add_child(player)
@@ -679,6 +777,9 @@ func _ready() -> void:
 		add_child(finale)
 		if dev_point == "cake":
 			finale.fetch_now()
+		# Since 16 Dec 2026: the chase from the run's mouth, the beanie on his head (camp_finale.gd `run_now`).
+		elif dev_point == "run":
+			finale.run_now()
 	# `--dev-unseen`: after the tutorial's check just above, which reads cones_on to decide
 	# whether the tutorial is still to come.
 	if dev_unseen:
@@ -808,6 +909,9 @@ func _process(delta: float) -> void:
 				_focus_at = _anchor
 			_focus_at = _focus_at.lerp(camera_focus + PIVOT, 1.0 - exp(-FOCUS_GLIDE * real))
 		_focus_w = move_toward(_focus_w, 1.0 if camera_focus != null else 0.0, real / FOCUS_TIME)
+		if city:
+			_pull_w = move_toward(_pull_w, _pull_to(), delta / CITY_PULL_TIME)
+			camera_pull = lerpf(1.0, CITY_PULL, smoothstep(0.0, 1.0, _pull_w))
 		_place_camera()
 	_ear.global_transform = Transform3D(camera.global_basis, _drawn() + Vector3(0, 0.35, 0))
 	if _music and campsite:
@@ -826,9 +930,9 @@ func _process(delta: float) -> void:
 		elif _grab_test and _frames == 20:
 			player.place(forest.bin_spot + Vector3(-1.5, 0.02, 2.4))
 		elif _climb_test and _frames == 1:
-			# Onto the nearest trunk, then up it for a moment.
-			var nearest: Dictionary = forest.climbable[0]
-			for tree: Dictionary in forest.climbable:
+			# Onto the nearest trunk he can climb, then up it for a moment.
+			var nearest: Dictionary = player.trees[0]
+			for tree: Dictionary in player.trees:
 				if tree.base.distance_to(player.global_position) < nearest.base.distance_to(player.global_position):
 					nearest = tree
 			player._start_climb(nearest)
@@ -848,7 +952,7 @@ func _process(delta: float) -> void:
 			Input.action_release("jump")
 		if _frames == _shot_frame - 15:
 			# Stopped well before the quit, so the audio thread has let go of them.
-			for music in [_music, _sleep_music]:
+			for music in [_music, _sleep_music, _city_music]:
 				if music:
 					music.stop()
 			if campsite and campsite.party:
@@ -861,7 +965,7 @@ func _process(delta: float) -> void:
 ## Since 9 Dec 2026: Happy Birthday in place of the forest loop, from the speaker, from its start, looping. Paused if
 ## the speaker's down just now (camp_puzzles.gd `_music_off`): it comes on with it, as the forest loop would.
 func birthday_music() -> void:
-	if _music == null or not ResourceLoader.exists(BIRTHDAY_MUSIC_PATH):
+	if _music == null or _chase_music or not ResourceLoader.exists(BIRTHDAY_MUSIC_PATH):
 		return
 	var song: AudioStream = load(BIRTHDAY_MUSIC_PATH)
 	if _music.stream == song:
@@ -872,10 +976,67 @@ func birthday_music() -> void:
 	_music.stream_paused = paused
 
 
+## Since 16 Dec 2026, from his drop off the bear bag's limb after it's landed on her head (camp_finale.gd `_fallen`, as
+## he's sent for the beanie), or from the chase's start (`_start_chase`, for F1's run start): the song from the speaker
+## stops, over SONG_OUT, and the chase's own music starts from its first beat, everywhere alike, on the music's bus (so
+## muffled while paused, at the Music volume, muted by M), playing on till the level goes back to the title. Once only.
+## Without its file, only the song stops.
+func chase_music() -> void:
+	if _chase_music:
+		return
+	_chase_music = AudioStreamPlayer.new()
+	_chase_music.stream = chase_stream
+	_chase_music.volume_db = -60.0
+	_chase_music.bus = "Music"
+	_chase_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_chase_music)
+	if _music:
+		_restart_music_tween()
+		_music_tween.tween_property(_music, "volume_db", -60.0, SONG_OUT)
+		_music_tween.tween_callback(_music.stop)
+	if chase_stream:
+		_chase_music.volume_db = CHASE_MUSIC_DB
+		_chase_music.play()
+
+
+## True once the chase's music has taken over from the song (`chase_music`), whether or not it's in yet.
+func chase_music_on() -> bool:
+	return _chase_music != null
+
+
+## The end's fade and card (camp_finale.gd `_end`): the chase's music eases out over `time`, so it's quiet by the title.
+func chase_music_out(time: float) -> void:
+	if _chase_music == null or not _chase_music.playing:
+		return
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_ease_music(tween, _chase_music, -60.0, time)
+
+
+## Level 2's music (CITY_MUSIC_PATH): from its start, everywhere alike, on the music's bus (so muffled while paused, at
+## the Music volume, muted by M), fading in over MUSIC_FADE_IN and looping till the level goes back to the title.
+## Without its file, Level 2 runs without music.
+func _start_city_music() -> void:
+	if not ResourceLoader.exists(CITY_MUSIC_PATH):
+		push_warning("The city's music isn't imported yet: %s" % CITY_MUSIC_PATH)
+		return
+	_city_music = AudioStreamPlayer.new()
+	_city_music.stream = load(CITY_MUSIC_PATH)
+	_city_music.volume_db = -60.0
+	_city_music.bus = "Music"
+	_city_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_city_music)
+	_city_music.play()
+	_restart_music_tween()
+	_music_tween.tween_property(_city_music, "volume_db", CITY_MUSIC_DB, MUSIC_FADE_IN)
+
+
 ## Starts the forest loop with a soft fade-in, from the party's speaker (MUSIC_NEAR). If
 ## the WAV hasn't been imported yet (the editor or the Play launcher does that), the game
 ## runs without music.
 func _start_music() -> void:
+	if ResourceLoader.exists(CHASE_MUSIC_PATH):
+		chase_stream = load(CHASE_MUSIC_PATH)
 	if not ResourceLoader.exists(MUSIC_PATH):
 		push_warning("The music isn't imported yet: %s" % MUSIC_PATH)
 		return
@@ -998,7 +1159,16 @@ func _play_task_sound() -> void:
 		return
 	_task_sound.play()
 	_count_sound("SFX-TASK-DONE")
-	if _music == null:
+	# In Level 2, its music dips under the chime as Level 1's does.
+	if _city_music:
+		_restart_music_tween()
+		_music_tween.tween_property(_city_music, "volume_db", CITY_MUSIC_DB - DUCK_DB, 0.1)
+		_music_tween.tween_interval(_task_sound.stream.get_length())
+		_music_tween.tween_property(_city_music, "volume_db", CITY_MUSIC_DB, 0.4)
+		return
+	# Not once the chase's music has taken over (the bear bag's task, ticked as it lands on her head): the song's
+	# stopping, and the chase's music doesn't dip.
+	if _music == null or _chase_music:
 		return
 	_restart_music_tween()
 	_music_tween.tween_property(_music, "volume_db", MUSIC_DB - DUCK_DB, 0.1)
@@ -1014,15 +1184,51 @@ func _restart_music_tween() -> void:
 	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
 
-## Esc: pauses the game. The music keeps playing, muffled and quieter; the effects
-## pause with the game.
+## Esc: pauses the game, or carries on. Not while the tutorial at the camp runs: it holds
+## the game already, until Tab. On the pause page's keys, Esc turns back to its first page
+## instead (pause_menu.gd).
+func escape() -> void:
+	if _pause.on_keys():
+		_pause.back()
+	elif not tutorial_running():
+		toggle_pause()
+
+
+## Pauses the game, or carries on. The music keeps playing, muffled and quieter; the
+## effects pause with the game. Since 16 Dec 2026 the pause page (pause_menu.gd) comes up
+## in place of the word "Paused", and the TO DO list (with its scraps) is out of sight
+## behind it till the game carries on.
 func toggle_pause() -> void:
 	var tree := get_tree()
 	tree.paused = not tree.paused
 	var music := AudioServer.get_bus_index("Music")
 	AudioServer.set_bus_effect_enabled(music, 0, tree.paused)
 	AudioServer.set_bus_volume_db(music, -PAUSE_DB if tree.paused else 0.0)
-	_paused_label.visible = tree.paused
+	_pause.set_open(tree.paused)
+	if _plan:
+		_plan.visible = not tree.paused
+
+
+## What's chosen on the pause page: carry on, mute the music or the effects or bring them
+## back (as M and N), or back to the title.
+func _on_pause_chosen(item: String) -> void:
+	match item:
+		"resume":
+			toggle_pause()
+		"music":
+			toggle_mute("Music")
+		"effects":
+			toggle_mute("SFX")
+		"title":
+			quit_to_title()
+
+
+## The pause page's Quit to title: the game carries on, its music as it was, and the level
+## starts again under the title, as at the finale's end.
+func quit_to_title() -> void:
+	if get_tree().paused:
+		toggle_pause()
+	finale_over()
 
 
 ## True while the tutorial at the camp holds the game (slowed, behind its dark layer).
@@ -1085,8 +1291,8 @@ func _texture_ground() -> void:
 func _place_camera() -> void:
 	var w := smoothstep(0.0, 1.0, _sleep_view)
 	var pitch := deg_to_rad(lerpf(camera_pitch, SLEEP_CAMERA_PITCH, w))
-	var distance := lerpf(camera_distance * _zoom_now, SLEEP_CAMERA_DISTANCE, w)
-	var ahead := lerpf(camera_ahead * _zoom_now, SLEEP_CAMERA_AHEAD, w)
+	var distance := lerpf(camera_distance * _zoom_now * camera_pull, SLEEP_CAMERA_DISTANCE, w)
+	var ahead := lerpf(camera_ahead * _zoom_now * camera_pull, SLEEP_CAMERA_AHEAD, w)
 	# From the raccoon toward the camera, along the ground; yaw 0 looks north (-Z).
 	var back := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(lerpf(camera_yaw, SLEEP_CAMERA_YAW, w)))
 	var focus := _anchor.lerp(_focus_at, smoothstep(0.0, 1.0, _focus_w)) - back * ahead
@@ -1098,6 +1304,21 @@ func _place_camera() -> void:
 		camera.global_transform = camera.global_transform.interpolate_with(title_camera, title_view)
 		camera.fov = lerpf(camera.fov, title_fov, title_view)
 		_set_fog(_fog.lerp(title_fog, title_view))
+	elif city:
+		var extra := camera_distance * _zoom_now * (camera_pull - 1.0)
+		_set_fog(_fog + Vector3(extra, extra, 0.0))
+
+
+## Since 17 Dec 2026, the moth's way in Level 2 (props/moths.gd guide_along()): from where he opens, east over the
+## highway to the town fence's gap, and on across the frontage road to the back lane's mouth, by its streetlight.
+func city_moth_way() -> PackedVector2Array:
+	return PackedVector2Array([Vector2(city.start.x, city.start.z), Vector2(City.fence_x() + 1.5, City.GAP_Z),
+		Vector2(Town.LANE.position.x + 0.5, Town.LANE.get_center().y)])
+
+
+## Since 17 Dec 2026, the city: 1 (pulled back) while he's west of the town fence, the highway's side, 0 past it.
+func _pull_to() -> float:
+	return 1.0 if player.global_position.x < City.fence_x() else 0.0
 
 
 func _set_fog(fog: Vector3) -> void:
@@ -1134,7 +1355,8 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	if event.keycode == KEY_TAB:
-		_plan.toggle()
+		if _plan:
+			_plan.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.physical_keycode == KEY_V:
 		_tuner.visible = not _tuner.visible
@@ -1165,7 +1387,7 @@ func _check_tasks(delta: float) -> void:
 		_first_nap = false
 		_sleep_time = 0.0
 		var still := Vector2(player.velocity.x, player.velocity.z).length() < 0.1
-		var napping := player.sneaking and still and not player.climbing and _in_den(player)
+		var napping := forest != null and player.sneaking and still and not player.climbing and _in_den(player)
 		_nap_time = _nap_time + delta if napping else 0.0
 		if _nap_time > 1.0:
 			_nap_time = 0.0
@@ -1203,6 +1425,173 @@ func finale_over() -> void:
 	get_tree().reload_current_scene()
 
 
+## Since 17 Dec 2026, the title's Continue (title_screen.gd): the scene starts again with level `n` chosen, from its
+## start, as the developer menu restarts it at a point (CHANGE-BRIEF.md, "Level 2, the city", C2).
+func continue_game(n: int) -> void:
+	_chosen_level = n
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
+
+
+## Since 17 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city", phase 1): Level 2 in place of the forest and the camp, in its
+## own coordinates (city.gd). The camera, the screen, the pause page and the night are as Level 1's; no title, no TO DO
+## page yet (phase 2), and no music yet (the town's theme is phase 8). He opens where Level 1's roll left him, a step
+## back onto the verge, facing the road. Since 17 Dec 2026 it has its music, ahead of phase 8 (`_start_city_music`).
+func _ready_city() -> void:
+	_build_environment()
+	city = City.new()
+	add_child(city)
+	camera = Camera3D.new()
+	camera.fov = CAMERA_FOV
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(camera)
+	_ear = AudioListener3D.new()
+	_ear.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_ear)
+	_ear.make_current()
+	player = Player.new()
+	player.position = city.start
+	# Facing east, the road and the town.
+	player.rotation.y = deg_to_rad(-90.0)
+	player.camera = camera
+	player.trees.assign(city.trees)
+	add_child(player)
+	# Since 17 Dec 2026, the beanie he took in Level 1's chase, part of him in Level 2: on his head, never let go of
+	# (worn_beanie.gd); and the key prompts, as the camp's (camp_input.gd, with no camp): the squeezes' Ctrl.
+	WornBeanie.new().put_on(player)
+	var prompts := CampInput.new()
+	prompts.player = player
+	add_child(prompts)
+	# Since 17 Dec 2026, the highway's traffic, which can hit him (CHANGE-BRIEF.md, "what phase 2 of the city builds, its
+	# first piece, the traffic").
+	highway = Highway.new()
+	highway.name = "Highway"
+	highway.player = player
+	city.add_child(highway)
+	# Since 17 Dec 2026, the culvert under it, which he can sneak through (culvert.gd).
+	city.culvert.player = player
+	player.sound_started.connect(_count_sound)
+	if NIGHT:
+		Night.tint_raccoon(player.model)
+	var face := RaccoonFace.new()
+	face.player = player
+	add_child(face)
+	bubbles = ThoughtBubbles.new()
+	bubbles.player = player
+	bubbles.camera = camera
+	bubbles.food_thoughts = false
+	add_child(bubbles)
+	_anchor = _drawn() + PIVOT
+	# He opens on the verge, so the camera opens pulled back (CITY_PULL).
+	_pull_w = _pull_to()
+	camera_pull = lerpf(1.0, CITY_PULL, _pull_w)
+	_place_camera()
+	# Since 17 Dec 2026, a mark at the screen's edge where a car's coming, WARN before it's in view (car_marks.gd), under the
+	# level's own UI, as the thought bubbles are.
+	var marks_layer := CanvasLayer.new()
+	marks_layer.layer = 0
+	add_child(marks_layer)
+	car_marks = CarMarks.new()
+	car_marks.camera = camera
+	car_marks.highway = highway
+	marks_layer.add_child(car_marks)
+	_task_sound = AudioStreamPlayer.new()
+	_task_sound.bus = "SFX"
+	_task_sound.volume_db = TASK_DONE_DB
+	if ResourceLoader.exists(TASK_DONE_PATH):
+		_task_sound.stream = load(TASK_DONE_PATH)
+	add_child(_task_sound)
+	_start_city_music()
+	var keys := Keys.new()
+	keys.level = self
+	add_child(keys)
+	# Since 17 Dec 2026, the city's tasks, on the TO DO page as Level 1's (city_tasks.gd), the road's at the bottom.
+	tasks = CityTasks.new()
+	tasks.ticked.connect(_on_task_ticked)
+	_build_ui()
+	arrival = CityArrival.new()
+	arrival.player = player
+	arrival.tasks = tasks
+	arrival.plan = _plan
+	add_child(arrival)
+	# Since 17 Dec 2026, the moth (props/moths.gd): it flutters down the bank to him as Level 2 opens and leads him on
+	# toward the town fence's gap, till MOTH_AT into his arrival; then it leaves him for the streetlight at the back
+	# lane's mouth (town.gd `streetlight`), its home from then on (CHANGE-BRIEF.md, "what phase 2 of the city builds, the
+	# moth at the streetlight").
+	moths = MothsScene.instantiate()
+	moths.set("fire", city.town.streetlight)
+	add_child(moths)
+	moths.call("guide_along", player, city_moth_way(), arrival.moth_free, Callable(), CITY_MOTH_FROM)
+	# Since 17 Dec 2026, the town's people: who hears what and who saw him (town_folk.gd), the diner's cook (cook.gd) and
+	# its yard (diner.gd, city.gd's); and his leap when caught, on the flat (player.gd `slope`). CHANGE-BRIEF.md, "what
+	# phase 3 of the city builds, its first piece, the cook and the dumpster".
+	player.slope = false
+	town_folk = TownFolk.new()
+	town_folk.player = player
+	town_folk.tasks = tasks
+	add_child(town_folk)
+	cook = Cook.new()
+	cook.folk = town_folk
+	cook.player = player
+	cook.diner = city.diner
+	city.add_child(cook)
+	town_folk.people.append(cook)
+	city.diner.folk = town_folk
+	city.diner.tasks = tasks
+	city.diner.player = player
+	city.diner.cook = cook
+	city.diner.food.camp = town_folk
+	# Since 17 Dec 2026, the domino bins in the back lane, task 6 (lane_bins.gd, city.gd's): heard by the town, ticked on
+	# its list.
+	city.lane_bins.folk = town_folk
+	city.lane_bins.tasks = tasks
+	# Since 18 Dec 2026, the diner's patio and its customer, task 2 (diner_patio.gd, city.gd's; customer.gd): she calls the
+	# cook out. CHANGE-BRIEF.md, "what phase 3 of the city builds, the customer and the pie".
+	city.patio.tasks = tasks
+	city.patio.player = player
+	city.patio.food = city.diner.food
+	customer = Customer.new()
+	customer.folk = town_folk
+	customer.player = player
+	customer.patio = city.patio
+	customer.cook = cook
+	city.add_child(customer)
+	# Since 18 Dec 2026, his scent and the three dogs (scent.gd, dogs.gd, dog.gd), who hear the town's noises as its people
+	# do. CHANGE-BRIEF.md, "what phase 5 of the city builds, its third piece, the dogs in the town".
+	scent = Scent.new()
+	scent.name = "Scent"
+	scent.player = player
+	scent.trees.assign(city.trees)
+	city.add_child(scent)
+	dogs = Dogs.new()
+	dogs.name = "Dogs"
+	dogs.player = player
+	dogs.folk = town_folk
+	dogs.scent = scent
+	dogs.tasks = tasks
+	dogs.trees.assign(city.trees)
+	city.add_child(dogs)
+	town_folk.people.append_array(dogs.dogs)
+	# F1's "The dogs: after him": in the back lane, his arrival over, the dogs loose; since 18 Dec 2026 as the finale
+	# starts (dogs.gd `wake`), task 7 on. F1's "The dogs: restless": the same, but the dogs asleep and restless, four of
+	# the town's six ticked by hand (CHANGE-BRIEF.md, "what phase 5 of the city builds, its fourth piece, the wrong tree").
+	if _city_point in ["dogs", "restless"]:
+		player.place(DOGS_START)
+		player.rotation.y = deg_to_rad(-90.0)
+		arrival.arrived = true
+		tasks.done("road")
+		tasks.reveal()
+		if _city_point == "dogs":
+			dogs.wake()
+		else:
+			for id: String in DOGS_RESTLESS_TASKS:
+				tasks.done(id)
+	if OS.is_debug_build():
+		var dev := DevMenu.new()
+		dev.level = self
+		add_child(dev)
+
+
 ## The den is the ground round the roots of the home pine.
 func _in_den(node: Node3D) -> bool:
 	if node == player.held:
@@ -1213,6 +1602,8 @@ func _in_den(node: Node3D) -> bool:
 
 ## Points the trees' see-through window at the raccoon.
 func _update_see_through() -> void:
+	if forest == null:
+		return
 	var target := _drawn() + Vector3(0, 0.25, 0)
 	var mat := forest.see_through
 	mat.set_shader_parameter("focus_uv", camera.unproject_position(target) / get_viewport().get_visible_rect().size)
@@ -1452,21 +1843,19 @@ func _build_ui() -> void:
 	# to read: the mouse goes through it (to the title's menu while that's up). The line
 	# of controls that ran along the bottom was taken out on 24 Oct 2026, when the author
 	# asked to "remove the bottom suggestions"; the controls are in the README.
+	# Since 17 Dec 2026 the city's too, with its tasks (city_tasks.gd; CHANGE-BRIEF.md, "what phase 2 of the city builds,
+	# the arrival").
 	_plan = PlanNote.new()
 	_plan.tasks = tasks
 	layer.add_child(_plan)
 	if not _first_nap:
 		_plan.show_key()
 
-	_paused_label = Label.new()
-	_paused_label.text = "Paused"
-	_paused_label.visible = false
-	_paused_label.add_theme_font_size_override("font_size", 48)
-	_paused_label.add_theme_color_override("font_color", Color("f4eedc"))
-	_paused_label.add_theme_color_override("font_outline_color", Color("3b3630"))
-	_paused_label.add_theme_constant_override("outline_size", 12)
-	layer.add_child(_paused_label)
-	_paused_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	# Esc's pause page (pause_menu.gd), over THE PLAN: since 16 Dec 2026, in place of the
+	# word "Paused".
+	_pause = PauseMenu.new()
+	_pause.chosen.connect(_on_pause_chosen)
+	layer.add_child(_pause)
 
 	_tuner = CameraTuner.new()
 	_tuner.main = self
@@ -1531,6 +1920,7 @@ func begin_play() -> void:
 func _show_ui() -> void:
 	if _wake_tween:
 		_wake_tween.kill()
-	_plan.show_key(UI_FADE)
+	if _plan:
+		_plan.show_key(UI_FADE)
 	if _wake_prompt:
 		create_tween().tween_property(_wake_prompt, "modulate:a", 0.0, UI_FADE * 0.5)

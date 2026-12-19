@@ -1,21 +1,50 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-The chase's fenced lane: the real level at the developer menu's "free" point, 60 physics ticks a second
-PASS  it runs from just past the camp's east edge (1.6 m out) over the east footbridge to the chase's end  (got 0.00 m off the bridge's middle, ends 0.00 m from EXIT)
-PASS  nothing grows or lies in it: no solid thing but the footbridge's rails, no trunk  (got [])
-PASS  its fences are on the water's layer, which he and the people run into; its gap on its own (GAP_LAYER), which the people run into, and he does but while he's sneaking  (got fences 1024, gap 4096, his mask 7681, the camper's 5121)
+The chase's run downhill: the real level at the developer menu's "free" point, 60 physics ticks a second
+PASS  it runs from just past the camp's east edge (1.6 m out) over the east footbridge, down the gully to the lip in the forest's east hedge's line (x 78.2), where the chase ends  (got 0.00 m off the bridge's middle, ends 0.00 m from the lip)
+PASS  its ground: flat to x 67, falling 3 m to the lip, then the bank's 1.8 m down to the verge; solid at the height it's drawn at under all of it (150 places, within 0.0001 m; on the flat at 0 within 0.0000 m)  (got 0 places on something else: [])
+PASS  nothing grows or lies in it: nothing solid on the ground's layer but the ground and the footbridge's rails, no tree  (got [])
+PASS  its fences, the gully's walls and the trunk's sides are on the water's layer, which he and the people run into; the trunk's gap on its own (GAP_LAYER), which the people run into, and he does but while he's sneaking  (got fences 1024, gap 4096, his mask 15873, the camper's 13313)
+PASS  from the mouth to the footbridge, its fences' 17 colliders are where the fenced lane's were (d335553), to the millimetre, the two shut gates' bays (2) among them  (got 0 not where they were: [])
 PASS  walking at its east fence for 2 s, he's stopped at it, still in it (1.15 m from its middle)  (got (62.56979, 0.000273, -5.815961))
-PASS  running and jumping (F held) at its west fence, up to 0.51 m, he doesn't get over it (1.15 m from its middle)  (got (60.69754, 0.000647, -7.154408))
-PASS  where the forest's path crosses it, a shut gate in each fence (2); walking along the path at it from outside for 2.5 s, he's stopped at the fence (1.82 m from its middle)  (got (64.33408, 0.000651, -7.064409))
-PASS  upright, walking at the broken board for 2 s, it stops him (0.35 m short of it)  (got (67.86916, 0.000273, -28.05947))
-PASS  sneaking (Ctrl held), he squeezes under it, through in 0.88 s (3.61 m past it), still in the lane  (got (68.78421, 0.000273, -31.91083))
+PASS  running and jumping (F held) at its west fence, up to 0.51 m, he doesn't get over it (1.15 m from its middle)  (got (60.69777, 0.000207, -7.15424))
+PASS  where the forest's path crosses it, a shut gate in each fence (2); walking along the path at it from outside for 2.5 s, he's stopped at the fence (1.82 m from its middle)  (got (64.33408, 0.000943, -7.064405))
+PASS  where the fences meet the gully's walls (8 m past the footbridge), walking at each side for 2 s, and running and jumping at each (up to 0.54 m), he stays in it (1.15 m from its middle at most)  (got (65.78899, 0.000936, -24.04029))
+PASS  down the gully past its bend, on the slope, walking at each wall and running and jumping at each (up to 0.52 m), he stays in it (1.15 m from its middle at most); beside the stone, running at its left wall, where the way round went out till 16 Dec 2026, it stops him (1.15 m out, its wall at 1.50 m)  (got (66.01185, 0.000894, -25.99254))
+PASS  upright, walking at the stone for 2 s, it stops him (0.35 m short of its middle)  (got (67.30734, -0.009967, -27.52697))
+PASS  sneaking (Ctrl held), he squeezes under it, through in 0.88 s (3.61 m past it), still in the run  (got (67.67699, -0.031545, -31.46844))
 PASS  its Ctrl is shown from a node at the gap (camp_input.gd, within 2.2 m of it)  (got 1)
-PASS  the campers' walkways run down it from the camp's middle to its end (65.5 m), every turn of the way past its mouth in it  (got ends 0.40 m from EXIT, 0 turns out of it)
-PASS  from one side of the broken board to the other, the walkways go round by the paddock's gate: 14.2 m, not 3 m  (got 0.16 m from the gate)
-PASS  a man chasing him from right across the board (0.8 m off) can't catch him through it, and goes round by the gate (0.26 m from its middle)  (got caught across false)
-PASS  round by the gate, he catches him on the far side (4.3 s on)  (got 4.26666666666667)
-PASS  from the camp, the moth's way runs down the lane to its end (29 turns, 0 out of it)  (got (78.2, -36.8))
-PASS  its end is a farm gate in the forest's east hedge (in its wall's line, x 78.2), shut outside the chase: walking at it, he's stopped (0.35 m short of it)  (got (77.85037, 0.000273, -36.757))
-PASS  opened (as for the cake's chase), he walks out through the gap in the hedge, nothing in it (5.47 m past it)  (got (83.66694, 0.000273, -36.69309))
-PASS  slammed shut, he can't come back in: walking at it from outside, he's stopped (0.35 m past it)  (got (78.54982, 0.000273, -36.48585))
-RESULT: all checks passed (17 checks, 0 failed)
+PASS  the campers' walkways run down it from the camp's middle to the lip (59.9 m), every turn of the way past its mouth in it; asked for the verge below, they stop at the lip too, never down the bank  (got ends 0.50 m from the lip, 0 turns out of it; for the verge, ends at (77.7, -2.9, -36.8))
+PASS  from one side of the stone to the other, the walkways run straight through its gap, with no way round: 3.03 m for 3 m, never more than 0.00 m off the gully's middle  (got 11 turns)
+PASS  a man chasing him from right across the stone (1.25 m off) can't catch him through it, and never gets under it: he's stuck at it for 1.52 s (at least 1.5), then climbs over it in 1.52 s (within 1.5), his feet up to 1.00 m over the gully's floor  (got caught across false, under false)
+PASS  over the stone, he catches him on the far side (3.1 s on, 0.0 s after he's over)  (got 3.15)
+  catch at (61.63419, -6.484607) side 1: hit true, man state 5, 0.78 m off, landed 1.09 m from the middle, leapt 1.60 m
+  catch at (61.63419, -6.484607) side -1: hit true, man state 5, 0.84 m off, landed 1.11 m from the middle, leapt 1.60 m
+  catch at (74.20015, -36.81948) side 1: hit true, man state 5, 0.69 m off, landed 1.10 m from the middle, leapt 1.60 m
+  catch at (74.20015, -36.81948) side -1: hit true, man state 5, 1.00 m off, landed 1.16 m from the middle, leapt 1.60 m
+PASS  caught pressed to a wall, the man between him and the run's middle, by its fences and down the gully past its bend, each side (4 catches), his leap away never takes him through it (1.16 m from its middle at most, its walls at 1.50 m; each leap at least 1.60 m)  (got (72.61172, -1.493244, -37.93838))
+PASS  the lip's edge is on its own layer (EDGE_LAYER), which the people run into, and he does but while he holds the beanie: outside the chase, walking at it for 2 s, he's stopped at the top (0.41 m short of it)  (got (77.79199, -2.97207, -36.8))
+PASS  a man is always stopped: chasing him from the lip for 3 s, him at the bank's foot below, the man stays up (0.40 m short of the edge at most, never lower than -2.98 m) and doesn't catch him over it (1.12 m from him on the flat at the nearest)  (got caught false)
+PASS  on the verge he can't get back up: walking at the bank for 2 s, then running and jumping at it (up to 0.51 m over the verge), he stays below (0.66 m out from the lip)  (got (78.85701, -4.799772, -36.8))
+PASS  he's fetched the beanie and the chase is on: the moth's way runs from him down the run (30 turns, 0 out of it), under the trunk (0.00 m off its gap's middle), to the lip and on along the verge, 3.4 m past the lip; and it ducks under the trunk (the run's ceiling)  (got (81.6, -36.8))
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:180)
+       [2] _draw (res://scripts/camp_input.gd:65)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw_on (res://scripts/camp_input.gd:180)
+       [2] _draw (res://scripts/camp_input.gd:65)
+PASS  in the chase, left at the lip (0.3 m short of it), the beanie stays up: it never went down, and 4 s on it's at the top  (got (77.978, -2.885111, -36.80103))
+PASS  in the chase without it, walking at the lip's edge for 2 s, he's stopped at the top (0.41 m short of it)  (got (77.79208, -2.972071, -35.9))
+PASS  with it on his head, running on down the run, past the gully's bend he loses his footing and rolls on his own, the keys held (rolling from 39.04 m along the run; the bend at 39.04 m, 9.14 m before the lip)  (got had it true, keys held then true)
+PASS  rolling, he follows the run down the gully from its bend, over the lip and down the bank onto the verge (there 2.38 s on, still rolling), never outside its walls, and nobody catches him (the nearest man 13.8 m off)  (got still rolling true, 0 ticks outside its walls, kept it true, at (82.10455, -4.760615, -36.80001))
+RESULT: all checks passed (26 checks, 0 failed)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

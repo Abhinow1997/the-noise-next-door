@@ -220,11 +220,12 @@ func _on_routine() -> bool:
 	return true
 
 
-## The climbable tree nearest the camp's middle within its bounds, or {}.
+## The climbable tree nearest the camp's middle within its bounds, or {}. Since 14 Dec 2026 one he can climb
+## (player.gd `trees`: the home pine and the bear bag's tree, so the bear bag's), not one of the forest's.
 func _camp_tree() -> Dictionary:
 	var best := {}
 	var middle := Vector3(Campsite.FIRE.x, 0, Campsite.FIRE.y)
-	for tree: Dictionary in level.forest.climbable:
+	for tree: Dictionary in _player.trees:
 		var base: Vector3 = tree.base
 		if _camp.in_camp(base) and (best.is_empty() or _flat(base - middle).length() < _flat(best.base - middle).length()):
 			best = tree

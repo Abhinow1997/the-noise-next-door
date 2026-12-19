@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's diner, its look: the real game, 60 physics ticks a second
+PASS  Level 2 builds the diner's look once, over the diner (town.gd's)  (got 1, in Town)
+PASS  nothing in it is solid: no body and no shape, so the town's walkways and everyone's sight are as they were  (got 0 solid; 9 meshes, 8 lights)
+PASS  its words, the name on its sign and "Open", in the game's hand (Patrick Hand)  (got ["Open", "Bottomless Cup"])
+PASS  below his height (0.8 m), nothing drawn sticks out from the diner's walls further than he can come to them (0.16 m)  (got 5400 corners, the furthest 0.130 m out at (48.05, 0.0, -10.07))
+Level 2's diner, its look: 4 checks, 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

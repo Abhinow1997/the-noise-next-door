@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's dogs: the real game, 60 physics ticks a second
+PASS  the pack: three dogs, each its own rig and AnimationPlayer, solid to nothing  (got ["big dog_big.glb", "tiny dog_tiny.glb", "sausage dog_sausage.glb"])
+PASS  where the canvas has them: the big dog asleep in the back lane, the tiny dog sitting in lot 3's yard, the sausage dog asleep in lot 4's  (got (63.0, -1.4) (75.5, -8.5) (86.0, -8.0))
+PASS  they hear the town's noises, as its people do  (got 4)
+PASS  the puddle in the pocket park, where the canvas has it, drawn only  (got (73.5, 6.8))
+PASS  the walkways: a small dog's way into lots 3 and 4 is through their squeezes; the big dog's can't get there  (got small in at x 78.70; big's ends 4.20 m short)
+PASS  C7: no dog's way through the town fence's gap  (got its way ends at x 21.40)
+PASS  asleep they do nothing: he walks past the big dog, 1 m off, and laughs by it  (got the big dog heard it true, all still true)
+PASS  his trail: a point every STEP (0.3 m) he walks  (got 19 points, 0.3 to 0.333 m apart)
+PASS  standing, its head's time kept up under him  (got 0.000 s old)
+PASS  up on a crate (0.5 m) he lays none  (got his feet 0.52 m up, 0 new points)
+PASS  loose: the big dog gets up (`wake`), then barks once, heard 20 m  (got barked 2.67 s on, `wake` 2.67 s)
+PASS  the two small dogs come out through their own squeezes  (got tiny at x 78.65, sausage at x 84.54)
+PASS  the tiny dog's eyes: him sneaking 4 m ahead, past its sneaking reach (3.3 m), not seen; upright, seen  (got seen 0.07 s after he stood up)
+PASS  seeing him, it's after him yapping (heard 10 m), at up to its run (3.6 m/s)  (got 3.60 m/s at most, 3 yaps in 2 s)
+PASS  out of its sight, it runs to where it last saw him and looks about there (`sniff`) for 2 s  (got 0.34 m from it, looked 2.02 s)
+PASS  the big dog's ears: his laugh 6.5 m off, it goes there, slow to get going (1 m/s half a second on), at up to 3 m/s  (got 1.10 m/s half a second on, 3.00 at most)
+PASS  there, it looks about (`sniff`) for 2 s  (got 0.71 m from it, 2.00 s)
+PASS  the sausage dog's nose: it follows his trail round the corner without cutting it  (got 0.22 m off his trail at most)
+PASS  he wades through the puddle: the trail there washed out, and started afresh past it  (got 1 wade(s))
+PASS  at the water it loses his trail, and stays on its near side, sniffing  (got lost him at x 71.49, never past x 71.49)
+PASS  each point gone TRAIL_TIME (20 s) after it's laid  (got the oldest 16.02 s old)
+PASS  cornered: the tiny dog touching him, all three bark at him, the keys held  (got in 0.88 s)
+PASS  barked at 2 s, he leaps away, dropping what he held and keeping the beanie  (got shooed 2.02 s on, held <null>)
+PASS  they go back to the big dog's spot in the lane, and set off after him again 3 s after the last is back  (got home in 2.78 s, off 3.02 s later)
+PASS  up the oak, out of reach: the tiny dog barks up its trunk (`bark_up`), its front paws on the bark  (got 0.055 m off where they'd be on it)
+PASS  the big dog comes to the bay and barks up it too; nobody corners him  (got 0.028 m off where its paws would be on it)
+The pack's decisions: ["loose at 0", "cornered by tiny at 2126", "shooed at 2247", "home at 2416", "off again at 2597"]
+26 checks, 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

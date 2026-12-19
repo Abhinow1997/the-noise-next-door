@@ -130,10 +130,22 @@ func _draw_on(canvas: Control) -> void:
 			var line := FONT.get_string_size("E", HORIZONTAL_ALIGNMENT_CENTER, -1, size)
 			canvas.draw_string(FONT, p + Vector2(-line.x * 0.5, size * 0.33), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 				Scribbles.WHITE)
+	# Since 17 Dec 2026 the squeezes' Ctrl in Level 2 too, which has no camp (main.gd `_ready_city`): the town fence's gap
+	# and the two backyards' squeezes (city.gd, town.gd).
+	_draw_squeeze(canvas, camera, unit)
 	if camp == null:
+		# Since 18 Dec 2026, Level 2's: a "!" over each of the town's people who's after him, or who's just seen him and
+		# called the cook (town_person.gd `alert_mark()`), as over the campers. CHANGE-BRIEF.md, "the customer's start,
+		# and the cook out of the side door".
+		for person in get_tree().get_nodes_in_group("town_people"):
+			if not person.alert_mark():
+				continue
+			var top: Vector3 = person.global_position + Vector3.UP * OVER_HEAD
+			if not camera.is_position_behind(top):
+				Scribbles.draw(canvas, Scribbles.strokes("alert", int(_t * 8.0) % 3, 0), camera.unproject_position(top),
+					unit * MARK * 1.6)
 		return
 	_draw_box_keys(canvas, camera, unit)
-	_draw_squeeze(canvas, camera, unit)
 	for person: CampPerson in camp.people:
 		var head := person.global_position + Vector3.UP * OVER_HEAD
 		if camera.is_position_behind(head):
@@ -201,8 +213,10 @@ func _draw_box_keys(canvas: Control, camera: Camera3D, unit: float) -> void:
 		canvas.draw_string(FONT, word_at, row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Color(Scribbles.WHITE, fade))
 
 
-## Since 30 Nov 2026: near the broken board in the chase's lane (chase_lane.gd), and not sneaking yet, its key over
-## it, as the box's are: Ctrl in a ring, its letters sized to fit, and "Sneak under" beside it.
+## Since 30 Nov 2026: near the broken board in the chase's lane (chase_lane.gd; since 14 Dec 2026 the fallen trunk in the
+## chase's run), and not sneaking yet, its key over it, as the box's are: Ctrl in a ring, its letters sized to fit, and
+## "Sneak under" beside it. Since 17 Dec 2026 a spot can say what it does instead (its "prompt" meta: the city's culvert,
+## "Sneak in").
 func _draw_squeeze(canvas: Control, camera: Camera3D, unit: float) -> void:
 	if player.sneaking or player.input_locked:
 		return
@@ -214,6 +228,7 @@ func _draw_squeeze(canvas: Control, camera: Camera3D, unit: float) -> void:
 		var at := spot.global_position + Vector3.UP * SQUEEZE_UP
 		if camera.is_position_behind(at):
 			continue
+		var text: String = spot.get_meta("prompt", SQUEEZE_TEXT)
 		var r := unit * RING
 		var word_size := int(r * 1.4 * BOX_KEY_WORDS)
 		var key_size := int(r * 1.4)
@@ -221,13 +236,13 @@ func _draw_squeeze(canvas: Control, camera: Camera3D, unit: float) -> void:
 		if key.x > r * 1.6:
 			key_size = int(key_size * r * 1.6 / key.x)
 			key = FONT.get_string_size(SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
-		var words := FONT.get_string_size(SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size)
+		var words := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size)
 		var p := camera.unproject_position(at) + Vector2(-(r * 2.6 + words.x) * 0.5 + r, 0.0)
 		canvas.draw_circle(p, r * 1.15, Scribbles.SHADOW)
 		canvas.draw_circle(p, r, Color(Scribbles.DARK, 0.75))
 		canvas.draw_string(FONT, p + Vector2(-key.x * 0.5, key_size * 0.33), SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			key_size, Scribbles.WHITE)
 		var word_at := p + Vector2(r * 1.6, word_size * 0.33)
-		canvas.draw_string_outline(FONT, word_at, SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
+		canvas.draw_string_outline(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
 			int(word_size * 0.18), Scribbles.DARK)
-		canvas.draw_string(FONT, word_at, SQUEEZE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Scribbles.WHITE)
+		canvas.draw_string(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Scribbles.WHITE)

@@ -2,15 +2,15 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 The camp's things solid to him, the small ones his to pick up: the real level at the developer menu's "free" point, 60 physics ticks a second
 PASS  the string lights' three poles are solid, on PROP_LAYER alone, which no camper runs into  (got 3)
-PASS  walking at the string lights' middle pole, he's stopped at it (0.34 m from it)  (got 0.33975383639336)
-PASS  walking at the pot stand's near post from outside the pit, he's stopped at it (0.32 m from it)  (got 0.32068732380867)
+PASS  walking at the string lights' middle pole, he's stopped at it (0.34 m from it)  (got 0.33975583314896)
+PASS  walking at the pot stand's near post from outside the pit, he's stopped at it (0.32 m from it)  (got 0.32069194316864)
 PASS  the pack's small things are loose and his to pick up, on PROP_LAYER: 13 of them  (got 13)
 PASS  left alone for 2 s, they rest where they're put (the most any moved: 0.000 m, )  (got 0.0)
-PASS  walking into a small one (SM_Lantern2), he doesn't go through it: his middle came no nearer than 0.26 m (shoved 0.02 m)  (got 0.26394283771515)
-PASS  E picks it up in his jaws  (got @RigidBody3D@1532:<RigidBody3D#152991437769>)
-PASS  E again drops it, and it lands on the ground, loose (-0.01 m up)  (got (51.97506, -0.008669, -1.833624))
+PASS  walking into a small one (SM_Lantern2), he doesn't go through it: his middle came no nearer than 0.26 m (shoved 0.06 m)  (got 0.25938621163368)
+PASS  E picks it up in his jaws  (got @RigidBody3D@3580:<RigidBody3D#195387464702>)
+PASS  E again drops it, and it lands on the ground, loose (-0.01 m up)  (got (51.97493, -0.008736, -1.799289))
 PASS  up on the picnic table, SM_Apple2 isn't his from the ground  (got <null>)
-PASS  walking at a split log by the woodpile, he's stopped at it (0.51 m from its middle); no bucket there (0)  (got 0.50938558578491)
+PASS  walking at a split log by the woodpile, he's stopped at it (0.51 m from its middle); no bucket there (0)  (got 0.5093269944191)
 RESULT: all checks passed (10 checks)
 WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)

@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's music: the real game, 60 physics ticks a second
+PASS  F1's city start: Level 2's music is the city loop, playing on the music's bus, playing on while paused, and none of Level 1's music built  (got res://assets/audio/music/city-loop.wav, playing true, bus Music)
+PASS  its loop: from its start, then round and round from 46.06 s to 107.76 s, 48 kHz stereo  (got mode 1, 2211008 to 5172480, 48000 Hz, stereo true)
+PASS  it fades in, from -60.0 dB to CITY_MUSIC_DB (-11.0 dB), never going down, there 2.00 s on (MUSIC_FADE_IN 2.0 s)  (got -11.00 dB now)
+PASS  Esc: paused, it plays on, muffled and PAUSE_DB down on the music's bus; Esc again, as it was  (got paused true, muffled true, -8.0 dB, playing true then true)
+PASS  M mutes it, the music's bus; M again, it's back  (got muted true, then false)
+PASS  as the road's task ticks, it dips DUCK_DB under the chime (to -15.00 dB), then back to CITY_MUSIC_DB (-11.00 dB)  (got chime true, 1.19 s)
+PASS  Level 1 as it was: at F1's "free" point, the forest loop, and no city music  (got res://assets/audio/music/forest-loop.wav, city <null>)
+RESULT: all checks passed (7 checks)

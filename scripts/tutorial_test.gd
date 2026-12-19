@@ -309,9 +309,10 @@ func _run() -> void:
 	_shot("09_to_do")
 	# Raid the bear bag joined the list on 10 Nov 2026 (camp_bear_bag.gd), and Pop the
 	# balloons on 21 Nov 2026 (camp_balloons.gd), the trip line in their place since 27 Nov 2026 (camp_trip.gd); Lose
-	# the camper's hammer in the stream the same day (camp_mallet.gd).
+	# the camper's hammer in the stream the same day (camp_mallet.gd). Since 15 Dec 2026 the trip line's task is in the
+	# bear bag's place (CHANGE-BRIEF.md's revision "the bear bag on her head is the finale").
 	_check("Tab: the TO DO list up to read, the camp's tasks on it, slowed",
-		"true investigate marshmallows music pizza cooler mallet tent bearbag scare true",
+		"true investigate marshmallows music pizza cooler mallet tent trip scare true",
 		"%s %s %s" % [_plan.open and _plan.up() >= 1.0,
 			" ".join(level.tasks.shown().map(func(t: Dictionary) -> String: return t.id)), Engine.time_scale <= CampTutorial.SLOW + 0.01])
 	_key(KEY_TAB)

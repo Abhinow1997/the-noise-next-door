@@ -72,9 +72,10 @@ func _run() -> void:
 	# Dismantle the tent joined them on 8 Nov 2026 (camp_tent.gd), Raid the bear bag on
 	# 10 Nov 2026 (camp_bear_bag.gd), and Pop the balloons on 21 Nov 2026 (camp_balloons.gd), the trip line
 	# in their place since 27 Nov 2026 (camp_trip.gd), and Lose the camper's hammer in the stream the same day
-	# (camp_mallet.gd).
+	# (camp_mallet.gd). Since 15 Dec 2026 the rope's task in the bear bag's place (CHANGE-BRIEF.md's revision of that
+	# day, "the bear bag on her head is the finale, and a cutscene into the run").
 	_check("The to-do list: the music, then the camp's six",
-		"investigate marshmallows music pizza cooler mallet tent bearbag scare",
+		"investigate marshmallows music pizza cooler mallet tent trip scare",
 		" ".join(level.tasks.list.map(func(t: Dictionary) -> String: return t.id)))
 	_check("Routines: the camper starts pegging out his tent", "peg", _camper.activity())
 	_check("Routines: the low-poly man starts dancing", "dance", _man.activity())
@@ -236,22 +237,7 @@ func _run() -> void:
 	_check("Cooler: nobody noticed", "WORK WORK WORK", _states())
 	Input.action_release("sneak")
 	_check("Cooler: the task's done as he comes up with it", true, level.tasks.is_done("cooler"))
-	# The tent (8 Nov 2026) is played through in tent_test.gd, the bear bag (10 Nov 2026)
-	# in bear_bag_test.gd (the trip line, 27 Nov 2026, in the balloons' place, has had no task of its own since 8 Dec
-	# 2026: tests/test_trip_line.gd); here they're ticked off, so this still checks the list is done once every task is.
-	level.tasks.done("tent")
-	level.tasks.done("bearbag")
-	# Eat the pizza (23 Nov 2026) is played through in tests/test_pizza_task.gd.
-	level.tasks.done("pizza")
-	# Scare a camper (23 Nov 2026) is played through in tests/test_box_scare.gd.
-	level.tasks.done("scare")
-	# Lose the camper's hammer in the stream (27 Nov 2026) is played through in tests/test_mallet_stream.gd.
-	level.tasks.done("mallet")
-	_check("All nine tasks done", true, level.tasks.all_done())
-	await _wait(1.0)
-	_shot("07_loot_in_his_stash_all_ticked_by-claude")
-
-	# Last, so the tasks above keep their own timing (the fire keeper, who isn't settled,
+	# After the tasks played above, so they keep their own timing (the fire keeper, who isn't settled,
 	# is where he always was at the cooler). His laugh (11 Nov 2026): heard HEAR_CHITTER
 	# round, the music or not, and it turns those already wondering to where it came from.
 	# Sneaking, out of the low-poly man's sight: 6.5 m behind him, further than other noises
@@ -311,6 +297,24 @@ func _run() -> void:
 	_check("Cones: walking upright they fade; stopped, they stay faded; sneaking, they're back", "true 0.00 0.00 1.00",
 		"%s %.2f %.2f %.2f" % [_man.eyes.showing(), walking, stopped, _cone_shown(_man)])
 	Input.action_release("sneak")
+
+	# Ticked off last of all (since 14 Dec 2026), after the hearing and the cones: with every task done the cake's party
+	# comes on its own (camp_finale.gd, CHANGE-BRIEF.md's revision "the party starts once the cake's out"), and the men
+	# gathering at her chair for it don't turn to a noise. Till then this came before the hearing.
+	# The tent (8 Nov 2026) is played through in tent_test.gd, the trip line (27 Nov 2026, in the balloons' place; its
+	# task again since 15 Dec 2026, in the bear bag's place, after a week as the cake's) in tests/test_trip_line.gd; here
+	# they're ticked off, so this still checks the list is done once every task is.
+	level.tasks.done("tent")
+	level.tasks.done("trip")
+	# Eat the pizza (23 Nov 2026) is played through in tests/test_pizza_task.gd.
+	level.tasks.done("pizza")
+	# Scare a camper (23 Nov 2026) is played through in tests/test_box_scare.gd.
+	level.tasks.done("scare")
+	# Lose the camper's hammer in the stream (27 Nov 2026) is played through in tests/test_mallet_stream.gd.
+	level.tasks.done("mallet")
+	_check("All nine tasks done", true, level.tasks.all_done())
+	await _wait(1.0)
+	_shot("07_loot_in_his_stash_all_ticked_by-claude")
 
 	for music in [level._music, level._sleep_music]:
 		if music:

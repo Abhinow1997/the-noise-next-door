@@ -20,6 +20,11 @@ extends Node3D
 ##     Not while she's on it, nor with the trip line tied to it (camp_trip.gd `tied_to`). Each move tells the camp
 ##     (campsite.gd `chair_moved`), so where she sits and the trip line's tie place follow it. Where it is, is game
 ##     state: the bear bag drops on whoever sits under it (camp_bear_bag.gd).
+##   - Since 14 Dec 2026 (CHANGE-BRIEF.md, "the girl's chair dragged the way the keys point"; the author: "the draging of
+##     the chair is so cluncky", "its goint he opposite direction when draged", "it should move natrually in the
+##     direction it is being pushed by the user") it goes as he goes, by his step each tick, and keeps its turn: pushed,
+##     pulled or taken sideways, it goes the way the move keys point. Till then it trailed his mouth like a trailer on
+##     a hitch, which folded sideways when he pushed it: he walked round it, and it went 0.35 m for his 1.32 m.
 
 const LowPoly := preload("res://scripts/lowpoly.gd")
 const Interactable := preload("res://scripts/interactable.gd")
@@ -215,23 +220,19 @@ func _take() -> void:
 	_player.grip(self)
 
 
-## Gripped, each tick, once he's stepped in to it: the chair trailing his mouth, the side he has it by to him, if
-## nothing solid's in the way and it stays in the camp; if not, he's held where he was. As the box's (camp_box.gd).
+## Gripped, each tick, once he's stepped in to it: since 14 Dec 2026 it goes by his step this tick, along the ground,
+## and keeps its turn, if nothing solid's in the way and it stays in the camp; if not, he's held where he was. Till
+## then it trailed his mouth and turned to it, as the box does (camp_box.gd).
 func _drag() -> void:
 	if not _player.grip_ready:
 		_him_was = _player.global_position
 		return
-	var mid := middle()
-	var ahead := _flat(-_player.global_basis.z).normalized()
-	var mouth := _flat(_player.global_position) + ahead * HOLD_AT
-	var back := _flat(mid) - mouth
-	back = back.normalized() if back.length() > 0.001 else -ahead
-	var want := Vector3(mouth.x, mid.y, mouth.z) + back * _half(_side)
-	var turn := atan2(-back.x, -back.z) - atan2(_side.x, _side.z)
-	if want.distance_to(mid) < 0.0005 and absf(angle_difference(turn, global_rotation.y)) < 0.0005:
-		_him_was = _player.global_position
+	# A step too small to bother with waits, and adds to the next, so none of his way is lost.
+	var step := _flat(_player.global_position - _him_was)
+	if step.length() < 0.0005:
 		return
-	var to := _placed(want, turn)
+	var want := middle() + step
+	var to := global_transform.translated(step)
 	var blocked: bool = not camp.in_camp(want, -EDGE)
 	if not blocked:
 		var already := _in_the_way(global_transform)
@@ -244,15 +245,8 @@ func _drag() -> void:
 		_player.velocity = Vector3.ZERO
 		return
 	global_transform = to
-	_axis = _flat(global_basis * _side).normalized()
 	_him_was = _player.global_position
 	camp.chair_moved()
-
-
-## The node's place with the chair's middle at `mid`, turned `yaw`.
-func _placed(mid: Vector3, yaw: float) -> Transform3D:
-	var turned := Basis(Vector3.UP, yaw)
-	return Transform3D(turned, mid - turned * Vector3(CHAIR.x, 0.0, CHAIR.y))
 
 
 ## How far its side `side` (±X or ±Z, in its own space) is from its middle (m).

@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's houses, their look: the real game, 60 physics ticks a second
+PASS  Level 2 builds the houses' look once, over the four houses (town.gd's)  (got 1, in Town)
+PASS  nothing in it is solid, so the town's walkways and everyone's sight are as they were; and no light of its own, its windows dark and its lamps off for phase 4 to light  (got 0 solid, 0 lights; 1 meshes)
+PASS  each of the four houses dressed (at least 2000 corners on its walls and roof), each in its own clapboard colour  (got corners [21522, 20802, 21486, 20802], own colour [true, true, true, true])
+PASS  below his height (0.8 m), nothing drawn but what lies on the ground sticks out from a house's walls further than he can come to them (0.16 m)  (got 86004 corners, the furthest 0.150 m out at (54.9, 0.08, -13.05))
+Level 2's houses, their look: 4 checks, 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -17,6 +17,7 @@ extends Node
 ## `--title-shots=<folder>` as well, it saves pictures of the way in (the SHOTS lists).
 
 const GameSettings := preload("res://scripts/game_settings.gd")
+const GameSave := preload("res://scripts/game_save.gd")
 ## How long the glide in may take, in seconds.
 const GLIDE_LIMIT := 8.0
 ## After the glide, in seconds: the first look, the look once the prompt is up, the move
@@ -290,6 +291,9 @@ func _finish() -> void:
 		file.close()
 	else:
 		DirAccess.remove_absolute(GameSettings.PATH)
+	# And the save, set aside as the title started (title_screen.gd; since 16 Dec 2026, CHANGE-BRIEF.md "Level 2, the
+	# city": measured with no save, its expected values the same).
+	GameSave.put_back()
 	print("")
 	print("Title screen check, %s" % Time.get_datetime_string_from_system())
 	for r in _results:

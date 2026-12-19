@@ -16,6 +16,7 @@ extends Node
 const TitleMenu := preload("res://scripts/title_menu.gd")
 const GameSettings := preload("res://scripts/game_settings.gd")
 const TitleTest := preload("res://scripts/title_test.gd")
+const GameSave := preload("res://scripts/game_save.gd")
 
 ## The picture's camera, as measured from it (1024 × 572, filling the width of a 16:9
 ## screen): nearly level, a little above the hollow, with a lens 40° tall, placed so
@@ -36,6 +37,8 @@ const FADE_IN := 1.5
 ## New Game: the writing fades over MENU_FADE seconds while the camera glides in over
 ## GLIDE seconds to the level's nap close-up.
 const MENU_FADE := 0.6
+## Continue: how long the screen takes to go to black before the level it opens starts (16 Dec 2026).
+const CONTINUE_FADE := 0.8
 const GLIDE := 2.6
 
 ## The level it's shown over (main.gd); set before it's added.
@@ -95,7 +98,12 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 2
 	add_child(layer)
+	# The title's check starts with no save: this run's is set aside till it's done (title_test.gd `_finish`).
+	if test:
+		GameSave.set_aside()
 	menu = TitleMenu.new()
+	# Since 16 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city"): with Level 2 reached, Continue opens it.
+	menu.can_continue = GameSave.level() >= 2
 	menu.chosen.connect(_on_chosen)
 	layer.add_child(menu)
 	if settings_shot:
@@ -152,5 +160,13 @@ func _on_chosen(item: String) -> void:
 			fade.tween_property(_fade, "color:a", 0.0, MENU_FADE)
 			_glide = 0.0
 			level.start_party()
+		# Since 16 Dec 2026: the level the save has reached, from its start. The screen goes to black, then the scene
+		# starts again with that level chosen (main.gd `continue_game`), as the developer menu restarts it at a point.
+		"continue":
+			menu.locked = true
+			var fade := create_tween().set_parallel()
+			fade.tween_property(menu, "modulate:a", 0.0, MENU_FADE)
+			fade.tween_property(_fade, "color:a", 1.0, CONTINUE_FADE)
+			fade.chain().tween_callback(level.continue_game.bind(GameSave.level()))
 		"quit":
 			get_tree().quit()

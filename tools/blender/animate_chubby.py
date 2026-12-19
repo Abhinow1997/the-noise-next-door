@@ -1751,6 +1751,176 @@ CLIPS += [("carry", CARRY["frames"], True), ("trip", TRIP_FRAMES, False), ("get_
     + [("present", PRESENT_FRAMES, True)]
 
 
+# --- climb: over the chase's stone (16 Dec 2026) -----------------------------------------------------------------
+# The men stuck at the stone in the cake's chase (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the
+# road") climbed over it in bend; the author: "the animations for the humans to climb can be better", and from Claude
+# Code's three ways, "Sit and swing over": hands on top, a hop up to sit on it, the legs swung over, a drop down.
+#   climb  38 frames (1.52 s; the game plays it in its CLIMB, 1.5 s): hands onto the slab's near edge as he crouches,
+#          a spring up and round onto it, sitting sideways on it with his knees up, a shuffle across, his legs lifted
+#          and swung over its far edge, hanging, then a push off with his hands and a drop down onto his feet, knees
+#          giving, and up.
+# Not in place: the game carries him over the stone (camp_person.gd _stone_tick: his root lifted CLIMB_UP over the
+# first and last CLIMB_RISE of the climb, and moved from where he was stuck, STONE_AT short of its line, to
+# STONE_LAND past it, from halfway through the lift to halfway through the drop). So each point here is placed on
+# the stone, at its numbers (STONE: chase_lane.gd SLAB_DEPTH and its top, SQUEEZE and SLAB_THICK over the floor), in
+# "stone space": the rig's axes (his left +X, back +Y, up +Z) with the stone's line on the floor at the origin; and
+# on each frame it is taken back to where the game has his root.
+CLIMB_FRAMES = 38
+STONE = dict(start=-0.78, land=0.80, rise=0.2, up=1.0, top=0.88, half=0.425)
+CLIMB_SEAT = 0.08          # his hips over the slab's top as he sits on it (his seat a touch into it, so his hands reach)
+
+
+def climb_root(u, st=None):
+    """Where the game has his root on the stone, u through the climb (0..1): a stone-space point."""
+    st = st or STONE
+    def ss(a, b, t):
+        return ease((t - a) / (b - a))
+    r = st["rise"]
+    along = st["start"] + (st["land"] - st["start"]) * ss(r * 0.5, 1.0 - r * 0.5, u)
+    up = st["up"] * ss(0.0, r, u) * (1.0 - ss(1.0 - r, 1.0, u))
+    return Vector((0.0, -along, up))
+
+
+def _yawed(yaw, x, y):
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return Vector((x * c - y * s, x * s + y * c, 0.0))
+
+
+def climb_keys(body, st=None, seat=CLIMB_SEAT):
+    """climb's key poses, each worked out to stone-space points for his hips, feet and hands, and their turns."""
+    st = st or STONE
+    top, H = st["top"], body.head("bacino").z
+    hand_z = top + 0.02
+    def foot_rest(k):
+        sd = body.side[k]
+        return (sd["heel"] + sd["toe"]) * 0.5
+    # A key: f, hips (along, height), yaw, and how the feet and hands are placed:
+    #   feet ("floor", along): standing where his root would be at that along; ("at", x, along, z): each at x out to
+    #   its side (his left +); ("sit", out, fwd, z): out to its side and forward of his hips, turned with him
+    #   hands ("top", x, along): on the slab's top at x out to its side; ("sit", out, fwd): beside his hips, turned
+    #   with him; None: hanging (their weight w 0)
+    K = [
+        (0, dict(hip=(st["start"], H), yaw=0, hips_p=0, tum_p=0, head_p=0, head_y=0, knee_out=0, pitch=0, w=0,
+                 feet=("floor", st["start"]), hands=None, sw=0, el=0)),
+        (4, dict(hip=(st["start"] - 0.04, H - 0.10), hips_p=10, tum_p=28, head_p=25, w=1,
+                 hands=("top", 0.22, -0.22))),                                             # hands on, crouching
+        (8, dict(hip=(-0.40, top + 0.12), yaw=15, hips_p=25, tum_p=38, head_p=20, head_y=10,
+                 feet=("at", 0.12, -0.64, 0.62))),                                         # the spring, knees up
+        (10, dict(hip=(-0.22, top + 0.10), yaw=58, hips_p=8, tum_p=14, head_y=15,
+                  feet=("at", 0.10, -0.46, top + 0.16), hands=("sit", 0.22, -0.02))),      # round onto it
+        (12, dict(hip=(-0.10, top + seat), yaw=75, hips_p=-5, tum_p=8, head_p=10, head_y=20, knee_out=12,
+                  feet=("sit", 0.10, 0.40, top), hands=("sit", 0.22, 0.05))),              # sitting on it
+        (17, dict(hip=(0.05, top + seat), yaw=80, head_y=15)),                             # shuffles across
+        (20, dict(hip=(0.10, top + seat), yaw=55, hips_p=-12, tum_p=-8, head_p=15, head_y=5, pitch=-10,
+                  feet=("sit", 0.11, 0.42, top + 0.14))),                                  # legs up
+        (23, dict(hip=(0.18, top + seat), yaw=15, hips_p=-6, tum_p=0, head_p=20, head_y=0, knee_out=8, pitch=-15,
+                  feet=("at", 0.13, 0.64, top + 0.02))),                                   # and over its edge
+        (26, dict(hip=(0.22, top + seat), yaw=5, pitch=-25, feet=("at", 0.13, 0.66, 0.48),
+                  hands=("top", 0.27, 0.20))),                                             # hanging
+        (30, dict(hip=(0.50, top - 0.02), yaw=0, hips_p=6, tum_p=12, head_p=25, pitch=-20,
+                  feet=("at", 0.13, 0.78, 0.12), hands=("top", 0.27, 0.34))),              # pushes off
+        (33, dict(hip=(st["land"] - 0.01, H - 0.22), hips_p=12, tum_p=22, head_p=10, knee_out=8, pitch=0, w=0,
+                  feet=("floor", st["land"]), hands=None, sw=-25, el=30)),                 # lands, knees giving
+        (38, dict(hip=(st["land"], H), hips_p=0, tum_p=0, head_p=0, knee_out=0, sw=0, el=0)),   # and up
+    ]
+    out, cur = [], {}
+    for f, change in K:
+        cur = dict(cur); cur.update(change)
+        hip = Vector((0.0, -cur["hip"][0], cur["hip"][1]))
+        yaw = cur["yaw"]
+        key = dict(f=f, hip=hip, yaw=yaw, hips_p=cur["hips_p"], tum_p=cur["tum_p"], head_p=cur["head_p"],
+                   head_y=cur["head_y"], knee_out=cur["knee_out"], w=cur["w"], sw=cur["sw"], el=cur["el"],
+                   feet={}, foot_yaw={}, foot_p={}, hands={}, fingers={}, palms={}, poles={})
+        for k, sd in body.side.items():
+            s = sd["s"]
+            ft = cur["feet"]
+            if ft[0] == "floor":
+                key["feet"][k] = foot_rest(k) + Vector((0.0, -ft[1], 0.0)); key["foot_yaw"][k] = 0.0; key["foot_p"][k] = 0.0
+            elif ft[0] == "at":
+                key["feet"][k] = Vector((s * ft[1], -ft[2], ft[3])); key["foot_yaw"][k] = yaw; key["foot_p"][k] = cur["pitch"]
+            else:
+                key["feet"][k] = Vector((hip.x, hip.y, 0.0)) + _yawed(yaw, s * ft[1], -ft[2]) + Vector((0, 0, ft[3]))
+                key["foot_yaw"][k] = yaw; key["foot_p"][k] = cur["pitch"]
+            hd = cur["hands"]
+            if hd is None:
+                key["hands"][k] = None
+            elif hd[0] == "top":
+                key["hands"][k] = Vector((s * hd[1], -hd[2], hand_z))
+            else:
+                key["hands"][k] = Vector((hip.x, hip.y, hand_z)) + _yawed(yaw, s * hd[1], -hd[2])
+            key["fingers"][k] = _yawed(yaw, s * 0.25, -0.95) + Vector((0, 0, -0.15))      # forward, a little out
+            key["palms"][k] = Vector((0, 0, -1))                                           # palm down on the stone
+            key["poles"][k] = _yawed(yaw, s * 0.75, 0.55) + Vector((0, 0, 0.25))           # elbows out and back
+        out.append(key)
+    # a key with its hands hanging takes the places of the nearest key that has them, its weight 0 easing them off
+    for i, key in enumerate(out):
+        for k in body.side:
+            if key["hands"][k] is None:
+                near = min((j for j in range(len(out)) if out[j]["hands"][k] is not None), key=lambda j: abs(j - i))
+                key["hands"][k] = out[near]["hands"][k]
+    return out
+
+
+def climb_pose(body, f, n, st=None):
+    """One frame of climb: the keys eased through (pchip), then taken back from stone space to his root."""
+    st = st or STONE
+    keys = body._climb_keys
+    fs = [kk["f"] for kk in keys]
+    num = lambda name: pchip(fs, [kk[name] for kk in keys], f)
+    vec = lambda get: Vector([pchip(fs, [get(kk)[i] for kk in keys], f) for i in range(3)])
+    root = climb_root(f / n, st)
+    yaw = num("yaw")
+    pose = dict(turns={}, feet={}, arms={})
+    t = pose["turns"]
+    t["hips"] = [(X, num("hips_p")), (Z, yaw)]
+    t["tum"] = [(X, num("tum_p")), (Z, yaw)]
+    rest_hip = body.head("bacino")
+    pose["pel"] = vec(lambda kk: kk["hip"]) - root - Vector((0.0, rest_hip.y, rest_hip.z))
+    pose["head_world"] = [(X, num("head_p")), (Z, num("head_y"))]
+    pose["knee_out"] = num("knee_out")
+    w = clamp(num("w"))
+    for k, sd in body.side.items():
+        c_rest = (sd["heel"] + sd["toe"]) * 0.5
+        c = vec(lambda kk: kk["feet"][k]) - root
+        fy = pchip(fs, [kk["foot_yaw"][k] for kk in keys], f)
+        fp = pchip(fs, [kk["foot_p"][k] for kk in keys], f)
+        pose["feet"][k] = (Matrix.Translation(c) @ Matrix.Rotation(math.radians(fy), 4, Z)
+                           @ Matrix.Rotation(math.radians(fp), 4, sd["lat"]) @ Matrix.Translation(-c_rest))
+        t.setdefault("arm_" + k, []).append((X, num("sw")))
+        t.setdefault("fore_" + k, []).append((sd["arm_n"], num("el")))
+        if w <= 0.0:
+            continue
+        point = vec(lambda kk: kk["hands"][k]) - root
+        qs = [hand_rot(body, k, kk["fingers"][k], kk["palms"][k]).to_quaternion() for kk in keys]
+        for i in range(1, len(qs)):
+            if qs[i].dot(qs[i - 1]) < 0: qs[i].negate()
+        qv = Quaternion([pchip(fs, [q[i] for q in qs], f) for i in range(4)]).normalized()
+        pole = (sd["arm_q"] * 0.5 + vec(lambda kk: kk["poles"][k]) * 0.5).normalized()
+        def target(P, k=k, point=point, qv=qv, w=w):
+            fk_pt, fk_R = resolve(body, P, k, ("fk",))
+            return fk_pt.lerp(point, w), fk_R.to_quaternion().slerp(qv, w).to_matrix()
+        pose["arms"][k] = dict(target=target, pole=pole)
+    return pose
+
+
+def climb_report(body, n=CLIMB_FRAMES, st=None, log=print):
+    """Where climb's feet come against the stone: the lowest a heel or toe comes over its top while over it."""
+    st = st or STONE
+    low, at = 9.0, 0
+    for f in range(n + 1):
+        P, _ = body.solve(climb_pose(body, f, n, st))
+        root = climb_root(f / n, st)
+        for k, sd in body.side.items():
+            for part in ("heel", "toe"):
+                p = P[sd["foot"]] @ body.rest[sd["foot"]].inverted() @ sd[part] + root
+                if abs(p.y) < st["half"] and p.z - st["top"] < low:
+                    low, at = p.z - st["top"], f
+    log("climb: feet over the stone's top while over it, at least %.0f mm (frame %d)" % (low * 1000, at))
+
+
+CLIPS += [("climb", CLIMB_FRAMES, False)]
+
+
 
 def animate(rig, body, only=None, log=print):
     """Key the actions in CLIPS on rig (replacing any of the same names, TiZeta's walk among them), each parked in a
@@ -1778,6 +1948,10 @@ def animate(rig, body, only=None, log=print):
         poses[name] = lambda f, n, g=g: cycle_pose(b, f / n, g)
     if any(name == "trip" for name, _, _ in CLIPS) and (not only or "trip" in only or "carry" in only):
         cake_points(b, log)
+    if any(name == "climb" for name, _, _ in CLIPS):
+        # climb (16 Dec 2026): the keys worked out once on him, then each frame from them
+        b._climb_keys = climb_keys(b)
+        poses["climb"] = lambda f, n: climb_pose(b, f, n)
     if any(name == "hammer" for name, _, _ in CLIPS) and (not only or "hammer" in only):
         hammer = hammer_clip(b)
         poses["hammer"] = lambda f, n: keyed_pose(b, hammer, f)
@@ -1828,6 +2002,8 @@ def animate(rig, body, only=None, log=print):
     for name, g in (("walk", WALK), ("run", RUN)):
         if g.get("natural") and (not only or name in only):
             natural_report(b, g, name, log)
+    if any(c[0] == "climb" for c in CLIPS) and (not only or "climb" in only):
+        climb_report(b, log=log)
     if DANCE.get("natural") and (not only or "dance" in only):
         natural_dance_report(b, DANCE, log)
     for name, frames in (("look_about", LOOK_FRAMES), ("confused", CONFUSED_FRAMES)):

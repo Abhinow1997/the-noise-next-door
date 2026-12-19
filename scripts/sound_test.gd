@@ -48,11 +48,12 @@ func _ready() -> void:
 		Input.action_release("run")
 		Input.action_release("move_right"))
 
-	# Climbing: onto the nearest trunk, up, cling still, then down a little.
+	# Climbing: onto the nearest trunk, up, cling still, then down a little. Since 14 Dec 2026 the nearest he can
+	# climb (player.gd `trees`: the home pine and the bear bag's tree), not the nearest of the forest's.
 	_at(300, func() -> void:
 		player.place(level.Forest.START)
-		var nearest: Dictionary = level.forest.climbable[0]
-		for tree: Dictionary in level.forest.climbable:
+		var nearest: Dictionary = player.trees[0]
+		for tree: Dictionary in player.trees:
 			if tree.base.distance_to(player.global_position) < nearest.base.distance_to(player.global_position):
 				nearest = tree
 		player._start_climb(nearest))
@@ -76,14 +77,14 @@ func _ready() -> void:
 
 	# Tasks (level 1's, camp_tasks.gd; the camp's puzzles tick them off): the others
 	# ticked off in the same frame, for one laugh (the first was ticked off in his sleep).
-	# Dismantle the tent, added on 8 Nov 2026, is ticked off with them, and Raid the bear
-	# bag, added on 10 Nov 2026, and Pop the balloons, added on 21 Nov 2026 (the trip line since 27 Nov 2026, off the
-	# list since 8 Dec 2026).
+	# Dismantle the tent, added on 8 Nov 2026, is ticked off with them, and Pop the balloons, added on 21 Nov 2026 (the
+	# trip line since 27 Nov 2026; off the list from 8 to 15 Dec 2026, then in the place of Raid the bear bag, added on
+	# 10 Nov 2026, the finale's since 15 Dec 2026).
 	_at(940, func() -> void:
 		level.tasks.done("music")
 		level.tasks.done("cooler")
 		level.tasks.done("tent")
-		level.tasks.done("bearbag")
+		level.tasks.done("trip")
 		level.tasks.done("pizza")
 		level.tasks.done("scare")
 		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd).

@@ -164,17 +164,63 @@ def sit_clip(body):
     ])
 
 
+# The diner's customer (18 Dec 2026, CHANGE-BRIEF.md, "what phase 3 of the city builds, the customer and the pie"):
+# seated as in sit, at the patio's table, the two clips the plan gives her phone. PHONE is where she holds it, both
+# hands round it, in front of her chest as she sits (rig space, metres); the game puts the phone between her hands.
+PHONE = Vector((0.0, 0.14, 0.86))
+
+
+def phone_clips(body):
+    """scroll: her phone in both hands, head down to it, her right thumb flicking; look_round: her phone down in her
+    lap, a good look one way and then the other, her head leading and her chest after it."""
+    seat = sit_clip(body).vals[0]
+    lap = (seat["l_at"], seat["r_at"])
+    def hold(dz=0.0, dy=0.0):
+        p = PHONE + Vector((0, dy, dz))
+        return (("world", p + Vector((0.055, 0.0, -0.01)), (Vector((-0.55, -0.55, 0.55)), Vector((-0.3, -0.2, 1.0)))),
+                ("world", p + Vector((-0.055, 0.0, -0.01)), (Vector((0.55, -0.55, 0.55)), Vector((0.3, -0.2, 1.0)))))
+    l0, r0 = hold()
+    l1, r1 = hold(0.012, -0.01)
+    down = dict(seat, tum_p=10.0, chest_p=4.0, neck_p=20.0, head_p=34.0, head_y=0.0, head_r=0.0,
+                l_pole_w=0.6, r_pole_w=0.6, l_at=l0, r_at=r0)
+    scroll = Keys(REST, [
+        (0, down),
+        (12, dict(r_at=r1)),                                                  # a flick of her thumb
+        (18, dict(r_at=r0)),
+        (36, dict(pel=Vector((0, SIT_BACK, -SIT_DROP + 0.006)), head_r=-5.0, head_p=32.0)),   # a breath, her head on
+        (48, dict(r_at=r1)),                                                                     # one side
+        (54, dict(r_at=r0)),
+        (70, dict(pel=Vector((0, SIT_BACK, -SIT_DROP)), head_r=3.0, head_p=35.0, l_at=l1)),
+        (82, dict(l_at=l0, r_at=r1)),
+        (88, dict(r_at=r0)),
+        (100, dict(down)),
+    ])
+    up = dict(seat, tum_y=0.0, chest_y=0.0, neck_y=0.0, head_y=0.0, head_p=0.0, head_r=0.0, l_at=lap[0], r_at=lap[1])
+    look = Keys(REST, [
+        (0, up),
+        (10, dict(tum_y=8.0, chest_y=8.0, neck_y=10.0, head_y=34.0, head_p=-2.0)),   # turns her head one way
+        (28, dict(tum_y=9.0, chest_y=9.0, neck_y=11.0, head_y=36.0)),                 # holds the look
+        (42, dict(tum_y=-8.0, chest_y=-8.0, neck_y=-10.0, head_y=-34.0, head_p=2.0)), # and round the other
+        (62, dict(tum_y=-9.0, chest_y=-9.0, neck_y=-11.0, head_y=-36.0)),
+        (75, dict(up)),
+    ])
+    return scroll, look
+
+
 def animate(rig, body, only=None, log=print):
     """animate_chubby.animate with her numbers."""
     L["WALK"], L["RUN"], L["clips"], L["DANCE"] = WALK, RUN, clips, DANCE
     L["REACT"] = REACT
     # Since 27 Nov 2026 the trip line's stumble and stumble_up too (animate_chubby.py TRIP_LINE_CLIPS).
-    L["EXTRA_CLIPS"] = {"sit": sit_clip, **L["TRIP_LINE_CLIPS"]}
+    # Since 18 Dec 2026 her phone's two, for the diner's customer (phone_clips above).
+    L["EXTRA_CLIPS"] = {"sit": sit_clip, "scroll": lambda b: phone_clips(b)[0], "look_round": lambda b: phone_clips(b)[1],
+                        **L["TRIP_LINE_CLIPS"]}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
                   ("dance", DANCE["frames"], True)] + [("scared", 30, False), ("cower", 50, True),
                                                                         ("confused", L["CONFUSED_FRAMES"], True),
                                                                         ("look_about", L["LOOK_FRAMES"], True),
-                                                                        ("sit", 100, True)] + L["TRIP_LINE_LIST"]
+                                                                        ("sit", 100, True)] + L["TRIP_LINE_LIST"] \
+        + [("scroll", 100, True), ("look_round", 75, True)]
     return L["animate"](rig, body, only=only, log=log)
 
 

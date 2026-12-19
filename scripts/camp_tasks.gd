@@ -50,8 +50,9 @@ var list: Array[Dictionary] = [
 	{"id": "investigate", "text": "Sniff out the racket next door", "done": false, "key": true,
 		"hint": "Follow the music's waves."},
 	# Since 9 Dec 2026 the camp's eight are in the author's order ("just reorder the sequence of the tasks"): the
-	# marshmallows, the music, the pizza, the cooler, the hammer, the tent, the bear bag and the box. Till then: the
-	# marshmallows, the music, the cooler, the tent, the bear bag, the pizza, the box and the hammer.
+	# marshmallows, the music, the pizza, the cooler, the hammer, the tent, the bear bag and the box; since 15 Dec 2026
+	# the rope in the bear bag's place. Till 9 Dec: the marshmallows, the music, the cooler, the tent, the bear bag, the
+	# pizza, the box and the hammer.
 	{"id": "marshmallows", "text": "Free the marshmallows from backpack jail", "done": false, "camp": true,
 		"hint": "Unzip the backpack, take it."},
 	# Since 30 Nov 2026 he shoves the speaker off its stump (camp_puzzles.gd); its hint was "Pull the plug, get away.".
@@ -74,21 +75,22 @@ var list: Array[Dictionary] = [
 	# Since 29 Nov 2026 either tent will do (the author: "for tent task it should be any of the two tents u have built"):
 	# it was "Bring the camper's tent down".
 	{"id": "tent", "text": "Turn a tent into a pancake", "done": false, "camp": true, "hint": ""},
-	# Added on 10 Nov 2026 (camp_bear_bag.gd). Since 28 Nov 2026 it's dropped on whoever sits under it: the girl, in her
-	# chair, dragged there (its hint was "Drop it, grab a treat."). Since 9 Dec 2026 it's done as it lands on her head,
-	# not as he takes a treat. Its name since then too (the author: "also update the name of the task some sugeestion of
-	# the girls head"); it was "Make the bear bag rain snacks" (since 30 Nov 2026).
-	{"id": "bearbag", "text": "Crown her with the bear bag", "done": false, "camp": true,
-		"hint": "Drag her chair beneath it."},
+	# Since 15 Dec 2026 the crate's rope's own task again, in the bear bag's place (CHANGE-BRIEF.md's revision of that
+	# day, "the bear bag on her head is the finale, and a cutscene into the run"; the author: "keep it and make it the
+	# replacement for the crown her head task of just trip someone"): the first fall over it, anyone's, ticks it
+	# (camp_trip.gd `_tripped`). Its name and hint are as they were from 27 Nov 2026, when it took the place of Let the
+	# balloons go (21 Nov 2026, camp_balloons.gd, id `balloons`), to 8 Dec 2026, when the rope became the cake's (the
+	# author then: "intro humans to ground needs to be removed now with cake its two times no ?").
+	# Crown her with the bear bag (id `bearbag`, added on 10 Nov 2026, camp_bear_bag.gd; its hint "Drag her chair beneath
+	# it.") came off the eight the same day, to be the finale's task (camp_finale.gd): the bag dropped on her head as the
+	# camper brings her the cake. Its name was "Make the bear bag rain snacks" from 30 Nov to 9 Dec 2026.
+	{"id": "trip", "text": "Introduce a camper to the ground", "done": false, "camp": true,
+		"hint": "Tie the rope across paths."},
 	# Added on 23 Nov 2026 (camp_box.gd): rustle the keeper's box from inside it, and burst out at
 	# whoever comes to look. It replaced Raid the supply tent the same day. Since 8 Dec 2026 it's "A box full of scares"
 	# (the author's); it was "Scare a camper off their feet" from 30 Nov 2026.
 	{"id": "scare", "text": "A box full of scares", "done": false, "camp": true,
 		"hint": "Rustle the box, then pounce."},
-	# Introduce a camper to the ground (id `trip`, hint "Tie the rope across paths.") was added on 27 Nov 2026
-	# (camp_trip.gd) in place of Let the balloons go (21 Nov 2026, camp_balloons.gd, id `balloons`), and came off the
-	# list on 8 Dec 2026: the cake's task (camp_finale.gd) is the rope's now. The author: "intro humans to ground needs
-	# to be removed now with cake its two times no ?". The rope stays, for the cake.
 ]
 ## Whether the camp's tasks are on the list yet (the tutorial reveals them).
 var revealed := false

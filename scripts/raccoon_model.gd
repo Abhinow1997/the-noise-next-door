@@ -47,9 +47,14 @@ const ONE_SHOTS := ["jump", "jump_land"]
 ## checks each is in it). `drag` since 23 Nov 2026 (design/character/raccoon_v2/anim_drag.py), `push`
 ## since 24 Nov 2026 (anim_push.py), `rummage` and `drag_walk` since 27 Nov 2026 (anim_rummage.py,
 ## anim_drag_walk.py). (`tie`, anim_tie.py, was asked for on 7 Dec 2026 for the camper's laces, and isn't since the
-## same day: the rope across his way took their place. It's in the rig still, unplayed.)
+## same day: the rope across his way took their place. It's in the rig still, unplayed.) `roll` since 16 Dec 2026
+## (anim_roll.py; CHANGE-BRIEF.md's revision "the roll gets a ball of his own"), never played on its own: it's sought to
+## how far round he's turned (ROLL_*). `sniff` and `rub_paws` since 17 Dec 2026 (anim_arrival.py; CHANGE-BRIEF.md, "what
+## phase 2 of the city builds, the arrival"), one-shots from his stance back to it, played as a `gesture`.
 const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
-	"jump", "jump_land"]
+	"roll", "sniff", "rub_paws", "jump", "jump_land"]
+## Since 17 Dec 2026, the clips a `gesture` plays.
+const GESTURES := ["sniff", "rub_paws"]
 ## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
 ## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
 ## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:
@@ -164,6 +169,18 @@ var jumping := false
 var landing := false
 var jump_id := 0
 var pitch := 0.0
+## Rigged model only, since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road"): set
+## by the player while he rolls down the run (player.gd `roll`): curled up, and how far he's turned head over heels
+## (radians; forward, nose first), this physics tick and the last, so it's drawn between them. Since 16 Dec 2026
+## (CHANGE-BRIEF.md's revision "the roll gets a ball of his own"), curled up is his `roll` clip, a ball, sought to how
+## far round he is; till then his `jump` clip held at its gathered key.
+var curled := false
+var tumble := 0.0
+var tumble_was := 0.0
+## Rigged model only, since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, the arrival"): set by the
+## player (player.gd `gesture`) while he stands still for one: one of GESTURES plays that clip, once, at its own rate;
+## any other, his idle.
+var gesture := ""
 ## Rigged model only: sitting up eating something from his front paws (raccoon_eat.gd,
 ## over the bored animation's sit), and how far through a bite he is (0..1; negative
 ## between bites).
@@ -240,6 +257,8 @@ var _lean := 0.0
 var _lean_v := 0.0
 var _tilt := 0.0
 var _tilt_v := 0.0
+## How far he's gone into his curl for rolling (0..1, `curled`).
+var _tuck := 0.0
 ## The `jump_id` of the jump `jump` was last started for.
 var _played_jump := -1
 
@@ -556,6 +575,17 @@ func _process_rigged(delta: float) -> void:
 	if leap >= 0.0 and forced_animation == "" and not jumping:
 		# Seek every frame rather than pausing: a paused player never finishes its blend.
 		_anim.seek(fposmod(leap, 1.0) * _anim.current_animation_length, true)
+	# Curled up rolling (since 16 Dec 2026), his `roll` ball is sought the same way, to how far round he's turned, drawn
+	# between the physics ticks (till CHANGE-BRIEF.md's revision "the roll gets a ball of his own", `jump` held at its tuck).
+	# Curling up, he turns only as far as he's curled (ROLL_BLEND), so his paws don't swing through the ground before
+	# they're tucked in (measured: a front paw 0.07 m into it when he turned from the first tick). The turn's always
+	# whole when he uncurls (player.gd `UNCURL`), so it's left as it is then.
+	_tuck = move_toward(_tuck, 1.0 if curled else 0.0, delta / ROLL_BLEND)
+	var spin := lerpf(tumble_was, tumble, Engine.get_physics_interpolation_fraction())
+	if curled:
+		spin *= smoothstep(0.0, 1.0, _tuck)
+	if curled and forced_animation == "":
+		_anim.seek(fposmod(spin / TAU, 1.0) * _anim.current_animation_length, true)
 	# As the sleep animation blends in, slide the model so the middle of the ball
 	# lies where he was laid, and back again as it blends out.
 	_curl = move_toward(_curl, 1.0 if anim_name == "sleep" else 0.0, delta / RIGGED_BLEND)
@@ -570,7 +600,7 @@ func _process_rigged(delta: float) -> void:
 	# On the ground his body gives in turns (raccoon_flex.gd) and carries weight: he
 	# banks into turns by the sideways force on him, and tips as he speeds up or brakes.
 	# In a jump his body and tail still give, but there's no ground to bank against.
-	var on_feet := not climbing and not hopping and _curl <= 0.0 and forced_animation == ""
+	var on_feet := not climbing and not hopping and _curl <= 0.0 and forced_animation == "" and not curled
 	var grounded := on_feet and leap < 0.0
 	_flex.amount = move_toward(_flex.amount, 1.0 if grounded or (on_feet and jumping) else 0.0, delta * 4.0)
 	_flex.yaw_rate = yaw_rate
@@ -596,6 +626,37 @@ func _process_rigged(delta: float) -> void:
 	var pivot := Vector3(0, 0, PAW_PIVOT if tipped > 0.0 else -PAW_PIVOT)
 	var tip := Basis(Vector3.RIGHT, tipped)
 	_rig.transform = Transform3D(tip, pivot - tip * pivot) * xf
+	# Curled up (since 16 Dec 2026), turned head over heels about the middle of the ball he makes, which rides as high as
+	# the ball reaches down at that turn (ROLL_REACH), so he rolls along the ground.
+	if _tuck > 0.0 or spin != 0.0:
+		var over := Basis(Vector3.RIGHT, -spin)
+		# Curling up, a little stumble up off the ground (ROLL_HOP), so his front paws, going down as his chest curls,
+		# don't go into it (measured: 0.07 m into it, as his chest started to curl, without it).
+		var stumble := ROLL_HOP * sin(PI * _tuck) if curled else 0.0
+		var to := Vector3(ROLL_MIDDLE.x, roll_reach(spin) + stumble, ROLL_MIDDLE.z)
+		_rig.transform = Transform3D(over, ROLL_MIDDLE + (to - ROLL_MIDDLE) * _tuck - over * ROLL_MIDDLE) * _rig.transform
+
+
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road", and its revision "the
+## roll gets a ball of his own"): curled up (`curled`), he's his `roll` clip, a ball (design/character/raccoon_v2/
+## anim.py `roll`), its middle ROLL_MIDDLE over his feet (in the model's own units, his tail left out). Turned head over
+## heels (`tumble`) he turns about it, and it rides as high over his feet as the ball reaches down at that turn: ROLL_REACH,
+## one for each of the clip's 24 frames of a turn, his tail in, measured off the posed mesh by anim_roll.py (16 Dec 2026).
+## He goes into it and out of it over ROLL_BLEND (s). (Till that revision, his `jump` clip held at its gathered key, in an
+## egg 1.12 long and 0.64 high round (0, 0.41, -0.03): JUMP_TUCK 0.25 s, TUCK_MIDDLE, TUCK_HALF, TUCK_BLEND 0.15 s.)
+const ROLL_MIDDLE := Vector3(0.0, 0.406, 0.0)
+const ROLL_REACH := [0.407, 0.417, 0.407, 0.390, 0.380, 0.379, 0.386, 0.384, 0.383, 0.379, 0.406, 0.420, 0.407, 0.391,
+	0.434, 0.461, 0.480, 0.482, 0.462, 0.434, 0.415, 0.459, 0.474, 0.456]
+const ROLL_BLEND := 0.15
+## How high (the model's units) he stumbles up off the ground as he curls up, at the curl's middle.
+const ROLL_HOP := 0.12
+
+
+## How far below its middle his ball reaches at `spin` (radians head over heels), between ROLL_REACH's frames.
+static func roll_reach(spin: float) -> float:
+	var f := fposmod(spin / TAU, 1.0) * ROLL_REACH.size()
+	var i := int(f) % ROLL_REACH.size()
+	return lerpf(ROLL_REACH[i], ROLL_REACH[(i + 1) % ROLL_REACH.size()], f - floorf(f))
 
 
 ## Starts `anim_name`. Between the animations he moves about in the blend is longer,
@@ -608,6 +669,8 @@ func _change_animation(anim_name: String) -> void:
 	var blend := GAIT_BLEND if from in LOCOMOTION and anim_name in LOCOMOTION else RIGGED_BLEND
 	if anim_name in ONE_SHOTS:
 		blend = JUMP_BLEND
+	if "roll" in [from, anim_name]:
+		blend = ROLL_BLEND
 	_anim.play(anim_name, blend)
 	if anim_name == "jump":
 		_played_jump = jump_id
@@ -616,6 +679,15 @@ func _change_animation(anim_name: String) -> void:
 
 
 func _rigged_state(delta: float) -> String:
+	# Since 16 Dec 2026, rolling down the run curled up, before anything: his `roll` ball, sought to how far round he is
+	# (_process_rigged; till CHANGE-BRIEF.md's revision "the roll gets a ball of his own", `jump` held at its tuck).
+	if curled:
+		_still = 0.0
+		return "roll"
+	# Since 17 Dec 2026, standing still for a gesture (player.gd `gesture`): its clip, or his idle.
+	if gesture != "":
+		_still = 0.0
+		return gesture if gesture in GESTURES else "idle"
 	# The jump first (CHANGE-BRIEF.md, "The state machine"): from takeoff (or a hop off a
 	# tree) until `landed`, then the landing until it's soaked up.
 	if jumping:

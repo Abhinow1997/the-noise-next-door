@@ -4,31 +4,31 @@ Effects' headless CPU price (tests/cost_effects.gd)
   args: ["--script", "res://tests/cost_effects.gd"]
   renderer: forward_plus, adapter: ''
   physics ticks/s: 60, max_fps: 0, rounds: 5, warm-up: 120 frames, samples: 300 frames a case a round
-  round 1 done (8.7 s)
-  round 2 done (15.2 s)
-  round 3 done (21.3 s)
-  round 4 done (28.2 s)
-  round 5 done (35.6 s)
+  round 1 done (10.1 s)
+  round 2 done (17.3 s)
+  round 3 done (23.9 s)
+  round 4 done (30.5 s)
+  round 5 done (37.1 s)
 
 Process delta while sampling: 0.016667 - 0.016667 s (fixed at 1/60: --fixed-fps 60 is on)
 Per frame, wall time (ms), all rounds' samples together:
   case      frames     mean       sd      min   median      max   round means min - max
-  empty       1500    0.008    0.003    0.005    0.007    0.046   0.007 - 0.012
-  game        1500    1.736    0.389    0.781    1.642    4.876   1.543 - 2.029
-  effect_a    1500    1.655    0.292    0.821    1.598    3.134   1.578 - 1.753
-  effect_b    1500    1.789    0.471    0.877    1.622    4.876   1.597 - 2.425
+  empty       1500    0.008    0.003    0.006    0.008    0.052   0.007 - 0.010
+  game        1500    1.656    0.308    0.852    1.606    3.522   1.585 - 1.810
+  effect_a    1500    1.694    0.311    0.869    1.616    3.566   1.552 - 1.882
+  effect_b    1500    1.746    0.341    0.883    1.673    4.217   1.619 - 1.880
 Each round's mean (ms), in round order:
-  empty     0.007  0.008  0.007  0.009  0.012
-  game      1.620  1.727  1.543  2.029  1.758
-  effect_a  1.578  1.615  1.592  1.735  1.753
-  effect_b  1.698  1.597  1.609  1.615  2.425
+  empty     0.010  0.008  0.008  0.007  0.009
+  game      1.810  1.681  1.596  1.585  1.608
+  effect_a  1.882  1.784  1.617  1.636  1.552
+  effect_b  1.803  1.786  1.641  1.619  1.880
 
 Differences (the second case's mean minus the first's):
-  empty    -> game       +1.727 ms (+20453.3%)  different (rounds' means don't overlap)
-  game     -> effect_a   -0.081 ms (-4.7%)  SAME within the spread (rounds' means overlap)  (the brief predicts this: no GPU particle process headless)
-  game     -> effect_b   +0.053 ms (+3.1%)  SAME within the spread (rounds' means overlap)  (the brief predicts this: no GPU particle process headless)
-  empty    -> effect_a   +1.646 ms (+19495.0%)  different (rounds' means don't overlap)
-  empty    -> effect_b   +1.780 ms (+21083.7%)  different (rounds' means don't overlap)
+  empty    -> game       +1.647 ms (+19768.1%)  different (rounds' means don't overlap)
+  game     -> effect_a   +0.038 ms (+2.3%)  SAME within the spread (rounds' means overlap)  (the brief predicts this: no GPU particle process headless)
+  game     -> effect_b   +0.090 ms (+5.4%)  SAME within the spread (rounds' means overlap)  (the brief predicts this: no GPU particle process headless)
+  empty    -> effect_a   +1.686 ms (+20228.5%)  different (rounds' means don't overlap)
+  empty    -> effect_b   +1.738 ms (+20849.0%)  different (rounds' means don't overlap)
 
 PASS empty: every sampled frame in its stated state
 PASS game: every sampled frame in its stated state

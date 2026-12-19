@@ -28,7 +28,8 @@
 - **Its job** ("he helps user navigate to the main area"): on a New Game it guides him from his tree to the camp
   (`guide()`, from `main.gd`, until "Investigate the music"), then it's over the fire while it's `burning()`.
 - **Balloons:** gone since 27 Nov 2026 (still at `e21bb3a`, 22 Nov). In their place the trip line, `scripts/camp_trip.gd`
-  (task `trip` till 8 Dec; since then the rope is the cake's task's): the coil on the gear corner's barrel, tie spots
+  (task `trip` till 8 Dec, then the cake's task's; from 15 Dec its own again, the finale's revision below): the coil on
+  the gear corner's barrel, tie spots
   (E held), the line, `camp_person.gd` `trip_over()` and each figure's `stumble`/`stumble_up`. The girl's chair and
   her `sit` stay, `scripts/camp_chair.gd`.
 - **The chase's lane** (30 Nov 2026): `scripts/chase_lane.gd`, built by `forest.gd` (trees in it left out, as in the
@@ -36,6 +37,54 @@
   (`player.gd` GAP_LAYER: solid to him but while he's sneaking), its floor in the campers' walkways (PURSUE follows them).
   Its end is a farm gate in the forest's east hedge, shut but in the cake's chase; through it with the beanie the chase is
   over (`camp_finale.gd` AWAY), the camper slams it behind him (`camp_person.gd` GATE), and "To be continued" comes 22 m past.
+- **The downhill run** (being built, from 14 Dec 2026: `CHANGE-BRIEF.md`'s revision "the cake's chase runs downhill
+  to the road's lights", and the trunk's after it; its plan and images in `design/level1/downhill/`): the lane past
+  the east footbridge becomes a gully falling east to a 1.8 m bank at the forest's edge, in the hedge's line. The
+  paddock, the broken board and the farm gate go, a fallen trunk on the gap's layer in their place. The lip's edge lets
+  him down only while he holds the beanie, which he wears; the men stop at the lip, angry, with no slam. In phases,
+  each kept by the author: first the run in grey.
+  - Since 16 Dec 2026 (its revisions "the gully's banks, one cut and one low, and the squeeze in rock", not yet kept,
+    and "the men climb the stone, and he rolls down to the road", kept): the trunk is a rock slab on two boulders (the
+    code keeps "trunk"), with no way round it: a man is stuck at it (`STUCK`), then climbs over (`CLIMB`, 1.5 s, in the
+    men's own `climb`: hands on, a hop up to sit on it, legs swung over, a drop; keyed in Blender by
+    `tools/blender/animate_chubby.py` `climb_keys()` on the stone along the game's arc). In the chase
+    with the beanie, from the slope's top (`ROLL_FROM`) he rolls, out of the player's hands, down the gully to a road
+    past the verge: a car's near miss, a card ("To be continued", "Next: the city"), the title. In steps, each kept
+    by the author: first the stone (kept, with the men's climb); step 3, the road, the car and the card, kept 17 Dec
+    2026 (`chase_lane.gd` `_build_road()`, drawn only; the car `scripts/road_car.gd`, put on the road by `camp_finale.gd`
+    `_put_car()` as he comes to rest, its front past him `DIZZY` later, 1 m off; the end `CAR_PAST` after that, the men
+    still on their way to the lip). F1's "The run: the chase on" starts the chase at the run's mouth
+    (`camp_finale.gd` `run_now()`).
+- **Two play fixes** (14 Dec 2026, both kept; `CHANGE-BRIEF.md`'s last two revisions):
+  - "the girl's chair dragged the way the keys point": `camp_chair.gd` `_drag()` moves it by his step each tick and
+    keeps its turn (till then it trailed his mouth and folded sideways when pushed); dragging anything free (the chair,
+    the keeper's box), `player.gd` builds his speed along the keys' way and turns his steps round only past
+    `DRAG_WAY_SURE` (0.3). With her chair now facing the fire, the bear bag's treats flung from her head settle where they
+    land (`camp_bear_bag.gd` `_settle()`, `SETTLE_DAMP`, `SETTLE_TIME`).
+  - "only his tree and the bear bag's are his to climb": `main.gd` gives him (`player.gd` `trees`) the home pine (the one
+    with `rest_spot`) and the bear bag's tree. The forest's other trunks stay on `forest.gd` `climbable`, solid; a test
+    that climbs picks from `player.trees`.
+- **The pause page** (16 Dec 2026, kept; `CHANGE-BRIEF.md`'s revision "Esc brings up a pause page, as the TO DO
+  list's"): `scripts/pause_menu.gd`, a page torn from the TO DO list's notebook (`plan_note.gd` `page_outline()`,
+  `paint_page()`, static so both draw the same paper), in place of the word "Paused". Esc goes through `main.gd`
+  `escape()` (on its keys' page, back; else `toggle_pause()`, not in the tutorial); `toggle_pause()` opens it and hides
+  the TO DO list. Lines: Resume, Music and Effects (the title's `game_settings.gd` volumes; Enter mutes, as M and N),
+  Full screen, Controls (the keys, two to a line), Quit to title (asks once more; `quit_to_title()` → `finale_over()`).
+  It decides nothing: what's chosen goes to `main.gd` (`chosen`, `_on_pause_chosen()`).
+- **One font** (16 Dec 2026, kept; `CHANGE-BRIEF.md`'s revision "every word on the screen in the game's own hand"):
+  every word the game shows is in Patrick Hand (`assets/fonts/PatrickHand-Regular.ttf`, `title_menu.gd` `FONT`), the
+  game's one font file. The finale's card (`camp_finale.gd` `_card`: "RUN!", "To be continued") is written as the hints
+  are (`spotlight.gd`: `TitleMenu.CHALK`, `TitleMenu.chalk()`, a 10 px rim in `Spotlight.TINT`); the developer's panels
+  (F1, V, F3) and the bubble demo's list take `title_menu.gd` `hand_theme()` (bold made heavier, `BOLD`). New text
+  sets the font, or sits under a control with that theme; Godot's own font is never shown. `teach/` is its own.
+- **The chase's music** (16 Dec 2026, kept 17 Dec; `CHANGE-BRIEF.md`'s revision "the chase gets music of its own"):
+  Happy Birthday plays on as the bag lands on her head; as he drops off the limb for the beanie (`camp_finale.gd`
+  `_fallen`), and at F1's run start (`_start_chase()`), `main.gd` `chase_music()` stops it over `SONG_OUT` and starts
+  the chase's own from its first beat, heard alike everywhere, on the music's bus, at `CHASE_MUSIC_DB` (−11 dB). It
+  eases out under the end's fade and card (`chase_music_out()`). The music is the author's Suno take "Cartoon Gallop"
+  (`design/music/cartoon-gallop.mp3`, untracked as every `.mp3`), cut into `assets/audio/music/chase-loop.wav` by
+  `design/music/make_chase_loop.py` (Blender's Python, for numpy): from its start, then 34.75 s to 74.71 s round and
+  round, the loop in its `.import`. SOURCES.md, MUS-CHASE. Without the file, only the song stops.
 - **The cake's song** (7 Dec 2026, `camp_finale.gd`): once all 8 of the camp's tasks are done (since 9 Dec; Happy
   Birthday then takes over the music, `main.gd` `birthday_music`) the camper sets the cake, unlit, on the picnic table's
   north end, paces out his way to the girl's chair (`his_way()`, footprints while the coil's in his mouth), and task
@@ -43,6 +92,38 @@
   chair singing, he carries it to her and trips (`stumble`), the cake on his face. His beanie flies off, the raccoon
   fetches it on his own (`player.gd` `fetch()`, the keys held), and the chase starts. Untied first, it's a miss: they
   sing, he takes it back, and the task's undone. Its test starts from the developer menu's "fire" point.
+- **The finale** (being built, from 15 Dec 2026: `CHANGE-BRIEF.md`'s revision "the bear bag on her head is the finale,
+  and a cutscene into the run"; the author, playing the downhill run's phase 1: the rope across his way in the crowd
+  "feels really cluncky"): the rope's task `trip` ("Introduce a camper to the ground") back among the eight in
+  `bearbag`'s place, ticked by the first fall over it; the bag's task the finale's once the cake's out, the limb turned
+  and lengthened over her chair (her chair and the trunk stay), its E only while they sing (`camp_finale.gd`
+  `singing()`); on her head the camper stumbles with the cake, then a cutscene (his chitter twice, all four turn to him,
+  he falls off the limb and fetches the beanie onto his head, "RUN!"), and he runs on his own to the run's mouth
+  (`chase_lane.gd` `MOUTH`), where the keys are his again. The rope's no longer the cake's: no footprints. In steps,
+  each kept by the author: first the rope's task.
+- **Level 2, the city** (from 16 Dec 2026, kept, not yet built: `CHANGE-BRIEF.md`'s revision "Level 2, the city, from
+  where the roll leaves him"; its plan `design/level2/PLAN.md`; its design the claude.ai canvas "The city: Level 2
+  design", https://claude.ai/artifact/MzLCsURxJmFjnFGskWGzwV): the game's second level, opening on the highway's verge
+  below the forest's bank, where Level 1's roll leaves him; Level 1's road is the highway's southbound side. A save
+  written as Level 1's card shows makes the title's Continue open it; `main.gd` builds the city (`scripts/city.gd`) in
+  place of the forest and the camp, in its own coordinates. The roll's step 3 (the road, the car and the card), which it
+  waited on, is kept (17 Dec 2026); its build goes in phases, each kept by the author: first the way in and the whole
+  level in grey.
+  - Its traffic (17 Dec 2026, kept; `CHANGE-BRIEF.md`'s revision "what phase 2 of the city builds, its first piece, the
+    traffic", built ahead of phase 1's second piece): `scripts/highway.gd`, built by `main.gd` `_ready_city()` as the
+    city's child, runs four lanes on a timetable on the physics tick (`timetable()`, seeded by lane; the brief's speeds
+    and 2.5 to 5 s gaps; northbound's slow lane trucks) with Level 1's car (`road_car.gd`, told its `speed`, `truck`, grey
+    and way; left as they are, it's Level 1's), each car placed only by itself. A car within `HIT_REACH` (0.3 m), or a
+    step into a bore, hits him: `highway.gd` decides it and where, and `player.gd` `knock_back()` tumbles him back,
+    curled up, onto the last strip he stood on. A test that walks the road sets `Highway.held_off` first, as
+    `tests/test_city_ground.gd` does.
+  - Its warnings (17 Dec 2026, kept; `CHANGE-BRIEF.md`'s revision "what phase 2 of the city builds, its second piece, the
+    warnings"): west of the town fence the camera is `CITY_PULL` (1.4x) as far away, easing to 1.0x past it over
+    `CITY_PULL_TIME` (2.5 s), and back out back through the gap (`main.gd` `camera_pull`, `_pull_to()` by his x against
+    `City.fence_x()`; city only, Level 1's camera as it was), the haze pushed out with it. `scripts/car_marks.gd`, built by
+    `_ready_city()` on a layer under the UI, shows a mark (headlights and a chalk arrow) where each car will come in,
+    `WARN` (1.5 s) before it's in view with the camera where it is (`entry()`), the cars still to come too, from the
+    timetable (`highway.gd` `next_out()`, `z_at()`). Presentation: it writes nothing but its drawing.
 
 ### The occupancy map (this change, from 10 Dec 2026; `CHANGE-BRIEF.md`, "How the map works")
 - **`scripts/occupancy_map.gd`:** the map alone: plain arithmetic on packed arrays, no nodes, no random numbers, and
@@ -136,6 +217,12 @@ bash scripts/run-test.sh test_occupancy_map.gd 60 # this change's: the map alone
 bash scripts/run-test.sh test_camp_leads.gd 60 300  # the camp's map, its leads and F3, 106 checks (105 without the
   # camping pack: the decisions skipped); also at 30, 144
 bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and their checks, 14 checks
+bash scripts/run-test.sh test_chair_drag.gd 60    # the chair dragged the way the keys point, 33 checks; and
+  # test_climb_trees.gd, only his tree and the bear bag's to climb, 8 checks; each also at 30 and 144 (14 Dec 2026)
+bash scripts/run-test.sh test_pause_menu.gd 60    # Esc's pause page, 26 checks; also at 30 and 144 (16 Dec 2026)
+bash scripts/run-test.sh test_fonts.gd 60         # every word in Patrick Hand, 13 checks; also at 30 and 144
+bash scripts/run-test.sh test_highway.gd 60       # the city's traffic, a hit, the pull-back and the marks, 23 checks;
+  # also at 30 and 144 (17 Dec 2026); the traffic's lines match at the three rates, two (the ease, a mark's place) by a frame
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/` at tag `a7`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
@@ -170,6 +257,17 @@ bash scripts/run-test.sh test_teach.gd 60 300     # teach/: its two projects and
   ticks after what caused them, not by the physics frame.
 ## Current change
 @CHANGE-BRIEF.md
+Since 14 Dec 2026 its revision "the cake's chase runs downhill to the road's lights" (with the trunk's after it) is the
+one being built, phase by phase as its "How it's built" has them. The two after those, the chair's drag and the trees he
+can climb, are built and kept, and so are "Esc brings up a pause page, as the TO DO list's", "every word on the screen
+in the game's own hand" and "the chase gets music of its own" (16 Dec 2026). "The party starts once the cake's out" is
+built, not yet kept. Since 15 Dec 2026 its last revision, "the bear bag on her head is the finale, and a cutscene into
+the run", is being built too, step by step as its "How it's built" has them; it keeps that party's coming on its own,
+and takes the rope out of it. Since 16 Dec 2026 its revision "the men climb the stone, and he rolls down to the road" is
+being built, step by step: its step 1, the stone, is kept, with the two after it, "what step 1 builds" and "the men sit
+and swing over the stone, in a clip of their own", and so is its step 3, "what step 3 of the roll's revision builds, the
+road, the car and the card" (17 Dec 2026). Since 16 Dec 2026 its revision "Level 2, the city, from where the roll leaves
+him" is kept; its build, which waited on the roll's step 3, goes phase by phase as its "How it's built" has them.
 
 ## Ownership
 - Every file in `shaders/` is hand-written by the human and is never edited by an agent: not created, rewritten,
@@ -193,8 +291,10 @@ Exactly one node writes to each animated node. Never add a second writer to one 
   reach for what he grabs, since 26 Nov), the `TwoBoneIK3D` and `raccoon_grab.gd`'s `PawsFlat` write bones after it
   as `SkeletonModifier3D`s, in that order, by design. A held thing is placed only by `player.gd` `_carry()`; a snack
   (`snack`: the tutorial's marshmallow, the cooler's fish, a bear bag treat, since 8 Dec the camp's food once he's
-  started on it) by what gave it (`roast_plate.gd`, `camp_puzzles.gd`, `camp_bear_bag.gd`, `camp_food.gd`).
-  The girl's chair is placed only by `camp_chair.gd` (dragged, since 28 Nov).
+  started on it) by what gave it (`roast_plate.gd`, `camp_puzzles.gd`, `camp_bear_bag.gd`, `camp_food.gd`). A bear bag
+  treat flung from her head is set flying, and damped as it lands, only by `camp_bear_bag.gd` (`_burst()`, `_settle()`,
+  since 14 Dec); then it lies as anything else does.
+  The girl's chair is placed only by `camp_chair.gd` (dragged, since 28 Nov; since 14 Dec by his step, keeping its turn).
   The keeper's box is placed only by `camp_box.gd`: dragged, and since 29 Nov in a camper's hands as he takes it away.
   The speaker is moved only by `camp_puzzles.gd` (since 30 Nov: rocked, toppled off its stump, set back up).
 - **The moth's:** `props/moths.gd`: plays `flutter`, seeks it half a frame in, writes no game state.
@@ -202,7 +302,8 @@ Exactly one node writes to each animated node. Never add a second writer to one 
   once by `scripts/forest.gd`. The camper's mallet is placed by `scripts/camp_mallet.gd`, except in his mouth (`_carry()`)
   or in a camper's hand (`camp_person.gd` TAKE). The keeper's log is placed only by `camp_person.gd` (`_process`).
 - **The low-poly man's `lift`, `carry`, `toss`** (since 28 Nov 2026, the keeper's logs): played by `camp_person.gd`, as his others.
-- **Each camper's:** `scripts/camp_person.gd` (`_play()`; `trip_over()` and `get_up()` play `stumble`, `stumble_up`).
+- **Each camper's:** `scripts/camp_person.gd` (`_play()`; `trip_over()` and `get_up()` play `stumble`, `stumble_up`;
+  since 16 Dec 2026 `_stone_tick()` plays the men's `climb` over the chase's stone, the game moving them along its arc).
   The rope's coil, when it isn't in his mouth, is placed only by `scripts/camp_trip.gd`.
 - **The occupancy map** (this change, from 10 Dec 2026): written only by `scripts/camp_leads.gd`, on the physics tick.
   `scripts/occupancy_map.gd` is its arithmetic alone, with no nodes, and `teach/solution/`'s copy is that file byte for
@@ -224,6 +325,33 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
   `AnimationLibrary`; `Sprite3D.hframes`/`vframes`/`frame`; `TEXTURE_FILTER_NEAREST`.
 
 ## Out of scope
+- **The downhill run's named changes** (`CHANGE-BRIEF.md`, 14 Dec 2026, its "Named changes") are in scope, on top of the
+  occupancy map's below: the forest's ground east of the footbridge and the run's walls, trunk, lip and verge; the fences'
+  look and their going on past the footbridge; the paddock, the board and the farm gate out; his collision at the lip's
+  edge, by the beanie, and the men's; the chase's end at the lip, with no slam; the beanie on his head; the camera's
+  pull-back down the slope; the night darker past the mouth, and the road's lights; later, the camper's phone light.
+- **The two play fixes' named changes** (`CHANGE-BRIEF.md`, 14 Dec 2026) are in scope too: the chair dragged the way the
+  keys point, his start and steps dragging anything free, and the flung treats settling where they land; only his tree
+  and the bear bag's his to climb, the camp and sound tests' climbs picking from his trees.
+- **The pause page's named changes** (`CHANGE-BRIEF.md`, 16 Dec 2026) are in scope too: the pause page in place of the
+  word "Paused", with the volumes, full screen, the keys' page and Quit to title; the TO DO list out of sight behind it.
+- **One font's named changes** (`CHANGE-BRIEF.md`, 16 Dec 2026) are in scope too: the finale's card in Patrick Hand, as
+  the hints are written; the developer's panels and the bubble demo's list in Patrick Hand.
+- **The chase's music's named changes** (`CHANGE-BRIEF.md`, 16 Dec 2026) are in scope too: Happy Birthday stopped as he
+  drops off the limb, and the chase's own music from then to the end's card.
+- **The finale's named changes** (`CHANGE-BRIEF.md`, 15 Dec 2026) are in scope too: the rope's task back among the eight
+  in the bag's place; the bag's task the finale's, its limb over her chair and its E only while they sing; the camper's
+  stumble with the cake when the bag bursts on her head; the cutscene (his laugh, their look, his fall, the beanie) and
+  his run on his own to the run's mouth, the keys held till there.
+- **The roll's named changes** (`CHANGE-BRIEF.md`, 16 Dec 2026) are in scope too: the way round the stone out, the
+  walkways through its gap, the men stuck at it and climbing over, in a clip of their own (`climb`, on the camper's and
+  the low-poly man's rigs); his roll from the slope's top, out of the player's
+  hands; the road past the verge, the car's near miss and the card; F1's run start.
+- **The city's named changes** (`CHANGE-BRIEF.md`, 16 Dec 2026) are in scope too, from its phase 1 on: Level 2, its
+  ground, highway and traffic, culvert, town, people, dogs, van, tasks and TO DO list; the game's save, written at
+  Level 1's card, and Continue on the title; which level `main.gd` builds, and F1's city start; its new clips and rigs
+  (the raccoon's `sniff` and `rub_paws`, the dogs', the customer's phone, the officer's), each a resource with one
+  player; `scripts/title_test.gd` measuring with the player's save set aside, its expected values the same.
 - Movement, collision, input and keys. This change's one addition: the `ai_debug` action on F3 for the map's view,
   added in `main.gd` `INPUTS` beside the others (F1 and F9 are the developer menu's). The jump moves as the game's own
   (`dc8ff17`): takeoff on the tick F is seen, a 12-tick landing (`LAND_TIME` 0.2 s). F wakes him in the hollow into the
@@ -231,7 +359,8 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
 - The campers, except this change's named ones (the brief's "Named changes"): one man sent to each noise and the
   others looking from where they stand; one look each after a lost chase; their eyes on the clip's head while the map's
   awake; and `vision_cone.gd`'s point test for the map, the cone's own sight unchanged. Everything else they do stays,
-  with their clips (`walk`, `run`, `carry`, `dance`, `look_about`, `confused`, `bend`, `stumble`, `sit`) and the loops
+  with their clips (`walk`, `run`, `carry`, `dance`, `look_about`, `confused`, `bend`, `stumble`, `sit`, and since
+  16 Dec 2026 the men's `climb`, the roll's named change) and the loops
   in each `.glb.import`. The tutorial, the tasks, the fire's life; `shaders/`, the particle effects, every look but the
   F3 view; the renderer, `project.godot`; the seven raccoon clips' keys (only their loop mode moved, into the `.import`).
 - What any existing test expects, unless a revision of the brief names the change. A test may change how it measures

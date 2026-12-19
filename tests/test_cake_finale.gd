@@ -3,7 +3,7 @@ extends SceneTree
 ## birthday, and the trap's the raccoon's: CHANGE-BRIEF.md, "the rope across his way trips him with the cake, and the
 ## beanie's taken on its own"): the camper brings a cake out onto the picnic table and paces out his way to the girl's
 ## chair; the crate's rope tied across that way brings him out with it lit, and he trips over it into the cake face
-## first; his beanie flies off, the raccoon goes for it on his own, the chase, the gate and "To be continued".
+## first; his beanie flies off, the raccoon goes for it on his own, the chase, the lip and "To be continued".
 ##
 ## In the real level (main.tscn at the developer menu's "fire" point: the open world, the fire burning; the camp's tasks
 ## are ticked here one by one), with the campers blind to him (campsite.gd `cones_on` off, as `--dev-unseen` has them);
@@ -13,68 +13,88 @@ extends SceneTree
 ##   - since 9 Dec 2026, seven of the camp's eight tasks done, no cake yet and the forest loop on; the eighth, Happy
 ##     Birthday takes over the camp's music; he goes into his tent for it under a thought of it, carries it out in both
 ##     hands (`carry`) and sets it down on the picnic table's north end, unlit; then he paces out his way to her chair
-##     and looks it over (`bend`), and goes back to his routine, nobody gathering; the cake isn't the raccoon's to take;
-##     (till then two tasks done and then a third, CAKE_OUT_AFTER);
+##     and looks it over (`bend`), and (since 14 Dec 2026, CHANGE-BRIEF.md's revision "the party starts once the cake's
+##     out") goes straight on to light it, not back to his routine, nobody gathering till then (till that day, back to
+##     his routine); the cake isn't the raccoon's to take; (till 9 Dec 2026 two tasks done and then a third,
+##     CAKE_OUT_AFTER);
 ##   - its task goes on the TO DO list (its name 4 to 7 words, its hint 5 at most), the key task at the bottom of the
-##     screen, not counted by all_done(), and since 9 Dec 2026 it's all the list shows; with no rope across his way, the
-##     cake waits (till then with five done);
-##   - with the rope's coil in the raccoon's mouth, his way shows on the ground as footprints, along it;
-##   - the rope tied across somewhere else doesn't tick the task; untied, the coil's his again;
-##   - tied across his way, it ticks the task (once); he goes to light the cake;
-##   - sprung by the low-poly man walking over it, the task's back on the list, quietly (no second tick);
-##   - a miss: with no rope across his way, he carries it to her and holds it out (`present`), everyone there, singing,
-##     seeing only 0.3 of their sight; at the song's end the candles out, everyone back to their routines, the cake back
-##     on the table, the task still not done;
-##   - tied across his way again, it's ticked again and he comes again, with no wait;
-##   - they all come to her chair and sing as he carries it to her; he trips over the rope (`stumble`), forward, and
-##     the knot gives; the cake out of his hands, onto the ground ahead of him, then on his face (his head bone), its
-##     candles out; his beanie hidden on his head, a loose one flying on ahead; the men coming round him, the girl in
-##     her chair;
+##     screen, not counted by all_done(), and since 9 Dec 2026 it's all the list shows; since 15 Dec 2026
+##     (CHANGE-BRIEF.md's revision of that day, "the bear bag on her head is the finale, and a cutscene into the run",
+##     F3) the bear bag's, "Crown her with the bear bag", hint "Drop it from the limb." (the cake's till then);
+##   - the party starts on its own: he lights the candles and calls them (till 14 Dec 2026 the cake waited for the rope);
+##   - a miss: the bag still up, he carries it to her and holds it out (`present`), everyone there, singing, seeing only
+##     0.3 of their sight; at the song's end the candles out, everyone back to their routines, the cake back on the
+##     table, the task still not done;
+##   - after a miss the party comes round again on its own, AGAIN_AFTER later, not before;
+##   - since 15 Dec 2026 (F5): up the bear bag's tree and out along its limb over her chair, as he lights it and they
+##     gather, no E there; once they sing to her, its E;
+##   - (F6) chewed through as he holds the cake out to her, it lands on her head and bursts: on that tick its task's
+##     ticked, once, and the keys are held;
+##   - (F7) startled, he stumbles with the cake (`stumble`), turned away from her chair, there within TURN_AWAY: the
+##     cake out of his hands, onto the ground ahead of him, then on his face (his head bone), its candles out; neither
+##     the cake nor his head lands in her chair or on a man; his beanie hidden on his head, a loose one flying on ahead;
+##     the men coming round him, the girl in her chair;
+##   - (from 7 to 15 Dec 2026 the rope's checks, the trap then: his way's footprints with the coil in the raccoon's
+##     mouth; tied elsewhere, no tick; tied across his way, ticked, and he came with no wait; sprung by the low-poly man,
+##     the task back on the list; tied across again, ticked again; over it he went, forward, and the knot gave);
+##   - since 16 Dec 2026 (CHANGE-BRIEF.md's revision "the chase gets music of its own"), as it lands on her head Happy
+##     Birthday plays on; as he drops off the limb for the beanie (the author: "as soon as the raccon drops from the
+##     tree after the task is done this should initate") it stops, within main.gd SONG_OUT, and the chase's own music
+##     (assets/audio/music/chase-loop.wav, "Cartoon Gallop") starts from its first beat on the music's bus, at
+##     CHASE_MUSIC_DB (a silent stand-in, were the file not there, so the switch is still measured);
 ##   - the raccoon goes for the beanie on his own, the keys held (a move key held the other way doesn't stop him), and
 ##     takes it within FETCH_GIVE_UP; then the chase starts at once: the keys his, "RUN!", and the moth leads the way;
 ##     the camper gets up (`stumble_up`) and the cake drops off his face to the ground; the other men stamp first, then
 ##     go after him; the girl takes fright; once he's up, the camper goes after him too;
-##   - they chase him out of the camp, never giving up; caught, he drops the beanie;
-##   - since 30 Nov 2026 (the highway's phase 1), through the lane's gate in the forest's east hedge with the beanie:
-##     the chase is over, the camper slams the gate behind him, angry at it, and none of them comes through; he can't
-##     go back through it; on across the bare ground past it (CampFinale.AWAY_PAST), "To be continued", the keys held,
-##     the chase over. (Till then: with the beanie at the forest's north-east edge, "To be continued".)
-## How it measures: the rope's tie spots are picked from where his way runs (the picnic table's east leg, and a spot
-## whose line from it crosses his way, or one that doesn't); the man is put across the rope on two ticks while he walks;
-## the miss's 25 s song is cut short (`_song_t`).
+##   - they chase him out of the camp, never giving up; caught, he drops the beanie; since 16 Dec 2026 (CHANGE-BRIEF.md's
+##     revision "caught, he keeps the beanie, and never leaps through a wall") he keeps it on his head, and leaps away;
+##   - since 16 Dec 2026 (CHANGE-BRIEF.md's revision "the men climb the stone, and he rolls down to the road", D3 to D5
+##     and D8), with the beanie still on his head, past the gully's bend he loses his footing and rolls on his own, the
+##     keys held from that tick: down the run, over the lip and down the bank, to rest on the road's near edge, never
+##     caught; since its step 3 (D6 to D8), the car comes down the road's near lane from out of sight to the north, its
+##     front passing him CampFinale.DIZZY after he came to rest, CampFinale.CAR_MISS in front of him, never nearer him
+##     than 0.5 m, its headlights on; the men head for the lip and none of them comes down; CampFinale.CAR_PAST after
+##     the car passed him the chase is over, the men still on their way, and "To be continued", and under it "Next: the
+##     city", the chase's music easing out under them. (Till step 3, once the men were angry at the lip and he'd sat there DIZZY, "To be continued" alone. From
+##     14 Dec 2026, R7 and R8: over the lip's edge
+##     and down the bank on his own feet, the men angry at the lip, no getting back up the bank, and on along the verge
+##     CampFinale.AWAY_PAST; from 30 Nov 2026, through the lane's gate in the forest's east hedge, which the camper
+##     slammed behind him; till then with the beanie at the forest's north-east edge, "To be continued".)
+## How it measures: the misses' 25 s songs are cut short (`_song_t`); he's out on the limb, the rope over the bag
+## within his reach ahead of him, as he lights it and they gather, and chews it through once the camper's holding the
+## cake out to her (as most will: they sing there SONG_TIME); its burst read on the tick it comes, after the game's.
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_cake_finale.gd 60
 ## It prints PASS or FAIL per check and a count, and quits with exit code 1 if any check fails.
-## Written by Claude Code on 23 Nov 2026; the song's since 7 Dec 2026, and the rope across his way since later that day.
+## Written by Claude Code on 23 Nov 2026; the song's since 7 Dec 2026, the rope across his way from later that day, and
+## the bear bag on her head since 15 Dec 2026.
 
 signal ticked
 
 const DevMenu := preload("res://scripts/dev_menu.gd")
 const CampFinale := preload("res://scripts/camp_finale.gd")
 const CampPerson := preload("res://scripts/camp_person.gd")
-const CampTrip := preload("res://scripts/camp_trip.gd")
+const CampBearBag := preload("res://scripts/camp_bear_bag.gd")
 const Campsite := preload("res://scripts/campsite.gd")
 const Player := preload("res://scripts/player.gd")
 const Forest := preload("res://scripts/forest.gd")
+const ChaseLane := preload("res://scripts/chase_lane.gd")
 const S := CampPerson.State
 const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
-## The first end of the rope, at the start of his way; and the other end, tied not across it (or the first such spot).
-const FIRST := "picnic leg east"
-const ELSEWHERE := "picnic leg west"
 
 var level: Node
 var camp: Node
 var player: CharacterBody3D
 var finale: CampFinale
 var camper: CampPerson
-var trip
+var bag: CampBearBag
 
 var _checks := 0
 var _failed := 0
 var _tick := 0
-## How often the cake's task was ticked and put back (a lambda can't set a local of its own).
-var _cake_ticks := 0
-var _cake_reopens := 0
+## How often the bear bag's task was ticked (a lambda can't set a local of its own). (Till 15 Dec 2026 the cake's, and
+## how often it was put back.)
+var _bag_ticks := 0
 
 
 func _initialize() -> void:
@@ -105,7 +125,7 @@ func step() -> void:
 		finale = level.finale
 		camper = camp.camper
 		player = level.player
-		trip = camp.get("trip")
+		bag = camp.bear_bag
 	ticked.emit()
 
 
@@ -164,9 +184,21 @@ func _v2(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
 
 
+## The point `s` metres along the chase's run's middle (chase_lane.gd `line`), and the way it runs there (x, z).
+func _run_point(lane: Object, s: float) -> Array:
+	var line: PackedVector2Array = lane.get("line")
+	var run := 0.0
+	for i in range(1, line.size()):
+		var seg := line[i].distance_to(line[i - 1])
+		if run + seg >= s:
+			return [line[i - 1].lerp(line[i], (s - run) / seg), (line[i] - line[i - 1]).normalized()]
+		run += seg
+	return [line[-1], (line[-1] - line[-2]).normalized()]
+
+
 ## Puts him at `from`, facing `at` (he faces his -Z).
 func _stand(from: Vector3, at: Vector3) -> void:
-	player.call("place", Vector3(from.x, 0.02, from.z))
+	player.call("place", Vector3(from.x, ChaseLane.height(Vector2(from.x, from.z)) + 0.02, from.z))
 	player.rotation.y = atan2(-(at.x - from.x), -(at.z - from.z))
 	player.velocity = Vector3.ZERO
 
@@ -277,65 +309,24 @@ func _song_text() -> String:
 	return "; ".join(bits)
 
 
-## Where the line from spot `i` to spot `j` crosses his way (his_way), as the test reads it: no nearer than
-## CampFinale.WAY_CLEAR to its ends and END_CLEAR to the knots. -1 if it doesn't; -2 if it crosses it only too near.
-func _crosses(i: int, j: int) -> float:
-	var a := _v2(trip.spots[i].at)
-	var b := _v2(trip.spots[j].at)
-	var way: PackedVector3Array = finale.his_way()
-	var total := 0.0
-	for k in way.size() - 1:
-		total += _v2(way[k]).distance_to(_v2(way[k + 1]))
-	var along := 0.0
-	var found := -1.0
-	for k in way.size() - 1:
-		var p := _v2(way[k])
-		var q := _v2(way[k + 1])
-		var hit = Geometry2D.segment_intersects_segment(p, q, a, b)
-		if hit != null:
-			var h: Vector2 = hit
-			var at := along + p.distance_to(h)
-			if at >= CampFinale.WAY_CLEAR and total - at >= CampFinale.WAY_CLEAR and h.distance_to(a) >= CampTrip.END_CLEAR \
-					and h.distance_to(b) >= CampTrip.END_CLEAR:
-				return at
-			found = -2.0
-		along += p.distance_to(q)
-	return found
-
-
-## How far point `p` is from the path `way` on the ground.
-func _off_way(p: Vector3, way: PackedVector3Array) -> float:
-	var best := INF
-	for k in way.size() - 1:
-		var c := Geometry2D.get_closest_point_to_segment(_v2(p), _v2(way[k]), _v2(way[k + 1]))
-		best = minf(best, c.distance_to(_v2(p)))
-	return best
-
-
-## Up onto the crate (F) and the coil off the barrel (E), as camp_trip.gd has it.
-func _take_coil() -> void:
-	var crate: Node3D = trip.crate
-	var barrel: Node3D = trip.barrel
-	var east := (barrel.global_position - crate.global_position).normalized()
-	await _stand_at(crate.global_position, crate.global_position - east, 0.75)
-	await _tap(KEY_F)
-	await _wait(40)
-	player.global_basis = Basis(Vector3.UP, atan2(-east.x, -east.z))
+## Since 15 Dec 2026: walks into the bear bag's trunk to climb it, up it (W), and out along its limb till the rope over the
+## bag is within his reach ahead of him (as its E would show, but before they sing it doesn't), as bear_bag_test.gd does.
+func _climb_out() -> void:
+	var run: Vector3 = bag._run()
+	_stand(bag.global_position + run * (float(bag.tree.clear) + 0.45), bag.global_position)
+	await _wait(12)
+	_move(-run)
+	await _until(func() -> bool: return player.climbing, _secs(3.0))
+	_move(Vector3.ZERO)
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return player._climb_along >= player._climb_top() - 0.02, _secs(6.0))
+	_move(Vector3.ZERO)
 	await _wait(6)
-	await _tap(KEY_E)
-	await _wait(40)
-
-
-## Ties the rope's end at spot `i` (E held), standing on its side toward `from`.
-func _tie_at(i: int, from: Vector3) -> void:
-	await _stand_at(trip.spots[i].at, from, float(trip.spots[i].r) + 0.42)
-	await _hold_e(CampTrip.TIE_TIME)
-
-
-## Unties the knot he tied last, at spot `i`, his mouth empty (E held).
-func _untie_at(i: int, from: Vector3) -> void:
-	await _stand_at(trip.spots[i].at, from, float(trip.spots[i].r) + 0.42)
-	await _hold_e(CampTrip.UNTIE_TIME)
+	_move(run)
+	await _until(func() -> bool: return player.on_limb and not player.is_hopping(), _secs(2.0))
+	await _until(func() -> bool: return player.limb_along() >= CampBearBag.HANG_AT - 0.6, _secs(5.0))
+	_move(Vector3.ZERO)
+	await _wait(20)
 
 
 func _finish() -> void:
@@ -346,8 +337,7 @@ func _finish() -> void:
 func _run() -> void:
 	await _until(func() -> bool: return player != null, 60)
 	camp.set("cones_on", false)
-	level.tasks.ticked.connect(func(id: String) -> void: _cake_ticks += 1 if id == CampFinale.CAKE_TASK.id else 0)
-	level.tasks.reopened.connect(func(id: String) -> void: _cake_reopens += 1 if id == CampFinale.CAKE_TASK.id else 0)
+	level.tasks.ticked.connect(func(id: String) -> void: _bag_ticks += 1 if id == CampFinale.BAG_TASK.id else 0)
 	await _wait(5)
 
 	# The clips.
@@ -359,8 +349,9 @@ func _run() -> void:
 		Animation.LOOP_LINEAR, Animation.LOOP_NONE, Animation.LOOP_NONE], modes)
 
 	# The cake out once every one of the camp's tasks is done (since 9 Dec 2026; from 7 Dec 2026 CAKE_OUT_AFTER, three,
-	# the marshmallows counting). In the list's order, all but the last.
-	for id: String in ["marshmallows", "music", "pizza", "cooler", "mallet", "tent", "bearbag"]:
+	# the marshmallows counting). In the list's order, all but the last. Since 15 Dec 2026 the rope's task in the bear
+	# bag's place (CHANGE-BRIEF.md's revision of that day).
+	for id: String in ["marshmallows", "music", "pizza", "cooler", "mallet", "tent", "trip"]:
 		level.tasks.done(id)
 	await _wait(_secs(CampFinale.FETCH_AFTER + 2.0))
 	_check("seven of the camp's eight tasks done: no cake yet, and the forest loop still on",
@@ -386,142 +377,67 @@ func _run() -> void:
 			finale.cake.get_parent().name])
 	var out := await _until(func() -> bool: return finale.phase == CampFinale.Phase.OUT, _secs(40.0))
 	var set_down := out and _cake_on_picnic() and _unlit()
-	# Then he paces out his way to her chair, looks it over, and goes back to his routine.
-	var paced := [false, false]
-	var back := await _until(func() -> bool:
+	# Then he paces out his way to her chair and looks it over; since 14 Dec 2026 (CHANGE-BRIEF.md's revision "the party
+	# starts once the cake's out") straight on from there to light it, not back to his routine first.
+	var paced := [false, false, false]
+	var looked_at := [-1]
+	var lit_on := await _until(func() -> bool:
 		if camper.state == S.CAKE and _flat(camper.global_position, finale.present_spot()) < 0.3 and _clip() == "bend":
 			paced[0] = true
 		if _others().any(func(p: CampPerson) -> bool: return p.state == S.GATHER):
 			paced[1] = true
-		return camper.state in [S.RETURN, S.WORK], _secs(30.0))
+		if camper.state == S.WORK:
+			paced[2] = true
+		# Done looking it over (camp_person.gd `_pace`, its stage 6): on that tick he's called on to light it.
+		if paced[0] and looked_at[0] < 0 and int(camper.get("_cake_stage")) != 6:
+			looked_at[0] = _tick
+		return finale.phase == CampFinale.Phase.LIGHTING, _secs(40.0))
+	var on_after := float(_tick - looked_at[0]) / Engine.physics_ticks_per_second if looked_at[0] >= 0 else INF
 	_check("he sets it down on the picnic table's north end, unlit; then paces out his way to her chair, looks it over "
-		+ "(bend) and goes back to his routine, nobody gathering", set_down and paced[0] and back and not paced[1],
-		"set down %s (%.2f m off), at her chair %s, back %s (state %d), gathered %s" % [set_down,
-			finale.cake.global_position.distance_to(finale.table_at() + Vector3.UP * Campsite.PICNIC_TOP), paced[0], back,
-			camper.state, paced[1]])
+		+ "(bend), and goes straight on to light it (%.2f s after), not back to his routine, nobody gathering till then"
+		% on_after, set_down and paced[0] and lit_on and on_after < 0.1 and not paced[2] and not paced[1],
+		"set down %s (%.2f m off), at her chair %s, lighting %s (phase %d), at his routine %s, gathered %s" % [set_down,
+			finale.cake.global_position.distance_to(finale.table_at() + Vector3.UP * Campsite.PICNIC_TOP), paced[0],
+			lit_on, finale.phase, paced[2], paced[1]])
 	var near_it := 0
 	for spot: Node in level.get_tree().get_nodes_in_group("interactable"):
 		if spot is Node3D and _flat((spot as Node3D).global_position, finale.cake.global_position) < 0.5:
 			near_it += 1
 	_check("it isn't the raccoon's (nothing to take there, no E)", not finale.cake.is_in_group("grabbable")
 		and near_it == 0, "grabbable %s, %d jobs at it" % [finale.cake.is_in_group("grabbable"), near_it])
-	var task := _task(CampFinale.CAKE_TASK.id)
+	var task := _task(CampFinale.BAG_TASK.id)
 	await _wait(_secs(2.0))
 	var plan = level.get("_plan")
 	var key_shown: String = plan.key_showing() if plan else "(no plan)"
+	# Since 15 Dec 2026 the bear bag's (CHANGE-BRIEF.md, "the bear bag on her head is the finale", F3); the cake's till then.
 	_check("its task goes on the TO DO list, \"%s\" (%d words), hint \"%s\" (%d), the key task at the bottom of the screen, "
 		% [task.get("text", ""), _words(task.get("text", "")), task.get("hint", ""), _words(task.get("hint", ""))]
 		+ "not counted by all_done(), and it's all the list shows", not task.is_empty() and not task.done
+		and task.text == "Crown her with the bear bag" and task.hint == "Drop it from the limb."
 		and _words(task.text) >= 4 and _words(task.text) <= 7 and _words(task.hint) <= 5
 		and level.tasks.key_task().get("id", "") == task.id and key_shown == task.id and _ids(level.tasks.shown()) == task.id
 		and _ids(plan.listed()) == task.id and level.tasks.all_done() == level.tasks.list.all(
 			func(t: Dictionary) -> bool: return t.done or t.get("finale", false)), "key task %s, at the bottom %s, listed %s" % [
 			level.tasks.key_task().get("id", "(none)"), key_shown, _ids(level.tasks.shown())])
 
-	# No rope across his way: the cake waits (since 7 Dec 2026 the fifth task no longer brought it; since 9 Dec 2026
-	# they're all done by now).
-	await _wait(_secs(CampFinale.FETCH_AFTER + 4.0))
-	_check("no rope across his way: the cake waits", finale.phase == CampFinale.Phase.OUT
-		and _cake_on_picnic() and camper.state != S.CAKE, "phase %d, camper %d" % [finale.phase, camper.state])
-
-	# The coil, and his way's footprints.
-	var steps: MultiMeshInstance3D = finale.get("_steps")
-	var hidden_first := not steps.visible
-	await _take_coil()
-	await _wait(3)
-	var way: PackedVector3Array = finale.his_way()
-	var length := 0.0
-	for k in way.size() - 1:
-		length += _v2(way[k]).distance_to(_v2(way[k + 1]))
-	# (Where each is, from the finale: headless, the MultiMesh's own instances read back as nothing.)
-	var placed: Array = finale.get("_marks")
-	var marks := steps.multimesh.instance_count
-	var worst := 0.0 if placed.size() == marks else INF
-	var worst_at := Vector3.ZERO
-	for t: Transform3D in placed:
-		var at_k: Vector3 = t.origin
-		if _off_way(at_k, way) > worst:
-			worst = _off_way(at_k, way)
-			worst_at = at_k
-	var want_marks := int(length / CampFinale.STEP_EVERY)
-	_check("with the rope's coil in his mouth, his way shows as footprints along it (%.1f m, %d of them)" % [length, marks],
-		hidden_first and player.get("held") == trip.coil and steps.visible and absi(marks - want_marks) <= 1
-		and worst < CampFinale.STEP_SIDE + 0.03, "hidden first %s, coil %s, shown %s, %d marks (want %d), %.2f m off at most (%s)"
-		% [hidden_first, player.get("held") == trip.coil, steps.visible, marks, want_marks, worst, worst_at])
-
-	# The first end at the picnic table's leg; then where the other end may go.
-	var a: int = trip.spot_named(FIRST)
-	var a_at: Vector3 = trip.spots[a].at
-	await _tie_at(a, a_at + Vector3(0, 0, -1))
-	var across := -1
-	var elsewhere := -1
-	for j in trip.spots.size():
-		if j == a or not trip.tie_ok(j):
-			continue
-		var c := _crosses(a, j)
-		if c >= 0.0 and (across < 0 or trip.spots[j].name == "pole 0"):
-			across = j
-		elif c == -1.0 and (elsewhere < 0 or trip.spots[j].name == ELSEWHERE):
-			elsewhere = j
-	if across < 0 or elsewhere < 0:
-		_check("a spot whose line from %s crosses his way, and one whose doesn't" % FIRST, false, "%d %d" % [across,
-			elsewhere])
-		_finish()
-		return
-	# (Off the table's north end, as for the first: under it, its top's a block to the ground.)
-	var north_of: Vector3 = trip.spots[elsewhere].at + Vector3(0, 0, -1)
-	await _tie_at(elsewhere, north_of)
-	var taut_elsewhere: bool = trip.taut()
-	await _wait(5)
-	var not_ticked: bool = not _task(CampFinale.CAKE_TASK.id).done and _cake_ticks == 0
-	await _untie_at(elsewhere, north_of)
-	_check("tied across from %s to %s, not across his way: the task isn't ticked; untied, the coil's his again" % [FIRST,
-		trip.spots[elsewhere].name], taut_elsewhere and not_ticked and not trip.taut() and trip.first == a
-		and player.get("held") == trip.coil, "taut %s, ticked %s, now %d %d, coil %s" % [taut_elsewhere, not not_ticked,
-			trip.first, trip.second, player.get("held") == trip.coil])
-
-	# Across his way: ticked, and he goes to light the cake.
-	var man: CampPerson = camp.dancers[0]
-	await _tie_at(across, a_at)
-	await _wait(3)
-	_check("tied across his way, %s to %s (%.2f m along it): the task's ticked, once" % [FIRST, trip.spots[across].name,
-		_crosses(a, across)], trip.taut() and finale.across_his_way() and _task(CampFinale.CAKE_TASK.id).done
-		and _cake_ticks == 1, "taut %s, across %s, ticks %d" % [trip.taut(), finale.across_his_way(), _cake_ticks])
+	# The party starts on its own (since 14 Dec 2026; till then the cake waited for the rope).
+	var called := await _until(func() -> bool: return bool(finale.get("_called")), _secs(40.0))
+	_check("the party starts on its own: he lights the candles and calls them to her chair, the task not done",
+		called and _lit() and finale.phase == CampFinale.Phase.LIGHTING and not _task(CampFinale.BAG_TASK.id).done,
+		"called %s, lit %s, phase %d, done %s" % [called, _lit(), finale.phase, _task(CampFinale.BAG_TASK.id).done])
 	_stand(Vector3(Campsite.FIRE.x, 0.0, Campsite.FIRE.y + 11.0), camper.global_position)
-	var lighting := await _until(func() -> bool: return finale.phase == CampFinale.Phase.LIGHTING, _secs(40.0))
-	_check("he goes to light the cake", lighting, "phase %d, camper %d" % [finale.phase, camper.state])
 
-	# Sprung by the low-poly man walking over it: put across it on two ticks while he walks (how it measures).
-	man.set("_step_left", 0.01)
-	var walking := await _until(func() -> bool: return man.state != S.GATHER and man.velocity.length() > 0.3, _secs(4.0))
-	var ra := _v2(trip.spots[trip.first].at)
-	var rb := _v2(trip.spots[trip.second].at)
-	var mid := (ra + rb) * 0.5
-	var across_it := (rb - ra).normalized().orthogonal()
-	var side := 1.0 if across_it.dot(_v2(man.global_position) - mid) >= 0.0 else -1.0
-	var before := mid + across_it * side * 0.35
-	var after := mid - across_it * side * 0.35
-	man.global_position = Vector3(before.x, man.global_position.y, before.y)
-	await _wait(1)
-	man.global_position = Vector3(after.x, man.global_position.y, after.y)
-	var sprung := await _until(func() -> bool: return man.state == S.FALLEN, 10)
-	await _wait(3)
-	_check("sprung by %s walking over it: the knot gives, and the task's back on the list, quietly (no second tick)"
-		% man.name, walking and sprung and not trip.taut() and not _task(CampFinale.CAKE_TASK.id).done and _cake_ticks == 1
-		and _cake_reopens == 1, "walking %s, fell %s, taut %s, done %s, ticks %d, put back %d" % [walking, sprung,
-			trip.taut(), _task(CampFinale.CAKE_TASK.id).done, _cake_ticks, _cake_reopens])
-
-	# A miss: he carries it to her with no rope across his way, and they sing to her there.
+	# A miss: the bag still up, he carries it to her, and they sing to her there.
 	var to_her := await _until(func() -> bool: return finale.phase == CampFinale.Phase.SONG, _secs(90.0))
 	await _wait(_secs(0.6))
 	var to_chair := finale.present_face() - camper.global_position
 	var facing := rad_to_deg(absf(angle_difference(camper.rotation.y, atan2(to_chair.x, to_chair.z))))
 	await _until(func() -> bool: return _all_there(), _secs(6.0))
-	_check("a miss: with no rope across his way he gets to her chair and holds it out to her, lit (present), facing "
-		+ "it; everyone's there, singing", to_her and _flat(camper.global_position, finale.present_spot()) < 0.2
-		and facing < 20.0 and _clip() == "present" and _lit() and finale.singing() and _all_there(),
-		"phase %d, %.2f m from his place, %.0f degrees off, clip %s; %s" % [finale.phase, _flat(camper.global_position,
-			finale.present_spot()), facing, _clip(), _song_text()])
+	_check("a miss: with the bag still up he gets to her chair and holds it out to her, lit (present), facing it; "
+		+ "everyone's there, singing", to_her and _flat(camper.global_position, finale.present_spot()) < 0.2
+		and facing < 20.0 and _clip() == "present" and _lit() and finale.singing() and _all_there() and bag.hung,
+		"phase %d, %.2f m from his place, %.0f degrees off, clip %s, bag up %s; %s" % [finale.phase,
+			_flat(camper.global_position, finale.present_spot()), facing, _clip(), bag.hung, _song_text()])
 	# Their eyes on the candles (he's far off, out of the firelight).
 	_stand(Vector3(Campsite.FIRE.x, 0.0, Campsite.FIRE.y + 11.0), camper.global_position)
 	await _wait(3)
@@ -536,55 +452,115 @@ func _run() -> void:
 		reach_ok, ", ".join(camp.people.map(func(p: CampPerson) -> String: return "%.2f" % p.eyes.reach)))
 	finale.set("_song_t", CampFinale.SONG_TIME - 0.5)
 	var missed := await _until(func() -> bool: return finale.phase == CampFinale.Phase.OUT, _secs(1.5))
+	var missed_at := _tick
 	var put_out := _unlit()
 	var home := await _until(func() -> bool: return _others().all(func(p: CampPerson) -> bool:
 		return p.state != S.GATHER), _secs(2.0))
 	var taken_back := await _until(func() -> bool: return _cake_on_picnic() and camper.state in [S.RETURN, S.WORK],
-		_secs(40.0))
+		_secs(30.0))
 	_check("at the song's end: the candles out, everyone back to their routines, the cake back on the picnic table, "
 		+ "and the task still not done", missed and put_out and home and taken_back
-		and not _task(CampFinale.CAKE_TASK.id).done and level.tasks.key_task().get("id", "") == CampFinale.CAKE_TASK.id,
+		and not _task(CampFinale.BAG_TASK.id).done and level.tasks.key_task().get("id", "") == CampFinale.BAG_TASK.id,
 		"missed %s, out %s, home %s, back on the table %s, done %s (%s)" % [missed, put_out, home, taken_back,
-			_task(CampFinale.CAKE_TASK.id).done, _song_text()])
+			_task(CampFinale.BAG_TASK.id).done, _song_text()])
 
-	# Tied across his way again: ticked again, and he comes again, with no wait.
-	var coil: RigidBody3D = trip.coil
-	await _stand_at(coil.global_position, a_at, 0.32)
-	await _tap(KEY_E)
-	await _wait(20)
-	var got_coil: bool = player.get("held") == coil
-	await _tie_at(across, a_at)
-	var tied_at := _tick
-	var ticked_again: bool = _task(CampFinale.CAKE_TASK.id).done and _cake_ticks == 2
-	_stand(Vector3(Campsite.FIRE.x, 0.0, Campsite.FIRE.y + 11.0), camper.global_position)
-	var again := await _until(func() -> bool: return finale.phase == CampFinale.Phase.LIGHTING, _secs(40.0))
-	var after_s := float(_tick - tied_at) / Engine.physics_ticks_per_second
-	_check("tied across his way again: ticked again, and he comes again %.1f s later, with no wait" % after_s,
-		got_coil and ticked_again and again and after_s < 20.0, "coil %s, ticks %d, came %s" % [got_coil, _cake_ticks,
-			again])
+	# After a miss the party comes round again on its own, AGAIN_AFTER later, not before (since 14 Dec 2026).
+	var round_again := await _until(func() -> bool: return finale.phase == CampFinale.Phase.LIGHTING,
+		_secs(CampFinale.AGAIN_AFTER + 10.0) - (_tick - missed_at))
+	var again_s := float(_tick - missed_at) / Engine.physics_ticks_per_second
+	_check("after a miss the party comes round again on its own, %.2f s later " % again_s
+		+ "(AGAIN_AFTER %.0f s), not before" % CampFinale.AGAIN_AFTER, round_again
+		and again_s >= CampFinale.AGAIN_AFTER and again_s < CampFinale.AGAIN_AFTER + 1.0
+		and not _task(CampFinale.BAG_TASK.id).done, "came %s, phase %d" % [round_again, finale.phase])
 
-	# They all come to her chair, and sing as he carries it to her; over the rope he goes.
-	var carrying := await _until(func() -> bool: return camper.carrying_to_her(), _secs(CampFinale.GATHER_WAIT + 30.0))
-	var sang := finale.singing()
-	var all_came := _all_there()
-	var song_then := _song_text()
-	var fell := await _until(func() -> bool: return camper.state == S.FALLEN, _secs(15.0))
-	var fell_tick := _tick
+	# Since 15 Dec 2026 (F5): up the bear bag's tree and out along its limb, over her chair, as he lights it and they
+	# gather: no E there till they sing to her; then its E.
+	await _climb_out()
+	var out_on: bool = player.on_limb and finale.phase == CampFinale.Phase.LIGHTING and not finale.singing()
+	var early := [0]
+	var sing := await _until(func() -> bool:
+		if not finale.singing() and bag._limb_spot.usable_by(player):
+			early[0] += 1
+		return finale.singing(), _secs(CampFinale.GATHER_WAIT + 40.0))
+	var e_then: bool = bag._limb_spot.usable_by(player)
+	_check("up the bear bag's tree and out along its limb over her chair (%.2f m out), as he lights it and they gather: no "
+		% player.limb_along() + "E there; once they sing to her, its E", out_on and early[0] == 0 and sing and e_then,
+		"out on it as he lights it %s, E on %d ticks before, singing %s, E then %s" % [out_on, early[0], sing, e_then])
+
+	# (F6) Chewed through as he holds the cake out to her: it lands on her head and bursts, and on that tick its task's
+	# ticked and the keys are held. (F7) Startled, he stumbles with the cake: within TURN_AWAY of her chair, turned away
+	# from it. What comes on the burst's tick is read then, after the game's tick.
+	var presenting := await _until(func() -> bool: return camper.presenting(), _secs(30.0))
+	await _wait(_secs(0.5))
+	var e_at_her: bool = bag._limb_spot.usable_by(player)
+	var bonk := {}
+	var on_bonk := func() -> void:
+		if bonk.is_empty() and bag.landed_on != null:
+			var away := camper.global_position - finale.present_face()
+			bonk.merge({"tick": _tick, "on": String(bag.landed_on.get("role")), "done": _task(CampFinale.BAG_TASK.id).done,
+				"ticks": _bag_ticks, "locked": player.get("input_locked"), "fallen": camper.state == S.FALLEN,
+				"song": level._music.playing, "chase_music": level.chase_music_on(), "on_limb": player.on_limb,
+				"clip": _clip(), "phase": finale.phase, "from_chair": _flat(camper.global_position, finale.present_face()),
+				"turned": rad_to_deg(Vector2(camper.global_basis.z.x, camper.global_basis.z.z).angle_to(Vector2(away.x, away.z)))})
+	ticked.connect(on_bonk)
+	# The chase's music: with none in yet (it's the author's to make), a second of silence looping in its place, so the
+	# switch to it is still measured.
+	if level.chase_stream == null:
+		var hush := AudioStreamWAV.new()
+		hush.format = AudioStreamWAV.FORMAT_16_BITS
+		hush.mix_rate = 22050
+		var silence := PackedByteArray()
+		silence.resize(22050 * 2)
+		silence.fill(0)
+		hush.data = silence
+		hush.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		hush.loop_end = 22050
+		level.chase_stream = hush
+		print("(%s isn't in yet: a silent stand-in for the chase's music)" % level.CHASE_MUSIC_PATH)
+	# The music, read each tick after the game's: the tick the chase's music starts, whether he's been sent off the limb
+	# for the beanie by then (his drop), and the tick Happy Birthday's stopped.
+	var music_log := {}
+	var on_music := func() -> void:
+		var chase_now: AudioStreamPlayer = level.get("_chase_music")
+		if not music_log.has("start") and chase_now != null:
+			music_log.merge({"start": _tick, "dropping": player.get("fetching") != null, "at": chase_now.get_playback_position(),
+				"playing": chase_now.playing, "db": chase_now.volume_db, "bus": chase_now.bus})
+		if music_log.has("start") and not music_log.has("song_off") and not level._music.playing:
+			music_log["song_off"] = _tick
+	ticked.connect(on_music)
+	await _hold_e(CampBearBag.CHEW_LIMB + 0.1)
+	await _until(func() -> bool: return not bonk.is_empty(), _secs(2.0))
+	ticked.disconnect(on_bonk)
+	_check("as they sing to her, he holding it out, its E there: chewed through, it lands on her head and bursts, and on "
+		+ "that tick its task's ticked (once) and the keys are held", presenting and e_at_her
+		and bonk.get("on", "") == "girl" and bonk.get("done", false) and bonk.get("ticks", 0) == 1 and bonk.get("locked", false)
+		and bag.opened, "presenting %s, E %s; %s, burst %s" % [presenting, e_at_her, bonk, bag.opened])
+	var fell_tick: int = bonk.get("tick", _tick)
 	var heading := camper.global_basis.z
 	heading = Vector3(heading.x, 0.0, heading.z).normalized()
-	_check("they all come to her chair and sing as he carries it to her; he trips over the rope, forward (stumble), "
-		+ "and the knot gives", carrying and sang and all_came and fell and _clip() == "stumble" and not trip.taut()
-		and finale.phase == CampFinale.Phase.DOWN, "carrying %s, singing %s, all there %s, fell %s, clip %s, taut %s; %s"
-		% [carrying, sang, all_came, fell, _clip(), trip.taut(), song_then])
+	# Within TURN_AWAY of her chair: away from it, or the nearest way round from that, STUMBLE_TURN at a time, that's
+	# clear (where he and the cake come down is checked next).
+	var turned: float = absf(bonk.get("turned", INF))
+	var steps_round := turned / rad_to_deg(CampFinale.STUMBLE_TURN)
+	_check("on that tick, startled, he stumbles with it (stumble), %.2f m from her chair's middle: away from it, or a "
+		% bonk.get("from_chair", INF) + "way round from that (%.0f degrees round)" % turned, bonk.get("fallen", false)
+		and bonk.get("clip", "") == "stumble" and bonk.get("phase", -1) == CampFinale.Phase.DOWN
+		and bonk.get("from_chair", INF) < CampFinale.TURN_AWAY and absf(steps_round - round(steps_round)) < 0.02, str(bonk))
 
 	# The cake: out of his hands as he lurches, on the ground ahead of him, then on his face.
 	await _wait(_secs(CampFinale.STUMBLE_LETS_GO + 0.1) - (_tick - fell_tick))
 	var out_of_hands: bool = finale.cake.get_parent() == finale and finale.cake.global_position.y > 0.2
 	await _wait(_secs(CampFinale.STUMBLE_CAKE_DOWN + 0.05) - (_tick - fell_tick))
 	var ground_at := camper.model.global_transform * CampFinale.CAKE_ON_GROUND
+	var cake_lands: Vector3 = finale.cake.global_position
+	var men_then: Array = _others().filter(func(p: CampPerson) -> bool: return p.role != "girl").map(
+		func(p: CampPerson) -> Vector3: return p.global_position)
 	var on_ground: bool = finale.cake.get_parent() == finale and finale.cake.global_position.y < 0.02 \
 		and _flat(finale.cake.global_position, ground_at) < 0.05 and finale.cake.global_basis.y.normalized().y > 0.95
 	await _wait(_secs(CampFinale.STUMBLE_FACE + 0.05) - (_tick - fell_tick))
+	var face_at: Vector3 = camper.head_at()
+	var men_now: Array = _others().filter(func(p: CampPerson) -> bool: return p.role != "girl").map(
+		func(p: CampPerson) -> Vector3: return p.global_position)
 	var worn: MeshInstance3D = finale.get("_worn")
 	var beanie: RigidBody3D = finale.beanie
 	_check("the cake flies out of his hands as he lurches, lands on the ground ahead of him, and he goes face first into "
@@ -592,6 +568,24 @@ func _run() -> void:
 		and finale.cake.get_parent() is BoneAttachment3D and (finale.cake.get_parent() as BoneAttachment3D).bone_name == "testa"
 		and _unlit(), "out of his hands %s, on the ground %s, now under %s, unlit %s" % [out_of_hands, on_ground,
 			finale.cake.get_parent().name, _unlit()])
+	# (F7) Clear of her chair (more than 1 m from its middle), of the men (more than 0.5 m from each one's middle: a
+	# camper's 0.28 m round, and a little) and, since it faces the fire, of the fire pit (more than its 0.62 m and 0.3 m
+	# from its middle).
+	var chair_mid := finale.present_face()
+	var fire_at := Vector3(Campsite.FIRE.x, 0.0, Campsite.FIRE.y)
+	var cake_chair := _flat(cake_lands, chair_mid)
+	var face_chair := _flat(face_at, chair_mid)
+	var cake_man := INF
+	for at: Vector3 in men_then:
+		cake_man = minf(cake_man, _flat(cake_lands, at))
+	var face_man := INF
+	for at: Vector3 in men_now:
+		face_man = minf(face_man, _flat(face_at, at))
+	_check("neither the cake nor his face lands in her chair, on a man or in the fire (the cake %.2f m from her chair's "
+		% cake_chair + "middle, %.2f m from the nearest man, %.2f m from the fire's; his face %.2f m, %.2f m and %.2f m)" % [
+			cake_man, _flat(cake_lands, fire_at), face_chair, face_man, _flat(face_at, fire_at)], cake_chair > 1.0
+		and face_chair > 1.0 and cake_man > 0.5 and face_man > 0.5 and _flat(cake_lands, fire_at) > 0.92
+		and _flat(face_at, fire_at) > 0.92, "%s %s" % [cake_lands, face_at])
 	var flying_ahead: bool = beanie != null and beanie.linear_velocity.dot(heading) > 1.0
 	var round_ok := true
 	var i := 0
@@ -630,8 +624,22 @@ func _run() -> void:
 	_check("the raccoon goes for it on his own, the keys held (a move key held the other way), and takes it %.1f s "
 		% took_s + "later; it had landed %.1f m on ahead of his head" % on_ahead, sent and grabbed
 		and took_s < Player.FETCH_GIVE_UP - 0.5 and on_ahead > 1.0 and on_ahead < 3.5, "sent %s, took it %s" % [sent, grabbed])
+	ticked.disconnect(on_music)
+	var chase_player: AudioStreamPlayer = level.get("_chase_music")
+	var start_s := float(music_log.get("start", -1) - fell_tick) / Engine.physics_ticks_per_second
+	var off_s := float(music_log.get("song_off", -1) - music_log.get("start", 0)) / Engine.physics_ticks_per_second
+	_check("as it lands on her head, Happy Birthday plays on, he still on the limb; as he drops off it for the beanie "
+		+ "(%.2f s after), it stops (%.2f s on) and the chase's own music starts from its first beat, everywhere alike, "
+		% [start_s, off_s] + "on the music's bus", bonk.get("song", false) and not bonk.get("chase_music", true)
+		and bonk.get("on_limb", false) and music_log.get("dropping", false)
+		and absf(start_s - CampFinale.STUMBLE_FACE) < 0.05 and off_s >= 0.0 and off_s <= level.SONG_OUT + 0.05
+		and music_log.get("playing", false) and music_log.get("at", INF) < 0.1 and music_log.get("bus", "") == "Music"
+		and is_equal_approx(music_log.get("db", 0.0), level.CHASE_MUSIC_DB) and chase_player.stream == level.chase_stream
+		and chase_player.playing, "at the burst %s; %s; its file %s" % [{"song": bonk.get("song"), "chase music":
+		bonk.get("chase_music"), "on the limb": bonk.get("on_limb")}, music_log, level.chase_stream.resource_path
+		if level.chase_stream else "none"])
 	var card: Label = finale.get("_card")
-	_check("with it in his jaws the chase starts at once: the keys his, \"RUN!\", nothing more on the TO DO list, and the "
+	_check("with it on his head the chase starts at once: the keys his, \"RUN!\", nothing more on the TO DO list, and the "
 		+ "moth leads the way", player.get("held") == beanie and finale.phase == CampFinale.Phase.CHASE
 		and not player.get("input_locked") and card.visible and card.text == "RUN!" and _task("getaway").is_empty()
 		and level.tasks.key_task().is_empty() and level.moths.call("guiding"),
@@ -663,7 +671,8 @@ func _run() -> void:
 		if person.role != "girl" and (person.state != S.PURSUE or person.get_real_velocity().length() < 1.0):
 			men_run = false
 	_check("their stamp over, the other men run after him", men_run and player.get("held") == beanie,
-		"men running %s, held %s" % [men_run, player.get("held") == beanie])
+		"men running %s, held %s, its middle %.2f m over his feet" % [men_run, player.get("held") == beanie,
+			beanie.global_position.y - player.global_position.y])
 	var up := await _until(func() -> bool: return camper.state == S.PURSUE and camper.anim.current_animation == "run",
 		_secs(camper.anim_length("stumble_up") + 1.5))
 	_check("once he's up, the camper goes after him too", up, "state %d, clip %s" % [camper.state,
@@ -680,72 +689,170 @@ func _run() -> void:
 		"camper %d, %.1f m off, then %.1f" % [camper.state, gap_before, gap_after])
 	var ahead := camper.global_position + camper.global_basis.z * 0.6
 	_stand(ahead, camper.global_position)
-	var dropped := await _until(func() -> bool: return player.get("held") == null, _secs(1.5))
-	_check("caught, he drops the beanie (and leaps away)", dropped and beanie.is_in_group("grabbable"),
-		"held %s" % player.get("held"))
-	# Got back: away from the chasers, near the lane's end, once he's down from his leap; the beanie in his mouth
-	# again, and on through its gate (since 30 Nov 2026, the highway's phase 1: a farm gate in the forest's east hedge,
-	# open for the chase).
+	# Since 16 Dec 2026 (CHANGE-BRIEF.md's revision "caught, he keeps the beanie, and never leaps through a wall"; the
+	# author: "dont let the benie drop"): caught, he keeps it on his head, and leaps away. Till then he dropped it.
+	var kept_on := [true]
+	var leapt := await _until(func() -> bool:
+		if player.get("held") != beanie:
+			kept_on[0] = false
+		return bool(player.call("is_hopping")), _secs(1.5))
+	await _until(func() -> bool:
+		if player.get("held") != beanie:
+			kept_on[0] = false
+		return not player.call("is_hopping"), _secs(1.5))
+	var on_head: float = beanie.global_position.y - player.global_position.y
+	_check("caught, he keeps the beanie on his head (its middle %.2f m over his feet), and leaps away" % on_head,
+		leapt and kept_on[0] and player.get("held") == beanie and on_head > 0.45, "leapt %s, kept %s, held %s"
+		% [leapt, kept_on[0], player.get("held") == beanie])
+	# Got back: away from the chasers, short of the gully's bend, once he's down from his leap; the beanie still on his
+	# head (till 16 Dec 2026 put down and taken again), and on down the run. Since 16 Dec 2026 (CHANGE-BRIEF.md's revision "the men climb the stone, and he rolls
+	# down to the road", D3 to D5 and D8): past the gully's bend (since CHANGE-BRIEF.md's revision "the roll starts at
+	# the gully's bend"; till then the slope's top) he rolls on his own to the road's edge, and the men come to the lip,
+	# angry there. (From 14 Dec 2026 he went on over the lip's edge and down the bank himself, and on along the verge;
+	# from 30 Nov 2026 through the lane's gate, which the camper slammed.)
 	var lane = level.get("forest").lane
-	var out3 := Vector3(lane.end_dir().x, 0.0, lane.end_dir().y)
-	var gate3 := Vector3(CampFinale.EXIT.x, 0.0, CampFinale.EXIT.y)
-	var near_exit := gate3 - out3 * 3.0
-	_stand(near_exit, gate3)
+	var top_s: float = lane.bend_s
+	var short: Array = _run_point(lane, top_s - 3.0)
+	var here := Vector3((short[0] as Vector2).x, 0.0, (short[0] as Vector2).y)
+	var go3 := Vector3((short[1] as Vector2).x, 0.0, (short[1] as Vector2).y)
+	_stand(here, here + go3)
 	await _until(func() -> bool: return not player.call("is_hopping"), _secs(3.0))
-	_stand(near_exit, gate3)
+	_stand(here, here + go3)
 	await _wait(_secs(0.3))
-	beanie.global_transform = Transform3D(Basis(), near_exit + out3 * 0.35 + Vector3(0, 0.1, 0))
-	beanie.linear_velocity = Vector3.ZERO
-	beanie.angular_velocity = Vector3.ZERO
-	await _wait(10)
-	await _tap(KEY_E)
+	if player.get("held") != beanie:
+		var lies := here + go3 * 0.35
+		beanie.global_transform = Transform3D(Basis(), Vector3(lies.x, ChaseLane.height(_v2(lies)) + 0.1, lies.z))
+		beanie.linear_velocity = Vector3.ZERO
+		beanie.angular_velocity = Vector3.ZERO
+		await _wait(10)
+		await _tap(KEY_E)
 	var regrabbed: bool = player.get("held") == beanie
-	var open_for_it: bool = lane.gate_open
-	_move(out3)
-	var through := await _until(func() -> bool: return finale.phase == CampFinale.Phase.AWAY, _secs(3.0))
-	# On, clear of the gate's swing, and there he waits for the camper to come and slam it.
-	await _until(func() -> bool: return lane.clear_of_gate(Vector2(player.global_position.x, player.global_position.z)),
-		_secs(3.0))
-	_move(Vector3.ZERO)
-	var come_through := [false]
-	var slammed := await _until(func() -> bool:
-		for person: CampPerson in _others():
-			if person.role != "girl" and lane.past_gate(Vector2(person.global_position.x, person.global_position.z)):
-				come_through[0] = true
-		return lane.gate_slammed, _secs(70.0))
-	var camper_off := _flat(camper.global_position, lane.gate_spot(0))
-	var angry := await _until(func() -> bool: return camper.state == S.ANGRY, _secs(2.0))
-	_check("through the lane's gate with the beanie, the chase is over: the camper comes and slams it shut behind him, "
-		+ "angry at it, and none of them comes through", regrabbed and open_for_it and through and slammed
-		and camper_off < 1.0 and angry and not come_through[0], "regrabbed %s, open %s, phase %d, slammed %s, camper "
-		% [regrabbed, open_for_it, finale.phase, slammed] + "%.2f m from his place at it, state %d, came through %s"
-		% [camper_off, camper.state, come_through[0]])
-	# No going back.
-	_move(-out3)
-	await _wait(_secs(2.0))
-	_move(Vector3.ZERO)
-	var past: float = (Vector2(player.global_position.x, player.global_position.z) - CampFinale.EXIT).dot(lane.end_dir())
-	_check("no going back: walking at the shut gate from outside, he's stopped (%.2f m past it)" % past,
-		past > 0.0 and lane.gate_slammed, player.global_position)
-	# On across the bare ground past it: to be continued.
 	Input.action_press("run")
-	_move(out3)
-	var away := await _until(func() -> bool: return finale.phase == CampFinale.Phase.DONE, _secs(15.0))
+	_move(go3)
+	var roll_s := [INF]
+	var keys_then := [false]
+	var rolls := await _until(func() -> bool:
+		if player.get("rolling"):
+			roll_s[0] = lane.along_of(Vector2(player.global_position.x, player.global_position.z))
+			keys_then[0] = bool(player.get("keys_held")) and bool(player.get("input_locked"))
+			return true
+		return false, _secs(4.0))
 	_move(Vector3.ZERO)
 	Input.action_release("run")
+	_check("with it still on his head, running on down the run, past the gully's bend he loses his footing and rolls on "
+		+ "his own, the keys held from that tick (rolling from %.2f m along the run; the bend at %.2f m)"
+		% [roll_s[0], top_s], regrabbed and rolls and roll_s[0] >= top_s and roll_s[0] < top_s + 0.25
+		and keys_then[0], "regrabbed %s, rolling %s, keys held then %s"
+		% [regrabbed, rolls, keys_then[0]])
+	# Rolling: over the lip, down the bank, and to rest on the road's near edge (D4, D5).
+	var verge_y := -ChaseLane.FALL - ChaseLane.BANK
+	var model: Node = player.get("model")
+	var kept := [true]
+	var curled := [true]
+	var nearest := [INF]
+	var rolled_for := [0]
+	var at_rest := await _until(func() -> bool:
+		if player.get("held") != beanie:
+			kept[0] = false
+		if player.get("rolling") and not player.get("_uncurling") and not model.get("curled"):
+			curled[0] = false
+		for person: CampPerson in camp.people:
+			if person.role != "girl":
+				nearest[0] = minf(nearest[0], _flat(person.global_position, player.global_position))
+		rolled_for[0] += 1
+		return bool(player.get("rolled")), _secs(12.0))
+	var rest := player.global_position
+	var onto: float = float(lane.past_foot(_v2(rest))) - ChaseLane.VERGE
+	_check("curled up, he rolls down the run, over the lip and down the bank, and comes to rest on the road's near edge "
+		+ "(%.2f m onto it, %.1f s on), uncurled, the beanie on his head, the keys held, never caught (the nearest man "
+		% [onto, rolled_for[0] / float(Engine.physics_ticks_per_second)] + "%.1f m off)" % nearest[0], at_rest
+		and onto >= 0.0 and onto <= ChaseLane.REST_IN and rest.y < verge_y + 0.1 and kept[0] and curled[0]
+		and not model.get("curled") and player.get("held") == beanie and player.get("keys_held")
+		and player.get("input_locked"), "at rest %s at %s, kept it %s, curled while rolling %s, curled now %s, keys %s"
+		% [at_rest, rest, kept[0], curled[0], model.get("curled"), player.get("keys_held")])
+	# Since 16 Dec 2026 (its step 3, D6 to D8; the author's choice "Once he's dizzy"): as he comes to rest the car's put
+	# on the road, out of sight to the north in its near lane, facing south; CampFinale.DIZZY after he came to rest its
+	# front passes him, its near side CampFinale.CAR_MISS in front of him, on toward the camera, never nearer him than
+	# 0.5 m, its headlights on. The men set off for the lip (chase_lane.gd `lip_spot`: the camper the gully's mouth, the
+	# others either side of him, in the camp's order) and none comes down; CampFinale.CAR_PAST after the car's front
+	# passed him the chase is over, the men still on their way. (From the roll's step 2 that day the end waited for each
+	# to be angry at his place there.)
+	var men: Array = []
+	var places := {}
+	var beside := 1
+	for person: CampPerson in camp.people:
+		if person.role == "girl":
+			continue
+		men.append(person)
+		places[person] = lane.lip_spot(0 if person == camper else beside)
+		if person != camper:
+			beside += 1
+	var came_down := [false]
+	var rested_for := [0]
+	var car_from := [INF]
+	var car_lane := [true]
+	var car_near := [INF]
+	var passed_at := [-1.0]
+	var car_lit := [false]
+	var over := await _until(func() -> bool:
+		for person: CampPerson in men:
+			if lane.past_lip(_v2(person.global_position)) or person.global_position.y < -ChaseLane.FALL - 0.3:
+				came_down[0] = true
+		var road_car: Node3D = finale.get("car")
+		if is_instance_valid(road_car):
+			var c := road_car.global_position
+			if car_from[0] == INF:
+				car_from[0] = rest.z - (road_car.call("front") as Vector3).z
+			if c.x < ChaseLane.road_x() or c.x > ChaseLane.road_x() + ChaseLane.ROAD * 0.5 or road_car.global_basis.z.z < 0.99:
+				car_lane[0] = false
+			car_near[0] = minf(car_near[0], float(road_car.call("reach_to", player.global_position)))
+			if passed_at[0] < 0.0 and (road_car.call("front") as Vector3).z >= player.global_position.z:
+				passed_at[0] = rested_for[0] / float(Engine.physics_ticks_per_second)
+			for beam: Node in road_car.get_children():
+				if beam is SpotLight3D and (beam as SpotLight3D).light_energy > 0.0:
+					car_lit[0] = true
+		if finale.phase == CampFinale.Phase.DONE:
+			return true
+		rested_for[0] += 1
+		return false, _secs(CampFinale.DIZZY + CampFinale.CAR_PAST + 3.0))
+	var waited: float = rested_for[0] / float(Engine.physics_ticks_per_second)
+	var tick := 1.5 / Engine.physics_ticks_per_second
+	_check("%.1f s after he came to rest, the car comes down the road's near lane from out of sight to the north "
+		% CampFinale.DIZZY + "(put %.1f m off), its front passing him %.2f s after he came to rest, its near side "
+		% [car_from[0], passed_at[0]] + "%.2f m in front of him at the nearest, its headlights on" % car_near[0],
+		car_from[0] > 12.0 and car_lane[0] and absf(passed_at[0] - CampFinale.DIZZY) <= tick
+		and absf(car_near[0] - CampFinale.CAR_MISS) < 0.05 and car_near[0] >= 0.5 and car_lit[0],
+		"put %.1f m off, in its lane %s, passed at %.3f s, nearest %.2f m, lit %s"
+		% [car_from[0], car_lane[0], passed_at[0], car_near[0], car_lit[0]])
+	var to_lip: Array = finale.get("_to_lip")
+	var to_lip_all := true
+	var off_text: Array = []
+	for person: CampPerson in men:
+		if not person in to_lip or not person.state in [S.GATE, S.ANGRY]:
+			to_lip_all = false
+		off_text.append("%s %s %.1f m" % [person.name, S.keys()[person.state], _flat(person.global_position,
+			places[person])])
 	var stood_down := true
 	for person: CampPerson in camp.people:
 		if person.state == S.PURSUE:
 			stood_down = false
-	_check("on across the bare ground past it (%.0f m), away with it: the keys held, the chase over" % CampFinale.AWAY_PAST,
-		away and player.get("held") == beanie and player.get("input_locked") and stood_down,
-		"phase %d, held %s, locked %s, stood down %s" % [finale.phase, player.get("held") == beanie,
-			player.get("input_locked"), stood_down])
+	_check("the men head for the lip, and none comes down; %.1f s after the car's front passed him the chase is over "
+		% CampFinale.CAR_PAST + "(%.2f s after he came to rest), the men still on their way: the keys held, them stood "
+		% waited + "down (%s)" % ", ".join(off_text), over and to_lip_all and not came_down[0]
+		and absf(waited - CampFinale.DIZZY - CampFinale.CAR_PAST) <= tick and player.get("held") == beanie
+		and player.get("input_locked") and stood_down, "phase %d, sent %d, heading %s, came down %s, stood down %s"
+		% [finale.phase, to_lip.size(), to_lip_all, came_down[0], stood_down])
 	await _wait(_secs(CampFinale.FADE_TIME + 0.3))
 	card = finale.get("_card")
+	var card_next: Label = finale.get("_card_next")
 	var fade: ColorRect = finale.get("_fade")
-	_check("then the screen fades to \"To be continued\"", card.visible and card.text == "To be continued"
-		and fade.color.a > 0.99, "card %s \"%s\", fade %.2f" % [card.visible, card.text, fade.color.a])
+	var chase_at := [chase_player.playing, chase_player.volume_db] if chase_player else [false, INF]
+	_check("the chase's music plays on to the end, easing out under the fade and the card (%.1f dB, from %.1f dB)"
+		% [chase_at[1], level.CHASE_MUSIC_DB], chase_at[0] and chase_at[1] < level.CHASE_MUSIC_DB - 1.0, str(chase_at))
+	_check("then the screen fades to \"%s\", and under it \"%s\"" % [CampFinale.END_CARD, CampFinale.NEXT_CARD],
+		card.visible and card.text == CampFinale.END_CARD and card_next.visible and card_next.text == CampFinale.NEXT_CARD
+		and fade.color.a > 0.99, "card %s \"%s\", next %s \"%s\", fade %.2f" % [card.visible, card.text,
+		card_next.visible, card_next.text, fade.color.a])
 
 	print("RESULT: %s (%d checks, %d failed)" % ["FAILED" if _failed > 0 else "all checks passed", _checks, _failed])
 	quit(1 if _failed > 0 else 0)

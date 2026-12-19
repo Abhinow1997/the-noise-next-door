@@ -1,0 +1,58 @@
+extends Node3D
+## The camper's red beanie, part of the raccoon in Level 2 (CHANGE-BRIEF.md, revised 17 Dec 2026: "the beanie he wears
+## in Level 2, and the Ctrl at the squeezes"; the author: "now this will be a part of the raccoon make sure for level 2
+## its always there for it").
+##
+## Level 1's chase ends with it on his head as the thing he holds (camp_finale.gd `_throw_beanie`, player.gd `held`). In
+## Level 2 he wears it: a child of his mouth's marker, which rides his head bone, where Level 1's `_carry` puts it, so it
+## looks as it did. It's never his `held`, so his mouth is free for the town's food, and nothing he does lets go of it:
+## not E, not a catch, not a car's knock. main.gd puts it on him as Level 2 opens (`put_on`).
+##
+## Its transform is set once, as it's put on; then it moves only with his head. Nothing writes it after.
+
+## The camper's rig, whose beanie it is (camp_finale.gd takes the same mesh off him, `_worn`).
+const CAMPER := "res://assets/characters/chubby_boy.glb"
+## Where it sits from his mouth's marker, as in Level 1 (camp_finale.gd `_throw_beanie`, its "hold_offset" and
+## "hold_rotation"): on his crown, pushed back a little.
+const ON_HEAD := Vector3(0, 0.36, 0.18)
+const TURN := Vector3(0.2, 0, 0)
+
+## The beanie's mesh as drawn (null without the camper's rig).
+var drawn: MeshInstance3D
+
+
+## Puts it on `player`'s head and returns it; if he wears one already, that one.
+func put_on(player: Node) -> Node3D:
+	var mouth: Node3D = player.model.mouth
+	var worn := mouth.get_node_or_null("WornBeanie") as Node3D
+	if worn:
+		queue_free()
+		return worn
+	name = "WornBeanie"
+	transform = Transform3D(Basis.from_euler(TURN), ON_HEAD)
+	mouth.add_child(self)
+	return self
+
+
+func _ready() -> void:
+	var mesh := _mesh()
+	if mesh == null:
+		return
+	drawn = MeshInstance3D.new()
+	drawn.mesh = mesh
+	# The mesh is in his rig's space, at his head's height: its middle brought to the beanie's own, as in Level 1.
+	drawn.position = -mesh.get_aabb().get_center()
+	add_child(drawn)
+
+
+## The beanie's mesh, off the camper's rig.
+static func _mesh() -> Mesh:
+	if not ResourceLoader.exists(CAMPER):
+		return null
+	var rig := (load(CAMPER) as PackedScene).instantiate()
+	var found: Mesh = null
+	for node in rig.find_children("*", "MeshInstance3D", true, false):
+		if "Beanie" in String(node.name):
+			found = (node as MeshInstance3D).mesh
+	rig.free()
+	return found

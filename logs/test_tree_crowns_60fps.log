@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The town's tree crowns: the real game, 60 physics ticks a second
+PASS  every tree in the town has its crown drawn see-through: the oak's, the maple's and the row's 9, each its own mesh and material, alpha 0.55, casting no shadow  (got 11 crowns, all so)
+PASS  each crown over its tree: the oak's and the maple's as before, each of the row's over its trunk, the trunk's top (2.6 m) inside it  (got row crowns' undersides from 2.30 m; meshes where they are; all)
+PASS  drawn only: nothing solid in any crown, and no body among them  (got none solid; 0 bodies)
+PASS  in the open, down the back lane: no crown between him and the camera, every crown at 0.55  (got between: []; off: [])
+PASS  walking to behind a tree of the row, its crown between him and the camera, that crown fades to 0.15, the others don't  (got at (47.90, 13.30), 0.00 m short of (47.90, 13.29), behind it: true, its alpha 0.150; others off: [])
+PASS  walking out from behind it, its crown's back to 0.55 within FADE_TIME (0.25 s), a frame either way  (got 0.233 s (a frame 0.017 s))
+PASS  up the oak, his middle in its crown, the oak's crown fades to 0.15  (got climbing true, 2.30 m up, in it true, alpha 0.150 (0.550 at its foot))
+PASS  down again and away, the oak's crown is back to 0.55  (got climbing false, back after 0.000 s more)
+8 of 8 checks passed

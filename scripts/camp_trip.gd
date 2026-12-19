@@ -1,7 +1,10 @@
 extends Node3D
 ## Trip a camper with the crate's rope (CHANGE-BRIEF.md's revision of 27 Nov 2026, "a trip line takes the balloons'
-## place"). Till 8 Dec 2026 a task of its own (camp_tasks.gd "trip", Introduce a camper to the ground); since then the
-## rope is the cake's task's (camp_finale.gd `across_his_way`; the author: "with cake its two times"). The author, from Claude Code's ideas: "Hop up on the gear
+## place"). Till 8 Dec 2026 a task of its own (camp_tasks.gd "trip", Introduce a camper to the ground); then the
+## rope was the cake's task's (camp_finale.gd `across_his_way`; the author: "with cake its two times"). Since 15 Dec 2026
+## its own task again, in the bear bag's place among the camp's eight (CHANGE-BRIEF.md's revision of that day; the
+## author: "keep it and make it the replacement for the crown her head task of just trip someone"), and no longer the
+## cake's: carrying it, the camper steps over it (camp_person.gd `can_trip`). The author, from Claude Code's ideas: "Hop up on the gear
 ## crate, pull the rope coil off, and tie it across a walkway (hold E at each end). The next camper to walk that way
 ## falls. Which one depends on where you put it, so you have to read their routines." — "Yeah, I like this idea ...
 ## We can remove the balloon routine and update this." Then "Anyone who walks into it".
@@ -18,10 +21,10 @@ extends Node3D
 ##     The coil's left lying at its foot.
 ##   - The trip: anyone whose step crosses the line (not within END_CLEAR of a knot) while walking or running, the
 ##     chasers too, goes over (camp_person.gd `trip_over`), unless they're round the cake (gathering) or already
-##     down. Since 7 Dec 2026 the camper carrying the lit cake to the girl goes over too, with it: the rope across his
-##     way (camp_finale.gd `across_his_way`). Fetching it, or taking it back, he doesn't. Their fall is heard HEAR_FALL round (sharp: the others come to look). The second knot gives: the rope
-##     lies slack from the first, the coil his to take again and tie somewhere else. (Till 8 Dec 2026 the first trip
-##     ticked the rope's own task.)
+##     down. From 7 to 15 Dec 2026 the camper carrying the lit cake to the girl went over too, with it: the rope across
+##     his way (camp_finale.gd). Since 15 Dec 2026, with the cake in his hands, he never does. Their fall is heard HEAR_FALL round (sharp: the others come to look). The second knot gives: the rope
+##     lies slack from the first, the coil his to take again and tie somewhere else. The first trip ticks the rope's
+##     own task, as it did from 27 Nov to 8 Dec 2026, and since 15 Dec 2026.
 ##   - Untying: with his mouth empty, holding E at the knot he tied last (UNTIE_TIME) unties it, and the coil's in
 ##     his mouth again.
 ##   - Without the camping pack on disk (its licence keeps its files out of the repo), the crate, the barrel and
@@ -304,7 +307,8 @@ func _check_trips() -> void:
 			_tripped(person)
 
 
-## Someone's gone over it: heard round, and the second knot gives. (Till 8 Dec 2026 it ticked the rope's own task.)
+## Someone's gone over it: heard round, the second knot gives, and since 15 Dec 2026 the rope's own task is done, the
+## first time (as from 27 Nov to 8 Dec 2026).
 func _tripped(person: Node3D) -> void:
 	trips += 1
 	var b := second
@@ -312,6 +316,8 @@ func _tripped(person: Node3D) -> void:
 	var lying := coil.global_position
 	_put_down(coil, lying)
 	camp.noise(person.global_position, HEAR_FALL, 0.0, true)
+	if camp.tasks:
+		camp.tasks.done("trip")
 	_ties[b].reset()
 
 

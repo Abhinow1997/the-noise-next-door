@@ -42,6 +42,14 @@ const TICK := Vector2(4.0, 20.0)
 const TICK_GAP := 11.0
 const TICK_FAINT := 0.25
 
+## Every word the game puts on the screen is in this one hand, Patrick Hand (16 Dec 2026). A panel of labels
+## and buttons gets it as its theme's default font (hand_theme()); bold, where a rich text label has it, is
+## this much heavier, as Patrick Hand has no bold of its own.
+const BOLD := 0.7
+static var _hand_theme: Theme
+
+## Since 16 Dec 2026, from the game's save (title_screen.gd, game_save.gd): with Level 2 reached, Continue can be
+## picked, and the menu opens on it. Set before the menu's in the tree.
 var can_continue := false
 ## Set while the screen fades out, so nothing can be chosen twice.
 var locked := false
@@ -54,6 +62,8 @@ func _ready() -> void:
 	size = DESIGN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	material = chalk()
+	if can_continue:
+		_pick = 0
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -73,6 +83,20 @@ static func chalk() -> ShaderMaterial:
 	mat.shader = preload("res://scripts/chalk.gdshader")
 	mat.set_shader_parameter("grain", grain)
 	return mat
+
+
+## A theme that writes everything in the game's hand (FONT): given to a panel, each label, button and rich
+## text label in it uses it, bold included.
+static func hand_theme() -> Theme:
+	if _hand_theme == null:
+		var bold := FontVariation.new()
+		bold.base_font = FONT
+		bold.variation_embolden = BOLD
+		_hand_theme = Theme.new()
+		_hand_theme.default_font = FONT
+		_hand_theme.set_font("normal_font", "RichTextLabel", FONT)
+		_hand_theme.set_font("bold_font", "RichTextLabel", bold)
+	return _hand_theme
 
 
 ## Opens the Settings page (for the screenshot test).

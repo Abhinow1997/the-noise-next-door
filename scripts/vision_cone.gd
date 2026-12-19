@@ -153,9 +153,11 @@ func _sees(at: Vector3, within: float, eye: Vector3, forward: Vector3, ray: Phys
 
 ## True while `body` can't be seen by anyone: in a hiding spot, curled up in his den, or
 ## (since 10 Nov 2026, the bear bag: camp_bear_bag.gd) out along a tree's limb, above
-## where any of them looks (player.gd `on_limb`).
+## where any of them looks (player.gd `on_limb`); since 17 Dec 2026 (Level 2, C10) in the city's culvert (player.gd
+## `crawling`).
 static func hidden(body: Node3D) -> bool:
-	return HideSpot.is_hidden(body) or body.get("resting") == true or body.get("on_limb") == true
+	return HideSpot.is_hidden(body) or body.get("resting") == true or body.get("on_limb") == true \
+		or body.get("crawling") == true
 
 
 ## Shows or hides the cone on the ground (it still sees either way).

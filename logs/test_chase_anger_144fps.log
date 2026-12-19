@@ -8,7 +8,7 @@ PASS  angry: stamping and shooing after him, no "?"  (got shoo)
 PASS  then back to his routine, never puzzled, and no "huh?" from him (CHASE ANGRY RETURN)  (got CHASE ANGRY RETURN, 0 huh)
 PASS  lost from sight in the camp (in the bush), he's puzzled as before, with a "huh?" (CHASE SEARCH)  (got CHASE SEARCH, 1 huh)
 RESULT: all checks passed (6 checks)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 3 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

@@ -7,11 +7,12 @@ Run it from the repo root after changing the .blend:
 Nothing is saved back to the .blend. What goes in:
 - the Raccoon mesh, with its Mirror modifier applied, skinned to the rig's deform bones
   (the paw controls stay behind; the poses they drive are baked into the animations);
-- the fourteen actions, sampled every frame: the twelve loops (idle, walk, run, sneak, bored,
+- the seventeen actions, sampled every frame: the thirteen loops (idle, walk, run, sneak, bored,
   sleep, climb, since 23 Nov 2026 drag, design/character/raccoon_v2/anim_drag.py, since 24 Nov
   2026 push, anim_push.py, since 27 Nov 2026 rummage, anim_rummage.py, and drag_walk,
-  anim_drag_walk.py, and since 7 Dec 2026 tie, anim_tie.py) and the
-  two one-shots (jump, jump_land; design/character/raccoon_v2/anim_jump.py).
+  anim_drag_walk.py, since 7 Dec 2026 tie, anim_tie.py, and since 16 Dec 2026 roll, anim_roll.py) and the
+  four one-shots (jump, jump_land, design/character/raccoon_v2/anim_jump.py; and since 17 Dec 2026 sniff and rub_paws,
+  his arrival in the town, anim_arrival.py).
   Their loop modes are set in Godot, in raccoon_v2.glb.import's per-animation settings.
 
 He faces -Y in the .blend, so he faces +Z in the glTF; scripts/raccoon_model.gd turns him
@@ -24,7 +25,7 @@ import bpy
 
 OUT = os.path.join(os.path.dirname(bpy.data.filepath), "raccoon_v2.glb")
 ACTIONS = ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "tie",
-           "jump", "jump_land"]
+           "roll", "sniff", "rub_paws", "jump", "jump_land"]
 
 if bpy.context.mode != "OBJECT":
     bpy.ops.object.mode_set(mode="OBJECT")

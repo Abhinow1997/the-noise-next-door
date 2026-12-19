@@ -12,6 +12,7 @@ extends Node3D
 
 const OccupancyMap := preload("res://scripts/occupancy_map.gd")
 const CampLeads := preload("res://scripts/camp_leads.gd")
+const TitleMenu := preload("res://scripts/title_menu.gd")
 
 ## How far over the ground the heat lies, and the rings over it (m): above the cones (vision_cone.gd, 0.03 m).
 const HEAT_UP := 0.06
@@ -83,6 +84,7 @@ func _ready() -> void:
 	_layer.layer = 110
 	add_child(_layer)
 	_label = Label.new()
+	_label.add_theme_font_override("font", TitleMenu.FONT)
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 6)

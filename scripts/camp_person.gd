@@ -84,6 +84,8 @@ signal state_changed(state: int)
 
 const VisionCone := preload("res://scripts/vision_cone.gd")
 const Player := preload("res://scripts/player.gd")
+## Since 14 Dec 2026, for the ground's height down the chase's run (chase_lane.gd `height`).
+const ChaseLane := preload("res://scripts/chase_lane.gd")
 
 ## Since 23 Nov 2026 (the cake, camp_finale.gd), the camper's: CAKE (fetching it from his tent and
 ## putting it on its table), FALLEN (his laces tied, he's gone over backwards and lies there), RISE
@@ -94,7 +96,9 @@ const Player := preload("res://scripts/player.gd")
 ## Since 29 Nov 2026 (camp_box.gd), STOW: taking the keeper's box away into a tent after it's been used to scare them
 ## (`stow`, `_stow`).
 ## Since 30 Nov 2026 (the highway's phase 1, chase_lane.gd's gate), GATE: the cake's chase over at the lane's gate,
-## they go to it; the camper slams it behind him (`to_gate`, `_at_gate`), and they're angry there.
+## they go to it; the camper slams it behind him (`to_gate`, `_at_gate`), and they're angry there. Since 14 Dec 2026
+## (CHANGE-BRIEF.md's revision of that day, "the cake's chase runs downhill to the road's lights") at the run's lip,
+## where he's gone down the bank: no gate and no slam, and the state keeps its name.
 enum State { WORK, STARTLED, GUARD, CHASE, SHOO, RETURN, FLEE, COWER, INVESTIGATE, TAKE, FIX, SEARCH, TEND, PITCH,
 	HANG, CAKE, FALLEN, RISE, PURSUE, GATHER, LOOK, ANGRY, STOW, GATE }
 ## Since 10 Dec 2026, what they're to do about a noise they hear (`hear`), from the occupancy map's leads (camp_leads.gd
@@ -218,14 +222,25 @@ const AWAY := 1.5
 ## from sight in the camp, they're confused as before (SEARCH).
 const CHASE_OUT := 3.0
 const ANGRY_TIME := 2.4
-## At the chase's gate (since 30 Nov 2026, GATE): how far into his shoo the camper slams it (s), and how long his slam
-## takes before he's angry at it; how long they may take to get to it before they stop where they are (a net: the
-## camper, round by the paddock's gate from the far end of the lane, takes about 20 s); and how near
-## their place they count as there (m).
-const GATE_SLAM_AT := 0.35
-const GATE_SLAM_TIME := 0.9
+## At the chase's end (GATE: since 30 Nov 2026 the lane's gate, since 14 Dec 2026 the run's lip): how long they may
+## take to get to their place there before they stop where they are (a net), and how near it they count as there (m).
+## The camper's slam (GATE_SLAM_AT 0.35 s into his shoo, GATE_SLAM_TIME 0.9 s) went with the gate.
 const GATE_STUCK := 60.0
 const GATE_THERE := 0.3
+## Since 14 Dec 2026: how far over the ground they move where it falls (chase_lane.gd `height`), more than it rises in a
+## tick at their fastest, so it's never a wall to them (m).
+const SLOPE_LIFT := 0.06
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road"): at the chase's run's
+## stone, how long they're stuck at it, stamping (s), how long their scramble over it takes (s), and how high over the
+## gully's floor their feet go at its top (m) (`_stone_tick`). CLIMB since 16 Dec 2026 (the author, of the climb: "Slower
+## over"); 0.9 s, the revision's, till then.
+const STUCK := 1.5
+const CLIMB := 1.5
+const CLIMB_UP := 1.0
+## Since 16 Dec 2026 ("Slower over"): the share of the climb they spend heaving up onto the stone, and dropping down
+## off it at its end; in between their feet stay CLIMB_UP over the floor, clear of the slab's top. Their way across
+## starts halfway through the heave and ends halfway through the drop, so they're up before they're over it.
+const CLIMB_RISE := 0.2
 ## How near he may come to the girl while she cowers before she runs off again, how far
 ## behind her protector she hides, and how far from her toward him the protector stands.
 const TOO_NEAR := 2.5
@@ -464,12 +479,13 @@ var _hang_stage := 0
 var _finale
 var _cake_stage := 0
 var _pursue_pause := 0.0
-## At the chase's gate (GATE): the lane, their place at it, a point out past it, whether they're the one to slam it,
-## and whether they're there yet; and, angry, what they face (INF: where he was last seen).
-var _gate_lane: Object
+## Since 14 Dec 2026: on his way back to his routine from the cake (from pacing out his way, or from taking it back),
+## so the party can call him straight on to light it (`bring_cake`). Any other change of state ends it.
+var _from_cake := false
+## At the chase's end (GATE): their place there, a point out past it, and whether they're there yet; and, angry, what
+## they face (INF: where he was last seen).
 var _gate_at := Vector3.INF
 var _gate_out := Vector3.INF
-var _gate_slams := false
 var _gate_there := false
 var _angry_face := Vector3.INF
 ## Round the cake (GATHER): where they stand, what they face, and whether they're there yet.
@@ -510,6 +526,15 @@ var _side_left := 0.0
 var _speed_now := 0.0
 var _went := false
 var _floor_y := 0.0
+## Since 16 Dec 2026 at the chase's run's stone (`_stone_tick`): how long they've been stuck at it (s, -1 when they
+## aren't), how far into their climb over it (s, -1 till it starts), from where to where (x, z), their collision mask
+## as it was before the climb, and how high over the ground the climb has them this tick (m).
+var _stone_t := -1.0
+var _climb_t := -1.0
+var _climb_from := Vector2.ZERO
+var _climb_to := Vector2.ZERO
+var _climb_mask := 0
+var _climb_lift := 0.0
 var _rng := RandomNumberGenerator.new()
 ## Their "huh?" (HUH_SOUND): its player, when they last said it (camp.clock), and its own random
 ## numbers, so saying it never moves on `_rng`, which times their routine.
@@ -523,8 +548,10 @@ func _ready() -> void:
 	# Since 27 Nov 2026 the stream's water is solid to them too (forest.gd WATER_LAYER): chasing him, they can't wade it.
 	collision_mask |= Player.WATER_LAYER
 	# Since 30 Nov 2026 the broken board in the chase's lane too (chase_lane.gd GAP_LAYER): he squeezes under it, they
-	# go round. (Its fences are on the water's layer.)
+	# go round. (Its fences are on the water's layer.) Since 14 Dec 2026 the fallen trunk in the chase's run instead.
 	collision_mask |= Player.GAP_LAYER
+	# Since 14 Dec 2026 the lip's edge at the run's end (chase_lane.gd EDGE_LAYER): they never go down the bank.
+	collision_mask |= Player.EDGE_LAYER
 	_floor_y = global_position.y
 	_rng.seed = hash(name)
 	var players := find_children("*", "AnimationPlayer", true, false)
@@ -646,7 +673,9 @@ func _physics_process(delta: float) -> void:
 	_away = _away + delta if not camp.in_camp(camp.last_seen_at, 3.0) else 0.0
 	velocity = Vector3.ZERO
 	_went = false
-	match state:
+	# Since 16 Dec 2026, stuck at the chase's run's stone, or climbing over it: whatever they're doing waits.
+	var at_stone := _stone_tick(delta)
+	match -1 if at_stone else state:
 		State.WORK:
 			_work(delta)
 		State.STARTLED:
@@ -752,9 +781,18 @@ func _physics_process(delta: float) -> void:
 	if not _went:
 		_speed_now = 0.0
 	var meant := velocity.length()
+	# Since 14 Dec 2026 the ground falls east of the camp, down the chase's run (chase_lane.gd `height`): there they
+	# move a little over it, so its rise ahead isn't a wall to them, and stand on it. In the camp, as before.
+	var sloped := global_position.x > ChaseLane.FALL_FROM - 1.0
+	if sloped:
+		global_position.y = _floor_y + ChaseLane.height(Vector2(global_position.x, global_position.z)) + SLOPE_LIFT
 	move_and_slide()
 	# Sliding along something's slanted side shouldn't lift them off the ground.
 	global_position.y = _floor_y
+	if sloped or global_position.x > ChaseLane.FALL_FROM - 1.0:
+		global_position.y += ChaseLane.height(Vector2(global_position.x, global_position.z))
+	# Climbing over the run's stone (since 16 Dec 2026): up over it along the climb's arc.
+	global_position.y += _climb_lift
 	# Walking into something, step round it for a moment.
 	_side_left -= delta
 	if _side_left <= 0.0:
@@ -1253,9 +1291,10 @@ func fetch_cake(finale) -> bool:
 ## Since 7 Dec 2026 (camp_finale.gd, the song): he goes to the cake on the picnic table and lights its candles. Lit,
 ## he waits there (`lit_waiting`) till he's told to go on (`go_on`): then he picks it up and carries it to the girl's
 ## chair (`carrying_to_her`; the rope across his way trips him), where he holds it out to her (`presenting`) till he's
-## told to take it back (`take_back`). True if he's going.
+## told to take it back (`take_back`). True if he's going. Since 14 Dec 2026 (CHANGE-BRIEF.md's revision of that day,
+## "the party starts once the cake's out") also on his way back from the cake, so he goes straight on to light it.
 func bring_cake(finale) -> bool:
-	if state != State.WORK:
+	if state != State.WORK and not (state == State.RETURN and _from_cake):
 		return false
 	_finale = finale
 	_cake_stage = 10
@@ -1338,7 +1377,8 @@ func _cake(delta: float) -> void:
 
 
 ## Since 7 Dec 2026: the cake set down, he paces out his surprise: 5 over to his place in front of her chair, wherever it
-## stands; 6 looking it over (PACE_LOOK, `bend`). Then back to his routine from there.
+## stands; 6 looking it over (PACE_LOOK, `bend`). Then back to his routine from there; since 14 Dec 2026 the party's
+## due then (camp_finale.gd), so he's called straight on to light it (`bring_cake`).
 func _pace(delta: float) -> void:
 	if _cake_stage == 5:
 		var to: Vector3 = _finale.present_spot()
@@ -1354,6 +1394,7 @@ func _pace(delta: float) -> void:
 	if _fix_t >= PACE_LOOK:
 		_cake_stage = 4
 		_to_state(State.RETURN)
+		_from_cake = true
 
 
 ## The song's stages (since 7 Dec 2026, the rope across his way): 10 to the picnic table's end; 11 bent over the cake
@@ -1389,6 +1430,7 @@ func _cake_song(delta: float) -> void:
 				_finale.cake_on_table()
 				_cake_stage = 4
 				_to_state(State.RETURN)
+				_from_cake = true
 		15:
 			velocity = Vector3.ZERO
 			if anim and anim.has_animation(PRESENT):
@@ -1411,11 +1453,13 @@ func get_up() -> void:
 
 
 ## Since 27 Nov 2026: true if a step over his trip line (camp_trip.gd) would trip them now: on their feet and on the
-## move, not round the cake (GATHER). Since 7 Dec 2026 the camper carrying the lit cake to her trips (`carrying_to_her`:
-## the rope across his way, camp_finale.gd); fetching it, pacing out his way or taking it back, he doesn't.
+## move, not round the cake (GATHER). From 7 to 15 Dec 2026 the camper carrying the lit cake to her tripped
+## (`carrying_to_her`: the rope across his way, camp_finale.gd). Since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her
+## head is the finale", F11) the rope isn't the cake's: with the cake, fetching it, pacing out his way, carrying it to
+## her or taking it back, he steps over it.
 func can_trip() -> bool:
 	if state == State.CAKE:
-		return carrying_to_her() and _flat(velocity).length() > 0.2
+		return false
 	return state not in [State.FALLEN, State.RISE, State.GATHER] and _flat(velocity).length() > 0.2
 
 
@@ -1426,9 +1470,26 @@ func can_trip() -> bool:
 func trip_over(heading: Vector3) -> bool:
 	if not can_trip():
 		return false
+	return _fall_over(heading)
+
+
+## Since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the finale"): the camper, startled by the bag bursting
+## on her head as they sing, stumbles with the lit cake, going `heading` (camp_finale.gd chooses it), as over the rope
+## till then: the cake out of his hands, his face into it (`fell`). Picking it up from the picnic table, carrying it to
+## her or holding it out to her; picking it up, it's in his hands first. True if he fell.
+func stumble_with_cake(heading: Vector3) -> bool:
+	if state != State.CAKE or _cake_stage not in [13, 14, 15]:
+		return false
+	if _cake_stage == 13:
+		_finale.cake_in_hands(self)
+	return _fall_over(heading, true)
+
+
+## Over they go, going `heading` (`trip_over`; and since 15 Dec 2026 `stumble_with_cake`, `with_cake`).
+func _fall_over(heading: Vector3, cake_in_hands := false) -> bool:
 	_rope_chasing = state == State.PURSUE
 	# Since 7 Dec 2026: the camper with the lit cake (camp_finale.gd). It stays in his hands as he goes (`_to_state`).
-	var with_cake := carrying_to_her()
+	var with_cake := cake_in_hands or carrying_to_her()
 	_cake_fall = with_cake
 	_to_state(State.FALLEN)
 	if state != State.FALLEN:
@@ -1443,7 +1504,9 @@ func trip_over(heading: Vector3) -> bool:
 	if anim and anim.has_animation(clip):
 		anim.play(clip, 0.08)
 		anim.speed_scale = 1.0
-	tripped.emit()
+	# Over the rope (since 15 Dec 2026 not startled with the cake, which isn't the rope's).
+	if not cake_in_hands:
+		tripped.emit()
 	if with_cake:
 		fell.emit()
 	return true
@@ -1559,42 +1622,44 @@ func _pursue(delta: float) -> void:
 		return
 	var to := _flat(him - global_position)
 	# While the cutscene holds him (camp_finale.gd), he can't be caught; nor, since 30 Nov 2026, across a fence of the
-	# chase's lane, or while he's under its broken board (`_reach_clear`).
+	# chase's lane, or while he's under its broken board (`_reach_clear`); since 14 Dec 2026, across a wall of the
+	# chase's run, under its fallen trunk, or over its lip's edge.
 	if to.length() < REACH and not player.is_hopping() and not player.resting and not VisionCone.hidden(player) 			and not player.input_locked and _reach_clear(him):
-		if player.held:
+		# Since 16 Dec 2026 (CHANGE-BRIEF.md, "caught, he keeps the beanie, and never leaps through a wall"): he keeps the
+		# beanie (player.gd `keeps_held`). Anything else he drops, as before.
+		if player.held and not player.keeps_held():
 			player._drop()
 		player.startle(global_position)
 		_pursue_pause = SHOO_TIME
 		return
 	# Since 30 Nov 2026 along the walkways (campsite.gd), which run down the chase's lane too: round its fences, and
-	# round by the paddock's gate when he's squeezed under the broken board. Off them (out in the trees), straight at
-	# him, as all the chase was before.
+	# (since 14 Dec 2026) round over the bank when he's squeezed under the fallen trunk. Off them (out in the trees),
+	# straight at him, as all the chase was before.
 	_go(him, chase_speed, delta, "run", chase_speed / run_natural, -1.0)
 
 
 ## True if nothing of the chase's lane stands between them and him (chase_lane.gd): no fence (on the water's layer, as
-## the water, which is never within reach across), and not the broken board's gap, while he's in it.
+## the water, which is never within reach across), and not the broken board's gap, while he's in it. Since 14 Dec 2026
+## the chase's run's: no wall, not the fallen trunk's gap, and not the lip's edge (EDGE_LAYER), so he's never caught
+## over it, where the beanie he'd drop could be left up top without him.
 func _reach_clear(him: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, him + Vector3.UP * 0.25,
-		Player.WATER_LAYER | Player.GAP_LAYER)
+		Player.WATER_LAYER | Player.GAP_LAYER | Player.EDGE_LAYER)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## The cake's chase over at the lane's gate (since 30 Nov 2026, camp_finale.gd; CHANGE-BRIEF.md, "a playable highway
-## from the forest to the city"): to their place `at` by it, facing `out` through it; the camper (`slams`) slams it.
-func to_gate(lane: Object, at: Vector3, out: Vector3, slams: bool) -> void:
-	_gate_lane = lane
+## The cake's chase over at its end (camp_finale.gd): since 30 Nov 2026 the lane's gate, where the camper slammed it;
+## since 14 Dec 2026 (CHANGE-BRIEF.md's revision of that day, R7) the run's lip, where he's gone down the bank with the
+## beanie: to their place `at` by it, facing `out` over the drop. No slam.
+func to_gate(at: Vector3, out: Vector3) -> void:
 	_gate_at = at
 	_gate_out = out
-	_gate_slams = slams
 	_gate_there = false
 	_to_state(State.GATE)
 
 
-## At the chase's gate (GATE): they run to their place at it (by the walkways, which end at it), or stop where they
-## are if it takes them GATE_STUCK. There the camper, once he's clear of its swing, shoos and slams it
-## (chase_lane.gd `slam_gate`, GATE_SLAM_AT into his shoo); then they're angry at it, facing out through it (ANGRY),
-## and back to their routines.
+## At the chase's end (GATE): they run to their place at the lip (by the walkways, which end at it), or stop where they
+## are if it takes them GATE_STUCK; there they're angry, facing out over the drop (ANGRY), then back to their routines.
 func _at_gate(delta: float) -> void:
 	if not _gate_there:
 		_go(_gate_at, chase_speed, delta, "run", chase_speed / run_natural, GATE_THERE)
@@ -1603,21 +1668,6 @@ func _at_gate(delta: float) -> void:
 			_t = 0.0
 		return
 	velocity = Vector3.ZERO
-	_face(_gate_out, delta)
-	if _gate_slams and _gate_lane and _gate_lane.gate_open:
-		# Not till he's clear of its leaf's swing: stamping meanwhile.
-		var him := Vector2(player.global_position.x, player.global_position.z)
-		if not _gate_lane.clear_of_gate(him):
-			_play("shoo")
-			_t = 0.0
-			return
-		_play("shoo")
-		if _t >= GATE_SLAM_AT:
-			_gate_lane.slam_gate()
-		return
-	if _gate_slams and _t < GATE_SLAM_TIME:
-		_play("shoo")
-		return
 	_angry_face = _gate_out
 	_to_state(State.ANGRY)
 
@@ -2160,7 +2210,8 @@ func _angry(delta: float) -> void:
 		return
 	# The shoo again each time it's played through (`_play` restarts a one-shot that's run out), so they keep at it.
 	_play("shoo")
-	# Since 30 Nov 2026, at the chase's gate, out through it (`_angry_face`).
+	# Since 30 Nov 2026, at the chase's gate, out through it (`_angry_face`); since 14 Dec 2026 at its lip, out over the
+	# drop.
 	_face(_angry_face if _angry_face != Vector3.INF else camp.last_seen_at, delta)
 	if camp.seen_within(0.5) and camp.in_camp(player.global_position, CHASE_OUT) and _t > SHOO_TIME:
 		_to_state(State.CHASE)
@@ -2411,6 +2462,7 @@ func _to_state(to: State) -> void:
 		_stow_box.let_go_of(self)
 	_checking = false
 	_sent = false
+	_from_cake = false
 	_walks = role == "guy"
 	_peek = Vector3.INF
 	_look_at = Vector3.INF
@@ -2560,6 +2612,18 @@ func _go(to: Vector3, speed: float, delta: float, clip: String, rate: float, arr
 	while _path_i < _path.size() and _flat(_path[_path_i] - global_position).length() < 0.35:
 		_path_i += 1
 	var next: Vector3 = to if _path_i >= _path.size() else _path[_path_i]
+	# Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone"): at the chase's run's stone, on their way across it,
+	# they're stuck there, then climb over it (`_stone_tick`).
+	var lane = camp.forest.lane if camp and camp.get("forest") else null
+	var here := Vector2(global_position.x, global_position.z)
+	if lane and here.distance_squared_to(lane.gap_at) < 9.0 and lane.at_stone(here, Vector2(to.x, to.z)):
+		_stone_t = 0.0
+		_climb_t = -1.0
+		_climb_to = lane.over_stone(here)
+		velocity = Vector3.ZERO
+		_speed_now = 0.0
+		_play("shoo")
+		return
 	var d := _flat(next - global_position)
 	if d.length() < 0.01:
 		return
@@ -2578,6 +2642,66 @@ func _go(to: Vector3, speed: float, delta: float, clip: String, rate: float, arr
 	_went = true
 	velocity = Vector3(sin(step), 0.0, cos(step)) * minf(_speed_now, left / delta)
 	_play(clip, rate * maxf(_speed_now / speed, GO_CLIP))
+
+
+## Since 16 Dec 2026 (CHANGE-BRIEF.md, "the men climb the stone, and he rolls down to the road"; the author: "Maybe
+## they're stuck there, and then they try to jump over it and take a little bit of more time"): at the chase's run's
+## stone, on their way across it (`_go`, chase_lane.gd `at_stone`), they're stuck, stamping at it in `shoo` for STUCK,
+## facing where they're going. Then they climb over it, along an arc over the slab for CLIMB, their root CLIMB_UP
+## over the floor at its top: heavily, since 16 Dec 2026 ("Slower over"), heaving up onto it (CLIMB_RISE of the
+## climb), over it, and dropping down past it, their way along it eased in and out. The men's own `climb` (since
+## 16 Dec 2026, "Sit and swing over": tools/blender/animate_chubby.py climb_keys) has them put their hands on it, hop
+## up to sit on it, swing their legs over and drop down, placed on the stone for that arc, played to last CLIMB; one
+## without it (the girl) is bent over in `bend`. The stone's gap and the run's walls (the gap's layer and the water's) out of
+## their mask till they land past it (chase_lane.gd `over_stone`); the lip's edge and the rest stay in it. True while it
+## has them: whatever they were doing waits till they're over.
+func _stone_tick(delta: float) -> bool:
+	_climb_lift = 0.0
+	if _stone_t < 0.0:
+		return false
+	velocity = Vector3.ZERO
+	_speed_now = 0.0
+	var across := _climb_to - (_climb_from if _climb_t >= 0.0 else Vector2(global_position.x, global_position.z))
+	if _climb_t < 0.0:
+		_stone_t += delta
+		_play("shoo")
+		_face(Vector3(_climb_to.x, global_position.y, _climb_to.y), delta)
+		if _stone_t >= STUCK:
+			_climb_t = 0.0
+			_climb_from = Vector2(global_position.x, global_position.z)
+			_climb_mask = collision_mask
+			collision_mask &= ~(Player.GAP_LAYER | Player.WATER_LAYER)
+		return true
+	_climb_t += delta
+	var u := minf(_climb_t / CLIMB, 1.0)
+	var at := _climb_from.lerp(_climb_to, smoothstep(CLIMB_RISE * 0.5, 1.0 - CLIMB_RISE * 0.5, u))
+	global_position.x = at.x
+	global_position.z = at.y
+	_climb_lift = CLIMB_UP * smoothstep(0.0, CLIMB_RISE, u) * (1.0 - smoothstep(1.0 - CLIMB_RISE, 1.0, u))
+	if across.length() > 0.01:
+		rotation.y = atan2(across.x, across.y)
+	if anim and anim.has_animation("climb"):
+		_play("climb", anim.get_animation("climb").length / CLIMB)
+	else:
+		_play("bend")
+	if u >= 1.0:
+		_stone_t = -1.0
+		_climb_t = -1.0
+		_climb_lift = 0.0
+		collision_mask = _climb_mask
+		# Their way on, worked out again from where they've landed.
+		_path_age = INF
+	return true
+
+
+## True while they're stuck at the chase's run's stone or climbing over it (`_stone_tick`), for the tests.
+func at_the_stone() -> bool:
+	return _stone_t >= 0.0
+
+
+## True while they're climbing over the stone, past being stuck at it.
+func climbing_stone() -> bool:
+	return _climb_t >= 0.0
 
 
 func _face(point: Vector3, delta: float) -> void:

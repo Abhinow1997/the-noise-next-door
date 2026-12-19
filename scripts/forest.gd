@@ -117,6 +117,11 @@ const EAST_END := 80.0
 const REACH := Rect2(WORLD.position.x + 2.0, WORLD.position.y + 2.0, EAST_END - WORLD.position.x - 4.0,
 	WORLD.size.y - 4.0)
 const GROUND_BEYOND := 30.0
+## The ground's solid (_build_ground_body) is cut into tiles at most GROUND_TILE across (m), each GROUND_DEPTH deep
+## under the ground's top (m): on one box over the whole flat ground his landing sank 2 cm, on tiles of 8 m 1 mm, on
+## tiles of 6 m and less not at all (measured headless, 14 Dec 2026).
+const GROUND_TILE := 4.0
+const GROUND_DEPTH := 1.0
 ## How far apart the bushes of the hedge round REACH stand (m): close enough that they
 ## make a solid hedge.
 const EDGE_SPACING := 1.2
@@ -257,6 +262,10 @@ var night := false
 var clearings: Array[Vector3] = []
 ## The grass sheet under everything, so the level can give it a texture.
 var ground: MeshInstance3D
+## Since 14 Dec 2026 the ground's solid body (`_build_ground_body`): flat, then down the run's slope and its bank
+## (chase_lane.gd `height`). Its own body, so the camp's walkways leave it out of their bake (campsite.gd), as they
+## left out the plane it was.
+var ground_body: StaticBody3D
 ## Since 27 Nov 2026: the stream's middle, west to east, the way it flows, and how far along it each point is (m);
 ## the water's colliders (WATER_LAYER); its footbridges, each [middle, the way its deck runs] (x, z); its flow.
 var stream_line := PackedVector2Array()
@@ -264,8 +273,8 @@ var stream_along := PackedFloat32Array()
 var water: StaticBody3D
 var bridges: Array = []
 var flow: Node3D
-## Since 30 Nov 2026: the cake's chase's fenced lane (chase_lane.gd), from the camp's east edge over the east footbridge
-## to the forest's north-east edge.
+## Since 30 Nov 2026: the cake's chase's run (chase_lane.gd), from the camp's east edge over the east footbridge to the
+## forest's east edge; since 14 Dec 2026 down a gully to the bank there.
 var lane: ChaseLane
 
 var _rng := RandomNumberGenerator.new()
@@ -302,7 +311,7 @@ func _ready() -> void:
 	see_through.shader = preload("res://scripts/see_through.gdshader")
 	_body = StaticBody3D.new()
 	add_child(_body)
-	_collider(WorldBoundaryShape3D.new(), Transform3D.IDENTITY)
+	_build_ground_body()
 
 	_path = _spline(PATH_POINTS, 0.35)
 	_fork = _spline(FORK_POINTS, 0.35)
@@ -329,8 +338,9 @@ func _ready() -> void:
 	# Out east, after everything above, so none of that moves.
 	_rng.seed = 13
 	_extend_east()
-	# Since 30 Nov 2026 the chase's lane, laid out from the east footbridge (no random numbers) before the trees out
-	# here grow, so none grows in it and nothing small lies in it (chase_lane.gd `no_tree`, `covers`).
+	# Since 30 Nov 2026 the chase's run, laid out from the east footbridge (no random numbers) before the trees out
+	# here grow, so none grows in it and nothing small lies in it (chase_lane.gd `no_tree`, `covers`). Since 14 Dec
+	# 2026 everything stands on the ground's height (`_v3`), which falls east of chase_lane.gd FALL_FROM.
 	lane = ChaseLane.new()
 	lane.name = "ChaseLane"
 	var east_bridge := _east_bridge(_stream_whole())
@@ -342,7 +352,7 @@ func _ready() -> void:
 	_flush()
 	# Since 27 Nov 2026, after everything above and with its own random numbers, so none of that moves.
 	_build_water()
-	# Since 30 Nov 2026 the chase's lane's fences, gates and track, after the water, with their own random numbers.
+	# Since 30 Nov 2026 the chase's run's fences, walls and track, after the water, with their own random numbers.
 	add_child(lane)
 	lane.build(self, _fork_east)
 
@@ -350,29 +360,100 @@ func _ready() -> void:
 # --- Ground, path and stream -------------------------------------------------
 
 ## The ground: one smooth sheet of grass, lit evenly, with only a soft colour drift
-## over tens of metres so it doesn't look painted on.
+## over tens of metres so it doesn't look painted on. Since 14 Dec 2026 it falls east of chase_lane.gd FALL_FROM down
+## the run's slope and its bank, in the slope's own pieces (`ground_steps`), each lit as it faces.
 func _build_ground() -> void:
 	var cell := 2.0
 	var origin := WORLD.position - Vector2.ONE * GROUND_BEYOND
 	var nx := int(ceil((EAST_END + GROUND_BEYOND - origin.x) / cell))
 	var nz := int(ceil((WORLD.end.y + GROUND_BEYOND - origin.y) / cell))
+	var steps := ChaseLane.ground_steps()
+	var xs := PackedFloat64Array()
+	for i in nx + 1:
+		var x := origin.x + i * cell
+		if x <= steps[0] or x >= steps[-1]:
+			xs.append(x)
+	xs.append_array(steps)
+	xs.sort()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var up := [Vector3.UP, Vector3.UP, Vector3.UP]
-	for i in nx:
+	for i in xs.size() - 1:
+		if xs[i + 1] - xs[i] < 0.001:
+			continue
+		var fall := ChaseLane.height(Vector2(xs[i + 1], 0.0)) - ChaseLane.height(Vector2(xs[i], 0.0))
+		var normal := Vector3(-fall / (xs[i + 1] - xs[i]), 1.0, 0.0).normalized()
+		var up := [normal, normal, normal]
 		for j in nz:
 			var corners: Array[Vector3] = []
 			var colors: Array[Color] = []
-			for c: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
-				var p := origin + Vector2(c) * cell
+			for c: Vector2 in [Vector2(xs[i], j), Vector2(xs[i + 1], j), Vector2(xs[i + 1], j + 1), Vector2(xs[i], j + 1)]:
+				var p := Vector2(c.x, origin.y + c.y * cell)
 				corners.append(_v3(p))
 				colors.append(_grass_at(p))
-			LowPoly.add_tri_attrs(st, [corners[0], corners[1], corners[2]], up, [colors[0], colors[1], colors[2]], Vector3.UP)
-			LowPoly.add_tri_attrs(st, [corners[0], corners[2], corners[3]], up, [colors[0], colors[2], colors[3]], Vector3.UP)
+			LowPoly.add_tri_attrs(st, [corners[0], corners[1], corners[2]], up, [colors[0], colors[1], colors[2]], normal)
+			LowPoly.add_tri_attrs(st, [corners[0], corners[2], corners[3]], up, [colors[0], colors[2], colors[3]], normal)
 	ground = _add_mesh(LowPoly.commit(st))
 	# The old plated ground drew from _rng. Carry on from where it left off, so every
 	# tree, rock and leaf placed after this stays where it was.
 	_rng.state = RNG_AFTER_GROUND
+
+
+## The ground, solid (since 14 Dec 2026, CHANGE-BRIEF.md's revision of that day, "the cake's chase runs downhill to the
+## road's lights"): as it's drawn (`_build_ground`), flat at 0 to chase_lane.gd FALL_FROM, then down the run's slope
+## and its bank, a piece of collider under each piece of the slope (`ground_steps`), over the ground mesh's whole
+## width; past them, and all round beyond the mesh, a plane at the verge's height. Till then one plane at 0
+## (a WorldBoundaryShape3D), which the walkways' bake never saw: the camp's bake leaves this body out as well
+## (campsite.gd _bake_walkways). The flat ground and each piece of the slope are cut into solid tiles, GROUND_TILE
+## across and GROUND_DEPTH deep, each shape about its own middle: on one box over the whole flat ground he sank 2 cm
+## as he landed, which moved the jump-edges test's heights and landing ticks; on a flat heightmap, exact but thin, a
+## push out of the girl's chair put him through it, which failed two of the chair test's drags (found by the whole
+## list, 14 Dec 2026).
+func _build_ground_body() -> void:
+	ground_body = StaticBody3D.new()
+	ground_body.name = "Ground"
+	add_child(ground_body)
+	var low := -(ChaseLane.FALL + ChaseLane.BANK)
+	var plane := WorldBoundaryShape3D.new()
+	plane.plane = Plane(Vector3.UP, low)
+	_ground_shape(plane, Transform3D.IDENTITY)
+	var west := WORLD.position.x - GROUND_BEYOND
+	var north := WORLD.position.y - GROUND_BEYOND
+	var south := WORLD.end.y + GROUND_BEYOND
+	var rows := int(ceil((south - north) / GROUND_TILE))
+	var deep := (south - north) / rows
+	# The flat ground, to FALL_FROM: tiles with their tops at 0, all one shape.
+	var cols := int(ceil((ChaseLane.FALL_FROM - west) / GROUND_TILE))
+	var wide := (ChaseLane.FALL_FROM - west) / cols
+	var tile := BoxShape3D.new()
+	tile.size = Vector3(wide, GROUND_DEPTH, deep)
+	for i in cols:
+		for j in rows:
+			_ground_shape(tile, Transform3D(Basis(), Vector3(west + (i + 0.5) * wide, -GROUND_DEPTH * 0.5,
+				north + (j + 0.5) * deep)))
+	# Each piece of the slope, down to the bank's foot: a row of tiles as deep as the flat ground's, one shape a piece.
+	var steps := ChaseLane.ground_steps()
+	for i in range(1, steps.size()):
+		var a := steps[i - 1]
+		var b := steps[i]
+		var ha := ChaseLane.height(Vector2(a, 0.0))
+		var hb := ChaseLane.height(Vector2(b, 0.0))
+		var mid := Vector3((a + b) * 0.5, (ha + hb - GROUND_DEPTH) * 0.5, 0.0)
+		var points := PackedVector3Array()
+		for z: float in [-deep * 0.5, deep * 0.5]:
+			for p: Vector3 in [Vector3(a, ha, z), Vector3(b, hb, z), Vector3(b, hb - GROUND_DEPTH, z),
+					Vector3(a, ha - GROUND_DEPTH, z)]:
+				points.append(p - mid)
+		var piece := ConvexPolygonShape3D.new()
+		piece.points = points
+		for j in rows:
+			_ground_shape(piece, Transform3D(Basis(), mid + Vector3(0.0, 0.0, north + (j + 0.5) * deep)))
+
+
+func _ground_shape(shape: Shape3D, xform: Transform3D) -> void:
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.transform = xform
+	ground_body.add_child(col)
 
 
 ## GRASS at `p`, at most 2% lighter or darker in broad, soft patches.
@@ -456,9 +537,10 @@ func _build_bridge(at: Vector2, dir: Vector2, rng: RandomNumberGenerator = null)
 ## The edge of the world he can reach (REACH): a thick hedge of bushes all the way
 ## round, solid, with boulders where the stream runs through it, so he sees where it
 ## ends; and a fence just outside it, so nothing gets through a gap. Since 30 Nov 2026 there's one gap, at the end of
-## the chase's lane, for its farm gate (chase_lane.gd), which stands shut but in the cake's chase. The stream had no
-## wall of its own, and he waded across it, till 27 Nov 2026: since then it's solid
-## (_build_water), crossed by its footbridges.
+## the chase's run (chase_lane.gd): for its farm gate till 14 Dec 2026, since then its lip, where the bank drops to the
+## verge. The stream had no wall of its own, and he waded across it, till 27 Nov 2026: since then it's solid
+## (_build_water), crossed by its footbridges. Since 14 Dec 2026, where the ground falls (chase_lane.gd FALL_FROM),
+## the fence goes down past the slope, so nothing gets under it there; over the flat ground it's as it was.
 func _build_edge() -> void:
 	var r := REACH
 	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
@@ -468,13 +550,13 @@ func _build_edge() -> void:
 		var along := (q - p).normalized()
 		var inward := Vector2(-along.y, along.x)
 		var length := p.distance_to(q)
-		# Since 30 Nov 2026 a gap in the hedge where the chase's lane meets it, for its gate (chase_lane.gd): from s0
-		# to s1 along this side, if the gate stands on it.
+		# Since 30 Nov 2026 a gap in the hedge where the chase's run meets it (chase_lane.gd): from s0 to s1 along this
+		# side, if its end is on it. Since 14 Dec 2026 its lip, between its gully's walls.
 		var gap := false
 		var s0 := 0.0
 		var s1 := 0.0
 		if lane:
-			var posts: Array = lane.gate_posts()
+			var posts: Array = lane.lip_ends()
 			var mid: Vector2 = (posts[0] + posts[1]) * 0.5
 			if absf((mid - p).dot(inward)) < 1.0:
 				gap = true
@@ -487,7 +569,7 @@ func _build_edge() -> void:
 			if _stream_dist(at) < 1.6:
 				_add_rock(at, _rng.randf_range(0.8, 1.0))
 			elif gap and s > s0 - GATE_GAP_CLEAR and s < s1 + GATE_GAP_CLEAR:
-				# In the gate's gap: worked out all the same (its size, its turn, its kind), so nothing after it moves,
+				# In the lip's gap: worked out all the same (its size, its turn, its kind), so nothing after it moves,
 				# but left out.
 				_rng.randf_range(0.95, 1.35)
 				_rng.randf()
@@ -495,15 +577,30 @@ func _build_edge() -> void:
 				_remember(at)
 			else:
 				_add_bush(at, _rng.randf_range(0.95, 1.35))
-		# The wall behind the bushes, in two pieces either side of the gap, each reaching a little past the gate's posts.
+		# The wall behind the bushes, in two pieces either side of the gap, each reaching a little past the gully's walls.
 		var spans := [Vector2(-0.2, length + 0.2)]
 		if gap:
 			spans = [Vector2(-0.2, s0 + 0.1), Vector2(s1 - 0.1, length + 0.2)]
+		# Since 14 Dec 2026 a side the ground falls along is cut where it starts to: over the flat as before, and past
+		# it from under the slope's foot to as high as over the flat.
+		var cut := INF
+		if absf(along.x) > 0.5:
+			cut = (ChaseLane.FALL_FROM - p.x) * along.x
 		for span: Vector2 in spans:
-			var box := BoxShape3D.new()
-			box.size = Vector3(span.y - span.x, 3.0, 0.4)
-			_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()),
-				_v3(p + along * (span.x + span.y) * 0.5 - inward * 0.2, 1.5)))
+			var pieces := [span]
+			if cut > span.x and cut < span.y:
+				pieces = [Vector2(span.x, cut), Vector2(cut, span.y)]
+			for piece: Vector2 in pieces:
+				var box := BoxShape3D.new()
+				var mid := p + along * (piece.x + piece.y) * 0.5 - inward * 0.2
+				if mid.x <= ChaseLane.FALL_FROM or absf(along.x) < 0.5:
+					box.size = Vector3(piece.y - piece.x, 3.0, 0.4)
+					_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()), _v3(mid, 1.5)))
+				else:
+					var low := minf(ChaseLane.height(p + along * piece.x), ChaseLane.height(p + along * piece.y)) - 0.5
+					box.size = Vector3(piece.y - piece.x, 3.0 - low, 0.4)
+					_collider(box, Transform3D(Basis(Vector3.UP, -(q - p).angle()),
+						Vector3(mid.x, (3.0 + low) * 0.5, mid.y)))
 
 
 # --- The water (27 Nov 2026) ----------------------------------------------------
@@ -1626,6 +1723,12 @@ func night_mesh(mesh: Mesh) -> Mesh:
 	return _at_night(mesh) if night else mesh
 
 
+## `c` as `night_mesh` turns it (as it is by day). Since 16 Dec 2026, for chase_lane.gd's gully bed, which comes from the
+## trodden track's colours as the night has them.
+func night_color(c: Color) -> Color:
+	return _night_color(c) if night else c
+
+
 ## Turns the batches into one MultiMeshInstance3D each.
 func _flush() -> void:
 	for key: String in _batches:
@@ -1772,8 +1875,10 @@ func _cell(p: Vector2, size: float) -> Vector2i:
 	return Vector2i(floori(p.x / size), floori(p.y / size))
 
 
+## `p` (x, z) on the ground, `y` over it: since 14 Dec 2026 on the run's slope east of chase_lane.gd FALL_FROM, flat
+## (0) everywhere else.
 func _v3(p: Vector2, y := 0.0) -> Vector3:
-	return Vector3(p.x, y, p.y)
+	return Vector3(p.x, y + ChaseLane.height(p), p.y)
 
 
 func _v2(p: Vector3) -> Vector2:

@@ -110,9 +110,10 @@ func _ready() -> void:
 		# balloons on 21 Nov 2026 (camp_balloons.gd; CHANGE-BRIEF.md's revision of that day), which gave
 		# way to the trip line on 27 Nov 2026 (camp_trip.gd; the revision of that day). Lose the camper's hammer in the
 		# stream joined it the same day (camp_mallet.gd; the revision "the stream is solid and flows").
-		# Rock the party came out of the list on 22 Nov 2026 (CHANGE-BRIEF.md's revision of that day).
+		# Rock the party came out of the list on 22 Nov 2026 (CHANGE-BRIEF.md's revision of that day). Since 15 Dec 2026
+		# the trip line's task is in the bear bag's place (the revision "the bear bag on her head is the finale").
 		_check("Tutorial: the list shows the camp's tasks",
-			"investigate marshmallows music pizza cooler mallet tent bearbag scare", _shown_ids())
+			"investigate marshmallows music pizza cooler mallet tent trip scare", _shown_ids())
 		_check("Tutorial: the note says to pick one, the marshmallows marked",
 			CampTutorial.PICK_NOTE + " / marshmallows", _plan.note_showing() + " / " + _plan.highlighted())
 		_check("Tutorial: still slowed down while he reads", true, Engine.time_scale <= CampTutorial.SLOW + 0.01)
@@ -163,10 +164,11 @@ func _ready() -> void:
 		_check("Two of its tasks done: not every task is", false, _tasks.all_done())
 		_tasks.done("cooler")
 		# Dismantle the tent, added on 8 Nov 2026, is the fourth; Raid the bear bag, added on
-		# 10 Nov 2026, the fifth; Pop the balloons, added on 21 Nov 2026, the sixth (the trip line since
-		# 27 Nov 2026, off the list since 8 Dec 2026); Eat the pizza, added on 23 Nov 2026; Scare a camper, the same day.
+		# 10 Nov 2026, the fifth (off the camp's list since 15 Dec 2026, the finale's); Pop the balloons, added on 21 Nov
+		# 2026, the sixth (the trip line since 27 Nov 2026, off the list from 8 to 15 Dec 2026, then in the bear bag's
+		# place); Eat the pizza, added on 23 Nov 2026; Scare a camper, the same day.
 		_tasks.done("tent")
-		_tasks.done("bearbag")
+		_tasks.done("trip")
 		_tasks.done("pizza")
 		_tasks.done("scare")
 		# Lose the camper's hammer in the stream, added on 27 Nov 2026 (camp_mallet.gd), the eighth; played through in

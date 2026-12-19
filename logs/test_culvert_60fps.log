@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's culvert: the real game, 60 physics ticks a second
+PASS  F1's city start builds the culvert, in the city, given him  (got )
+PASS  its mouth on the verge, its face toward the bank, solid on layer 1, where the stream comes down the bank  (got face x -3.30, line z 22.80)
+PASS  the grate in the median, beside the barrier's foot, flat (nothing solid)  (got [P: (7.1, 22.4), S: (0.5, 0.8)])
+PASS  the kerb drain past the town fence, on the kerb strip, solid on layer 1, he comes out of it east of it  (got [P: (21.6, 22.4), S: (1.0, 0.8)])
+PASS  from where Level 2 opens, he walks down the verge to the culvert's mouth  (got at (-3.897762, 22.63134), hit 0 times)
+PASS  walking upright at the culvert's mouth, the headwall stops him, and he isn't in  (got x -3.59)
+PASS  by it, its Ctrl shows (camp_input.gd): "Sneak in", 2 words, he upright and free  (got )
+PASS  sneaking (Ctrl) into the mouth, he's in: out of sight, not drawn, the keys held, the beanie with him  (got in 1 ticks after the keys, hidden true)
+PASS  in it, he's out of sight, not drawn, and the keys are held, all the way (360 ticks)  (got )
+PASS  his eyes show at the grate only while he's under it (63 ticks, at most 0.60 m off its middle), as he looks up  (got )
+PASS  the cars go over him (the nearest 0.00 m from him) and none hits him  (got hit 0 times)
+PASS  C10: out of the kerb drain, past the fence, 6.000 s after he went in (TIME 6.0 s), drawn, solid, his keys his, facing east, his eyes gone  (got at (23.0, 22.8), 360 ticks, off its line 0.02 m)
+PASS  out, he walks on  (got x 24.91)
+PASS  the beanie still on his head, part of him, not what he holds  (got )
+PASS  one way: sneaking at the kerb drain from the kerb strip, he doesn't go in  (got x 22.89, in 1 times)
+RESULT: all checks passed (15 checks)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

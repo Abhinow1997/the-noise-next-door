@@ -2,8 +2,9 @@ extends SceneTree
 ## Trip a camper with the crate's rope (camp_trip.gd, CHANGE-BRIEF.md's revision of 27 Nov 2026, "a trip line takes
 ## the balloons' place"), through the real level at the developer menu's "free" point, the campers' sight off (as
 ## `--dev-unseen` has it), with real input (Input.parse_input_event and the actions held). It checks:
-##   - since 8 Dec 2026 the rope has no task of its own on the list (the cake's is the rope's); the balloons are gone.
-##     (Till then: the task on the camp's list, its name 4 to 7 words, its hint 5 at most.)
+##   - since 15 Dec 2026 the rope's task is on the camp's list again, in the bear bag's place (CHANGE-BRIEF.md's
+##     revision of that day), its name 4 to 7 words, its hint 5 at most, as from 27 Nov to 8 Dec 2026; the balloons are
+##     gone. (From 8 to 15 Dec 2026 it had no task of its own: the cake's was the rope's.)
 ##   - the gear corner: the crate (a ledge to hop up onto) and the barrel beside it, the coil on the barrel's lid;
 ##   - from the ground by the barrel, E doesn't take the coil; F hops him up onto the crate, and there E does;
 ##   - with the coil, the spots he could tie at twinkle; holding E at one for TIE_TIME ties the first end, and he
@@ -13,16 +14,18 @@ extends SceneTree
 ##   - with one end tied, a second spot is his to tie at only if it's within ROPE_LEN and the line keeps clear of
 ##     the fire; holding E at one ties the line across, the coil left lying at its foot, not his to take;
 ##   - the campers' routines walk someone into it (the low-poly man's moved on to his next step, as tasks_test.gd
-##     moves theirs on): they go over forward (`stumble`), the fall's heard (someone else wonders),
+##     moves theirs on): they go over forward (`stumble`), the first fall ticks the rope's task, once (since 15 Dec
+##     2026, as from 27 Nov to 8 Dec 2026), the fall's heard (someone else wonders),
 ##     the second knot gives and the coil's his to take again;
 ##   - they lie there a moment, get up (`stumble_up`), and are confused where they fell ("?", SEARCH);
 ##   - with his mouth empty, holding E at the knot unties it, and the coil's in his mouth;
 ##   - tied across again, the camper chasing him (PURSUE, as in the cake's chase) runs over it, goes over, gets up and
 ##     is after him again;
 ##   - since 7 Dec 2026 (the rope across his way, camp_finale.gd): the picnic table's two north legs are places to tie
-##     at, at its north leg frame's feet; and the camper on the move with the cake goes over it only while he carries it
-##     lit to the girl (camp_person.gd `carrying_to_her`), not fetching it out to the table or taking it back. (Whether
-##     he goes over it then is the cake test's, tests/test_cake_finale.gd.)
+##     at, at its north leg frame's feet; and since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the
+##     finale", F11) the camper on the move with the cake in his hands never goes over it: fetching it out to the table,
+##     carrying it lit to the girl, or taking it back (camp_person.gd `can_trip`). From 7 to 15 Dec 2026 he went over it
+##     while he carried it lit to her (`carrying_to_her`), the rope across his way.
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_trip_line.gd 60
 ## (also at 30 and 144). It prints PASS or FAIL per check and quits with exit code 1 if any check fails.
@@ -122,10 +125,19 @@ func _run() -> void:
 		if t.id == "trip":
 			task = t
 	var ids := " ".join(tasks.list.map(func(t: Dictionary) -> String: return t.id))
-	# Since 8 Dec 2026 (the author: "intro humans to ground needs to be removed now with cake its two times"): no task
-	# of its own. Till then, Introduce a camper to the ground, on the camp's list.
-	_check("the rope has no task of its own on the list (the cake's is the rope's); no balloons", task.is_empty()
-		and not ids.contains("balloons") and camp.get("balloons") == null, ids)
+	# Since 15 Dec 2026 (the author: "keep it and make it the replacement for the crown her head task of just trip
+	# someone"), the rope's task again, as from 27 Nov to 8 Dec 2026, in the bear bag's place. From 8 to 15 Dec 2026 it
+	# had none (the author then: "intro humans to ground needs to be removed now with cake its two times").
+	_check("the rope's task is on the camp's list, in the bear bag's place, its name 4 to 7 words and its hint 5 at most: "
+		+ "\"%s\", \"%s\"; no balloons" % [task.get("text", ""), task.get("hint", "")], task.get("camp", false)
+		and _words(task.get("text", "")) >= 4 and _words(task.get("text", "")) <= 7 and _words(task.get("hint", "")) <= 5
+		and not task.get("done", true) and tasks.shown().has(task) and ids.contains("tent trip scare")
+		and not ids.contains("bearbag") and not ids.contains("balloons") and camp.get("balloons") == null, ids)
+	# Each tick of the rope's task, counted (a lambda can't set a local of its own).
+	var trip_ticks: Array[int] = [0]
+	tasks.ticked.connect(func(id: String) -> void:
+		if id == "trip":
+			trip_ticks[0] += 1)
 
 	var coil: RigidBody3D = trip.coil
 	var crate: StaticBody3D = trip.crate
@@ -238,6 +250,8 @@ func _run() -> void:
 	var wondering: Array = camp.people.filter(func(p: CampPerson) -> bool: return p != who and p.state == CampPerson.State.INVESTIGATE)
 	_check("after %.1f s, %s walks into it and goes over forward (%s)" % [ticks / 60.0, who.role, clip],
 		who.state == CampPerson.State.FALLEN and clip == CampPerson.STUMBLE, who.name)
+	_check("the first fall ticks the rope's task, Introduce a camper to the ground, once (%d)" % trip_ticks[0],
+		tasks.is_done("trip") and trip_ticks[0] == 1, trip_ticks[0])
 	await _wait(20)
 	wondering = camp.people.filter(func(p: CampPerson) -> bool: return p != who and p.state == CampPerson.State.INVESTIGATE)
 	_check("the fall's heard: someone else wonders about it (%d)" % wondering.size(), wondering.size() > 0, wondering.size())
@@ -324,8 +338,10 @@ func _run() -> void:
 	camper.state = was_state
 	camper.set("_cake_stage", was_stage)
 	camper.velocity = was_v
-	_check("the camper on the move with the cake goes over it only while he carries it lit to her (not fetching it out "
-		+ "to the table, nor taking it back)", trips_at == {2: false, 14: true, 16: false}, trips_at)
+	# Since 15 Dec 2026 never (CHANGE-BRIEF.md, F11). Till then: "goes over it only while he carries it lit to her (not
+	# fetching it out to the table, nor taking it back)", {2: false, 14: true, 16: false}.
+	_check("the camper on the move with the cake in his hands never goes over it: fetching it out to the table, carrying "
+		+ "it lit to her, nor taking it back", trips_at == {2: false, 14: false, 16: false}, trips_at)
 	_finish()
 
 

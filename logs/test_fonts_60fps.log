@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Fonts: every word on the screen in Patrick Hand, 60 physics ticks a second
+PASS  the game's scripts load no font but Patrick Hand  (got none other)
+PASS  drawn writing (the title, the TO DO list, the pause page, the key prompts) in Patrick Hand  (got title true, TO DO true, prompts true)
+PASS  under the title: every label in Patrick Hand, the wake prompt among them  (got 30 writers, odd ones [])
+PASS  F1, V and F3: the developer's three panels up  (got F1 true, V true, F3 true)
+PASS  F1's developer menu: its title, its buttons and its status in Patrick Hand  (got 14 writers)
+PASS  V's camera panel: its labels and buttons in Patrick Hand  (got 10 writers)
+PASS  F3's map view: its label in Patrick Hand  (got res://assets/fonts/PatrickHand-Regular.ttf)
+PASS  "RUN!": up, in Patrick Hand  (got "RUN!", res://assets/fonts/PatrickHand-Regular.ttf)
+PASS  "RUN!" written as the hints are: in chalk, with the hints' dark rim  (got colour eaedf5ff, rim 05081ae6 10)
+PASS  "To be continued": the same card, in Patrick Hand  (got To be continued)
+PASS  the pause page and the TO DO list write in Patrick Hand  (got )
+PASS  in play: every label, button and rich text label in Patrick Hand  (got 27 writers, odd ones [])
+PASS  the bubble demo's list, bold included, in Patrick Hand  (got 1 lists)
+13 checks, 0 failed
+RESULT: PASS

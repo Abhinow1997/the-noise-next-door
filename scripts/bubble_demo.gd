@@ -13,6 +13,7 @@ const ThoughtBubbles := preload("res://scripts/thought_bubbles.gd")
 const VisionCone := preload("res://scripts/vision_cone.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
 const LowPoly := preload("res://scripts/lowpoly.gd")
+const TitleMenu := preload("res://scripts/title_menu.gd")
 const CAMPER_PATH := "res://assets/characters/camper.glb"
 const COOLER_PATH := "res://assets/props/cooler.glb"
 
@@ -511,6 +512,7 @@ func _build_panel() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
+	panel.theme = TitleMenu.hand_theme()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("f4eedc")
 	style.set_corner_radius_all(6)

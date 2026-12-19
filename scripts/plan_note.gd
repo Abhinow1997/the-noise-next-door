@@ -235,7 +235,8 @@ func _ready() -> void:
 	_hand = FontVariation.new()
 	_hand.base_font = FONT
 	_hand.variation_embolden = THIN
-	_page = Layer.new(_paint_page.bind(facets(_outline(), 11, FACET)))
+	var paper := facets(page_outline(), 11, FACET)
+	_page = Layer.new(func(item: CanvasItem) -> void: paint_page(item, paper))
 	_page.size = PICTURE
 	_page.pivot_offset = PICTURE * 0.5
 	_page.visible = false
@@ -513,8 +514,8 @@ func _draw() -> void:
 # --- The page ------------------------------------------------------------------
 
 ## The page's outline: the measured edges, and down the spiral's side its tabs with the
-## holes between them.
-func _outline() -> PackedVector2Array:
+## holes between them. The pause page (pause_menu.gd) is torn from the same notebook.
+static func page_outline() -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for p: Vector2 in TOP_EDGE + RIGHT_EDGE + BOTTOM_EDGE:
 		pts.append(p)
@@ -532,13 +533,14 @@ func _outline() -> PackedVector2Array:
 
 
 ## How far left the spiral's tabs reach at height `y`.
-func _tab_x(y: float) -> float:
+static func _tab_x(y: float) -> float:
 	var top: Vector2 = TOP_EDGE[0]
 	var bottom: Vector2 = BOTTOM_EDGE[-1]
 	return lerpf(bottom.x, top.x, inverse_lerp(bottom.y, top.y, y))
 
 
-func _paint_page(item: CanvasItem, paper: Array) -> void:
+## The paper (`paper`, from facets()), its folded tabs, its rules and its margin.
+static func paint_page(item: CanvasItem, paper: Array) -> void:
 	for facet: Array in paper:
 		item.draw_colored_polygon(facet[0], facet[1])
 	# The bits of torn tab bent down over a hole, catching the light.

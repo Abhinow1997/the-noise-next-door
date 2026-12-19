@@ -1,8 +1,10 @@
 # Keyframes the raccoon's looping actions on RaccoonRig: idle, walk, run, sneak, bored,
 # sleep, climb, and (since 23 Nov 2026) drag, (since 24 Nov 2026) push, (since 27 Nov 2026)
-# rummage and drag_walk, and (since 7 Dec 2026) tie. Each is a function of the loop phase u in [0, 1), sampled every frame, so
+# rummage and drag_walk, (since 7 Dec 2026) tie, and (since 16 Dec 2026) roll. Each is a function of the loop phase u in
+# [0, 1), sampled every frame, so
 # the last frame matches the first. Also two one-shots, jump and jump_land (make_oneshot):
-# key poses on the phase table's frames (CHANGE-BRIEF.md), eased between, not cyclic.
+# key poses on the phase table's frames (CHANGE-BRIEF.md), eased between, not cyclic; and since 17 Dec 2026 two more,
+# sniff and rub_paws (make_once): sampled as the loops are, from his stance back to it, not cyclic.
 # Run inside Blender: exec(open(path).read()).
 # World axes: +X his left, -Y forward (he faces -Y), +Z up. In place: the game moves him.
 import bpy, math
@@ -157,6 +159,16 @@ def make(name, frames, fn, steady=None):
     act.frame_start, act.frame_end = 0, frames
     act.use_cyclic = True
     print("action", name, frames, "frames")
+
+
+def make_once(name, frames, fn):
+    """Keys one-shot action `name` as make() keys a loop, sampled every frame from fn(u, pose) for u 0 to 1, but not
+    cyclic: it starts and ends on his stance, and plays once. Since 17 Dec 2026 (sniff, rub_paws)."""
+    if ONLY and name not in ONLY:
+        return
+    make(name, frames, fn)
+    bpy.data.actions[name].use_cyclic = False
+    print("  (one-shot)")
 
 
 def action_fcurves(act):
@@ -943,6 +955,113 @@ def land_squash(pose):                                 # jump_land frame 0: paws
     eyes(pose, 0.6)                                    # a squint on impact
 
 
+# --- Roll: curled up in a ball, rolling down the run (since 16 Dec 2026) -------------------------
+# CHANGE-BRIEF.md's revision "the roll gets a ball of his own" ("the roll os bad it feels the animation need to be
+# better"): his back arched round into a ball, his face and front paws tucked against his tail, his hind paws drawn up
+# by them, his tail wrapped round the ball's back. The game turns the whole ball head over heels, nose first
+# (scripts/raccoon_model.gd), and seeks this clip to how far round he is: u is the turn, 0 to 1. As his back goes over
+# the top, the tail's end flicks up off it. The ball's middle sits over his feet (ROLL_SHIFT), its bottom on the ground at
+# u = 0. Rebuilt alone by anim_roll.py, whose report gives the numbers the game takes from it.
+ROLL_CURL = {"pelvis": 0.4, "spine": 1.25, "chest": 1.1, "neck": 1.0, "head": 0.7}   # each bone's bend, nose down
+ROLL_TAIL = [-0.5, -0.6, -0.65, -0.6]          # the tail bent down round the ball's back, root to tip
+ROLL_FLICK = [0.0, 0.08, 0.16, 0.22]           # how far each piece of it lifts off as his back faces the sky
+ROLL_SHIFT = Vector((0, -0.322, 0.10))         # the body moved so the ball's middle is over his feet, its bottom at 0
+
+
+def roll(u, pose):
+    up_back = max(0.0, math.sin(TAU * u))      # how far his back, the tail's side, faces the sky at this point of a turn
+    for b, a in ROLL_CURL.items():
+        pose.turn(b, X, a)
+    pose.pelvis = ROLL_SHIFT.copy()
+    for side, sx in (("L", 1), ("R", -1)):
+        pose.rel["hand_ik." + side] = ("head", (0.07 * sx, 0.10, -0.12))   # over his face
+        pose.paw_pitch["hand_ik." + side] = 1.2
+        pose.rel["foot_ik." + side] = ("head", (0.12 * sx, 0.18, -0.02))   # drawn up beside it
+        pose.paw_pitch["foot_ik." + side] = 1.0
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, -0.4)                  # flat back
+    for i, b in enumerate(["tail1", "tail2", "tail3", "tail4"]):
+        pose.turn(b, X, ROLL_TAIL[i] + up_back * ROLL_FLICK[i])
+    eyes(pose, 0.15)                           # screwed up tight
+
+
+# --- Sniff and rub_paws: his arrival in the town, Level 2 (since 17 Dec 2026, one-shots) ------------------------------
+# CHANGE-BRIEF.md's revision "Level 2, the city" (beat 4, the arrival: "he stops dead, sniffs the town's smell, rubs his
+# paws and grins"), and STORYBOARD.md panel 9 ("He comes out of the trees at the edge of town and stops dead. The noise
+# rolls over him, and then the smell: trash bags everywhere. He grins.") and panel 14's epilogue, which can use rub_paws
+# too. Both start and end on his stance (idle's first frame), so they blend in and out of it; the game plays sniff, then
+# rub_paws, then he's his own again (scripts/city_arrival.gd). In place: nothing moves him.
+#
+# sniff, 24 frames (1 s): his head comes up, nose to the air, ears pricked; three quick sniffs, each a jerk of the nose
+# up with a squint, his head turning a little to find it; then it settles back, his eyes half shut over the smell.
+SNIFF_UP = (0.0, 0.2, 0.8, 1.0)       # rising, holding, and settling back: the phase u at each end
+SNIFFS = (0.25, 0.75, 3)              # the sniffs: from, till, how many
+
+
+def sniff(u, pose):
+    stance(pose)
+    up = ease(u / SNIFF_UP[1]) * (1.0 - ease((u - SNIFF_UP[2]) / (SNIFF_UP[3] - SNIFF_UP[2])))
+    a, b, n = SNIFFS
+    jerk = max(0.0, math.sin(math.pi * n * (u - a) / (b - a))) ** 2 if a <= u <= b else 0.0
+    pose.turn("chest", X, -0.08 * up)                  # the front of him lifting a little
+    pose.turn("neck", X, -0.42 * up)                   # nose up into the air
+    pose.turn("head", X, -0.3 * up - 0.08 * jerk)      # each sniff a jerk of the nose up
+    pose.turn("head", Z, 0.18 * up * math.sin(TAU * 1.5 * u))   # turning a little to find it
+    pose.pelvis = pose.pelvis + Vector((0, 0.01 * up, 0.012 * up))
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, 0.2 * up)                      # pricked forward
+    savour = ease((u - 0.72) / 0.1) * (1.0 - ease((u - 0.9) / 0.1))
+    eyes(pose, 1.0 - 0.45 * jerk - 0.5 * savour)
+
+
+# rub_paws, 30 frames (1.25 s): up onto his haunches, his front paws together under his chin, three quick rubs, then down
+# again onto all fours. The grin is his face's (scripts/raccoon_face.gd, while the game plays it). The sit is push's
+# rear-up without the post (P_RUB overrides the numbers, for trying poses).
+P_RUB = globals().get("P_RUB", {})
+RUB_UP = (0.0, 0.22, 0.8, 1.0)        # rearing up, sitting, and coming back down: the phase u at each end
+RUBS = (0.28, 0.74, 3)                # the rubs: from, till, how many
+
+
+def rub_paws(u, pose):
+    g = P_RUB.get
+    stance(pose)
+    r = ease(u / RUB_UP[1]) * (1.0 - ease((u - RUB_UP[2]) / (RUB_UP[3] - RUB_UP[2])))
+    a, b, n = RUBS
+    rub = math.sin(TAU * n * (u - a) / (b - a)) if a <= u <= b else 0.0
+    rear = g("rear", 1.05) * r
+    pose.turn("pelvis", X, -rear)                      # up on his haunches
+    pose.pelvis = Vector(g("seat", (0.0, -0.02, -0.17))) * r
+    pose.turn("spine", X, g("spine", -0.04) * r)
+    pose.turn("chest", X, g("chest", -0.02) * r + 0.03 * rub * r)
+    pose.turn("neck", X, g("neck", 0.5) * r)
+    pose.turn("head", X, g("chin", 0.32) * r)          # his head brought level, chin up a little: pleased
+    pose.turn("head", Y, g("tilt", 0.1) * r)
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, 0.2 * r)                       # pricked
+    # Front paws together under his chin, rubbing up and down past each other.
+    hands = Vector(g("hands", (0.0, -0.13, 0.6)))
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        at = hands + Vector((sx * g("apart", 0.03), -0.012 * sx * rub, 0.025 * sx * rub))
+        pose.paw[k] = (at - PAW[k]) * r
+        pose.paw_pitch[k] = g("palms", -1.3) * r
+    # Hind paws planted under him.
+    foot = Vector(g("feet", (0.0, -0.04, 0.0)))
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = foot * r
+        pose.paw_pitch[k] = g("toes", -0.15) * r
+    eyes(pose, 1.0 - 0.35 * r)
+    # The tail braced on the ground behind him, as push's, eased in with the sit: on top of his stance's curl (idle's
+    # tail_curve, `stood`), the difference to the braced tail, as far as he's sat up.
+    droop = g("droop", 0.85)
+    want = [-droop, -0.25, 0.0, 0.08]
+    turned = -rear
+    for i, bone in enumerate(["tail1", "tail2", "tail3", "tail4"]):
+        braced = want[i] - (TAIL_REST[i] + turned)
+        stood = 1.25 * [0.45, 0.25, 0.18, 0.12][i] + 0.35 * i / 3
+        pose.turn(bone, X, (braced - stood) * r)
+        turned += stood + (braced - stood) * r
+
+
 make("idle", 96, idle)
 make("walk", 24, walk)
 make("run", 16, run, steady=0.25)
@@ -962,6 +1081,13 @@ make("rummage", 48, rummage)
 # Since 7 Dec 2026: tie, 24 frames (1 s), a pull with each paw and a tug in his jaws; rebuilt alone by
 # anim_tie.py.
 make("tie", 24, tie)
+# Since 16 Dec 2026: roll, 24 frames (a whole turn head over heels, which the game seeks; never played on its own); rebuilt
+# alone by anim_roll.py.
+make("roll", 24, roll)
+# Since 17 Dec 2026: sniff, 24 frames (1 s), and rub_paws, 30 frames (1.25 s), his arrival in the town, one-shots; rebuilt
+# alone by anim_arrival.py.
+make_once("sniff", 24, sniff)
+make_once("rub_paws", 30, rub_paws)
 # The one-shots. jump (revision of 21 Nov 2026), 10 frames at 24 fps; each key's time:
 #   frame 0  = 0.0 s     the push-off
 #   frame 3  = 0.125 s   stretched up, snout first
@@ -981,7 +1107,7 @@ ad.action = None
 for t in list(ad.nla_tracks):
     ad.nla_tracks.remove(t)
 for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "tie",
-             "jump", "jump_land"):
+             "roll", "sniff", "rub_paws", "jump", "jump_land"):
     act = bpy.data.actions.get(name)
     if act:
         tr = ad.nla_tracks.new()

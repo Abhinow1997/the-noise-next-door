@@ -18,6 +18,14 @@ extends Node3D
 ##   - The lure: he drags the girl's chair under it (camp_chair.gd; the ground there twinkles while he has the chair in
 ##     his jaws), and she sits wherever it stands (campsite.gd `chair_moved`). Since 9 Dec 2026 the chair stands 1.5 m in
 ##     front of it, its back to it, so it's pulled straight back under it (camp_chair.gd PLACE).
+##   - Since 15 Dec 2026 (CHANGE-BRIEF.md's revision of that day, "the bear bag on her head is the finale, and a cutscene
+##     into the run"; the author: "up the tree and make the bear bag fall on her head and the cake on the guys face"),
+##     it's the finale's: its task comes off the camp's eight (the rope's in its place) and goes on the list once the
+##     cake's out (camp_finale.gd BAG_TASK). The limb reaches out over her chair where it stands (LIMB_DIR, LIMB_LENGTH,
+##     HANG_AT), so she sits under it; the chair isn't moved. Its E shows only while they sing to her, with her the one
+##     under it (`_finale_ready`), so it always lands on her head with the cake in the camper's hands; there, its burst
+##     calls nobody over (the finale's cutscene has them), and it tells the finale (`bonked`), which has the camper
+##     stumble with the cake. Landing on nobody, and what follows it, stays below, but can't happen in play.
 ##   - Whoever's head is within BONK_REACH of its line down as it falls, it lands on (`landed_on`): it rolls off them
 ##     to the ground (ROLL_OUT, ROLL_TIME) and bursts, its treats spilling round it (SPILL). They take fright, facing
 ##     it, and call the others to look round it (camp_person.gd `call_out`). Either way its thump is heard (THUMP).
@@ -29,8 +37,13 @@ extends Node3D
 ##     after: it splats flat there and sits a beat (SPLAT, BONK_HOLD) before it slides off; its treats fly out of it
 ##     in arcs to land round them (FLING, FLING_TIME); a puff of crumbs bursts out (CRUMBS); and lines burst round
 ##     their head (thought_bubbles.gd `burst_at`, BONK_LINES). On nobody it lands shut, with just its small squash.
+##   - Since 14 Dec 2026 (CHANGE-BRIEF.md, "the girl's chair dragged the way the keys point"; the author: "Keep 0.3 m, fix
+##     roll") each treat flung from their head settles where it lands: as its flight's done (FLING_TIME) its slide and
+##     tumble are damped hard for a moment (SETTLE_DAMP, SETTLE_TIME). Till then it landed going 2 to 3 m/s along the
+##     ground and slid on like a puck, and with her chair facing the fire one slid 0.31 m from where it came down.
 ##   - Since 9 Dec 2026 (the author: "drop it down on her head and that needs to be the task rather than get the food from
-##     the bag"), landing on the girl's head ticks the task. Till then a treat taken did.
+##     the bag"), landing on the girl's head ticks the task. Till then a treat taken did. Since 15 Dec 2026 on the tick it
+##     lands on her head and bursts (`_bonk`), the finale's task; till then as it landed after rolling off her (`_land`).
 ##   - On nobody, it lands shut, and nothing comes out; since 9 Dec 2026 they're all alerted (camp_person.gd `alert`)
 ##     and the men go after him (`chase_next`; the author: "even if the user just drops the bag down they would be
 ##     alerted and chase him away but tie it back up and the task wont be completed until it is dropped on her head").
@@ -54,25 +67,28 @@ const Player := preload("res://scripts/player.gd")
 const ThoughtBubbles := preload("res://scripts/thought_bubbles.gd")
 const RaccoonEat := preload("res://scripts/raccoon_eat.gd")
 
-## Where the tree stands, from the fire (x, z), and the way its limb runs out (x, z).
+## Where the tree stands, from the fire (x, z), and the way its limb runs out (x, z). Since 15 Dec 2026 (CHANGE-BRIEF.md,
+## "the bear bag on her head is the finale") the limb runs toward the middle of the girl's chair where it stands
+## (camp_chair.gd PLACE, 3.0 m off), 20.3 degrees round from (-0.98, -0.2), its way till then.
 const TREE := Vector2(5.4, -2.0)
-const LIMB_DIR := Vector2(-0.98, -0.2)
+const LIMB_DIR := Vector2(-0.988, 0.152)
 ## The trunk: its radius at the foot and where the limb leaves it, and how high it goes
 ## on into its crown.
 const TRUNK_R := Vector2(0.22, 0.16)
 const TRUNK_TOP := 4.1
 ## The limb: how high it leaves the trunk, how long it is, its radius at the trunk and at
 ## its tip, how high on it he walks (its middle's radius), and how far it gives under him
-## at its tip (radians at its root).
+## at its tip (radians at its root). Since 15 Dec 2026 it reaches on past where she sits (2.4 m long till then).
 const LIMB_HEIGHT := 2.6
-const LIMB_LENGTH := 2.4
+const LIMB_LENGTH := 3.4
 const LIMB_R := Vector2(0.09, 0.045)
 const LIMB_SIT := 0.07
 const LIMB_BEND := 0.05
 ## The rope goes over the limb HANG_AT metres out from the trunk's middle; the bag hangs
 ## DROP below the limb (to its top). How big the bag is, and how high the knot is on the
-## trunk.
-const HANG_AT := 1.75
+## trunk. Since 15 Dec 2026 HANG_AT is over her head as she sits in her chair where it stands: measured headless that
+## day, her head 3.10 m out along the limb's way and 0.07 m off it (1.75 m till then, 1.5 m short of her chair).
+const HANG_AT := 3.1
 const DROP := 0.55
 const BAG_SIZE := Vector3(0.36, 0.44, 0.3)
 const KNOT_HEIGHT := 0.35
@@ -122,6 +138,10 @@ const SPLAT := 2.2
 const BONK_HOLD := 0.3
 const FLING := [Vector2(0.85, 0.1), Vector2(-0.85, 0.15), Vector2(0.1, 0.95)]
 const FLING_TIME := 0.55
+## Since 14 Dec 2026: as a flung treat lands, how hard its slide and tumble are damped (1/s, on top of the project's), and
+## for how long (s), so it settles where it comes down.
+const SETTLE_DAMP := 30.0
+const SETTLE_TIME := 0.3
 const CRUMBS := 24
 const CRUMB_SIZE := 0.045
 const CRUMB_LIES := 0.8
@@ -141,11 +161,15 @@ const TRAIL_MIX := Color("6f8f3a")
 const TRAIL_BAND := Color("e2c25a")
 
 signal dropped
+## Since 15 Dec 2026: on `person`'s head, on the tick it bursts there (`_bonk`), for the finale (camp_finale.gd).
+signal bonked(person: Node3D)
 
 ## Set before it's added (campsite.gd): the camp, and the forest (for its night colours
 ## and its see-through look).
 var camp
 var forest: Forest
+## Since 15 Dec 2026 the finale (camp_finale.gd, which sets it): its E shows only while they sing to her.
+var finale
 ## The tree, for his climbing (player.gd `trees`): forest.gd's `climbable` keys, and its
 ## `limb`: {from, to (its tip), r (how high on it he walks), bend}.
 var tree := {}
@@ -175,6 +199,8 @@ var _limb_spot: Interactable
 var _under_glint: Node3D
 ## Each spilled treat's E, by treat.
 var _takes := {}
+## Since 14 Dec 2026: each treat flung from someone's head, by treat, and how long since (s), till it's settled.
+var _settling := {}
 var _falling := false
 var _fall_speed := 0.0
 ## Where it was as it started to fall (since 9 Dec 2026): its line down, which BONK_REACH is measured from.
@@ -269,6 +295,21 @@ func under_point() -> Vector3:
 
 func _open_world() -> bool:
 	return camp.tasks != null and camp.tasks.revealed
+
+
+## Since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the finale", F5): true while they sing to her (the
+## finale's `singing`) and she's the one under it: hers the nearest head within BONK_REACH of its line down, so it would
+## land on her. Dragged away in her chair, she isn't, till it's back.
+func _finale_ready() -> bool:
+	if finale == null or not finale.singing():
+		return false
+	var under := _nearest_head(_bag.global_position)
+	return under != null and under.role == "girl"
+
+
+## True while it's the finale's to land on her: they're singing to her (and so its burst calls nobody over).
+func _in_finale() -> bool:
+	return finale != null and finale.singing()
 
 
 # --- Building ---------------------------------------------------------------------
@@ -387,10 +428,12 @@ func _sack_mesh(open: bool) -> Mesh:
 
 
 ## Up on the limb, the rope over the bag to chew; and the twinkle under it, for her chair. (The knot's E and its
-## twinkle, and the drawstring's E, went on 28 Nov 2026.)
+## twinkle, and the drawstring's E, went on 28 Nov 2026.) Since 15 Dec 2026 only in the finale, while they sing to her
+## with her under it (`_finale_ready`).
 func _build_spots() -> void:
 	_limb_spot = _spot(CHEW_LIMB, 0.0, 0.55, 0.25, func() -> bool:
-		return _open_world() and hung and _hoist >= 1.0 and _player != null and is_same(_player.climbing_tree(), tree))
+		return _open_world() and hung and _hoist >= 1.0 and _player != null and is_same(_player.climbing_tree(), tree) \
+			and _finale_ready())
 	_limb_spot.up_tree = true
 	_limb_spot.finished.connect(_cut.bind("limb"))
 	_under_glint = _glint(to_local(under_point()) + Vector3(0, 0.05, 0))
@@ -524,6 +567,7 @@ func _physics_process(delta: float) -> void:
 	for treat: RigidBody3D in _takes:
 		var take: Interactable = _takes[treat]
 		take.global_position = treat.global_position
+	_settle(delta)
 	if needs_hanging() and camp.camper and camp.camper.state == CampPerson.State.WORK:
 		camp.camper.hang(self)
 	# Landed on nobody (since 9 Dec 2026): they know he's up its tree a while, till they've given up on him there.
@@ -578,12 +622,18 @@ func _head_under(from: Vector3, to: Vector3) -> Node3D:
 ## Since 9 Dec 2026: whose head it's falling for: the nearest within BONK_REACH of its line down (where it started to
 ## fall), under it.
 func _aim() -> Node3D:
+	return _nearest_head(_fall_from)
+
+
+## The nearest head within BONK_REACH of the line down from `from`, under it, if anyone's (since 15 Dec 2026 also for
+## whether she's under it as it hangs, `_finale_ready`).
+func _nearest_head(from: Vector3) -> Node3D:
 	var best: Node3D = null
 	var nearest := BONK_REACH
 	for person in camp.people:
 		var head: Vector3 = person.head_at()
-		var off := _flat(head - _fall_from).length()
-		if off <= nearest and head.y + HEAD_TOP <= _fall_from.y:
+		var off := _flat(head - from).length()
+		if off <= nearest and head.y + HEAD_TOP <= from.y:
 			best = person
 			nearest = off
 	return best
@@ -591,8 +641,10 @@ func _aim() -> Node3D:
 
 ## On `person`'s head: it rolls off them, down their front (a person faces their +Z; so, sitting, away from her chair),
 ## and they take fright, facing it, and call the others to look round it (camp_person.gd `call_out`). It bursts as it
-## lands (`_land`).
+## lands (`_land`). Since 15 Dec 2026, on her head in the finale (`_in_finale`), that's its task, on this tick, and it
+## calls nobody over: it tells the finale (`bonked`), whose cutscene has them.
 func _bonk(person: Node3D) -> void:
+	var in_finale := _in_finale()
 	landed_on = person
 	_falling = false
 	_rolling = true
@@ -603,20 +655,21 @@ func _bonk(person: Node3D) -> void:
 		+ _flat(person.global_basis.z).normalized() * ROLL_OUT
 	# Since 9 Dec 2026 it bursts here, on their head (till then as it landed after rolling off them).
 	_burst(person)
-	person.call_out(_bag_ground)
+	if person.role == "girl" and camp.tasks:
+		camp.tasks.done("bearbag")
+	if not in_finale:
+		person.call_out(_bag_ground)
+	bonked.emit(person)
 
 
-## Landed. On her head (since 9 Dec 2026), that's the task; on nobody, they're all alerted, the men go after him, and
-## they know he's up its tree for SEEN_UP.
+## Landed. On nobody, they're all alerted, the men go after him, and they know he's up its tree for SEEN_UP. (On her
+## head it ticked the task here from 9 Dec 2026; since 15 Dec 2026 that's as it bursts there, `_bonk`.)
 func _land() -> void:
 	_falling = false
 	down = true
 	_squash = 1.0
 	camp.noise(_bag_ground, THUMP)
-	if landed_on:
-		if landed_on.role == "girl" and camp.tasks:
-			camp.tasks.done("bearbag")
-	else:
+	if not landed_on:
 		for person in camp.people:
 			if person.role != "girl":
 				person.chase_next = true
@@ -655,12 +708,16 @@ func _burst(person: Node3D = null) -> void:
 			var start := from + _flat(to - from).normalized() * 0.1
 			treat.set_meta("flung_to", to)
 			camp.put_down(treat, start)
-			if person is PhysicsBody3D:
-				treat.add_collision_exception_with(person)
+			# Through whoever's head it is, and since 15 Dec 2026 (the finale) through all of them: with the camper holding
+			# the cake out to her, one flew into his legs, where it was flung to, and landed 0.46 m off.
+			for other in camp.people:
+				if other is PhysicsBody3D:
+					treat.add_collision_exception_with(other)
 			# The arc that lands it there in FLING_TIME under its gravity, tumbling.
 			var g := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * treat.gravity_scale
 			treat.linear_velocity = (to - start - Vector3.UP * 0.05) / FLING_TIME + Vector3.UP * 0.5 * g * FLING_TIME
 			treat.angular_velocity = Vector3(7.0 - 5.0 * i, 4.0 + 3.0 * i, 6.0 * (1 - i))
+			_settling[treat] = 0.0
 		else:
 			var spill: Vector2 = SPILL[i % SPILL.size()]
 			camp.put_down(treat, _bag_ground + Vector3(spill.x, 0.0, spill.y))
@@ -674,6 +731,23 @@ func _burst(person: Node3D = null) -> void:
 		take.finished.connect(_take.bind(treat))
 		take.global_position = treat.global_position
 		_takes[treat] = take
+
+
+## Since 14 Dec 2026: each treat flung from someone's head flies untouched for FLING_TIME, its arc's time, which lands
+## it where it was flung to; then for SETTLE_TIME its slide and tumble are damped by SETTLE_DAMP, and after that it's as
+## any other thing lying there.
+func _settle(delta: float) -> void:
+	for treat: RigidBody3D in _settling.keys():
+		if not is_instance_valid(treat) or not treat in treats:
+			_settling.erase(treat)
+			continue
+		var t: float = _settling[treat] + delta
+		_settling[treat] = t
+		var damp := SETTLE_DAMP if t >= FLING_TIME and t < FLING_TIME + SETTLE_TIME else 0.0
+		treat.linear_damp = damp
+		treat.angular_damp = damp
+		if t >= FLING_TIME + SETTLE_TIME:
+			_settling.erase(treat)
 
 
 ## E held at a spilled treat: it's in his mouth (player.gd `snack`). Holding E eats it, once he's stood still where
