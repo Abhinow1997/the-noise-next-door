@@ -135,6 +135,13 @@ const GRIP_IN_MOST := 0.4
 ## gets there as he does to a job he shoves at (PUSH_PULL, PUSH_SPEED, PUSH_THERE). Up over the rim his
 ## front is inside what he digs in, so while he's at it, it doesn't stop him (a collision exception).
 const DIG_AT := Vector3(0.0, 0.0, -0.2)
+## Since 19 Dec 2026 (diner_patio.gd, the pie; CHANGE-BRIEF.md, "the pie on the table, taken with his own grab, turned
+## to it"): E up on the patio's empty chair, the pie on the table beside him, turns him on the spot to face it
+## (`turn_and_take()`), as fast as he turns walking (turn_speed), stepping round as he does turning on the spot; then
+## he takes it with his own grab, as anything. Till he's turned, or for TAKE_TURN_MOST (s) at most, the move keys wait
+## and he stays where he stands; turned to within TAKE_TURN_THERE (rad) of facing it, he takes it.
+const TAKE_TURN_MOST := 0.4
+const TAKE_TURN_THERE := 0.05
 ## Since 7 Dec 2026 (camp_finale.gd, the camper's fall with the cake): sent for something on his own (`fetch`), the
 ## keys held, he runs to it along the campers' walkways; this long (s) after, if he still hasn't got there, it comes
 ## to his jaws wherever he is. (Earlier on 7 Dec 2026 he was brought to the camper's heels to tie his laces, TIE_AT.)
@@ -189,6 +196,22 @@ const KNOCK_PER_M := 0.07
 const KNOCK_RISE := 0.15
 const KNOCK_HIGH := Vector2(0.3, 0.9)
 const KNOCK_TURN := 1.6
+## Since 20 Dec 2026, the car park's shopping cart (shopping_cart.gd; CHANGE-BRIEF.md, "what the city builds, the car
+## park's shopping cart", a named change to his movement): taking hold, how long he steps in to where he pushes it from
+## (s); pushing, how far from there he can be pulled before he lets go (m); hopping in, and out to its side, how long it
+## takes (s), how high (m), and how far out he lands (m); flung out of it by its crash (car_park.gd), how long and how
+## high.
+const CART_STEP_IN := 0.25
+const CART_SLIP := 0.6
+const CART_IN_TIME := 0.4
+const CART_IN_ARC := 0.35
+const CART_OUT_TIME := 0.4
+const CART_OUT_ARC := 0.3
+const CART_OUT := 0.85
+const FLING_TIME := 0.75
+const FLING_HIGH := 1.1
+## How far apart his middle and the cart's must be before he's solid to it again, once he's let go of it (m).
+const CART_CLEAR := 1.0
 ## Since 27 Nov 2026 (the author: "the jump up to the table is also difficult clunky can't do it from the sides"),
 ## the hop-up: F on the ground with a ledge ahead of him that's higher than he can jump onto, but not too high
 ## (HOP_UP_HIGH over his feet), on a body in the "hop_up" group (the picnic table, campsite.gd), scrambles him up
@@ -323,6 +346,15 @@ var _uncurling := false
 ## over head he makes on the way.
 var knocked := false
 var _knock_turns := 1.0
+## Since 20 Dec 2026, which way he tumbles flying (`knock_back`: -1, heels over head as he flies backwards; `fling`: +1,
+## nose first the way he flies).
+var _knock_sign := -1.0
+## Since 20 Dec 2026, the car park's shopping cart (shopping_cart.gd): the one he's pushing, or riding (`riding`), or null;
+## how long since he took hold of it (s); the one he's just hopped out of, till he's down.
+var cart: Node3D = null
+var riding := false
+var _cart_t := 0.0
+var _cart_left: Node3D = null
 ## Since 17 Dec 2026 (CHANGE-BRIEF.md, "what phase 2 of the city builds, the culvert"): through the city's culvert
 ## (`crawl`, culvert.gd), out of sight and the keys held, till he's out of the kerb drain. The way, how long each piece of
 ## it takes, the piece he's on, and whether he was drawn before.
@@ -428,6 +460,9 @@ var _land_pitch := 0.0
 var _grab_t := -1.0
 var _grab_from := Transform3D()
 var _grab_at := Vector3.ZERO
+## Turning on the spot to take something (TAKE_TURN_*): what, and for how long so far (s).
+var _take_turn: RigidBody3D = null
+var _take_turn_t := 0.0
 var _drop_t := -1.0
 var _drop_reach := 0.0
 
@@ -508,14 +543,20 @@ func _physics_process(delta: float) -> void:
 		_limb_process(delta)
 	elif climbing:
 		_climb_process(delta)
+	elif cart:
+		_cart_process(delta)
 	elif gripping:
 		_drag_process(delta)
 	elif _pushing():
 		_push_process(delta, _pushing())
 	elif _digging():
 		_dig_process(delta, _digging())
+	elif _take_turn:
+		_take_turn_process(delta)
 	else:
 		_walk_process(delta)
+	if _cart_left:
+		_drop_cart_exception()
 	if _dig_body and not _digging():
 		remove_collision_exception_with(_dig_body)
 		_dig_body = null
@@ -534,10 +575,13 @@ func _physics_process(delta: float) -> void:
 		rotation.y = rotate_toward(rotation.y, atan2(-to.x, -to.z), turn_speed * delta)
 	# Since 24 Nov 2026: shoving at something with E held (interactable.gd `push`).
 	model.pushing = _pushing() != null and _push_ready
+	# Since 20 Dec 2026: pushing the shopping cart (his `cart_push`, as fast as it goes), and riding it (his `ride`).
+	model.cart_pushing = cart != null and not riding and _hop_t < 0.0
+	model.riding = riding and _hop_t < 0.0
 	# Since 27 Nov 2026: digging at something with E held, up over its rim (interactable.gd `dig`).
 	model.rummaging = _digging() != null and _dig_ready
 	# Since 7 Dec 2026: at any job with E held, he never slumps into `bored`.
-	model.working = _working()
+	model.working = _working() or cart != null
 	_reach_process(delta)
 	_loop(_run_sfx, running, "SFX-RUN", delta)
 	_loop(_climb_sfx, climb_moving, "SFX-CLIMB", delta)
@@ -577,6 +621,7 @@ func grip(thing: Node) -> void:
 
 ## Lets go of what he's dragging, if anything.
 func let_go() -> void:
+	_leave_cart()
 	if gripping == null:
 		return
 	var thing := gripping
@@ -711,6 +756,37 @@ func _dig_process(delta: float, spot: Node3D) -> void:
 	model.speed = _speed
 	model.walk_amount = clampf(_speed / walk_speed, 0.0, 1.0)
 	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
+
+
+## Since 19 Dec 2026 (TAKE_TURN_*): turns him on the spot to face `body`, then takes it with his own grab (`_grab`).
+func turn_and_take(body: RigidBody3D) -> void:
+	_take_turn = body
+	_take_turn_t = 0.0
+
+
+func _take_turn_process(delta: float) -> void:
+	var body := _take_turn
+	if not is_instance_valid(body) or held or snack:
+		_take_turn = null
+		return
+	var to := body.global_position - global_position
+	var want := atan2(-to.x, -to.z)
+	var was := rotation.y
+	rotation.y = rotate_toward(rotation.y, want, turn_speed * delta)
+	_yaw_rate = 0.0
+	velocity = Vector3(0.0, 0.0 if is_on_floor() else velocity.y - _gravity * delta, 0.0)
+	sneaking = false
+	move_and_slide()
+	_speed = 0.0
+	model.speed = 0.0
+	model.walk_amount = 0.0
+	# Turning on the spot, he steps round (raccoon_model.gd TURN_STEP).
+	model.yaw_rate = angle_difference(was, rotation.y) / delta
+	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
+	_take_turn_t += delta
+	if absf(angle_difference(rotation.y, want)) < TAKE_TURN_THERE or _take_turn_t >= TAKE_TURN_MOST:
+		_take_turn = null
+		_grab(body)
 
 
 ## Since 27 Nov 2026: `thing` is in his mouth as a snack (`snack`: E doesn't drop it; held E may eat it),
@@ -1285,6 +1361,7 @@ func knock_back(to: Vector3) -> void:
 	var far := back.length()
 	var facing := Basis(Vector3.UP, atan2(-back.x, -back.z)) if far > 0.01 else global_basis
 	knocked = true
+	_knock_sign = -1.0
 	_knock_turns = maxf(1.0, roundf(far / KNOCK_TURN))
 	_hop(global_transform, Transform3D(facing, to), KNOCK_TIME + far * KNOCK_PER_M,
 		clampf(far * KNOCK_RISE, KNOCK_HIGH.x, KNOCK_HIGH.y), _end_knock)
@@ -1303,6 +1380,187 @@ func _end_knock() -> void:
 	_land_tick = 0
 	_land_hard = 0.6
 	_land_pitch = 0.0
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "what the city builds, the car park's shopping cart"): flung out of the shopping
+## cart he's riding as it crashes into the trolley bay (car_park.gd decides it and where), to `to`: as `knock_back`, curled
+## up in his `roll` ball, but facing the way he flies and tumbling nose first, FLING_TIME long and FLING_HIGH high, over
+## the bay's end rail, onto his feet.
+## Since 20 Dec 2026 (home_ending.gd, the carrier opened under his tree) a shorter, lower tumble: `time` and `high` in
+## place of FLING_TIME and FLING_HIGH.
+func fling(to: Vector3, time := FLING_TIME, high := FLING_HIGH) -> void:
+	var c := cart
+	cart = null
+	riding = false
+	if c:
+		_cart_left = c
+	var way := Vector3(to.x - global_position.x, 0.0, to.z - global_position.z)
+	var far := way.length()
+	var facing := Basis(Vector3.UP, atan2(-way.x, -way.z)) if far > 0.01 else global_basis
+	knocked = true
+	_knock_sign = 1.0
+	_knock_turns = maxf(1.0, roundf(far / KNOCK_TURN))
+	_hop(global_transform, Transform3D(facing, to), time, high, _end_fling)
+	model.curled = true
+	model.tumble = 0.0
+	model.tumble_was = 0.0
+
+
+func _end_fling() -> void:
+	_end_knock()
+	_drop_cart_exception()
+
+
+## Since 20 Dec 2026 (shopping_cart.gd, its E spots): E pressed at the end `at_end` of `the_cart` (+1 its front, -1 its
+## back) takes hold of it there. He steps in to where he pushes it from (CART_STEP_IN), then pushes it while E's held
+## (_cart_process). Not while he holds anything in his jaws (its E spots need an empty mouth), drags anything, or is in
+## the middle of anything else.
+func push_cart(the_cart: Node3D, at_end: int) -> void:
+	if cart or held or gripping or is_hopping() or resting or climbing or rolling or knocked or hiding_in:
+		return
+	cart = the_cart
+	riding = false
+	_cart_t = 0.0
+	add_collision_exception_with(cart)
+	cart.add_collision_exception_with(self)
+	cart.take(at_end)
+	velocity = Vector3.ZERO
+	_speed = 0.0
+	_yaw_rate = 0.0
+
+
+## Lets go of the cart he's pushing, or gets out of it where he is (a fright, a catch: `let_go`). Not the crash, which
+## flings him (`fling`), nor F, which hops him out (_hop_out_of_cart).
+func _leave_cart() -> void:
+	if cart == null:
+		return
+	var c := cart
+	var was_riding := riding
+	cart = null
+	riding = false
+	c.release()
+	_cart_left = c
+	if was_riding:
+		_shape.disabled = false
+	_drop_cart_exception()
+
+
+## Solid to the cart he's just let go of or got out of again, once he's clear of it (CART_CLEAR between their middles), so
+## neither is caught in the other as it rolls off (_physics_process asks every tick till then).
+func _drop_cart_exception() -> void:
+	if _cart_left == null:
+		return
+	if not is_instance_valid(_cart_left):
+		_cart_left = null
+		return
+	var d := Vector2(_cart_left.global_position.x - global_position.x, _cart_left.global_position.z - global_position.z)
+	if d.length() < CART_CLEAR or _hop_t >= 0.0:
+		return
+	remove_collision_exception_with(_cart_left)
+	_cart_left.remove_collision_exception_with(self)
+	_cart_left = null
+
+
+## Pushing the cart, E held: up on his hind legs at its end (his `push` clip; model `pushing`), where it says
+## (shopping_cart.gd `push_spot`), facing it; the move keys steer it and drive it on (it moves itself, from `keys`). Let go
+## of E and he lets go of it; pulled more than CART_SLIP from his place (he's caught on something), he lets go too. F
+## hops him into it. Riding it: on its basket's floor (`seat`), the move keys steering it, F hopping him out to its side.
+func _cart_process(delta: float) -> void:
+	if not is_instance_valid(cart):
+		cart = null
+		riding = false
+		return
+	var jump_now := Input.is_action_just_pressed("jump") and can("jump") and not input_locked
+	model.speed = 0.0
+	model.walk_amount = 0.0
+	model.turn = 0.0
+	model.crouch = move_toward(model.crouch, 0.0, delta * 5.0)
+	sneaking = false
+	_yaw_rate = 0.0
+	if riding:
+		global_transform = cart.seat()
+		velocity = Vector3.ZERO
+		_speed = 0.0
+		cart.keys = Vector3.ZERO if input_locked else keys_way()
+		_carry()
+		if jump_now:
+			_hop_out_of_cart()
+		return
+	if input_locked or not Input.is_action_pressed("grab") or not can("grab"):
+		_leave_cart()
+		return
+	_cart_t += delta
+	var spot: Vector3 = cart.push_spot(cart.end)
+	var gap := Vector3(spot.x - global_position.x, 0.0, spot.z - global_position.z)
+	if _cart_t < CART_STEP_IN:
+		# Stepping in to it, the cart waiting.
+		cart.keys = Vector3.ZERO
+		gap /= maxf((CART_STEP_IN - _cart_t) / delta, 1.0)
+	else:
+		if jump_now:
+			_hop_into_cart()
+			return
+		if gap.length() > CART_SLIP:
+			_leave_cart()
+			return
+		cart.keys = keys_way()
+	# His hind legs run as fast as it goes (raccoon_model.gd GAITS `cart_push`).
+	model.speed = cart.speed()
+	velocity.x = gap.x / delta
+	velocity.z = gap.z / delta
+	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+	var to: Vector3 = cart.global_position - global_position
+	if Vector2(to.x, to.z).length() > 0.05:
+		rotation.y = atan2(-to.x, -to.z)
+	move_and_slide()
+	_speed = cart.speed()
+	_carry()
+
+
+## F while pushing it: a hop into its basket, to where it'll be (it rolls on meanwhile), facing the way it's going.
+func _hop_into_cart() -> void:
+	cart.ride(1 if cart.end < 0 else -1)
+	_hop(global_transform, cart.seat_after(CART_IN_TIME), CART_IN_TIME, CART_IN_ARC, _end_cart_in)
+
+
+## In it: riding, his collider off (its own carries him), on its seat.
+func _end_cart_in() -> void:
+	if not is_instance_valid(cart):
+		cart = null
+		_shape.disabled = false
+		return
+	riding = true
+	_shape.disabled = true
+	global_transform = cart.seat()
+
+
+## F riding it: a hop out to its side (his right, or his left if that's walled), facing as he was; it rolls on empty.
+func _hop_out_of_cart() -> void:
+	var c := cart
+	var seat: Transform3D = c.seat()
+	var right := seat.basis.x
+	right.y = 0.0
+	right = right.normalized()
+	var to := seat.origin + right * CART_OUT
+	var space := get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(seat.origin + Vector3.UP * 0.1, to + Vector3.UP * 0.1,
+		1 | WATER_LAYER, [get_rid(), c.get_rid()])
+	if not space.intersect_ray(ray).is_empty():
+		to = seat.origin - right * CART_OUT
+	to.y = 0.0
+	var ahead := -seat.basis.z
+	ahead.y = 0.0
+	var facing := Basis(Vector3.UP, atan2(-ahead.x, -ahead.z))
+	cart = null
+	riding = false
+	c.release()
+	_cart_left = c
+	_hop(Transform3D(facing, seat.origin), Transform3D(facing, to), CART_OUT_TIME, CART_OUT_ARC, _end_cart_out)
+
+
+func _end_cart_out() -> void:
+	_shape.disabled = false
+	_drop_cart_exception()
 
 
 ## Since 17 Dec 2026: standing still on the spot for a `gesture`, stopped dead, his model playing it.
@@ -1467,7 +1725,7 @@ func _hop_process(delta: float) -> void:
 	# Since 17 Dec 2026, bowled back by a car (`knock_back`): heels over head as he flies, whole turns by the landing.
 	if knocked:
 		model.tumble_was = model.tumble
-		model.tumble = -_knock_turns * TAU * _hop_t
+		model.tumble = _knock_sign * _knock_turns * TAU * _hop_t
 	_carry()
 	if _hop_t >= 1.0:
 		_hop_t = -1.0
@@ -1918,6 +2176,9 @@ func _end_limb() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if resting or _hop_t >= 0.0 or input_locked or hiding_in:
+		return
+	# Since 20 Dec 2026, pushing or riding the shopping cart, E and F are its (_cart_process); he can still chitter.
+	if cart and not event.is_action_pressed("chitter"):
 		return
 	# Dragging something (`grip`): E or F lets go of it.
 	if gripping and (event.is_action_pressed("grab") or event.is_action_pressed("jump")):

@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's photos and posters: the real game, 60 physics ticks a second
+PASS  the town's lampposts: town.gd's streetlight and the canvas's four others, each post solid on layer 1; the beanie photo loaded; no photos, no posters  (got (28.75, -15.2) (43.5, 2.3) (55.7, 2.3) (73.5, 2.3) )
+PASS  the town's walkways go round the posts  (got the walkways' nearest to a post's middle 0.35 m)
+PASS  walking into a lamppost, he's stopped at it  (got stopped at (55.7, 2.658138))
+PASS  eating, she sees him: a photo, hers, and her phone's flash  (got [[903, "the customer", (32.6, 0.02, -11.6)]], the flash 0.08 m from her phone)
+PASS  the cook out after him, catching him, snaps none  (got photos the customer)
+PASS  lot 2's lit window snaps him: with hers, two photos, and no poster  (got ["the customer", "house 2", "house 2"])
+PASS  its second, the third photo: a poster on the lamppost nearest where the third was snapped, at 1.55 m, on its face toward the camera, the beanie photo on it  (got post 3 (the nearest, 3), slot 0)
+PASS  it pops up, from a fifth of its size, within 0.35 s  (got at 0.20 of its size as it went up, full size 0.354 s on)
+PASS  three more there: a second poster on the same post, the next slot down, at 0.98 m  (got 6 photos, posters [[3, 0], [3, 1]])
+PASS  three from lot 4's window: a poster on the lamppost nearest lot 4  (got post 4 (the nearest, 4))
+PASS  nothing in it is solid but the four posts  (got 4 bodies)
+fame: 11 of 11 checks passed
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

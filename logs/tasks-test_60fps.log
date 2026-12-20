@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Camp tasks check, 2026-12-17T23:39:34
+Camp tasks check, 2026-12-20T01:25:35
   pass  The to-do list: the music, then the camp's six                     expected investigate marshmallows music pizza cooler mallet tent trip scare got investigate marshmallows music pizza cooler mallet tent trip scare
   pass  Routines: the camper starts pegging out his tent                   expected peg              got peg
   pass  Routines: the low-poly man starts dancing                          expected dance            got dance
@@ -51,3 +51,7 @@ Camp tasks check, 2026-12-17T23:39:34
   pass  Cones: walking upright they fade; stopped, they stay faded; sneaking, they're back expected true 0.00 0.00 1.00 got true 0.00 0.00 1.00
   pass  All nine tasks done                                                expected true             got true
 RESULT: all checks passed (48 checks)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

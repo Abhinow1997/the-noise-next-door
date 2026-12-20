@@ -15,12 +15,16 @@ extends SceneTree
 ##     him, and goes straight back in by it, not after him again on his way though he sees him; back in, she doesn't call
 ##     him again till CALL_REST, though she sees him, and then she does;
 ##   - task 2: while she scrolls, F onto the empty chair and E: the task ticks, the pie's in his jaws, she never saw him;
+##     since 19 Dec 2026 ("the pie on the table, taken with his own grab, turned to it"): the pie lies on its plate at
+##     the table's edge, a thing of its own; from the ground, E by the table doesn't take it; up on the chair, E turns
+##     him on the spot to it, he leans to it and it comes up off its plate into his jaws, the plate left on the table,
+##     and the task ticks as it's his;
 ##   - caught with it: she sees him as she looks round, the cook catches him, he drops the pie, keeps the beanie, and the
 ##     cook carries it in by the side door; the task stays done.
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_pie.gd 60
 ## (also at 30 and 144). It prints PASS or FAIL per check and quits with exit code 1 if any check fails.
-## Written by Claude Code on 18 Dec 2026.
+## Written by Claude Code on 18 Dec 2026; the pie's take changed on 19 Dec 2026.
 
 const Highway := preload("res://scripts/highway.gd")
 const DevMenu := preload("res://scripts/dev_menu.gd")
@@ -33,12 +37,15 @@ const TownPerson := preload("res://scripts/town_person.gd")
 const WornBeanie := preload("res://scripts/worn_beanie.gd")
 
 const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
-## Out of everyone's way, in the back lane east of the yard.
-const AWAY := Vector2(58.0, -1.0)
+## Out of everyone's way, in the back lane east of the yard, in the dark between two lampposts' pools (town_light.gd),
+## so her eyes' reach is read as it is on the patio. Since 19 Dec 2026; it was (58.0, -1.0), in a pool.
+const AWAY := Vector2(50.0, -1.0)
 ## In front of her, south-east of her across the table, 1.5 m from her eyes.
 const IN_FRONT := Vector2(32.6, -11.6)
 ## South of the empty chair, facing it, to hop up.
 const BELOW_CHAIR := Vector2(33.55, -11.85)
+## On the ground by table B's east edge, facing the pie on it (since 19 Dec 2026), his mouth under its edge.
+const BY_TABLE := Vector2(33.2, -12.35)
 ## Just south of the side door, where the cook sees him on his way back in and she doesn't (5.1 m from her eyes).
 const BY_SIDE_DOOR := Vector2(35.0, -8.9)
 
@@ -187,10 +194,16 @@ func _run() -> void:
 		hop_ups == ["EmptyChair"] and patio.get_node_or_null("TableA") != null and patio.get_node_or_null("TableB") != null
 		and patio.find_children("*Chair*", "StaticBody3D", false, false).filter(func(c): return not String(c.name).ends_with("Back")).size() == 4,
 		"hop-ups %s" % [hop_ups])
-	var pie_mesh: Node3D = patio.get_node("PieOnTable")
-	_check("the pie on table B, on its top, toward the empty chair", pie_mesh.visible
-		and absf(pie_mesh.global_position.y - Patio.TABLE_HIGH) < 0.01 and pie_mesh.global_position.x > b.x,
-		pie_mesh.global_position)
+	var plate: Node3D = patio.get_node("PlateOnTable")
+	var lying: RigidBody3D = patio.pie
+	_check("the pie on table B, on its plate on its top, toward the empty chair at its edge: a thing of its own, the "
+		+ "diner's food, still, the cook's, sparkling", lying != null and lying.is_in_group("food") and lying.freeze
+		and lying.has_meta("town_loot") and lying.is_in_group("shiny") and plate.visible
+		and absf(plate.global_position.y - Patio.TABLE_HIGH) < 0.01
+		and absf(lying.global_position.y - Patio.TABLE_HIGH - Patio.PLATE_THICK) < 0.01
+		and _v2(lying.global_position).distance_to(_v2(plate.global_position)) < 0.01
+		and lying.global_position.x - b.x > Patio.PIE_AT - 0.01,
+		"%s on the plate at %s" % [lying.global_position if lying else null, plate.global_position])
 	var map: RID = player.get_world_3d().navigation_map
 	var near_seat := NavigationServer3D.map_get_closest_point(map, patio.empty_seat())
 	var near_hers := NavigationServer3D.map_get_closest_point(map, patio.her_seat())
@@ -364,19 +377,58 @@ func _run() -> void:
 	# --- Task 2: while she scrolls, F onto the empty chair and E ---
 	await _start_of(Customer.Doing.SCROLL, 30.0)
 	calls_before = customer.calls
+	# From the ground by the table, E doesn't take it: it's up there (camp_food.gd HIGH, UP_THERE).
+	await _stand(BY_TABLE, _v2(lying.global_position))
+	var mouth_off: float = _v2(player.model.mouth.global_position).distance_to(_v2(lying.global_position))
+	await _tap("grab")
+	await _wait(_secs(0.5))
+	_check("from the ground by the table, his mouth under the pie, E doesn't take it", player.held == null
+		and patio.pie == lying and lying.freeze and not tasks.is_done("pie"),
+		"mouth %.2f m from it across, held %s" % [mouth_off, player.held])
 	await _stand(BELOW_CHAIR, BELOW_CHAIR + Vector2(0, -1))
 	await _tap("jump")
 	var up := await _until(func(): return patio.on_seat(player) and not player.is_hopping(), 1.5)
 	_check("F onto the empty chair: he's up on its seat", up >= 0.0, "feet %.2f m up at %s" % [player.global_position.y,
 		_v2(player.global_position)])
-	await _wait(3)
+	await _wait(_secs(0.5))
+	var lay_at := lying.global_position
+	var to_pie := _v2(lay_at - player.global_position)
+	var facing_off := func() -> float:
+		return absf(angle_difference(player.rotation.y, atan2(-(lay_at.x - player.global_position.x),
+			-(lay_at.z - player.global_position.z))))
+	var off_before: float = facing_off.call()
 	await _tap("grab")
-	var ticked := await _until(func(): return tasks.is_done("pie"), 0.5)
-	await _wait(3)
-	var holding: bool = patio.pie != null and player.held == patio.pie and patio.pie.has_meta("town_loot") \
-		and not pie_mesh.visible
-	_check("E there: task 2 ticks, and the pie's in his jaws, off the table", ticked >= 0.0 and holding,
-		"ticked %.2f s, held %s" % [ticked, player.held])
+	var turned := -1.0
+	var off_seat := false
+	var most_reach := 0.0
+	var held_at := -1
+	var ticked_at := -1
+	var start_at := player.global_position
+	for i in _secs(1.0):
+		await physics_frame
+		off_seat = off_seat or not patio.on_seat(player)
+		most_reach = maxf(most_reach, player.model.reach)
+		if turned < 0.0 and player.held == lying:
+			turned = float(i) / Engine.physics_ticks_per_second
+		if held_at < 0 and player.held == lying:
+			held_at = i
+		if ticked_at < 0 and tasks.is_done("pie"):
+			ticked_at = i
+	var off_after: float = facing_off.call()
+	_check("E there: he turns on the spot to the pie, on the chair all the while, and takes it as he faces it",
+		off_before > 1.2 and off_after < 0.1 and not off_seat and turned >= 0.0 and turned <= Player.TAKE_TURN_MOST + 0.02
+		and _v2(player.global_position - start_at).length() < 0.25,
+		"%.2f rad off facing it, then %.2f, turned in %.2f s, moved %.2f m, on the chair %s (from %.2f m off it)" % [
+			off_before, off_after, turned, _v2(player.global_position - start_at).length(), not off_seat, to_pie.length()])
+	var mouth_now: Vector3 = player.model.mouth.global_position
+	_check("he leans to it, and it comes up off its plate into his jaws, the plate left on the table", most_reach > 0.3
+		and player.held == lying and mouth_now.distance_to(lying.global_position) < 0.15 and plate.visible
+		and lying.global_position.distance_to(lay_at) > 0.05,
+		"reach to %.2f, %.3f m from his mouth, plate %s" % [most_reach, mouth_now.distance_to(lying.global_position),
+			plate.visible])
+	_check("as it's his, task 2 ticks, and it's the cook's to take back", held_at >= 0 and ticked_at >= 0
+		and ticked_at - held_at <= 2 and patio.pie == lying and lying.has_meta("town_loot"),
+		"held on tick %d, ticked on tick %d" % [held_at, ticked_at])
 	_check("she never saw him, scrolling", customer.calls == calls_before and customer.doing == Customer.Doing.SCROLL,
 		"calls %d, %s" % [customer.calls - calls_before, Customer.Doing.keys()[customer.doing]])
 	var e_again: bool = patio.take.usable_by(player)

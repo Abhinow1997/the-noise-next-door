@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's catcher, caught and the fight again: the real game, 60 physics ticks a second
+PASS  the arrival over, he's hunting, with no nets landed  (got hunting true, nettings 0)
+PASS  standing still in his torch, netted: shooed west, the beanie on his head, one net landed, the hunt on  (got netted true, nettings 1, from x 87.75 to 86.15)
+PASS  a dodge, running out of the ring as it shows: the net sticks, and the nets landed stay at one  (got missed true, dodges 1, nettings 1)
+PASS  netted again: two landed, shooed, the hunt on  (got netted true, nettings 2)
+FAIL  the third that lands (3): caught for real on that tick, no leap away, the keys held, the town on hold, the hunt over  (got caught true, nettings 3, keys true, on hold false, moved 0.000 m)
+PASS  0.8 s later the carrier's set down beside him as the catcher bends, him in it where he stood, its door toward the catcher slammed shut and solid  (got shut 47 ticks after, set down 23 before that, bent true, in it true ((-0.099998, -0.12, 0.0)), door toward him true)
+PASS  the beanie knocked and back on; the music stopped dead, the slam, the trombone 0.35 s on; the catcher laughing  (got music playing false, trombone 22 ticks after, laughing true)
+PASS  shut in, the keys held: the move keys don't move him  (got moved 0.000 m)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+   GDScript backtrace (most recent call first):
+       [0] _until (res://tests/test_caught.gd:75)
+PASS  2.5 s on the fade, black, then the fight again: the city at the catcher's arrival, the town's tasks done and task 8 not, the keys held while the camera's at the van, a new catcher with no nets landed  (got fade 151 ticks after, black true, again true, town done true, arriving true, keys true, nettings 0)
+PASS  the arrival over, he's hunting again, the keys his, the town off hold, the save as it was  (got over true, hunting true, keys false, on hold false, save 2 (2 before))
+10 checks, 1 failed

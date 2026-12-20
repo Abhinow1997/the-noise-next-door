@@ -86,7 +86,10 @@ class Body:
     SIDES = {"l": dict(s=1, sh="chest_R", arm="Hum_l", thigh="thigh_l", foot="FOOT_L", f="_l"),
              "r": dict(s=-1, sh="chest_L", arm="Hum_r", thigh="thigh_r", foot="FOOT_R", f="_r")}
 
-    def __init__(self, rig):
+    def __init__(self, rig, soles="HumanCamper_Soles", low=0.004, palm=None):
+        """soles: the object whose lowest vertices (under `low`) are his soles; palm: his left palm's point at rest
+        (the right's is its mirror), where a solved hand's target goes. Added 19 Dec 2026 for the town's men on the
+        same body (animate_human_male.py); the camper's own are the defaults."""
         self.rig = rig
         self.B = rig.data.bones
         self.rest = {b.name: b.matrix_local.copy() for b in self.B}
@@ -95,12 +98,13 @@ class Body:
         todo = [b for b in self.B if b.parent is None]
         while todo:
             b = todo.pop(0); self.order.append(b.name); todo += list(b.children)
-        soles = bpy.data.objects["HumanCamper_Soles"].data.vertices
+        soles = bpy.data.objects[soles].data.vertices
+        palm = palm or Vector((0.250, -0.050, 0.770))
         self.side = {}
         for k, sd in self.SIDES.items():
             s = sd["s"]; a, th = sd["arm"], sd["thigh"]
-            low = [v.co for v in soles if v.co.x * s > 0 and v.co.z < 0.004]
-            heel = max(low, key=lambda c: c.y).copy(); toe = min(low, key=lambda c: c.y).copy()
+            lowest = [v.co for v in soles if v.co.x * s > 0 and v.co.z < low]
+            heel = max(lowest, key=lambda c: c.y).copy(); toe = min(lowest, key=lambda c: c.y).copy()
             heel.z = toe.z = 0.0
             fwd = (toe - heel); fwd.z = 0; fwd.normalize()
             S, E, W = self.head(a), self.head(a + ".001"), self.tail(a + ".001")
@@ -112,7 +116,7 @@ class Body:
             palm_n = (Vector((-s, 0, 0)) - hand.col[1] * hand.col[1].dot(Vector((-s, 0, 0)))).normalized()
             self.side[k] = dict(sd, heel=heel, toe=toe, fwd=fwd, lat=fwd.cross(Z).normalized(),
                                 arm_n=arm_n, arm_q=Q.normalized(), leg_q=leg_q, leg_n=leg_n,
-                                palm=Vector((s * 0.250, -0.050, 0.770)), palm_n=palm_n,
+                                palm=Vector((s * palm.x, palm.y, palm.z)), palm_n=palm_n,
                                 ankle=self.tail(th + ".001"),
                                 fingers=[f + sd["f"] + x for f in ("pink", "ring", "mid", "point")
                                          for x in ("", ".001", ".002")])

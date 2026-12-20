@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's car park, the shopping cart: the real game, 60 physics ticks a second
+PASS  the car park: four cars parked nose north in its bays, solid on layer 1; the trolley bay at its east end, its rails and nested carts solid; the cart at its start, on the props' layer  (got cars at (36.5, 5.3) (42.5, 5.3) (44.5, 5.3) (48.5, 5.3) ; cart at (34.2, 0.0, 10.6), layer 2048)
+PASS  the town's walkways go round the parked cars and the trolley bay  (got nearest to a car's middle 1.20 m, to the nested carts' 1.10 m)
+PASS  walking into the cart, he's stopped, and it stays put  (got his middle 0.79 m from its middle; it moved 0.000 m)
+PASS  its E at its back, the one shown; none from its side  (got PushBack:<Node3D#96636766175>; from its side <null>)
+PASS  E held at its back: he takes hold, up on his hind legs (cart_push), at its end  (got holding true, clip cart_push, 0.000 m from where he pushes it)
+PASS  pushing the keys' way (east), it gathers speed at PUSH_ACCEL, no faster than PUSH_TOP, and he stays at its end  (got 1.35 m/s after 1 s, 3.20 at most, 0.0 deg off the keys, at most 0.000 m off his place)
+PASS  pushing, his hind legs run as fast as it goes (cart_push at its speed over the clip's own), his front paws on its end wall  (got clip cart_push at 2.78x (2.78x for 3.20 m/s); wrists at (-0.059892, 0.496893, 0.429878) and (0.059896, 0.496924, 0.429771) from its middle (the wall at z 0.43))
+PASS  E let go of: he lets go, and it rolls on empty, slowing at ROLL_DRAG, and stops  (got slowing 0.450 m/s each second; stopped 3.9 s on)
+PASS  pushed into a parked car, it stops dead, and the car's alarm goes off: its indicators flashing, a noise heard ALARM_HEARD round, sharp, every ALARM_EVERY, for ALARM_TIME, then quiet  (got car 2, 0.00 m/s after; flashing on 240 ticks, off 239; 8 noises heard 19.5 m off, none 20.5 m off)
+PASS  F pushing it: he hops into it and rides it, on its seat every tick, it rolling on, slowing at ROLL_DRAG  (got riding true, at most 0.0000 m off its seat, slowing 0.450 m/s each second)
+PASS  riding, in his ride, his front paws on its front rim  (got clip ride; wrists at (-0.095839, 0.973838, -0.430439) and (0.095981, 0.97392, -0.43013) from its middle (the rim at z -0.43, 0.96 up))
+PASS  riding, the keys steer it (south), no faster than STEER_RATE  (got turned 0.51 rad in 0.5 s, at most 1.10 rad/s)
+PASS  F riding it: he hops out to its side, on his feet, and it rolls on empty  (got 1.09 m from its middle, it at 1.92 m/s)
+PASS  ridden into a parked car, it bounces back off it keeping BOUNCE_KEEP of its speed, the alarm going off, him still in it  (got 1.39 m/s into it, 0.41 back off it; riding true)
+PASS  rolled empty into the trolley bay, it only bumps the nested carts: no task, not nested  (got crashed false, task false, the cart at x 49.10)
+PASS  ridden into the nested carts: the task ticked on that tick, with its chime  (got crashed on tick 2550, ticked on 2550, 1 chimes)
+PASS  a clang heard CLANG_HEARD round, sharp  (got 13.5 m off: (1, 1); 14.5 m off: (0, 0))
+PASS  the cart nested with the others for good, its E gone  (got at (49.95, 0.0, 10.6), state 3)
+PASS  he's flung out over the end rail, curled up, onto his feet past it, the beanie on his head  (got at (52.9, 0.0, 10.6), beanie true)
+PASS  once: the nested cart offers no E, and the task's done once  (got nearest <null>, 1 done)
+Level 2's car park: 20 checks, 0 failed

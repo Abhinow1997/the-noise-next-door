@@ -1,28 +1,35 @@
 extends SceneTree
-## Level 2's three dogs in the town (CHANGE-BRIEF.md, revised 18 Dec 2026: "what phase 5 of the city builds, its third
-## piece, the dogs in the town"), through the real game from F1's city start, with real input (the keys as input
-## events), the traffic and the arrival held off. It checks:
-##   - the pack: three dogs, each its own rig and AnimationPlayer, where the canvas has them (the big dog asleep in the
-##     back lane, the tiny dog sitting in lot 3's yard, the sausage dog asleep in lot 4's), solid to nothing, hearing the
-##     town's noises; the puddle; the walkways' ways through the lots' squeezes for the small dogs alone, and no dog's
-##     way through the town fence's gap (C7);
-##   - asleep, they do nothing: he walks past the big dog and laughs by it;
+## Level 2's dogs in the town (CHANGE-BRIEF.md, revised 18 Dec 2026: "what phase 5 of the city builds, its third
+## piece, the dogs in the town"; since 19 Dec 2026, "task 7, two dogs shut in the yards": two dogs, the big dog gone,
+## woken by a noise), through the real game from F1's city start, with real input (the keys as input events), the
+## traffic and the arrival held off. It checks:
+##   - the pack: two dogs, each its own rig and AnimationPlayer, where the canvas has them (the tiny dog sitting in lot
+##     3's yard, the sausage dog asleep in lot 4's), solid to nothing, hearing the town's noises; the puddle; the
+##     walkways' ways through the lots' squeezes for the small dogs alone, and no dog's way through the town fence's gap
+##     (C7);
+##   - asleep, they do nothing: he walks the lane past both their yards and laughs out of their earshot;
 ##   - his trail: a point every STEP he walks, its head's time kept up while he stands, none while he's up on a crate,
 ##     each gone TRAIL_TIME after it's laid;
-##   - loose: the big dog gets up (`wake`) and barks once, heard 20 m; the two small dogs come out through their own
-##     squeezes;
+##   - a noise wakes them: his laugh in the lane, heard by the tiny dog; the sausage dog gets up (`wake`), the tiny
+##     dog's straight off, and the two come out through their own squeezes;
 ##   - the tiny dog's eyes: not him sneaking past its sneaking reach; him in its cone, it's after him yapping (heard 10
-##     m), no faster than TINY's run; losing him, it runs to where it last saw him and looks about;
-##   - the big dog's ears: his laugh heard, it goes there, slow to get going, and looks about;
+##     m), no faster than TINY's run; losing him, it runs to where it last saw him and looks about; its cone drawn at
+##     CONE_FAINT, and only as far as it sees him in the dark (since 19 Dec 2026);
 ##   - the sausage dog's nose: it follows his trail without cutting the corner, and loses it at the puddle he waded
 ##     through, staying on its near side;
-##   - cornered: a dog touching him, all three bark at him CORNER_BARK, the keys held; he leaps away dropping what he
-##     held, never the beanie; they go home, and set off again RESTART after the last is back;
-##   - out of reach: up the oak, the tiny dog and the big dog bark up its trunk, and none corners him.
+##   - caught (since 19 Dec 2026, "a dog that catches him snaps, he bolts, and the chase goes on"): a dog touching him
+##     snaps and yaps, and he leaps away at once, dropping what he held, never the beanie, his keys his; it barks at him
+##     SNAP_BARK where it stands, then it's after him again, the other dog hunting on, nobody going home;
+##   - their patch (since 19 Dec 2026, "the dogs keep to the houses' lane and the park"): the houses' lane, the yards and
+##     the park, not the car park, the diner's yard or the lane past the houses; him off it, they're after him no
+##     further than its edge, and back on it they're after him again; off it, each barks after him at the lane's edge
+##     EDGE_BARK, then goes home and lies down where it lay, asleep again till a noise wakes them;
+##   - out of reach: up the oak, the tiny dog barks up its trunk, the sausage dog comes to the bay and barks up it too,
+##     and neither corners him.
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_dogs.gd 60 300
 ## (also at 30 and 144). It prints PASS or FAIL per check and quits with exit code 1 if any check fails.
-## Written by Claude Code on 18 Dec 2026.
+## Written by Claude Code on 18 Dec 2026; two dogs, woken by a noise, on 19 Dec 2026.
 
 const Highway := preload("res://scripts/highway.gd")
 const DevMenu := preload("res://scripts/dev_menu.gd")
@@ -32,10 +39,11 @@ const Dogs := preload("res://scripts/dogs.gd")
 const Dog := preload("res://scripts/dog.gd")
 const Scent := preload("res://scripts/scent.gd")
 const Town := preload("res://scripts/town.gd")
+const VisionCone := preload("res://scripts/vision_cone.gd")
 
 const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
 ## Out of every dog's sight and reach, in the car park.
-const AWAY := Vector2(40.0, 8.0)
+const AWAY := Vector2(88.0, 13.0)
 ## Out of the way, waiting: east in the lane.
 const PARKED := [Vector3(88.0, 0, 0.6), Vector3(90.0, 0, 0.6)]
 
@@ -183,7 +191,6 @@ func _run() -> void:
 		_check("the city builds the dogs and his scent", false, "%s %s" % [dogs, scent])
 		_finish()
 		return
-	var big: Dog = dogs.big
 	var tiny: Dog = dogs.tiny
 	var sausage: Dog = dogs.sausage
 	await _stand(Vector2(58.0, -1.0), Vector2(70.0, -1.0))
@@ -197,16 +204,16 @@ func _run() -> void:
 		var rest: Array = Dogs.RESTS[dog.kind]
 		places_ok = places_ok and _v2(dog.global_position - rest[0]).length() < 0.01 \
 			and dog.anim.assigned_animation == rest[2] and dog.state == Dog.State.REST
-	_check("the pack: three dogs, each its own rig and AnimationPlayer, solid to nothing",
-		dogs.dogs.size() == 3 and dogs.dogs.all(func(d: Dog) -> bool: return d.anim != null and d.collision_layer == 0)
-		and big.spec.rig.ends_with("dog_big.glb") and tiny.spec.rig.ends_with("dog_tiny.glb")
-		and sausage.spec.rig.ends_with("dog_sausage.glb"), rigs)
-	_check("where the canvas has them: the big dog asleep in the back lane, the tiny dog sitting in lot 3's yard, the "
-		+ "sausage dog asleep in lot 4's", places_ok
-		and big.global_position.z > Town.YARD_Z.y and tiny.global_position.x > 70.5 and tiny.global_position.x < 80.5
+	_check("the pack: two dogs, the tiny dog and the sausage dog, each its own rig and AnimationPlayer, solid to nothing",
+		dogs.dogs.size() == 2 and dogs.dogs.all(func(d: Dog) -> bool: return d.anim != null and d.collision_layer == 0)
+		and tiny.spec.rig.ends_with("dog_tiny.glb") and sausage.spec.rig.ends_with("dog_sausage.glb")
+		and level.find_children("*", "", true, false).all(func(n: Node) -> bool: return not (n is Dog) or dogs.dogs.has(n)),
+		rigs)
+	_check("where the canvas has them: the tiny dog sitting in lot 3's yard, the sausage dog asleep in lot 4's",
+		places_ok and tiny.global_position.x > 70.5 and tiny.global_position.x < 80.5
 		and tiny.global_position.z < Town.YARD_Z.y and sausage.global_position.x > 80.5
 		and sausage.global_position.z < Town.YARD_Z.y,
-		"%s %s %s" % [_v2(big.global_position), _v2(tiny.global_position), _v2(sausage.global_position)])
+		"%s %s" % [_v2(tiny.global_position), _v2(sausage.global_position)])
 	_check("they hear the town's noises, as its people do", dogs.dogs.all(func(d: Dog) -> bool: return folk.people.has(d)),
 		folk.people.size())
 	var puddle: Node3D = scent.get_node_or_null("Puddle")
@@ -220,17 +227,17 @@ func _run() -> void:
 	var lane := Vector3(80.0, 0, -1.5)
 	var small_in := NavigationServer3D.map_get_path(map, lane, lot3, true, small_layers)
 	var small_in4 := NavigationServer3D.map_get_path(map, lane, lot4, true, small_layers)
-	var big_in := NavigationServer3D.map_get_path(map, lane, lot3, true, 1)
+	var plain_in := NavigationServer3D.map_get_path(map, lane, lot3, true, 1)
 	var through_x := INF
 	for i in range(1, small_in.size()):
 		if (small_in[i - 1].z - Town.YARD_Z.y) * (small_in[i].z - Town.YARD_Z.y) <= 0.0:
 			through_x = small_in[i].x
-	_check("the walkways: a small dog's way into lots 3 and 4 is through their squeezes; the big dog's can't get there",
-		small_in.size() > 0 and _v2(small_in[-1] - lot3).length() < 0.1 and small_in4.size() > 0
+	_check("the walkways: a small dog's way into lots 3 and 4 is through their squeezes, its own; the walkways alone "
+		+ "don't get there", small_in.size() > 0 and _v2(small_in[-1] - lot3).length() < 0.1 and small_in4.size() > 0
 		and _v2(small_in4[-1] - lot4).length() < 0.1 and absf(through_x - 78.7) < 0.3
-		and (big_in.is_empty() or _v2(big_in[-1] - lot3).length() > 1.0),
-		"small in at x %.2f; big's ends %.2f m short" % [through_x,
-			_v2(big_in[-1] - lot3).length() if not big_in.is_empty() else INF])
+		and (plain_in.is_empty() or _v2(plain_in[-1] - lot3).length() > 1.0),
+		"small in at x %.2f; the walkways' alone ends %.2f m short" % [through_x,
+			_v2(plain_in[-1] - lot3).length() if not plain_in.is_empty() else INF])
 	var over := NavigationServer3D.map_get_path(map, Vector3(23.0, 0, 0.0), Vector3(15.0, 0, 0.0), true, small_layers)
 	_check("C7: no dog's way through the town fence's gap", over.is_empty() or over[-1].x > Town.FENCE_X,
 		"its way ends at x %.2f" % (over[-1].x if not over.is_empty() else INF))
@@ -238,16 +245,20 @@ func _run() -> void:
 	# --- Asleep, they do nothing; his trail ---
 	var first_id: int = scent.head() + 1
 	var heard_before: int = folk.heard_log.size()
-	await _walk_to(Vector2(62.0, -0.3))
-	await _walk_to(Vector2(64.5, -0.3))
+	await _walk_to(Vector2(70.0, -0.3), 8.0)
+	await _walk_to(Vector2(80.0, -0.3), 8.0)
 	await _tap("chitter")
 	await _wait(_secs(2.0))
 	var still := dogs.dogs.all(_resting)
-	var big_heard := false
+	var dog_heard := false
+	var laughs := 0
 	for i in range(heard_before, folk.heard_log.size()):
-		big_heard = big_heard or (folk.heard_log[i][4] as Array).has(String(big.name))
-	_check("asleep they do nothing: he walks past the big dog, 1 m off, and laughs by it", still and big_heard
-		and dogs.state == Dogs.State.ASLEEP, "the big dog heard it %s, all still %s" % [big_heard, still])
+		laughs += 1
+		for dog: Dog in dogs.dogs:
+			dog_heard = dog_heard or (folk.heard_log[i][4] as Array).has(String(dog.name))
+	_check("asleep they do nothing: he walks the lane past both their yards, and laughs 9.7 m from the nearest, out of its "
+		+ "earshot (8 m)", still and laughs > 0 and not dog_heard and dogs.state == Dogs.State.ASLEEP,
+		"%d noise(s), a dog heard %s, both still %s" % [laughs, dog_heard, still])
 	var gaps := []
 	for id in range(first_id + 1, scent.head() + 1):
 		if scent.has(id) and scent.has(id - 1):
@@ -270,17 +281,26 @@ func _run() -> void:
 		and scent.laid(scent.head()) == laid_before, "his feet %.2f m up, %d new points" % [on_crate,
 		scent.head() - head_before])
 
-	# --- Loose ---
-	await _stand(AWAY, AWAY + Vector2(1, 0))
-	heard_before = folk.heard_log.size()
+	# --- A noise wakes them ---
+	# In the lane 6 m from where the tiny dog sits, him facing away from it, then off out of the way.
+	await _stand(Vector2(73.0, -2.4), Vector2(73.0, 2.0))
 	var tick0: int = dogs.tick
-	dogs.loose()
-	await physics_frame
-	var waking := big.state == Dog.State.WAKE and big.anim.assigned_animation == "wake"
+	heard_before = folk.heard_log.size()
+	await _tap("chitter")
+	var woke_in := await _until(func(): return dogs.state != Dogs.State.ASLEEP, 1.0)
+	var tiny_heard := false
+	for i in range(heard_before, folk.heard_log.size()):
+		tiny_heard = tiny_heard or (folk.heard_log[i][4] as Array).has(String(tiny.name))
+	var waking := sausage.state == Dog.State.WAKE and sausage.anim.assigned_animation == "wake"
+	var tiny_hunts := tiny.state == Dog.State.HUNT
+	var woke_by := dogs.events.any(func(e: Array) -> bool: return e[1] == "woken by a noise")
+	_check("a noise wakes them: his laugh in the lane, 6 m from the tiny dog, heard by it; the sausage dog gets up "
+		+ "(`wake`), the tiny dog's straight off", woke_in >= 0.0 and tiny_heard and woke_by and waking and tiny_hunts
+		and dogs.state == Dogs.State.HUNT, "woken %.3f s on, tiny heard %s" % [woke_in, tiny_heard])
+	await _stand(AWAY, AWAY + Vector2(1, 0))
 	var crossed := {"tiny": INF, "sausage": INF}
-	var woof_at := -1.0
 	var t := 0.0
-	while t < 12.0 and (crossed.tiny == INF or crossed.sausage == INF or woof_at < 0.0):
+	while t < 12.0 and (crossed.tiny == INF or crossed.sausage == INF):
 		var was := {"tiny": tiny.global_position, "sausage": sausage.global_position}
 		await physics_frame
 		t += 1.0 / Engine.physics_ticks_per_second
@@ -288,12 +308,7 @@ func _run() -> void:
 			var now: Vector3 = dogs.get(kind).global_position
 			if crossed[kind] == INF and was[kind].z < Town.YARD_Z.y and now.z >= Town.YARD_Z.y:
 				crossed[kind] = now.x
-		if woof_at < 0.0 and _heard_since(heard_before, Dog.BIG_BARK_HEARD) > 0:
-			woof_at = t
-	var wake_len: float = big.anim.get_animation("wake").length
-	_check("loose: the big dog gets up (`wake`), then barks once, heard 20 m", waking and woof_at > 0.0
-		and absf(woof_at - wake_len) < 0.1, "barked %.2f s on, `wake` %.2f s" % [woof_at, wake_len])
-	_check("the two small dogs come out through their own squeezes", absf(crossed.tiny - Dogs.SQUEEZES[0]) < 0.35
+	_check("the two come out through their own squeezes", absf(crossed.tiny - Dogs.SQUEEZES[0]) < 0.35
 		and absf(crossed.sausage - Dogs.SQUEEZES[1]) < 0.35, "tiny at x %.2f, sausage at x %.2f" % [crossed.tiny,
 		crossed.sausage])
 
@@ -337,41 +352,18 @@ func _run() -> void:
 		sought >= 0.0 and _v2(looked_from - last_seen).length() < 0.8 and absf(look_t - Dog.LOOK_FOR) < 0.1,
 		"%.2f m from it, looked %.2f s" % [_v2(looked_from - last_seen).length(), look_t])
 
-	# --- The big dog's ears ---
-	_only(big)
-	big.put(Vector3(60.0, 0, 0.6), PI / 2.0)
-	await _stand(Vector2(66.5, 0.6), Vector2(70.0, 0.6))
-	big.hunt()
-	await _wait(2)
-	var laugh_at := player.global_position
-	# Its speed each tick from the laugh on, counted from the tick it heard it.
-	var speeds := []
-	var heard_tick := [-1]
-	var running := [true]
-	var record := func() -> void:
-		var was := big.global_position
-		while running[0]:
-			await physics_frame
-			if heard_tick[0] < 0 and big.doing == "seek":
-				heard_tick[0] = speeds.size()
-			speeds.append(_v2(big.global_position - was).length() * Engine.physics_ticks_per_second)
-			was = big.global_position
-	record.call()
-	await _tap("chitter")
-	await _wait(1)
-	var seeking := big.doing == "seek" and _v2(big.lead - laugh_at).length() < 0.1
-	await _stand(AWAY, AWAY + Vector2(1, 0))
-	await _until(func(): return big.doing != "seek", 6.0)
-	running[0] = false
-	await physics_frame
-	var at_half: float = speeds[mini(heard_tick[0] + _secs(0.5), speeds.size() - 1)] if heard_tick[0] >= 0 else INF
-	_check("the big dog's ears: his laugh 6.5 m off, it goes there, slow to get going (1 m/s half a second on), at up to "
-		+ "3 m/s", seeking and at_half < 1.15 and speeds.max() > 2.8 and speeds.max() < 3.05,
-		"%.2f m/s half a second on, %.2f at most" % [at_half, speeds.max() if speeds else 0.0])
-	var look2 := await _until(func(): return big.doing != "look", 4.0)
-	_check("there, it looks about (`sniff`) for 2 s", _v2(big.global_position - laugh_at).length() < 1.0
-		and absf(look2 - Dog.LOOK_FOR) < 0.1, "%.2f m from it, %.2f s" % [_v2(big.global_position - laugh_at).length(),
-		look2])
+	# Its cone, drawn: fainter than the people's, and only as far as it sees him in the dark.
+	await _stand(Vector2(73.5, 0.4), Vector2(73.5, 3.0))
+	await _wait(3)
+	var lit_reach: float = tiny.eyes.reach
+	var drawn: float = tiny.eyes.drawn_length()
+	var look: ShaderMaterial = tiny.eyes.material()
+	var watch: Color = look.get_shader_parameter("watch_color")
+	var alarm: Color = look.get_shader_parameter("alarm_color")
+	_check("its cone drawn at half the people's strength, and only as far as it sees him in the dark: in a streetlight's "
+		+ "pool it sees him %.1f m, its cone drawn %.1f m" % [lit_reach, drawn], absf(lit_reach - Dog.TINY_SIGHT * 1.5)
+		< 0.01 and absf(drawn - Dog.TINY_SIGHT) < 0.01 and absf(watch.a - VisionCone.WATCHING.a * Dog.CONE_FAINT) < 0.01
+		and absf(alarm.a - VisionCone.SEEING.a * Dog.CONE_FAINT) < 0.01, "alpha %.3f and %.3f" % [watch.a, alarm.a])
 
 	# --- The sausage dog's nose, and the puddle ---
 	_only(sausage)
@@ -425,7 +417,7 @@ func _run() -> void:
 		func(p: Array) -> bool: return scent.clock - float(p[2]) <= Scent.TRAIL_TIME + 0.001),
 		"the oldest %.2f s old" % (scent.clock - float(scent.points[0][2])))
 
-	# --- Cornered ---
+	# --- Caught: a snap, and he bolts ---
 	await _stand(Vector2(66.0, 0.6), Vector2(70.0, 0.6))
 	var snack: RigidBody3D = city.diner.food.add(MeshInstance3D.new(), player.model.mouth.global_position, 0.0, "snack")
 	snack.add_to_group("grabbable")
@@ -433,38 +425,124 @@ func _run() -> void:
 	await _wait(_secs(0.5))
 	var holding := player.held == snack
 	_only(tiny)
-	for other: Dog in [big, sausage]:
-		other.put(Dogs.HOMES[other.kind] + Vector3(1.5, 0, 0.5), 0.0)
+	# The sausage dog hunting on, far off along the lane.
+	sausage.put(Vector3(88.0, 0, 0.6), 0.0)
+	sausage.hunt()
 	tiny.put(Vector3(69.0, 0, 0.6), -PI / 2.0)
 	var corners_before: int = dogs.corners
 	tiny.hunt()
-	var cornered_in := await _until(func(): return dogs.state == Dogs.State.CORNERED, 3.0)
-	var barking := dogs.dogs.all(func(d: Dog) -> bool: return d.state == Dog.State.BARK)
-	await _wait(3)
-	var all_bark := dogs.dogs.all(func(d: Dog) -> bool: return d.anim.assigned_animation == "bark")
-	_check("cornered: the tiny dog touching him, all three bark at him, the keys held", cornered_in >= 0.0
-		and dogs.corners == corners_before + 1 and dogs.cornered_by == tiny and barking and all_bark
-		and player.keys_held, "in %.2f s" % cornered_in)
-	var shooed_in := await _until(func(): return dogs.state != Dogs.State.CORNERED, 3.0) + 3.0 / Engine.physics_ticks_per_second
+	var caught_in := await _until(func(): return dogs.corners > corners_before, 3.0)
+	var caught_tick: int = dogs.events[-1][0] if not dogs.events.is_empty() else -1
+	var leapt := await _until(func(): return player.is_hopping(), 0.1)
+	var bark_from := tiny.global_position
 	await _wait(2)
 	var worn: Node3D = player.model.mouth.get_node_or_null("WornBeanie")
 	var beanie := worn != null and worn.visible
-	_check("barked at 2 s, he leaps away, dropping what he held and keeping the beanie", holding
-		and absf(shooed_in - Dogs.CORNER_BARK) < 0.1 and player.is_hopping() and player.held == null
-		and not player.keys_held and beanie, "shooed %.2f s on, held %s" % [shooed_in, player.held])
-	var homes_in := await _until(func(): return dogs.state == Dogs.State.WAIT, Dogs.HOME_MOST + 1.0)
-	var at_homes := dogs.dogs.all(func(d: Dog) -> bool: return _v2(d.global_position - Dogs.HOMES[d.kind]).length() < 0.3)
-	var off_in := await _until(func(): return dogs.state == Dogs.State.HUNT, 5.0)
-	_check("they go back to the big dog's spot in the lane, and set off after him again 3 s after the last is back",
-		homes_in >= 0.0 and at_homes and absf(off_in - Dogs.RESTART) < 0.1, "home in %.2f s, off %.2f s later" % [
-		homes_in, off_in])
+	_check("caught: the tiny dog reaching him snaps and yaps at him (`bark`), and he leaps away at once, dropping what he "
+		+ "held, keeping the beanie, his keys his", holding and caught_in >= 0.0 and leapt >= 0.0
+		and dogs.cornered_by == tiny and tiny.state == Dog.State.BARK and tiny.anim.assigned_animation == "bark"
+		and player.held == null and beanie and not player.keys_held and dogs.state == Dogs.State.HUNT,
+		"caught %.2f s on, leaping %.3f s after, held %s, the dog %s in `%s`, beanie %s, keys held %s" % [caught_in,
+		leapt, player.held, Dog.State.keys()[tiny.state], tiny.anim.assigned_animation, beanie, player.keys_held])
+	var saus_hunts := true
+	var pack_hunts := true
+	while tiny.state == Dog.State.BARK and dogs.tick < caught_tick + _secs(3.0):
+		await physics_frame
+		saus_hunts = saus_hunts and sausage.state == Dog.State.HUNT
+		pack_hunts = pack_hunts and dogs.state == Dogs.State.HUNT
+	var barked := float(dogs.tick - caught_tick) / Engine.physics_ticks_per_second
+	var stood := _v2(tiny.global_position - bark_from).length()
+	var after_him := await _until(func(): return tiny.doing in ["chase", "seek"], 0.5)
+	_check("it stands barking at him SNAP_BARK (%.1f s), his head start, then it's after him again; the sausage dog hunts "
+		% Dog.SNAP_BARK + "on, and nobody goes home", absf(barked - Dog.SNAP_BARK) < 0.05 and stood < 0.1
+		and after_him >= 0.0 and saus_hunts and pack_hunts and dogs.corners == corners_before + 1,
+		"barked %.2f s, moved %.2f m, then %s" % [barked, stood, tiny.doing])
+
+	# --- Their patch ---
+	var ins := [Vector2(56.0, -1.0), Vector2(75.0, -8.0), Vector2(61.5, 9.0), Vector2(93.0, -1.0)]
+	var outs := [Vector2(40.0, 8.0), Vector2(45.0, -6.0), Vector2(49.0, -1.0), Vector2(52.5, 8.0), Vector2(92.0, 8.0),
+		Vector2(70.0, 18.0)]
+	_check("their patch: the houses' lane to the east wall, the yards and the park; not the car park, the diner's yard, "
+		+ "the lane past the houses' west end or the grass round the park", ins.all(_on_patch)
+		and not outs.any(_on_patch), "in %s, out %s" % [ins, outs])
+	# Both after him in the lane: he steps off their patch at its west end, and back on.
+	await _stand(Vector2(52.5, -1.0), Vector2(40.0, -1.0))
+	_only(tiny)
+	tiny.put(Vector3(57.5, 0, -1.0), -PI / 2.0)
+	sausage.put(Vector3(59.0, 0, -1.0), -PI / 2.0)
+	dogs.tell(player.global_position)
+	tiny.hunt()
+	sausage.hunt()
+	await _wait(3)
+	_move(Vector2(-1, 0))
+	var off_in := await _until(func(): return dogs.state == Dogs.State.EDGE, 2.0)
+	var off_x := player.global_position.x
+	_move(Vector2.ZERO)
+	await _wait(_secs(0.3))
+	_move(Vector2(1, 0))
+	var back_in := await _until(func(): return dogs.state == Dogs.State.HUNT, 2.0)
+	_move(Vector2.ZERO)
+	_check("off their patch, the pack's at its edge; back on, they're after him again", off_in >= 0.0
+		and off_x < 50.5 and back_in >= 0.0 and dogs.events.any(func(e: Array) -> bool: return e[1] == "back on their patch")
+		and tiny.state != Dog.State.EDGE and sausage.state != Dog.State.EDGE,
+		"off at x %.2f, back %.2f s later" % [off_x, back_in + 0.3])
+	# Off it for good: west along the lane to the diner's end.
+	await _stand(Vector2(52.5, -1.0), Vector2(40.0, -1.0))
+	_only(tiny)
+	tiny.put(Vector3(57.5, 0, -1.0), -PI / 2.0)
+	sausage.put(Vector3(59.0, 0, -1.0), -PI / 2.0)
+	dogs.tell(player.global_position)
+	tiny.hunt()
+	sausage.hunt()
+	await _wait(3)
+	var edge_from: int = dogs.tick
+	var furthest := {"tiny": INF, "sausage": INF}
+	var edge_barked := {"tiny": 0.0, "sausage": 0.0}
+	var yaps_from: int = folk.heard_log.size()
+	_event("run", true)
+	_move(Vector2(-1, 0))
+	var t_off := 0.0
+	var asleep := -1.0
+	while t_off < 45.0:
+		await physics_frame
+		t_off += 1.0 / Engine.physics_ticks_per_second
+		if player.global_position.x < 44.0:
+			_move(Vector2.ZERO)
+			_event("run", false)
+		for dog: Dog in dogs.dogs:
+			furthest[dog.kind] = minf(furthest[dog.kind], dog.global_position.x)
+			if dog.state == Dog.State.EDGE and dog.anim.assigned_animation == "bark":
+				edge_barked[dog.kind] += 1.0 / Engine.physics_ticks_per_second
+		if dogs.state == Dogs.State.ASLEEP:
+			asleep = t_off
+			break
+	_move(Vector2.ZERO)
+	_event("run", false)
+	var edge_yaps := _heard_since(yaps_from, 10.0)
+	# A tick or two for the last one down to be in its clip for it.
+	await _wait(3)
+	_check("off for good, neither goes past their patch's edge, and each barks after him there EDGE_BARK (%.0f s), "
+		% Dogs.EDGE_BARK + "heard 10 m", furthest.tiny > 50.5 and furthest.sausage > 50.5
+		and absf(edge_barked.tiny - Dogs.EDGE_BARK) < 0.1 and absf(edge_barked.sausage - Dogs.EDGE_BARK) < 0.1 and edge_yaps >= 4,
+		"furthest west x %.2f and %.2f, barked %.2f and %.2f s, %d barks" % [furthest.tiny, furthest.sausage,
+		edge_barked.tiny, edge_barked.sausage, edge_yaps])
+	var lying := dogs.dogs.all(_lying)
+	_check("then each goes home to its own yard and lies down where it lay, and they're asleep again", asleep >= 0.0
+		and lying and dogs.events.any(func(e: Array) -> bool: return e[1] == "asleep again"),
+		"asleep %.1f s after he left; %s" % [asleep, dogs.dogs.map(_where)])
+	await _stand(Vector2(73.0, -2.4), Vector2(73.0, 2.0))
+	await _tap("chitter")
+	var rewoke := await _until(func(): return dogs.state == Dogs.State.HUNT, 1.0)
+	_check("asleep again, his laugh by lot 3 wakes them", rewoke >= 0.0, "woken %.3f s on" % rewoke)
+	var since := dogs.events.filter(func(e: Array) -> bool: return e[0] >= edge_from)
+	print("  at the edge: %s" % [since.map(func(e: Array) -> String: return "%s at +%d" % [e[1], e[0] - edge_from])])
 
 	# --- Out of reach: up the oak ---
 	await _stand(Vector2(61.5, 8.4), Vector2(61.5, 7.3))
 	_only(tiny)
 	tiny.put(Vector3(61.5, 0, 11.0), PI)
-	big.put(Vector3(58.0, 0, 11.5), PI / 2.0)
-	big.hunt()
+	sausage.put(Vector3(58.0, 0, 11.5), PI / 2.0)
+	sausage.hunt()
 	tiny.hunt()
 	corners_before = dogs.corners
 	_move(Vector2(0, -1))
@@ -475,16 +553,31 @@ func _run() -> void:
 	var oak := Vector3(Town.OAK.x, 0, Town.OAK.y)
 	var tree: Dictionary = dogs.tree_near(oak, 0.1)
 	var tiny_off := _v2(tiny.global_position - oak).length() - tiny.stand_off(tree)
-	var big_bays := await _until(func(): return big.doing == "bay" and big.anim.assigned_animation == "bark_up", 10.0)
-	var big_off := _v2(big.global_position - oak).length() - big.stand_off(tree)
+	var saus_bays := await _until(func(): return sausage.doing == "bay" and sausage.anim.assigned_animation == "bark_up",
+		10.0)
+	var saus_off := _v2(sausage.global_position - oak).length() - sausage.stand_off(tree)
 	_check("up the oak, out of reach: the tiny dog barks up its trunk (`bark_up`), its front paws on the bark",
 		tiny_bays >= 0.0 and absf(tiny_off) < 0.07, "%.3f m off where they'd be on it" % tiny_off)
-	_check("the big dog comes to the bay and barks up it too; nobody corners him", big_bays >= 0.0
-		and absf(big_off) < 0.07 and dogs.corners == corners_before, "%.3f m off where its paws would be on it" % big_off)
+	_check("the sausage dog comes to the bay and barks up it too; neither corners him", saus_bays >= 0.0
+		and absf(saus_off) < 0.07 and dogs.corners == corners_before, "%.3f m off where its paws would be on it" % saus_off)
 
 	print("The pack's decisions: %s" % [dogs.events.map(func(e: Array) -> String: return "%s at %d" % [e[1],
 		e[0] - tick0])])
 	_finish()
+
+
+func _on_patch(p: Vector2) -> bool:
+	return Dogs.in_patch(Vector3(p.x, 0.0, p.y))
+
+
+## Lying down where it lay before it was loose, in its clip for it.
+func _lying(d: Dog) -> bool:
+	return d.state == Dog.State.REST and _v2(d.global_position - Dogs.RESTS[d.kind][0]).length() < 0.3 \
+		and d.anim.assigned_animation == Dogs.RESTS[d.kind][2]
+
+
+func _where(d: Dog) -> String:
+	return "%s at %s, %s" % [d.kind, _v2(d.global_position).snapped(Vector2(0.01, 0.01)), d.anim.assigned_animation]
 
 
 func _resting(d: Dog) -> bool:

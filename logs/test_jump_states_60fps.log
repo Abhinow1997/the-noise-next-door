@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Jump states: the real level at the developer menu's "free" point, 60 physics ticks a second
-PASS  every clip in RM.CLIPS (idle, walk, run, sneak, bored, sleep, climb, drag, drag_walk, push, rummage, roll, sniff, rub_paws, jump, jump_land) is in the rig's AnimationPlayer  (got missing [])
+PASS  every clip in RM.CLIPS (idle, walk, run, sneak, bored, sleep, climb, drag, drag_walk, push, rummage, roll, sniff, rub_paws, cart_push, ride, straighten, jump, jump_land) is in the rig's AnimationPlayer  (got missing [])
 PASS  idle: loop_mode LOOP_LINEAR as the game has it  (got 1)
 PASS  walk: loop_mode LOOP_LINEAR as the game has it  (got 1)
 PASS  run: loop_mode LOOP_LINEAR as the game has it  (got 1)

@@ -63,6 +63,8 @@ const CarMarks := preload("res://scripts/car_marks.gd")
 ## Since 17 Dec 2026, his beanie, part of him in Level 2, and the squeezes' Ctrl there (CHANGE-BRIEF.md, "the beanie he
 ## wears in Level 2, and the Ctrl at the squeezes").
 const WornBeanie := preload("res://scripts/worn_beanie.gd")
+## Since 20 Dec 2026, the game's ending at his tree (home_ending.gd; CHANGE-BRIEF.md, "the city's finale", step 4).
+const HomeEnding := preload("res://scripts/home_ending.gd")
 const CampInput := preload("res://scripts/camp_input.gd")
 ## Since 17 Dec 2026, the city's nine tasks and his arrival on the kerb strip (CHANGE-BRIEF.md, "what phase 2 of the city
 ## builds, the arrival").
@@ -72,7 +74,12 @@ const TownFolk := preload("res://scripts/town_folk.gd")
 const Cook := preload("res://scripts/cook.gd")
 const Customer := preload("res://scripts/customer.gd")
 const Dogs := preload("res://scripts/dogs.gd")
+const DogTrap := preload("res://scripts/dog_trap.gd")
 const Scent := preload("res://scripts/scent.gd")
+const DogVan := preload("res://scripts/dog_van.gd")
+const Officer := preload("res://scripts/officer.gd")
+const HouseWindows := preload("res://scripts/house_windows.gd")
+const TownLight := preload("res://scripts/town_light.gd")
 const CameraTuner := preload("res://scripts/camera_tuner.gd")
 const RaccoonSprite := preload("res://scripts/raccoon_sprite.gd")
 ## Draw the raccoon with the author's generated cut-outs (the asset slice, 6 Oct)
@@ -146,6 +153,9 @@ const STUMP_PATH := "res://assets/environment/stump.png"
 const STUMP_METRICS := "res://assets/environment/props.json"
 const STUMP_HEIGHT := 0.6
 const STUMP_LEFT := 2.2
+## Since 20 Dec 2026, the ending at his tree (home_ending.gd): how much further back the camera is, so the van, the
+## carrier, the camper and his tree are all in view.
+const HOME_PULL := 1.35
 const STUMP_NEAR := 0.6
 
 ## A to-do item ticked off: a coin's chime (SFX-TASK-DONE), "Get Coin" by KoiRoylers (Pixabay),
@@ -193,11 +203,12 @@ const CITY_PULL := 1.4
 const CITY_PULL_TIME := 2.5
 ## Since 17 Dec 2026, where the moth flutters in from as Level 2 opens, from him: down the forest's bank behind him.
 const CITY_MOTH_FROM := Vector3(-1.4, 1.5, -1.0)
-## Since 18 Dec 2026, F1's "The dogs: after him": where he starts, in the back lane west of the big dog asleep there.
+## Since 18 Dec 2026, F1's "The dogs: after him": where he starts, in the back lane in front of lot 1.
 const DOGS_START := Vector3(56.0, 0.02, -1.0)
-## Since 18 Dec 2026, F1's "The dogs: restless": the town's four ticked by hand, so the dogs are restless (dogs.gd
-## RESTLESS_AT), leaving the birdbath and the dominoes.
-const DOGS_RESTLESS_TASKS := ["dumpster", "pie", "donut", "bin"]
+## Since 19 Dec 2026, F1's "The van: at the gate": where he starts, in the back lane by the domino bins, the town's
+## tasks ticked and the dogs shut in at once (dog_trap.gd `trap_now`), so the van comes (dog_van.gd). F1's "The dogs:
+## restless" went with the restless dogs (CHANGE-BRIEF.md, "task 7, two dogs shut in the yards").
+const VAN_START := Vector3(76.0, 0.02, -1.0)
 ## When he's near a camper (a node in the "camper" group), the camera leans this
 ## share of the way toward the camper, so you can keep watching his routine...
 const LEAN := 0.3
@@ -329,10 +340,22 @@ var town_folk: TownFolk
 var cook: Cook
 ## Since 18 Dec 2026, the diner's customer on its patio (customer.gd).
 var customer: Customer
-## Since 18 Dec 2026, the three dogs (dogs.gd, dog.gd) and his scent for their noses (scent.gd), in the city.
+## Since 18 Dec 2026, the dogs (dogs.gd, dog.gd) and his scent for their noses (scent.gd), in the city; since 19 Dec
+## 2026 two, and lots 1 and 2's gates to shut them in (dog_trap.gd).
 var dogs: Dogs
+var dog_trap: DogTrap
 var scent: Scent
-## F1's point Level 2 starts at ("city", "dogs", "restless"), for `_ready_city`.
+## Since 19 Dec 2026, the van and the officer, task 8 and the level's end (dog_van.gd, officer.gd).
+var van: DogVan
+## Since 20 Dec 2026, the ending at his tree, when it's the scene built (`_ready_home`).
+var home: HomeEnding
+var officer: Officer
+## Since 19 Dec 2026, the houses' windows (house_windows.gd): lit by a loud noise, they watch the yards.
+var house_windows: HouseWindows
+## Since 19 Dec 2026, the town's light (town_light.gd): its streetlights lit, and in its pools he's seen half as
+## far again.
+var town_light: TownLight
+## F1's point Level 2 starts at ("city", "dogs", "van", and since 20 Dec 2026 "gate"), for `_ready_city`.
 var _city_point := ""
 ## Since 17 Dec 2026: how much further away the camera is just now than camera_distance and the zoom put it (1 but in the
 ## city, CITY_PULL on the highway), and how far it's eased out (0 to 1). Presentation: read by the camera alone.
@@ -341,6 +364,9 @@ var _pull_w := 0.0
 ## The level the scene starts again with: Continue's (`continue_game`), kept across the reload, as the developer
 ## menu's point is. Taken as the level starts, so the title after it is over Level 1 again.
 static var _chosen_level := 1
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight can be lost"): caught in the catcher's fight, the scene starts
+## again at the fight, as F1's "The van: at the gate" starts it (`finale_retry`).
+static var _retry_fight := false
 ## Effect B's driver (campfire_smoke.gd), or null without the campsite.
 var campfire_smoke: CampfireSmokeDriver
 ## The moths round the campfire (props/moths.tscn), or null without the campsite.
@@ -383,6 +409,9 @@ var _ui_layer: CanvasLayer
 ## the world the camera aims at instead of him, or null to go back to him. It glides
 ## there and back on real time (FOCUS_TIME), whatever speed the game runs at.
 var camera_focus = null
+## Since 20 Dec 2026, the city's catcher's arrival (dog_van.gd), which eases the focus over itself: the camera aims at it
+## exactly, with no glide of its own. Over tens of metres the glide trailed the eased point by metres.
+var camera_focus_exact := false
 var _focus_w := 0.0
 var _focus_at := Vector3.ZERO
 var _tuner: CameraTuner
@@ -580,6 +609,11 @@ func _ready() -> void:
 			smoke_load_test = true
 	# A start point from the developer menu or `--dev-start=` (dev_menu.gd): no title.
 	var dev_point := DevMenu.take_point()
+	# Since 20 Dec 2026: caught in the catcher's fight, it starts again from his arrival, the town's tasks done and the
+	# dogs shut in, as F1's "The van: at the gate" has it.
+	if _retry_fight:
+		_retry_fight = false
+		dev_point = "van"
 	# The fire's check starts as the open world does, the fire cold.
 	if fire_test:
 		dev_point = "free"
@@ -595,11 +629,18 @@ func _ready() -> void:
 	# place of the forest and the camp. Under the title, and every other start, it's Level 1, as before.
 	var level_n := _chosen_level
 	_chosen_level = 1
-	if dev_point in ["city", "dogs", "restless"]:
+	if dev_point in ["city", "dogs", "van", "gate"]:
 		level_n = 2
 		_city_point = dev_point
 	if level_n == 2:
 		_ready_city()
+		return
+	# Since 20 Dec 2026, the ending at his tree (CHANGE-BRIEF.md, "the city's finale", step 4): from the carrier's slam at
+	# the city's open gate (`home_ending`), or F1's "Home: at his tree".
+	if dev_point == "home":
+		level_n = 3
+	if level_n == 3:
+		_ready_home()
 		return
 	if title_mode and not MUSIC_ON_AT_START and not Array(OS.get_cmdline_user_args()).any(
 			func(arg: String) -> bool: return arg.ends_with("-test")):
@@ -886,10 +927,13 @@ func _process(delta: float) -> void:
 			# Woken from the title's nap: New Game has handed the music over already
 			# (start_party), and may still be easing it in, so it's left to finish.
 			_show_ui()
-		else:
+		elif home == null:
+			# In the ending (since 20 Dec 2026) the lullaby's played from its start already: it carries on.
 			_nap_music(napping)
-	_sleep_view = move_toward(_sleep_view, 1.0 if napping else 0.0,
-		delta / (SLEEP_CAMERA_IN if napping else SLEEP_CAMERA_OUT))
+	# In the ending the camera stays on his tree, the van and the camper, till the van's gone (home_ending.gd lets go of
+	# its focus); then it eases in on him asleep.
+	var sleep_to := 1.0 if napping and not (home and camera_focus != null) else 0.0
+	_sleep_view = move_toward(_sleep_view, sleep_to, delta / (SLEEP_CAMERA_IN if sleep_to > 0.0 else SLEEP_CAMERA_OUT))
 	if _closeup:
 		var focus := _drawn() + Vector3(0, 0.35, 0)
 		camera.global_position = focus + Vector3(1.5, 0.45, -0.8)
@@ -907,7 +951,10 @@ func _process(delta: float) -> void:
 		if camera_focus != null:
 			if _focus_w <= 0.0:
 				_focus_at = _anchor
-			_focus_at = _focus_at.lerp(camera_focus + PIVOT, 1.0 - exp(-FOCUS_GLIDE * real))
+			if camera_focus_exact:
+				_focus_at = camera_focus + PIVOT
+			else:
+				_focus_at = _focus_at.lerp(camera_focus + PIVOT, 1.0 - exp(-FOCUS_GLIDE * real))
 		_focus_w = move_toward(_focus_w, 1.0 if camera_focus != null else 0.0, real / FOCUS_TIME)
 		if city:
 			_pull_w = move_toward(_pull_w, _pull_to(), delta / CITY_PULL_TIME)
@@ -1011,6 +1058,36 @@ func chase_music_out(time: float) -> void:
 	var tween := create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_ease_music(tween, _chase_music, -60.0, time)
+
+
+## Since 19 Dec 2026, Level 2's end (dog_van.gd): its music eased out under the fade and the card, as the chase's is
+## under Level 1's (`chase_music_out`), so it's quiet by the title.
+func city_music_out(time: float) -> void:
+	if _city_music == null or not _city_music.playing:
+		return
+	if _music_tween:
+		_music_tween.kill()
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_ease_music(tween, _city_music, -60.0, time)
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale's step 3 again, the open gate"): the van gone, the town's
+## music up `db` over `time`, as if he's safe (dog_van.gd), and staying up till it stops dead.
+func city_music_swell(db: float, time: float) -> void:
+	if _city_music == null or not _city_music.playing:
+		return
+	_restart_music_tween()
+	_music_tween.tween_property(_city_music, "volume_db", CITY_MUSIC_DB + db, time)
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale", step 3): the carrier's door slams on him, and the town's
+## music stops dead (van_trap.gd).
+func city_music_stop() -> void:
+	if _music_tween:
+		_music_tween.kill()
+	if _city_music:
+		_city_music.stop()
 
 
 ## Level 2's music (CITY_MUSIC_PATH): from its start, everywhere alike, on the music's bus (so muffled while paused, at
@@ -1425,12 +1502,105 @@ func finale_over() -> void:
 	get_tree().reload_current_scene()
 
 
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight can be lost: netted three times, caught, and the fight
+## again"): caught in the fight (van_trap.gd), the scene starts again at the fight, from the catcher's arrival.
+func finale_retry() -> void:
+	_retry_fight = true
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale", step 4): shut in the carrier at the city's open gate
+## (van_trap.gd), the scene starts again as the ending at his tree (`_ready_home`). The save's left at Level 2.
+func home_ending() -> void:
+	_chosen_level = 3
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
+
+
 ## Since 17 Dec 2026, the title's Continue (title_screen.gd): the scene starts again with level `n` chosen, from its
 ## start, as the developer menu restarts it at a point (CHANGE-BRIEF.md, "Level 2, the city", C2).
 func continue_game(n: int) -> void:
 	_chosen_level = n
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale", step 4, home at his tree; STORYBOARD.md panel 14): the
+## ending, out of the player's hands (home_ending.gd). Level 1's forest, its night life and its props round his tree, his
+## home pine his one tree, no camp; him with the beanie on (worn_beanie.gd), in the carrier; the camera pulled back
+## (HOME_PULL) and held on his tree, the van and the camper (HOME_AT) till the van's gone; the lullaby from its start,
+## the theme slow and gentle (the storyboard's MUS-THEME-SLOW for panel 14). The pause page and M and N as ever; no TO DO
+## list.
+func _ready_home() -> void:
+	_build_environment()
+	forest = Forest.new()
+	forest.night = NIGHT
+	forest.clearings.assign(Campsite.CLEARINGS)
+	add_child(forest)
+	if NIGHT:
+		add_child(NightLife.new())
+	_texture_ground()
+	_build_props(false)
+	camera = Camera3D.new()
+	camera.fov = CAMERA_FOV
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(camera)
+	_ear = AudioListener3D.new()
+	_ear.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_ear)
+	_ear.make_current()
+	player = Player.new()
+	player.position = HomeEnding.CARRIER_AT
+	player.camera = camera
+	for tree: Dictionary in forest.climbable:
+		if tree.has("rest_spot"):
+			player.trees.append(tree)
+	add_child(player)
+	WornBeanie.new().put_on(player)
+	player.sound_started.connect(_count_sound)
+	if NIGHT:
+		Night.tint_raccoon(player.model)
+	var face := RaccoonFace.new()
+	face.player = player
+	add_child(face)
+	bubbles = ThoughtBubbles.new()
+	bubbles.player = player
+	bubbles.camera = camera
+	bubbles.food_thoughts = false
+	add_child(bubbles)
+	home = HomeEnding.new()
+	home.level = self
+	home.player = player
+	add_child(home)
+	_anchor = _drawn() + PIVOT
+	camera_pull = HOME_PULL
+	camera_focus = HomeEnding.CAMERA_AT
+	camera_focus_exact = true
+	_focus_at = HomeEnding.CAMERA_AT + PIVOT
+	_focus_w = 1.0
+	_place_camera()
+	if ResourceLoader.exists(SLEEP_MUSIC_PATH):
+		_sleep_music = AudioStreamPlayer.new()
+		_sleep_music.stream = load(SLEEP_MUSIC_PATH)
+		_sleep_music.volume_db = -60.0
+		_sleep_music.bus = "Music"
+		_sleep_music.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_sleep_music)
+		_sleep_music.play()
+		_restart_sleep_tween()
+		_sleep_tween.tween_property(_sleep_music, "volume_db", SLEEP_MUSIC_DB, LULLABY_FADE_IN)
+	var keys := Keys.new()
+	keys.level = self
+	add_child(keys)
+	_build_ui()
+	# No TO DO list in the ending.
+	_plan.queue_free()
+	_plan = null
+	if OS.is_debug_build():
+		var dev := DevMenu.new()
+		dev.level = self
+		add_child(dev)
 
 
 ## Since 17 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city", phase 1): Level 2 in place of the forest and the camp, in its
@@ -1508,6 +1678,16 @@ func _ready_city() -> void:
 	# Since 17 Dec 2026, the city's tasks, on the TO DO page as Level 1's (city_tasks.gd), the road's at the bottom.
 	tasks = CityTasks.new()
 	tasks.ticked.connect(_on_task_ticked)
+	# F1's starts past the arrival tick their tasks before the TO DO list is built, as Level 1's do (since 20 Dec 2026, at
+	# the author's word, "it should be similar to what we have in the forest level"): the list comes up with them crossed
+	# off, with no scrap for each at the bottom of the screen.
+	if _city_point in ["dogs", "van", "gate"]:
+		tasks.done("road")
+		tasks.reveal()
+		if _city_point != "dogs":
+			for task: Dictionary in tasks.list:
+				if task.get("town", false):
+					tasks.done(task.id)
 	_build_ui()
 	arrival = CityArrival.new()
 	arrival.player = player
@@ -1550,18 +1730,42 @@ func _ready_city() -> void:
 	city.patio.tasks = tasks
 	city.patio.player = player
 	city.patio.food = city.diner.food
+	# Since 19 Dec 2026, the houses' windows (house_windows.gd): lit by a loud noise, they watch the yards, snap him and
+	# call out.
+	house_windows = HouseWindows.new()
+	house_windows.folk = town_folk
+	house_windows.player = player
+	city.add_child(house_windows)
+	# Since 19 Dec 2026, the town's light (town_light.gd): the streetlights lit, and the pools he's seen half as far
+	# again in, standing, by the town's people and the tiny dog.
+	town_light = TownLight.new()
+	town_light.name = "TownLight"
+	town_light.player = player
+	city.add_child(town_light)
+	town_light.watch(city, house_windows)
+	# Since 20 Dec 2026, the car park's shopping cart (car_park.gd, city.gd's): its alarms and its crash heard by the town,
+	# its task on the list, and him to push it. CHANGE-BRIEF.md, "what the city builds, the car park's shopping cart".
+	city.car_park.folk = town_folk
+	city.car_park.tasks = tasks
+	city.car_park.player = player
 	customer = Customer.new()
 	customer.folk = town_folk
 	customer.player = player
 	customer.patio = city.patio
 	customer.cook = cook
 	city.add_child(customer)
+	# Since 19 Dec 2026, the town's photos and posters (town_fame.gd, built by city.gd before the town): the windows'
+	# photos and the customer's, and a poster of him in the beanie on the nearest lamppost for every 3.
+	var fame: Node = city.get("town_fame")
+	if fame:
+		fame.folk = town_folk
+		fame.watch_windows(house_windows)
+		fame.watch_phone("the customer", customer.eyes, customer.phone)
 	# Since 18 Dec 2026, his scent and the three dogs (scent.gd, dogs.gd, dog.gd), who hear the town's noises as its people
 	# do. CHANGE-BRIEF.md, "what phase 5 of the city builds, its third piece, the dogs in the town".
 	scent = Scent.new()
 	scent.name = "Scent"
 	scent.player = player
-	scent.trees.assign(city.trees)
 	city.add_child(scent)
 	dogs = Dogs.new()
 	dogs.name = "Dogs"
@@ -1572,20 +1776,50 @@ func _ready_city() -> void:
 	dogs.trees.assign(city.trees)
 	city.add_child(dogs)
 	town_folk.people.append_array(dogs.dogs)
-	# F1's "The dogs: after him": in the back lane, his arrival over, the dogs loose; since 18 Dec 2026 as the finale
-	# starts (dogs.gd `wake`), task 7 on. F1's "The dogs: restless": the same, but the dogs asleep and restless, four of
-	# the town's six ticked by hand (CHANGE-BRIEF.md, "what phase 5 of the city builds, its fourth piece, the wrong tree").
-	if _city_point in ["dogs", "restless"]:
-		player.place(DOGS_START)
+	# Since 19 Dec 2026, task 7: lots 1 and 2's gates shut on the dogs with E (dog_trap.gd). CHANGE-BRIEF.md, "task 7,
+	# two dogs shut in the yards".
+	dog_trap = DogTrap.new()
+	dog_trap.name = "DogTrap"
+	dog_trap.town = city.town
+	dog_trap.dogs = dogs
+	dog_trap.player = player
+	dog_trap.folk = town_folk
+	city.add_child(dog_trap)
+	# Since 19 Dec 2026, the van and the officer, task 8 and the level's end (dog_van.gd, officer.gd): the town's
+	# tasks done (since "task 7, two dogs shut in the yards", the dogs shut in among them), the van comes across the
+	# east gate, outside it; the officer comes in and stands guard, and under the van is the way on. CHANGE-BRIEF.md,
+	# "what phase 6 of the city builds, the van, the officer and the level's end".
+	officer = Officer.new()
+	officer.folk = town_folk
+	officer.player = player
+	city.add_child(officer)
+	town_folk.people.append(officer)
+	van = DogVan.new()
+	van.name = "DogVan"
+	van.tasks = tasks
+	van.player = player
+	van.dogs = dogs
+	van.officer = officer
+	van.gate = city.town.east_gate
+	van.level = self
+	city.add_child(van)
+	officer.van = van
+	# F1's "The dogs: after him": in the back lane, his arrival over, the dogs loose (dogs.gd `wake`). Since 19 Dec 2026,
+	# F1's "The van: at the gate": the same, all of the town's tasks ticked and the dogs shut in at once, one in each
+	# yard (dog_trap.gd `trap_now`), so the van comes (CHANGE-BRIEF.md, "task 7, two dogs shut in the yards").
+	if _city_point in ["dogs", "van", "gate"]:
+		player.place(DOGS_START if _city_point == "dogs" else VAN_START)
 		player.rotation.y = deg_to_rad(-90.0)
 		arrival.arrived = true
-		tasks.done("road")
-		tasks.reveal()
 		if _city_point == "dogs":
 			dogs.wake()
 		else:
-			for id: String in DOGS_RESTLESS_TASKS:
-				tasks.done(id)
+			dog_trap.trap_now()
+		# Since 20 Dec 2026, F1's "The gate: open" (CHANGE-BRIEF.md, "the city's finale's step 3 again, the open gate"):
+		# the same, with the catcher given up and round the corner, the van gone and the gate open, at once (dog_van.gd
+		# `gate_now`). Till then F1's "The trap: laid", the marshmallow trap's.
+		if _city_point == "gate":
+			van.gate_now()
 	if OS.is_debug_build():
 		var dev := DevMenu.new()
 		dev.level = self

@@ -1,8 +1,10 @@
 extends SceneTree
 ## Level 2's arrival on the kerb strip (CHANGE-BRIEF.md, revised 17 Dec 2026: "what phase 2 of the city builds, the
 ## arrival"; Level 2's revision, beat 4 and C11), through the real game from F1's city start, with real input. It checks:
-##   - the city's TO DO list: its nine tasks, the canvas's, names 4 to 7 words and hints 5 at most, seven on the list and
-##     the finale's two to come; as Level 2 opens the list shows the road's alone, and it's the key task at the bottom of
+##   - the city's TO DO list: its eight tasks, the canvas's, names 4 to 7 words and hints 5 at most, seven on the list and
+##     the finale's one to come (since 19 Dec 2026, "task 7, two dogs shut in the yards": the dogs' on the list; since
+##     20 Dec 2026, "task 4 taken out, the bin left as a prop" and "task 5 taken out, the birdbath left as a prop": the
+##     bin's and the birdbath's off it; and "what the city builds, the car park's shopping cart": the cart's on it); as Level 2 opens the list shows the road's alone, and it's the key task at the bottom of
 ##     the screen;
 ##   - his two new clips, `sniff` and `rub_paws`, in his rig, played once each (not looping);
 ##   - C11: sneaking through the fence's gap onto the kerb strip, on the tick he's on it the road's task ticks (its
@@ -10,7 +12,7 @@ extends SceneTree
 ##     his paws (`rub_paws`) with his grin, ARRIVAL (2.5 s) in all; then the keys are his, and the TO DO page comes up
 ##     on its own with seven on it, the road crossed off and the town's six, and goes PAGE_UP later; he walks on, with
 ##     nothing at the bottom of the screen;
-##   - the finale's two, put on (`add_finale()`), come up as key tasks at the bottom of the screen, not on the page;
+##   - the finale's (the van's), put on (`add_finale()`), comes up as the key task at the bottom of the screen, not on the page;
 ##   - once: back through the gap and in again, no second arrival;
 ##   - out of the kerb drain, the same arrival.
 ## Run it from the project folder:
@@ -132,8 +134,8 @@ func _run() -> void:
 	for task: Dictionary in tasks.list + CityTasks.FINALE:
 		sized = sized and _words(task.text) >= 4 and _words(task.text) <= 7 and _words(task.hint) <= 5
 		names += "%s; " % task.text
-	_check("the city's nine tasks, the canvas's, names 4 to 7 words, hints 5 at most: seven on the list, the finale's two"
-		+ " to come", tasks.list.size() == 7 and CityTasks.FINALE.size() == 2 and sized
+	_check("the city's eight tasks, the canvas's, names 4 to 7 words, hints 5 at most: seven on the list, the finale's one"
+		+ " to come", tasks.list.size() == 7 and CityTasks.FINALE.size() == 1 and sized
 		and tasks.list[0].id == "road" and tasks.list[0].text == "Cross the road like a chicken", names)
 	await _wait(_secs(0.5))
 	_check("as Level 2 opens the list shows the road's alone, the key task at the bottom of the screen",
@@ -212,14 +214,14 @@ func _run() -> void:
 		rub_ticks > 0 and mouth_rub == rub_ticks and mouth_sniff == 0)
 	_check("C11: ARRIVAL (%.1f s) on, the keys are his again (%.3f s)" % [CityArrival.ARRIVAL, free_at / tps],
 		absi(free_at - _secs(CityArrival.ARRIVAL)) <= 1 and player.gesture == "")
-	_check("C11: then the TO DO page comes up on its own, once, with seven on it, the road crossed off and the town's six"
-		+ " (%.3f s)" % (page_at / tps), page_at >= free_at and page_at <= free_at + 2 and page_listed == 7
+	_check("C11: then the TO DO page comes up on its own, once, with seven on it, the road crossed off and the town's"
+		+ " six (%.3f s)" % (page_at / tps), page_at >= free_at and page_at <= free_at + 2 and page_listed == 7
 		and plan.listed()[0].id == "road" and tasks.is_done("road"), "%d listed" % page_listed)
 	var on := player.global_position
 	_move(Vector2.RIGHT)
 	await _wait(_secs(1.0))
 	_move(Vector2.ZERO)
-	_check("he walks on, the page up, nothing at the bottom of the screen: the finale's two not yet on",
+	_check("he walks on, the page up, nothing at the bottom of the screen: the finale's not yet on",
 		_v2(player.global_position).distance_to(_v2(on)) > 0.8 and plan.open and plan.key_showing() == ""
 		and tasks.key_task().is_empty(), "%.2f m, key \"%s\"" % [_v2(player.global_position).distance_to(_v2(on)),
 		plan.key_showing()])
@@ -246,17 +248,17 @@ func _run() -> void:
 	_check("once: back through the gap and in again, no second arrival", arrival.arrived_tick == start and not again
 		and player.global_position.x > fx + CityArrival.ON_TOWN, "x %.2f" % player.global_position.x)
 
-	# The finale's two, as its phases will put them on: at the bottom of the screen, not on the page.
+	# The finale's, as its phase puts it on: at the bottom of the screen, not on the page.
 	tasks.add_finale(CityTasks.FINALE[0])
 	var key_at := -1
 	for i in _secs(2.0):
 		await physics_frame
-		if plan.key_showing() == "dogs":
+		if plan.key_showing() == "van":
 			key_at = i
 			break
 	_check("the finale's task put on (add_finale), it's the key task at the bottom of the screen, not on the page",
-		key_at >= 0 and tasks.key_task().get("id", "") == "dogs"
-		and not plan.listed().any(func(t: Dictionary) -> bool: return t.id == "dogs"),
+		key_at >= 0 and tasks.key_task().get("id", "") == "van"
+		and not plan.listed().any(func(t: Dictionary) -> bool: return t.id == "van"),
 		"key \"%s\", %d listed" % [plan.key_showing(), plan.listed().size()])
 
 	# Out of the kerb drain.

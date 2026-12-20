@@ -2,12 +2,12 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Level 2's diner patio: the real game, 60 physics ticks a second
 PASS  the patio: tables A and B where the canvas has them, four chairs, the empty chair (0.45 m) the one hop-up  (got hop-ups ["EmptyChair"])
-PASS  the pie on table B, on its top, toward the empty chair  (got (32.68, 0.76, -12.7))
-PASS  the town's walkways go round the chairs  (got 0.52, 0.52 m off their middles)
+PASS  the pie on table B, on its plate on its top, toward the empty chair at its edge: a thing of its own, the diner's food, still, the cook's, sparkling  (got (32.8, 0.77, -12.7) on the plate at (32.8, 0.76, -12.7))
+PASS  the town's walkways go round the chairs  (got 0.52, 0.55 m off their middles)
 PASS  the side door: in the diner's back wall at its patio corner, its window lit, drawn only; the cook's spot out of it on the walkways  (got 0.33 m from the door's middle, 0 solid in it, 0.00 m off the walkways, 3.22 m from the empty chair)
 PASS  the customer: the girl's rig, in table B's west chair facing east; her clips scroll and look_round, looping  (got loops true, 0.000 m off, facing (1.0, 0.0, -0.0))
 PASS  her phone between her hands  (got (31.5341, 0.60643, -12.69983))
-PASS  she hears nothing and isn't one of those the town's noises reach; she never leaves her chair  (got 4)
+PASS  she hears nothing and isn't one of those the town's noises reach; she never leaves her chair  (got 5)
 PASS  her loop: eat 6 s, scroll 6 s, look round 3 s, over and over; every third scroll a ding, 8 s  (got EAT 6.02, SCROLL 6.02, LOOK_ROUND 3.02, EAT 6.02, SCROLL 6.02, LOOK_ROUND 3.02, EAT 6.02, DING 8.02, LOOK_ROUND 3.02)
 PASS  each ding: the phone's ding plays  (got 1)
 PASS  her clips: eating sit, scrolling and the ding scroll, looking round look_round  (got { "EAT": &"sit", "SCROLL": &"scroll", "LOOK_ROUND": &"look_round", "DING": &"scroll" })
@@ -20,13 +20,16 @@ PASS  the cook catches him: shooed, the beanie kept  (got caught 0.73 s)
 PASS  then he goes straight back in by the side door, not after him again on his way, though he sees him  (got in 3.27 s, saw him true, chased again false, 0.16 m from the side door)
   (back in: she's at EAT, 3.37 s in; he's 1.51 m from her eyes)
 PASS  back in, she doesn't call him again till CALL_REST (3 s), though she sees him; then she does  (got seen resting true, called 10.70 s after)
+PASS  from the ground by the table, his mouth under the pie, E doesn't take it  (got mouth 0.38 m from it across, held <null>)
 PASS  F onto the empty chair: he's up on its seat  (got feet 0.47 m up at (33.55, -12.85))
-PASS  E there: task 2 ticks, and the pie's in his jaws, off the table  (got ticked 0.00 s, held @RigidBody3D@223:<RigidBody3D#1817828133315>)
+PASS  E there: he turns on the spot to the pie, on the chair all the while, and takes it as he faces it  (got 1.77 rad off facing it, then 0.00, turned in 0.15 s, moved 0.16 m, on the chair true (from 0.76 m off it))
+PASS  he leans to it, and it comes up off its plate into his jaws, the plate left on the table  (got reach to 1.00, 0.080 m from his mouth, plate true)
+PASS  as it's his, task 2 ticks, and it's the cook's to take back  (got held on tick 9, ticked on tick 10)
 PASS  she never saw him, scrolling  (got calls 0, SCROLL)
 PASS  once: E at the table no longer takes anything  (got false)
 PASS  looking round, she sees him with it; the cook catches him: he drops the pie, keeps the beanie  (got seen 0.00 s, caught 0.73 s, held <null>)
-PASS  the cook takes the pie back and carries it in by the side door; task 2 stays done  (got in hand 1.38 s, gone 4.47 s on, 0.16 m from the side door)
-Level 2's diner patio: 24 checks, 0 failed
+PASS  the cook takes the pie back and carries it in by the side door; task 2 stays done  (got in hand 0.38 s, gone 3.25 s on, 0.17 m from the side door)
+Level 2's diner patio: 27 checks, 0 failed
 WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
 ERROR: 3 resources still in use at exit (run with --verbose for details).

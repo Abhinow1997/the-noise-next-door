@@ -26,5 +26,5 @@ PASS  the page's keys (W, S, A, D, the arrows, Space, E) didn't walk him: 0.000 
 PASS  Space on Resume, held a few frames: the game carries on, and he doesn't chitter  (got paused false, chitters 1 then 1)
 PASS  a click on Quit to title asks too; a click on Resume carries on  (got asked true, paused false)
 PASS  F1's restart while paused: the level starts again at its point, the game running, the music as it was (not muffled, not 8 dB down)  (got new true, paused false, music true)
-PASS  Quit to title, chosen twice: the level starts again under the title, the game running, the music as it was  (got new true, title @Node@11235:<Node#598778846682>, paused false, music true)
+PASS  Quit to title, chosen twice: the level starts again under the title, the game running, the music as it was  (got new true, title @Node@11241:<Node#607788211710>, paused false, music true)
 RESULT: all checks passed (26 checks)

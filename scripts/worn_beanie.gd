@@ -8,7 +8,11 @@ extends Node3D
 ## looks as it did. It's never his `held`, so his mouth is free for the town's food, and nothing he does lets go of it:
 ## not E, not a catch, not a car's knock. main.gd puts it on him as Level 2 opens (`put_on`).
 ##
-## Its transform is set once, as it's put on; then it moves only with his head. Nothing writes it after.
+## Its transform is set once, as it's put on; then it moves only with his head. Nothing writes it after. Since 20 Dec
+## 2026 (CHANGE-BRIEF.md, "the city's finale", step 3: the carrier's door slamming on him) `knock()` hops the beanie's
+## drawn mesh up off his head and back down onto it, KNOCK_UP over KNOCK_TIME; this script is still its one writer.
+## Since 20 Dec 2026 (step 4, home at his tree, home_ending.gd) `tilt()` knocks it askew on his head as he tumbles out of
+## the carrier, and `straighten()` turns it back to TURN as he tugs it straight (his `straighten`).
 
 ## The camper's rig, whose beanie it is (camp_finale.gd takes the same mesh off him, `_worn`).
 const CAMPER := "res://assets/characters/chubby_boy.glb"
@@ -16,6 +20,9 @@ const CAMPER := "res://assets/characters/chubby_boy.glb"
 ## "hold_rotation"): on his crown, pushed back a little.
 const ON_HEAD := Vector3(0, 0.36, 0.18)
 const TURN := Vector3(0.2, 0, 0)
+## Knocked: how far up off his head it hops (in his mouth's marker's own space), and for how long, up and back down.
+const KNOCK_UP := 0.3
+const KNOCK_TIME := 0.6
 
 ## The beanie's mesh as drawn (null without the camper's rig).
 var drawn: MeshInstance3D
@@ -43,6 +50,29 @@ func _ready() -> void:
 	# The mesh is in his rig's space, at his head's height: its middle brought to the beanie's own, as in Level 1.
 	drawn.position = -mesh.get_aabb().get_center()
 	add_child(drawn)
+
+
+## Knocked up off his head, and back down onto it (since 20 Dec 2026).
+func knock() -> void:
+	if drawn == null:
+		return
+	var rest := drawn.position
+	var tween := create_tween()
+	tween.tween_property(drawn, "position", rest + Vector3(0.0, KNOCK_UP, 0.0), KNOCK_TIME * 0.4) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(drawn, "position", rest, KNOCK_TIME * 0.6).set_trans(Tween.TRANS_BOUNCE) \
+		.set_ease(Tween.EASE_OUT)
+
+
+## Since 20 Dec 2026: knocked askew on his head, `angle` (radians) about its own front-to-back line.
+func tilt(angle: float) -> void:
+	rotation = Vector3(TURN.x, TURN.y, angle)
+
+
+## Since 20 Dec 2026: turned back straight over `time`, as his paws tug it.
+func straighten(time: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(self, "rotation", TURN, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## The beanie's mesh, off the camper's rig.

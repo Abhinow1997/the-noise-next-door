@@ -1921,6 +1921,237 @@ def climb_report(body, n=CLIMB_FRAMES, st=None, log=print):
 CLIPS += [("climb", CLIMB_FRAMES, False)]
 
 
+# --- pick_up: a thing picked up off the ground (19 Dec 2026) ----------------------------------------------------------
+# CHANGE-BRIEF.md, "the town's people pick up what he drops"; the author: "when the donut is dropped or any item is
+# dropped the npc who scared and made it drop should focus on the item dropped and get it the animation to featch it
+# back from the ground is werid". Level 2's catcher (the camper) and cook (the low-poly man, animate_lowpoly_man.py,
+# with his own PICK) took things back in bend, the hands-on-knees peer, the thing jumping up into a hand on his knee.
+#   pick_up    40 frames: eyes on it, he squats and reaches down with one hand to PICK["grip"] on the ground; his hand's
+#              on it at PICK_GRIP_FRAME (the game's grip, town_person.gd `pick_grip`), he lifts it and straightens up
+#              holding it in front of his belly. The camper's is his left hand (PICK["hand"]): he's the catcher in the
+#              game, his net in his right, which he keeps up at his side (PICK["other"] "up", PICK["up_at"]) so the
+#              net's foot stays off the ground; the low-poly man's his right, his left on his knee.
+# In place, as the rest; the game stands him so that PICK["grip"] is where the thing lies. PICK's places are given for a
+# right-handed pick, and mirrored across for a left-handed one.
+PICK_FRAMES = 40
+PICK_GRIP_FRAME = 15
+PICK = dict(grip=Vector((-0.16, -0.42, 0.07)), pel=Vector((-0.04, 0.14, -0.52)), hips_p=32.0, tum_p=74.0,
+            chest_p=12.0, neck_p=-18.0, head_p=44.0, knee_out=38.0, knee_z=0.07, hold_z=1.10, hold_in=0.075,
+            lift=Vector((0.0, 0.12, 0.26)), up=0.75, hand="l", other="up", up_at=Vector((0.30, -0.22, 0.88)))
+
+
+def pick_up_clip(body):
+    """pick_up (see above), as Keys: the hand places measured on him (the front of his knee and of his belly)."""
+    h = PICK.get("hand", "r")
+    o = "l" if h == "r" else "r"
+    m = 1.0 if h == "r" else -1.0
+    def mx(v):
+        return Vector((v.x * m, v.y, v.z))
+    if PICK.get("other", "knee") == "up":
+        other = ("world", mx(PICK["up_at"]), (mx(Vector((0.1, -0.9, -0.4))), mx(Vector((-0.9, 0.0, 0.1)))))  # up at his side
+    else:
+        sd = body.side[o]
+        x = body.tail(sd["thigh"]).x
+        z = body.tail(sd["thigh"]).z + PICK["knee_z"]
+        other = (sd["thigh"], Vector((x, body.front(x, z) - 0.012, z)),
+                 (Vector((-sd["s"] * 0.25, -0.75, -0.6)), Vector((0, 0.3, -1))))       # fingers over the knee, palm down
+    belly = body.front(0.0, PICK["hold_z"])
+    hold = ("schiena", mx(Vector((-0.06, belly - PICK["hold_in"], PICK["hold_z"] + 0.02))),
+            (mx(Vector((0.85, -0.2, 0.45))), mx(Vector((0.2, 0.1, 1.0)))))              # in front of his belly
+    ground = ("world", mx(PICK["grip"]), (mx(Vector((0.05, -0.35, -0.94))), mx(Vector((0.95, 0.1, -0.1)))))
+    lift = ("world", mx(PICK["grip"] + PICK["lift"]), (mx(Vector((0.05, -0.45, -0.89))), mx(Vector((0.95, 0.1, -0.1)))))
+    squat = {"pel": mx(PICK["pel"]), "hips_p": PICK["hips_p"], "hips_y": -5.0 * m, "tum_p": PICK["tum_p"],
+             "tum_y": -8.0 * m, "tum_r": -6.0 * m, "chest_p": PICK["chest_p"], "neck_p": PICK["neck_p"],
+             "head_p": PICK["head_p"], "knee_out": PICK["knee_out"],
+             h + "_ik": 1.0, h + "_pole_w": 0.8, h + "_at": ground, o + "_ik": 1.0, o + "_pole_w": 1.0, o + "_at": other}
+    up = mx(PICK["pel"] * PICK["up"])
+    return Keys(REST, [
+        (0, {}),
+        (4, dict(pel=Vector((0, 0.0, -0.01)), tum_p=5.0, head_p=26.0,                      # eyes on it (his other
+                 **({o + "_ik": 1.0, o + "_pole_w": 1.0, o + "_at": other}                  # hand up already, if
+                    if PICK.get("other", "knee") == "up" else {}))),                        # it's to stay up)
+        (PICK_GRIP_FRAME, squat),                                                           # down, his hand on it
+        (18, dict(pel=mx(PICK["pel"]) + Vector((0, 0, 0.005)))),                            # closes on it
+        (24, {"pel": up, "hips_p": PICK["hips_p"] * PICK["up"], "tum_p": PICK["tum_p"] * (PICK["up"] + 0.05),
+              "head_p": 34.0, h + "_at": lift}),                                            # lifts it
+        (32, {"pel": Vector((0, 0.01, -0.02)), "hips_p": 2.0, "hips_y": 0.0, "tum_p": 4.0, "tum_y": 0.0, "tum_r": 0.0,
+              "chest_p": 0.0, "neck_p": 2.0, "head_p": 20.0, "knee_out": 2.0, h + "_at": hold, h + "_pole_w": 0.3,
+              o + "_ik": 0.0, o + "_pole_w": 0.0, o + "_at": ("fk",)}),                       # up, holding it to him
+        (PICK_FRAMES, dict(pel=Vector(), hips_p=0.0, neck_p=0.0, head_p=12.0, knee_out=0.0)),
+    ])
+
+
+EXTRA_CLIPS["pick_up"] = pick_up_clip
+CLIPS += [("pick_up", PICK_FRAMES, False)]
+
+
+# --- swing and tug: the catcher's net, slammed down and tugged free (20 Dec 2026) -------------------------------------
+# CHANGE-BRIEF.md, "the catcher swings his net, and he dodges it"; the author, of Claude Code's ideas for the net,
+# "Dodge his swing". Level 2's catcher (the camper) carries a butterfly net in his right hand (scripts/officer.gd); the
+# game turns the net with his arm, from carried upright to raised overhead to aimed down at where it lands, and keeps
+# its hoop there while he tugs it free. These key only his body; in place, as the rest.
+#   swing   25 frames: he raises the net in his right hand up over his head, leaning back (to SWING_RAISED), and slams
+#           it down ahead of him (SWING_LAND, 0.6 s in: the game's WIND), bent forward over it, then holds there.
+#   tug     25 frames, looping: bent over the net stuck on the ground, he tugs at it twice, leaning back on each pull;
+#           his torch, in his left hand, points down at the ground.
+# SWING["slam"] is where his right hand is as the net lands (rig space: his right is -x, ahead is -y); the game stands
+# him so the hoop lands on its ring from there (officer.gd SLAM_HAND, measured on the rig in the game).
+SWING_FRAMES = 25
+SWING_RAISED = 11
+SWING_LAND = 15
+TUG_FRAMES = 25
+SWING = dict(raised=Vector((-0.20, 0.10, 1.82)), slam=Vector((-0.16, -0.50, 0.86)),
+             pulled=Vector((-0.15, -0.37, 0.98)), torch=Vector((0.22, -0.34, 0.80)))
+
+
+def _bent(**kw):
+    """Bent forward over the net on the ground."""
+    return dict(dict(pel=Vector((0.0, -0.05, -0.14)), hips_p=14.0, tum_p=30.0, chest_p=8.0, neck_p=-6.0,
+                     head_p=30.0, knee_out=12.0), **kw)
+
+
+def swing_clip(body):
+    """swing (see above), as Keys."""
+    up = ("world", SWING["raised"], (Vector((0.0, 0.1, 1.0)), Vector((1.0, 0.0, 0.0))))
+    mid = ("world", (SWING["raised"] + SWING["slam"]) * 0.5 + Vector((0.0, -0.18, 0.12)),
+           (Vector((0.0, -0.8, 0.6)), Vector((1.0, 0.0, 0.0))))
+    down = ("world", SWING["slam"], (Vector((0.0, -0.6, -0.8)), Vector((1.0, 0.0, 0.0))))
+    torch = dict(l_sw=-30.0, l_el=50.0, l_out=8.0)
+    return Keys(REST, [
+        (0, dict(torch)),
+        (6, dict(pel=Vector((0.0, 0.02, -0.01)), tum_p=-5.0, chest_p=-3.0, head_p=4.0,
+                 r_ik=1.0, r_pole_w=0.5, r_at=up)),                                        # up it goes
+        (SWING_RAISED, dict(pel=Vector((0.0, 0.05, -0.03)), hips_p=-4.0, tum_p=-12.0, chest_p=-6.0, head_p=12.0,
+                            knee_out=4.0)),                                                # over his head, leaning back
+        (13, dict(pel=Vector((0.0, 0.0, -0.06)), hips_p=4.0, tum_p=8.0, chest_p=2.0, head_p=20.0, r_at=mid)),
+        (SWING_LAND, _bent(r_at=down, r_pole_w=0.7)),                                       # slammed down
+        (18, dict(pel=Vector((0.0, -0.055, -0.155)))),
+        (SWING_FRAMES, _bent(r_at=down)),
+    ])
+
+
+def tug_clip(body):
+    """tug (see above), as Keys: the same pose at its two ends, so it loops."""
+    down = ("world", SWING["slam"], (Vector((0.0, -0.6, -0.8)), Vector((1.0, 0.0, 0.0))))
+    pulled = ("world", SWING["pulled"], (Vector((0.0, -0.45, -0.89)), Vector((1.0, 0.0, 0.0))))
+    pulled2 = ("world", SWING["pulled"] + Vector((0.01, -0.02, -0.02)), (Vector((0.0, -0.5, -0.86)),
+               Vector((1.0, 0.0, 0.0))))
+    torch = ("world", SWING["torch"], (Vector((0.05, -0.35, -0.94)), Vector((-1.0, 0.0, 0.0))))
+    base = _bent(r_ik=1.0, r_pole_w=0.7, r_at=down, l_ik=1.0, l_pole_w=0.6, l_at=torch)
+    lean = dict(pel=Vector((0.0, -0.02, -0.12)), hips_p=10.0, tum_p=18.0, head_p=24.0)
+    return Keys(REST, [
+        (0, base),
+        (6, dict(lean, r_at=pulled)),                                                     # a pull
+        (12, _bent(r_at=down)),
+        (18, dict(lean, r_at=pulled2, tum_p=20.0)),                                       # and another
+        (TUG_FRAMES, _bent(r_at=down)),
+    ])
+
+
+EXTRA_CLIPS["swing"] = swing_clip
+EXTRA_CLIPS["tug"] = tug_clip
+CLIPS += [("swing", SWING_FRAMES, False), ("tug", TUG_FRAMES, True)]
+
+
+# --- kneel: home at last, the carrier opened under the raccoon's tree (20 Dec 2026) -----------------------------------
+# CHANGE-BRIEF.md, "the city's finale", step 4 (STORYBOARD.md panel 14: "kneels under the raccoon's tree and opens the
+# animal-control carrier, with the bandit's beanie photo on his phone"); the author, of Claude Code's options, "A kneel
+# clip of his own". The camper (the catcher, in his uniform) kneels beside the carrier, on its right as he faces the
+# way its door does, so the door swings up and open ahead of him, clear of him (his arm reaches 0.59 m: from a kneel his
+# hand can't get down to the door's foot, so he takes it halfway down its near edge).
+#   kneel  100 frames (4 s): down on his right knee, his left foot forward (KNEEL_DOWN); he leans in and his left hand
+#          takes the carrier's door at the middle of its near edge (KNEEL_DOOR) and swings it up and open, ahead of him,
+#          along its arc about its hinge (KNEEL_OPEN), then rests on his left knee; his phone comes up in his right hand
+#          in front of him, and he looks at it (KNEEL_PHONE); he holds it out ahead, toward where the raccoon's gone, as
+#          if to check it's him (KNEEL_SHOW); he gets up (KNEEL_RISE) and stands.
+# KNEEL["carrier"] is where the carrier's middle is, rig space (his left is +x, ahead is -y), its door end KNEEL["door_y"]
+# ahead, hinged KNEEL["hinge"] up along its top; KNEEL["grip"] how far below the hinge his hand takes the door. The game
+# sets the carrier down there (scripts/home_ending.gd) and opens its door over the same frames (van_trap.gd). In place,
+# as the rest.
+KNEEL_FRAMES = 100
+KNEEL_DOWN = 18
+KNEEL_DOOR = 30
+KNEEL_OPEN = 40
+KNEEL_PHONE = 54
+KNEEL_SHOW = 70
+KNEEL_RISE = 84
+KNEEL = dict(carrier=Vector((0.62, 0.20, 0.0)), door_y=-0.30, hinge=0.75, grip=0.39, edge=0.30, open=1.35,
+             phone=Vector((-0.10, -0.36, 1.02)), show=Vector((0.02, -0.56, 0.86)), back_fy=0.32, front_fy=-0.38,
+             up=0.008)
+
+
+def kneel_door(a):
+    """Where his left hand is on the carrier's door, its near edge KNEEL["grip"] below the hinge, the door swung up
+    `a` radians about its hinge (0 shut): rig space."""
+    k = KNEEL
+    x = k["carrier"].x - k["edge"]
+    return Vector((x, k["door_y"] - k["grip"] * math.sin(a), k["hinge"] - k["grip"] * math.cos(a)))
+
+
+def kneel_clip(body):
+    """kneel (see above), as Keys: down on his right knee, his hands' places in rig space."""
+    V = Vector
+    pr = prone(body)
+    first = dict(REST, l_fy=0.0, r_fy=0.0)
+    down = V((0.0, 0.0, pr["kneel"].z + KNEEL["up"]))
+    knelt = dict(pel=down, hips_p=8.0, tum_p=10.0, chest_p=2.0, neck_p=-4.0, head_p=26.0, knee_out=5.0,
+                 r_fy=KNEEL["back_fy"], r_toe=pr["toe"], r_lift=pr["lift"], l_fy=KNEEL["front_fy"], l_toe=0.0,
+                 l_lift=0.0)
+    op = KNEEL["open"]
+    door = ("world", kneel_door(0.0), (V((0.3, -0.2, -0.93)), V((0.95, 0.0, 0.2))))      # fingers round its edge
+    door_mid = ("world", kneel_door(op * 0.5), (V((0.3, -0.6, -0.74)), V((0.95, 0.0, 0.2))))
+    door_up = ("world", kneel_door(op), (V((0.3, -0.95, -0.1)), V((0.95, 0.0, 0.2))))    # swung up and open
+    sd = body.side["l"]
+    x = body.tail(sd["thigh"]).x
+    knee = (sd["thigh"], V((x, body.front(x, body.tail(sd["thigh"]).z + 0.05) - 0.012,
+                            body.tail(sd["thigh"]).z + 0.05)), (V((0.0, -0.75, -0.6)), V((0, 0.3, -1))))  # on his knee
+    phone = ("world", KNEEL["phone"], (V((0.05, -0.3, 0.95)), V((0.0, 1.0, 0.2))))        # up, its screen to him
+    show = ("world", KNEEL["show"], (V((0.0, -0.4, 0.9)), V((0.0, -1.0, 0.1))))           # out, its screen to it
+    return Keys(first, [
+        (0, {}),
+        (8, dict(pel=V((0.0, -0.02, -0.12)), hips_p=6.0, tum_p=6.0, head_p=16.0, l_fy=-0.20, l_lift=0.08,
+                 r_fy=0.14, r_toe=-30.0, r_lift=0.04)),                                     # a step, going down
+        (KNEEL_DOWN, dict(knelt)),                                                          # down on his knee
+        (24, dict(hips_p=14.0, tum_p=28.0, head_p=36.0, head_y=10.0, l_ik=1.0, l_pole_w=0.8,
+                  l_at=("world", kneel_door(0.0) + V((-0.04, 0.06, 0.10)), door[2]))),      # leans in, reaching
+        (KNEEL_DOOR, dict(hips_p=16.0, tum_p=34.0, chest_p=4.0, head_p=40.0, l_at=door)),   # takes the door
+        ((KNEEL_DOOR + KNEEL_OPEN) // 2, dict(hips_p=12.0, tum_p=26.0, head_p=34.0, l_at=door_mid)),
+        (KNEEL_OPEN, dict(hips_p=12.0, tum_p=26.0, chest_p=4.0, head_p=26.0, head_y=0.0, l_at=door_up)),  # open
+        (46, dict(tum_p=10.0, head_p=24.0, l_at=knee, l_pole_w=0.4)),                       # his hand to his knee
+        (KNEEL_PHONE, dict(tum_p=6.0, chest_p=0.0, neck_p=4.0, head_p=22.0, r_ik=1.0, r_pole_w=0.6,
+                           r_at=phone)),                                                    # his phone up, looking
+        (62, dict(head_p=24.0, head_y=-6.0)),
+        (KNEEL_SHOW, dict(tum_p=12.0, head_p=28.0, head_y=0.0, r_at=show)),                 # held out to the carrier
+        (78, dict(head_p=20.0, r_at=("world", KNEEL["show"] + V((0.0, 0.08, 0.05)), show[2]))),
+        (KNEEL_RISE, dict(tum_p=14.0, head_p=10.0, l_ik=0.0, l_pole_w=0.0, l_at=("fk",), r_ik=0.0,
+                          r_pole_w=0.0, r_at=("fk",), l_sw=-20.0, r_sw=-20.0, l_el=30.0, r_el=30.0)),  # hands off
+        (92, dict(pel=V((0.0, -0.02, -0.14)), hips_p=10.0, tum_p=12.0, head_p=8.0, r_fy=0.10, r_toe=-10.0,
+                  r_lift=0.02, l_fy=-0.10, l_lift=0.0, knee_out=4.0)),                      # pushing up
+        (KNEEL_FRAMES, dict(first)),                                                       # standing
+    ])
+
+
+def kneel_report(body, log=print):
+    """kneel: where his right knee is down on the ground, his shoes, and how near his hands come to their places."""
+    keys = kneel_clip(body)
+    P, short = body.solve(keyed_pose(body, keys, KNEEL_DOWN + 4))
+    sd = body.side["r"]
+    knee = P[sd["shin"]].translation
+    log("kneel: knelt, his right knee %.3f m up at y %.3f, limbs short by %.1f mm" % (knee.z, knee.y, short * 1000))
+    worst = 0.0
+    for f, k in ((KNEEL_DOOR, "l"), ((KNEEL_DOOR + KNEEL_OPEN) // 2, "l"), (KNEEL_OPEN, "l"), (KNEEL_PHONE, "r"),
+                 (KNEEL_SHOW, "r")):
+        P, short = body.solve(keyed_pose(body, keys, f))
+        worst = max(worst, short)
+        log("kneel: frame %d, his %s hand short of its place by %.1f mm" % (f, "left" if k == "l" else "right",
+                                                                           short * 1000))
+    return worst
+
+
+EXTRA_CLIPS["kneel"] = kneel_clip
+CLIPS += [("kneel", KNEEL_FRAMES, False)]
+
+
 
 def animate(rig, body, only=None, log=print):
     """Key the actions in CLIPS on rig (replacing any of the same names, TiZeta's walk among them), each parked in a
@@ -2004,6 +2235,8 @@ def animate(rig, body, only=None, log=print):
             natural_report(b, g, name, log)
     if any(c[0] == "climb" for c in CLIPS) and (not only or "climb" in only):
         climb_report(b, log=log)
+    if any(c[0] == "kneel" for c in CLIPS) and (not only or "kneel" in only):
+        kneel_report(b, log=log)
     if DANCE.get("natural") and (not only or "dance" in only):
         natural_dance_report(b, DANCE, log)
     for name, frames in (("look_about", LOOK_FRAMES), ("confused", CONFUSED_FRAMES)):

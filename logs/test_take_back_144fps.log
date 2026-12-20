@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's take-backs: the real game, 60 physics ticks a second
+PASS  the cook: on the tick he's caught, the cook goes straight to what he dropped, and never stamps at him  (got caught true, straight true, stamped false)
+PASS  the cook: he walks straight to where he picks it up from and, facing it, picks it up in his `pick_up` within 3.5 s, his hand's grip on it within 0.12 m of where it lay  (got 1.07 s, strayed 0.003 m, in pick_up, 22.4° off facing it, his hand 0.068 m from it)
+PASS  the cook: it comes up from there into his grip over 0.15 s, never more than 0.20 m in a thirtieth of a second: no jump  (got at most 0.143 m in a thirtieth of a second, in his grip true)
+PASS  the cook: then, as before, he carries it in  (got came true, carried true, gone true)
+PASS  the catcher: on the tick he's caught, the catcher goes straight to what he dropped, and never stamps at him  (got caught true, straight true, stamped false)
+PASS  the catcher: he walks straight to where he picks it up from and, facing it, picks it up in his `pick_up` within 3.5 s, his hand's grip on it within 0.12 m of where it lay  (got 1.85 s, strayed 0.000 m, in pick_up, 20.2° off facing it, his hand 0.072 m from it)
+PASS  the catcher: it comes up from there into his grip over 0.15 s, never more than 0.20 m in a thirtieth of a second: no jump  (got at most 0.140 m in a thirtieth of a second, in his grip true)
+PASS  the catcher: his net, in his right hand while his left picks it up, never into the ground  (got its foot at least 0.070 m up)
+PASS  the catcher: then, as before, it goes in the van and he walks back to his post  (got freed true, returning true, state 0)
+9/9 checks passed

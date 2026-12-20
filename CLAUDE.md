@@ -124,6 +124,49 @@
     `_ready_city()` on a layer under the UI, shows a mark (headlights and a chalk arrow) where each car will come in,
     `WARN` (1.5 s) before it's in view with the camera where it is (`entry()`), the cars still to come too, from the
     timetable (`highway.gd` `next_out()`, `z_at()`). Presentation: it writes nothing but its drawing.
+  - Its cars' sounds (17 Dec 2026, kept): each city car plays its engine's loop from where it is, its pitch zoomed by
+    its way past the ear (`road_car.gd` `zoom()`), a fifth honking once at random, each hit honking; made in code
+    (`design/sfx/make_car_sounds.py`). Past the town fence none honks on its own (`quiet`). Level 2's music is the
+    author's "City Unknown" (`assets/audio/music/city-loop.wav`, `main.gd` `_start_city_music()`, `CITY_MUSIC_DB`).
+  - The town in grey (17 Dec 2026, built, not yet kept): `scripts/town.gd`, added last by `city.gd`: the diner, its
+    patio and service yard, four houses and their fenced yards (lots 3 and 4 by squeezes on the gap's layer), the back
+    lane, the car park, the pocket park and its oak and maple (`city.trees`, his to climb), the town's edges and the
+    padlocked east gate, Main Street drawn only, the off-ramp shut by a gate; its walkways baked once. What stands in a
+    yard, the lane or the car park is built by `city.gd` before the town, so the walkways go round it.
+  - His way in (17 Dec 2026, kept): the beanie on his head as Level 2 opens (`worn_beanie.gd`, a child of his mouth's
+    marker: worn, not held, nothing lets go of it); the key prompts (`camp_input.gd`) at the fence's gap and the
+    squeezes; the culvert (`culvert.gd`, `player.gd` `crawl()`: 6 s out of sight, one way); a car about to hit him
+    (`SCARE_AHEAD`) bowls him back curled in his `roll`, one lane back (`highway.gd` `back_x()`). The arrival on the
+    kerb strip (`city_arrival.gd`: the road's task, the keys held `ARRIVAL`, his `sniff` and `rub_paws`) and the city's
+    TO DO page (`city_tasks.gd`); the moth leaves him `MOTH_AT` into it for the lane's streetlight (`street_lamp.gd`).
+  - The town's tasks (since 20 Dec 2026 six, in any order; the van comes once all are done): the dumpster (`diner.gd`,
+    the lid open; the cook `cook.gd`, the low-poly man in his own look, `cook_wear.gd`), the pie (`diner_patio.gd`; the
+    customer `customer.gd`, the girl's rig with her `scroll` and `look_round`), the donut (the cook's coffee break on
+    his bucket, his `coffee`), the dominoes (`lane_bins.gd`, not yet kept), the dogs (below) and the car park's cart
+    (`car_park.gd`, `shopping_cart.gd`, being built). Not yet kept: the donut set on a crate at his side and the pie
+    lying on its plate, each taken with his own grab, E on the chair turning him to it (`player.gd`
+    `turn_and_take()`). Tasks 4 (the raccoon-proof bin) and 5 (the birdbath) and lot 1's owner were taken out on
+    20 Dec 2026; the bin (`lot_bin.gd`) and the birdbath (`birdbath.gd`) stand as props.
+  - The town's people (`town_person.gd`, on the camp's cone and the town's hearing, `town_folk.gd`; no occupancy map,
+    decision 8): seeing him, they're after him; caught, he's shooed, dropping what he holds but the beanie, and what's
+    theirs ("town_loot") they go straight to and pick up (each rig's `pick_up`, `pick_reach`, `pick_grip`; not yet
+    kept). The houses' windows light up at a loud noise, watch, snap him and shout (`house_windows.gd`); every three
+    photos put a poster of the beanie photo on a lamppost (`town_fame.gd`, `assets/textures/beanie_photo.png`); in the
+    town's light (`town_light.gd`), standing, he's seen 1.5 times as far.
+  - The dogs (18 to 19 Dec 2026, kept): two, the tiny dog (its eyes) and the sausage dog (its nose on his trail,
+    `scent.gd`), rigged and keyed in Blender (`tools/blender/build_dogs.py`, `animate_dogs.py`); each placed and played
+    only by `dog.gd`, the pack `dogs.gd`. Woken by any noise, they keep to the houses' lane, its yards and the park
+    (`PATCH`); a catch is a snap, and he bolts. Task 7: each shut in lot 1's or lot 2's yard, his E kicking the gate
+    shut behind him (`dog_trap.gd`). A test that measures something else near the yards sets `Dogs.held_off`.
+  - The van and the end (19 Dec 2026, built, not yet kept): with the town's tasks done the van pulls up across the east
+    gate (`dog_van.gd`) and the catcher guards the lane with his torch (`officer.gd`; the code keeps "officer"): since
+    19 Dec 2026 the camper in a uniform (`catcher_wear.gd`) with a butterfly net, kept. Within 1.8 m he swings it (his
+    `swing`), a ring where it'll land `WIND` (0.6 s) on: in it, netted; out of it, it sticks and he tugs it free for
+    `STUCK` (2.5 s), blind (his `tug`; 20 Dec 2026, kept). Under the van and through the gate: task 8, the card, the
+    title. `human_officer.glb` and its builders stay, unused.
+  - Its look so far, ahead of phase 7: the diner (chrome, `diner_look.gd`), the houses (clapboard, `house_look.gd`)
+    and the tree crowns (see-through, `tree_crowns.gd`), all kept; the rest in grey. F1's city points: "The city: where
+    he lands" (`city`), "The dogs: after him" (`dogs`), "The van: at the gate" (`van`).
 
 ### The occupancy map (this change, from 10 Dec 2026; `CHANGE-BRIEF.md`, "How the map works")
 - **`scripts/occupancy_map.gd`:** the map alone: plain arithmetic on packed arrays, no nodes, no random numbers, and
@@ -221,8 +264,16 @@ bash scripts/run-test.sh test_chair_drag.gd 60    # the chair dragged the way th
   # test_climb_trees.gd, only his tree and the bear bag's to climb, 8 checks; each also at 30 and 144 (14 Dec 2026)
 bash scripts/run-test.sh test_pause_menu.gd 60    # Esc's pause page, 26 checks; also at 30 and 144 (16 Dec 2026)
 bash scripts/run-test.sh test_fonts.gd 60         # every word in Patrick Hand, 13 checks; also at 30 and 144
-bash scripts/run-test.sh test_highway.gd 60       # the city's traffic, a hit, the pull-back and the marks, 23 checks;
-  # also at 30 and 144 (17 Dec 2026); the traffic's lines match at the three rates, two (the ease, a mark's place) by a frame
+bash scripts/run-test.sh test_highway.gd 60       # the city's traffic, a hit, the pull-back, the marks and the cars'
+  # sounds, 30 checks; also at 30 and 144 (17 Dec 2026); its lines match at the three rates, two (the ease, a mark's
+  # place) by a frame
+bash scripts/run-test.sh test_city_ground.gd 60   # Level 2, each also at 30 and 144: its ground and town, 51 checks;
+  # test_culvert.gd 15, test_arrival.gd 16, test_city_moth.gd 8, test_city_music.gd 7, test_dumpster.gd 22,
+  # test_pie.gd 27, test_donut.gd 19, test_dominoes.gd 13, test_diner_look.gd 4, test_house_look.gd 4,
+  # test_tree_crowns.gd 8, test_windows.gd 16, test_fame.gd 11, test_light.gd 11, test_dogs.gd 29,
+  # test_dog_trap.gd 12, test_dog_rigs.gd 37, test_dog_clips.gd 55, test_van.gd 28, test_net_swing.gd 10,
+  # test_take_back.gd 9, test_lot_bin.gd 4 (the two props), test_human_officer.gd 15 (a rig the game no longer
+  # plays); test_cart.gd, being built (20 Dec 2026)
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/` at tag `a7`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.
@@ -267,7 +318,9 @@ and takes the rope out of it. Since 16 Dec 2026 its revision "the men climb the 
 being built, step by step: its step 1, the stone, is kept, with the two after it, "what step 1 builds" and "the men sit
 and swing over the stone, in a clip of their own", and so is its step 3, "what step 3 of the roll's revision builds, the
 road, the car and the card" (17 Dec 2026). Since 16 Dec 2026 its revision "Level 2, the city, from where the roll leaves
-him" is kept; its build, which waited on the roll's step 3, goes phase by phase as its "How it's built" has them.
+him" is kept; its build, which waited on the roll's step 3, goes phase by phase as its "How it's built" has them. By
+20 Dec 2026 its phases 1 to 6 are built, a few of their revisions not yet kept, with parts of phase 7's look ahead of
+it; on 20 Dec 2026 its tasks 4 and 5 and lot 1's owner were taken out, and the car park's cart is being built.
 
 ## Ownership
 - Every file in `shaders/` is hand-written by the human and is never edited by an agent: not created, rewritten,
@@ -305,6 +358,13 @@ Exactly one node writes to each animated node. Never add a second writer to one 
 - **Each camper's:** `scripts/camp_person.gd` (`_play()`; `trip_over()` and `get_up()` play `stumble`, `stumble_up`;
   since 16 Dec 2026 `_stone_tick()` plays the men's `climb` over the chase's stone, the game moving them along its arc).
   The rope's coil, when it isn't in his mouth, is placed only by `scripts/camp_trip.gd`.
+- **Level 2's** (since 17 Dec 2026): each car places itself (`road_car.gd`). The town's people are placed and played
+  only by `town_person.gd` and their own scripts (`cook.gd`, `customer.gd`, `officer.gd`); what's in their hand is
+  placed by them, and the catcher's net is turned only by `officer.gd`, its place following his hand. Each dog is
+  placed and played only by `dog.gd`. The van and the east gate: `dog_van.gd`; lots 1 and 2's gates: `dog_trap.gd`;
+  the dumpster's lid, the cook's bags and the donut on its crate: `diner.gd`; the pie on its plate: `diner_patio.gd`;
+  the domino bins: `lane_bins.gd`; the posters: `town_fame.gd`; the crowns' see-through: `tree_crowns.gd`; the beanie
+  he wears there: `worn_beanie.gd`, once, as it's put on.
 - **The occupancy map** (this change, from 10 Dec 2026): written only by `scripts/camp_leads.gd`, on the physics tick.
   `scripts/occupancy_map.gd` is its arithmetic alone, with no nodes, and `teach/solution/`'s copy is that file byte for
   byte. The F3 view (`scripts/leads_view.gd`) reads it and writes nothing. While the map's awake, the campers' eyes read
@@ -351,7 +411,11 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
   ground, highway and traffic, culvert, town, people, dogs, van, tasks and TO DO list; the game's save, written at
   Level 1's card, and Continue on the title; which level `main.gd` builds, and F1's city start; its new clips and rigs
   (the raccoon's `sniff` and `rub_paws`, the dogs', the customer's phone, the officer's), each a resource with one
-  player; `scripts/title_test.gd` measuring with the player's save set aside, its expected values the same.
+  player; `scripts/title_test.gd` measuring with the player's save set aside, its expected values the same. Since then,
+  as their revisions name them: the girl's `scroll` and `look_round`, the low-poly man's `coffee` and `pick_up`, the
+  camper's `pick_up`, `swing` and `tug` (Level 1's campers have them and never play them), the raccoon's ride in the
+  cart (being built); and his movement where they name it: `crawl()`, `knock_back()`, `turn_and_take()`, and the
+  cart's `fling()` (being built).
 - Movement, collision, input and keys. This change's one addition: the `ai_debug` action on F3 for the map's view,
   added in `main.gd` `INPUTS` beside the others (F1 and F9 are the developer menu's). The jump moves as the game's own
   (`dc8ff17`): takeoff on the tick F is seen, a 12-tick landing (`LAND_TIME` 0.2 s). F wakes him in the hollow into the

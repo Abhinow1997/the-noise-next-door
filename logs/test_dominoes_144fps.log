@@ -4,7 +4,7 @@ Level 2's domino bins: the real game, 60 physics ticks a second
 PASS  the row: five wheelie bins 1.05 m high, along the lane's north edge in front of lot 3, solid  (got middles x 71.90, 72.70, 73.50, 74.30, 75.10, z -3.60)
 PASS  the town's walkways go round them, none behind them  (got a way along the lane at least 2.25 m clear; the nearest point to behind the middle one at (73.50, -4.60))
 PASS  walking into the row from the lane, he's stopped at it, and they stand  (got stopped at z -2.97, over [0.0, 0.0, 0.0, 0.0, 0.0])
-PASS  the shove's E shows at the first, from its west side, and not at the fifth  (got at the first BinShove:<Node3D#78802585313>, at the fifth <null>)
+PASS  the shove's E shows at the first, from its west side, and not at the fifth  (got at the first BinShove:<Node3D#91486160697>, at the fifth <null>)
 PASS  E held 1 s and let go of, short of SHOVE: up on his hind legs, and they stand  (got reared true, toppling false, the shove 0.52)
 PASS  E held at the first: up on his hind legs, his front paws on it (his push), and over they go as E's held SHOVE  (got over after 1.317 s held, 1.295 s of SHOVE left after the first try; his push true)
 PASS  the fifth flat on the lane OVER after his shove, within a tick, each before it leaning on the next  (got down 1.600 s on, over [43.4, 43.5, 44.4, 54.1, 90.0])

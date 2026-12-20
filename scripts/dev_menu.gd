@@ -28,11 +28,19 @@ const POINTS := [
 	# 17 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city"): Level 2, where Level 1's roll leaves him (main.gd `_ready_city`).
 	["city", "The city: where he lands"],
 	# 18 Dec 2026 (CHANGE-BRIEF.md, "what phase 5 of the city builds, its third piece, the dogs in the town"): Level 2,
-	# him in the back lane, the three dogs loose (main.gd `_ready_city`, dogs.gd `loose`).
+	# him in the back lane, the dogs loose (main.gd `_ready_city`, dogs.gd `loose`).
 	["dogs", "The dogs: after him"],
-	# 18 Dec 2026 (CHANGE-BRIEF.md, "what phase 5 of the city builds, its fourth piece, the wrong tree"): the same,
-	# the dogs asleep and restless, four of the town's six ticked (main.gd DOGS_RESTLESS_TASKS, dogs.gd `_restless`).
-	["restless", "The dogs: restless"],
+	# 19 Dec 2026 (CHANGE-BRIEF.md, "what phase 6 of the city builds, the van, the officer and the level's end"): the same,
+	# all of the town's tasks ticked and, since "task 7, two dogs shut in the yards", the dogs shut in at once (dog_trap.gd
+	# `trap_now`), so the van comes. "The dogs: restless" went with the restless dogs.
+	["van", "The van: at the gate"],
+	# 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale's step 3 again, the open gate"): the same, the catcher given up
+	# and round the corner, the van gone and the east gate open, at once (dog_van.gd `gate_now`). It replaced "The trap:
+	# laid", the marshmallow trap's.
+	["gate", "The gate: open"],
+	# 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale", step 4): the ending at his tree, from its start (main.gd
+	# `_ready_home`, home_ending.gd).
+	["home", "Home: at his tree"],
 ]
 
 ## The point the level restarts at, kept across the reload.

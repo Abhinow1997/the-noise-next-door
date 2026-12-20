@@ -10,7 +10,3 @@ PASS  walking into the forest's trunk at (-5.149078, 0.0, -2.374336) for a secon
 PASS  walking into the bear bag's tree, he climbs it  (got climbed true)
 PASS  walking into his own tree, he climbs it  (got climbed true)
 RESULT: all checks passed (8 checks)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

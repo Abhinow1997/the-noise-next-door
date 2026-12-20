@@ -50,11 +50,15 @@ const ONE_SHOTS := ["jump", "jump_land"]
 ## same day: the rope across his way took their place. It's in the rig still, unplayed.) `roll` since 16 Dec 2026
 ## (anim_roll.py; CHANGE-BRIEF.md's revision "the roll gets a ball of his own"), never played on its own: it's sought to
 ## how far round he's turned (ROLL_*). `sniff` and `rub_paws` since 17 Dec 2026 (anim_arrival.py; CHANGE-BRIEF.md, "what
-## phase 2 of the city builds, the arrival"), one-shots from his stance back to it, played as a `gesture`.
+## phase 2 of the city builds, the arrival"), one-shots from his stance back to it, played as a `gesture`. `cart_push`
+## and `ride` since 20 Dec 2026 (anim_cart.py; CHANGE-BRIEF.md, "what the city builds, the car park's shopping cart"):
+## pushing the shopping cart (paced as a gait: GAITS), and riding it. `straighten` since 20 Dec 2026 (anim_straighten.py;
+## CHANGE-BRIEF.md, "the city's finale", step 4, the author's "Paws to the beanie, a clip"): sat up, both front paws to
+## the beanie, tugging it straight with a nod, a one-shot from his stance back to it, played as a `gesture`.
 const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
-	"roll", "sniff", "rub_paws", "jump", "jump_land"]
-## Since 17 Dec 2026, the clips a `gesture` plays.
-const GESTURES := ["sniff", "rub_paws"]
+	"roll", "sniff", "rub_paws", "cart_push", "ride", "straighten", "jump", "jump_land"]
+## Since 17 Dec 2026, the clips a `gesture` plays (`straighten` since 20 Dec 2026).
+const GESTURES := ["sniff", "rub_paws", "straighten"]
 ## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
 ## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
 ## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:
@@ -86,6 +90,8 @@ const GAITS := {
 	"run": [0.46, 0.40, 0.6667, 3.0],
 	"sneak": [0.16, 0.78, 2.0, 3.0],
 	"climb": [0.22, 0.55, 1.0, 2.5],
+	# Since 20 Dec 2026, pushing the shopping cart up on his hind legs (anim.py CART_RUN): its hind paws' stride.
+	"cart_push": [0.36, 0.5, 0.5, 3.0],
 }
 
 # Sampled from design/reference/the-raccon.jpg: blue-grey coat, cream mask,
@@ -197,6 +203,10 @@ var pushing := false
 ## Since 27 Nov 2026: digging in something, up over its rim (player.gd, from interactable.gd's `dig`): the
 ## `rummage` clip.
 var rummaging := false
+## Since 20 Dec 2026, the car park's shopping cart (player.gd): pushing it, up on his hind legs behind it, his hind legs
+## running (`cart_push`, as fast as he's going); riding it, in its basket, front paws up on its rim (`ride`).
+var cart_pushing := false
+var riding := false
 ## Since 7 Dec 2026: holding E at any job (player.gd): he never slumps into `bored` at one (the author: "If the raccoon
 ## is like taking a long time, he goes into the board state again when he's tying").
 var working := false
@@ -698,6 +708,13 @@ func _rigged_state(delta: float) -> String:
 	if dragging:
 		_still = 0.0
 		return "drag_walk" if speed > 0.15 and drag_way != 0.0 else "drag"
+	# Since 20 Dec 2026: riding the shopping cart, and pushing it (player.gd `riding`, `cart_pushing`).
+	if riding:
+		_still = 0.0
+		return "ride"
+	if cart_pushing:
+		_still = 0.0
+		return "cart_push"
 	# Since 24 Nov 2026: shoving at something with E held, up on his hind legs (player.gd `pushing`).
 	if pushing:
 		_still = 0.0

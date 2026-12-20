@@ -20,6 +20,11 @@
 #   look_about (added 8 Dec 2026) as animate_chubby.py has it, his arms loose
 #   drink      75 frames (added 24 Nov 2026): at the cooler up on the picnic table, a hand into it, then a swig
 #              (drink_clip below)
+#   coffee     150 frames, looping (added 19 Dec 2026, the diner's cook's coffee break): sat on an upturned bucket, a
+#              donut in his right hand and a mug in his left, both in his lap; a bite, a look one way, a sip, a look the
+#              other way (coffee_clip below)
+#   pick_up    40 frames (added 19 Dec 2026): a squat, his right hand down to a thing on the ground, up with it at his
+#              chest, as animate_chubby.py's with his own numbers (PICK below)
 # All in place, facing -Y (+Z in Godot): the game moves him and plays walk and run at speed / their speed above.
 #
 # prepare_lowpoly_man.py ends by running this file. On its own, it re-keys the four actions on the saved .blend, saves
@@ -177,6 +182,95 @@ def drink_clip(body):
     ])
 
 
+# --- coffee: the diner's cook's coffee break (19 Dec 2026) ----------------------------------------------------------
+# CHANGE-BRIEF.md, "what phase 3 of the city builds, the cook's coffee break and the donut"; the canvas's task 3: "Every
+# other run, the cook sits on his bucket for 20-30 s, facing the lane". The author's choices that day: "New clip, sat on
+# the bucket", "In his hand" (the donut). In place, as the girl's sit (animate_simple_girl.py): his hip joints are 0.941 m
+# up at rest, his knees 0.536 (measured on the rig); on the bucket's lid, BUCKET_TOP high, his hips come down to about
+# BUCKET_TOP + SEAT_FLESH, back over his planted feet, so his thighs lie about level. The game (cook.gd) puts his root
+# SIT_BACK in front of the bucket's middle.
+#   0      sat, the donut in his right hand on his right thigh, the mug in his left on his left thigh
+#   12-24  the donut up to his mouth, leaning in: a bite
+#   24-40  chewing, then the donut back down to his lap
+#   52-66  a look one way (toward his left), and back
+#   80-92  the mug up to his mouth, his head back: a sip
+#   92-104 the mug back down
+#   116-134 a look the other way, and back
+#   150    as it began
+# coffee_points prints where the game holds the donut and the mug from: each palm's middle and the way it faces, in its
+# hand bone's own space, which is the same in every pose (as log_points does).
+BUCKET_TOP = 0.40
+SEAT_FLESH = 0.10
+SIT_BACK = 0.39
+COFFEE_FRAMES = 150
+
+
+def coffee_clip(body):
+    """coffee (see above), as Keys."""
+    V = Vector
+    drop = body.head(body.side["l"]["thigh"]).z - (BUCKET_TOP + SEAT_FLESH)
+    def lap(k, along, up):
+        sd = body.side[k]
+        hip, knee = body.head(sd["thigh"]), body.tail(sd["thigh"])
+        x = (hip.x + (knee.x - hip.x) * along) * 1.05
+        z = hip.z + (knee.z - hip.z) * along + up
+        return x, z
+    # His right hand round the donut on his right thigh, near the knee, fingers forward and a little down, palm in toward
+    # his middle. These are in his thigh's space at rest, which turns up level as he sits: along the thigh at rest
+    # (down) comes out forward.
+    rx, rz = lap("r", 1.02, 0.06)
+    lap_r = (body.side["r"]["thigh"], V((rx, body.front(rx, rz) - 0.06, rz)), (V((0.05, 0.25, -0.9)), V((1.0, 0.0, 0.1))))
+    # His left hand round the mug standing on his left thigh, the same way round.
+    lx, lz = lap("l", 1.0, 0.08)
+    lap_l = (body.side["l"]["thigh"], V((lx, body.front(lx, lz) - 0.06, lz)), (V((-0.05, 0.25, -0.9)), V((-1.0, 0.0, 0.1))))
+    face = body.front(0.0, 1.61)
+    bite = ("testa", V((-0.05, face - 0.10, 1.57)), (V((0.30, -0.70, 0.65)), V((0.95, 0.10, 0.25))))
+    chew = ("testa", V((-0.07, face - 0.12, 1.52)), (V((0.30, -0.70, 0.65)), V((0.95, 0.10, 0.25))))
+    sip = ("testa", V((0.06, face - 0.09, 1.55)), (V((-0.25, -0.75, 0.6)), V((-0.95, 0.15, 0.2))))
+    seat = dict(pel=V((0, SIT_BACK, -drop)), hips_p=-6.0, tum_p=8.0, chest_p=2.0, neck_p=-2.0, head_p=4.0, head_y=0.0,
+                knee_out=10.0, l_ik=1.0, r_ik=1.0, l_pole_w=0.4, r_pole_w=0.4, l_at=lap_l, r_at=lap_r)
+    breath = V((0, SIT_BACK, -drop + 0.006))
+    return Keys(REST, [
+        (0, seat),
+        (12, dict(tum_p=14.0, neck_p=4.0, head_p=10.0, r_at=bite, r_pole_w=0.0, r_pole=V((-0.6, 0.0, -1.0)))),  # a bite
+        (24, dict(tum_p=12.0, head_p=8.0, r_at=chew)),                                                         # chews
+        (32, dict(head_p=6.0)),
+        (40, dict(tum_p=8.0, neck_p=-2.0, head_p=4.0, r_at=lap_r, r_pole_w=0.4, r_pole=V())),                   # down again
+        (52, dict(pel=breath, head_y=22.0, neck_y=6.0, head_p=2.0)),                                            # looks one way
+        (66, dict(pel=V((0, SIT_BACK, -drop)), head_y=0.0, neck_y=0.0, head_p=4.0)),
+        (80, dict(tum_p=4.0, chest_p=-4.0, neck_p=-8.0, head_p=-16.0, l_at=sip, l_pole_w=0.0, l_pole=V((0.6, 0.0, -1.0)))),
+        (92, dict(chest_p=-5.0, head_p=-20.0)),                                                                  # a sip
+        (104, dict(tum_p=8.0, chest_p=2.0, neck_p=-2.0, head_p=4.0, l_at=lap_l, l_pole_w=0.4, l_pole=V())),     # down
+        (116, dict(pel=breath, head_y=-20.0, neck_y=-6.0, head_p=3.0)),                                         # the other way
+        (134, dict(pel=V((0, SIT_BACK, -drop)), head_y=0.0, neck_y=0.0, head_p=4.0)),
+        (COFFEE_FRAMES, dict(seat)),                                                                             # as it began
+    ])
+
+
+def coffee_points(rig, body, log=print):
+    """Where the game holds the donut (his right hand) and the mug (his left) from: each palm's middle and the way it
+    faces, in its hand bone's own space."""
+    for k, sd in body.side.items():
+        M = body.rest[sd["hand"]]
+        palm = M.inverted() @ sd["palm"]
+        facing = (M.to_3x3().inverted() @ sd["palm_n"]).normalized()
+        log("coffee: %s palm (%.4f, %.4f, %.4f) facing (%.4f, %.4f, %.4f)" % ((sd["hand"],) + tuple(palm) + tuple(facing)))
+
+
+# --- pick_up: a thing picked up off the ground (19 Dec 2026) -------------------------------------------------------
+# CHANGE-BRIEF.md, "the town's people pick up what he drops": animate_chubby.py's pick_up (see there), keyed with his
+# own numbers, a slim man's deeper squat and less of a stoop round no belly. Worked out by halving, his right hand on
+# PICK["grip"] at PICK_GRIP_FRAME and nothing short of its target on any frame.
+PICK = dict(L["PICK"], pel=Vector((-0.04, 0.14, -0.56)), tum_p=72.0, hips_p=34.0, grip=Vector((-0.16, -0.40, 0.07)),
+            hold_z=1.16, hand="r", other="knee")                       # his right hand, his left on his knee
+
+
+def pick_up_clip(body):
+    """pick_up as animate_chubby.py keys it, with his PICK."""
+    L["PICK"] = PICK
+    return L["pick_up_clip"](body)
+
+
 # --- lift, carry and toss: the fire keeper's logs (28 Nov 2026) ------------------------------------------------------
 # The author: "the animation for logs is a little bad. Can you update that to getting and fetching the logs and how
 # he's carrying it? It feels completely off." (Till then the keeper, a copy of him in the game, bent with his hands on
@@ -293,12 +387,17 @@ def animate(rig, body, only=None, log=print):
     # His own extra clip (24 Nov 2026), in place of the chubby man's cake clips, which he doesn't key.
     # Since 27 Nov 2026 the trip line's stumble and stumble_up too (animate_chubby.py TRIP_LINE_CLIPS), and the
     # keeper's lift and toss (his carry is a gait, keyed through _carry_hold below).
-    L["EXTRA_CLIPS"] = {"drink": drink_clip, **L["TRIP_LINE_CLIPS"], "lift": lift_clip, "toss": toss_clip}
+    L["EXTRA_CLIPS"] = {"drink": drink_clip, **L["TRIP_LINE_CLIPS"], "lift": lift_clip, "toss": toss_clip,
+                        "coffee": coffee_clip, "pick_up": pick_up_clip}
     L["EXTRA_GAITS"] = {}
     L["CLIPS"] = [("walk", WALK["frames"], True), ("run", RUN["frames"], True), ("bend", 72, False), ("take_away", 72, False),
                   ("dance", DANCE["frames"], True)] + L["REACT_CLIPS"] + [("drink", DRINK_FRAMES, False)] + L["TRIP_LINE_LIST"] \
         + [("lift", LIFT_FRAMES, False), ("carry", CARRY["frames"], True), ("toss", TOSS_FRAMES, False)] \
-        + [("climb", L["CLIMB_FRAMES"], False)]     # over the chase's stone (16 Dec 2026), as animate_chubby.py's
+        + [("climb", L["CLIMB_FRAMES"], False)] \
+        + [("coffee", COFFEE_FRAMES, True)] \
+        + [("pick_up", L["PICK_FRAMES"], False)]    # climb over the chase's stone (16 Dec 2026), as animate_chubby.py's;
+    #                                                 coffee the diner's cook's break (19 Dec 2026); pick_up what the
+    #                                                 raccoon drops (19 Dec 2026)
     # carry's arms are solved to the log's hold, which a plain gait can't do: animate_chubby.animate keys EXTRA_GAITS
     # through cycle_pose, so for this one gait cycle_pose hands over to _carry_hold's poses.
     carry_pose = None
@@ -318,6 +417,8 @@ def animate(rig, body, only=None, log=print):
         L["cycle_pose"] = plain
     if not only or any(n in only for n in ("lift", "carry", "toss")):
         log_points(b, log)
+    if not only or "coffee" in only:
+        coffee_points(rig, b, log)
     return b
 
 

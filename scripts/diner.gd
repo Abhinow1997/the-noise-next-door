@@ -18,7 +18,22 @@ extends Node3D
 ##   - **Wrong:** in it as a bag lands (the cook's `bag_lands`), he's thrown out over the front, and the cook's after him.
 ##     (Till 18 Dec 2026, too: the cook propped the lid for his run and slammed it at its end, and in it then he was shut
 ##     in.)
-## The lid is placed only here, propped up as it's built. The cook decides when a bag lands (cook.gd).
+## Since 19 Dec 2026 (CHANGE-BRIEF.md, "what phase 3 of the city builds, the cook's coffee break and the donut"; the
+## canvas's task 3, "Swipe the cook's coffee-break donut", hint "Make a racket elsewhere."): the cook's bucket by the back
+## door (BUCKET, where the canvas's level map has it), upturned, solid, his seat on his coffee break (cook.gd). The donut's
+## in his hand while he sits; sent off by a noise, he sets it down (`put_donut`), and he takes it back up as he sits
+## again (`take_donut_back`).
+## Since 19 Dec 2026 (CHANGE-BRIEF.md, "the donut on a crate at his side, taken with his own grab"; the author's "it feels
+## really cluncky currently he sits on the donut in the same location its place the way u grab it as well or try to get
+## it as well is weird", and of Claude Code's two ways, "A: crate at his side"): he sets it down on a napkin on a little
+## milk crate at his right hand (SIDE_CRATE), no longer on the bucket he sits on, easing it there from his hand over
+## SET_TIME. It lies there as a real thing (camp_food.gd's, frozen, "grabbable", sparkling as loot does), and E takes it as
+## he takes anything: he leans to it and it comes into his jaws (player.gd `_grab`). Task 3 ticks as it's his (it was a
+## press at the bucket, `DonutTake`, the donut made at his mouth). It's his to eat (camp_food.gd), the cook's to take back
+## if he's caught with it ("town_loot"); left on the napkin, the cook takes it back up as he sits again.
+## The lid is placed only here, propped up as it's built. The cook decides when a bag lands (cook.gd). The donut on the
+## napkin is placed only here (as he sets it down, and lying there), in the cook's hand by him (town_person.gd `hold`), in
+## his jaws by player.gd `_carry()`.
 
 const Player := preload("res://scripts/player.gd")
 const HideSpot := preload("res://scripts/hide_spot.gd")
@@ -48,6 +63,27 @@ const CRATE := Vector3(0.54, 0.5, 0.54)
 ## Digging: E held this long (the canvas's 3 s); out over the front this far from the dumpster's middle.
 const DIG := 3.0
 const FRONT_OUT := 1.9
+## The cook's bucket, upturned by the back door (its middle, on the ground; the canvas's level map), how high its top is
+## (cook.gd's sit, animate_lowpoly_man.py BUCKET_TOP) and how wide round its foot and its top.
+const BUCKET := Vector3(45.5, 0.0, -9.0)
+const BUCKET_TOP := 0.40
+const BUCKET_FOOT := 0.165
+const BUCKET_LID := 0.15
+## The little milk crate at the cook's right hand as he sits, upturned, the napkin his donut's set down on (Claude
+## Code's, since 19 Dec 2026): its middle on the ground, how wide and how high (its top under camp_food.gd HIGH, so it's
+## his to take from the ground), and the napkin's size and thickness.
+const SIDE_CRATE := Vector3(45.0, 0.0, -9.15)
+const SIDE_WIDE := 0.34
+const SIDE_TOP := 0.28
+const NAPKIN := 0.2
+const NAPKIN_THICK := 0.006
+## How long the donut takes from his hand to the napkin as he sets it down; how near the napkin's middle it must lie for
+## him to find it there when he's back.
+const SET_TIME := 0.3
+const ON_NAPKIN := 0.15
+## The donut: how wide round it is and its dough's thickness (a cartoon donut, a little big, so it reads).
+const DONUT_R := 0.065
+const DONUT_TUBE := 0.026
 
 const GREEN := Color("2f4a3a")
 const GREEN_DARK := Color("1f2f26")
@@ -57,6 +93,14 @@ const CRATE_WOOD := Color("8a6d4c")
 const BUN := Color("c8904f")
 const PATTY := Color("4a2e20")
 const CHEESE := Color("e0b43c")
+const BUCKET_GREY := Color("9aa1a8")
+const BUCKET_RIM := Color("7d848c")
+const CRATE_TEAL := Color("3f8f8a")
+const CRATE_TEAL_DARK := Color("2c6662")
+const NAPKIN_WHITE := Color("efe9dc")
+const DOUGH := Color("d09a5c")
+const ICING := Color("f29ac2")
+const SPRINKLES := [Color("4fb3a9"), Color("f2c14e"), Color("f4f1e8"), Color("8f9bff")]
 
 
 ## The dig, worked only from inside it with its lid up (interactable.gd's checks are for jobs from outside).
@@ -86,6 +130,17 @@ var spot: HideSpot
 var dig: Interactable
 var dumpster: StaticBody3D
 var crates: Array[StaticBody3D] = []
+var bucket: StaticBody3D
+var side_crate: StaticBody3D
+## The donut lying on the napkin while the cook's off his bucket (cook.gd sets it down), his to take, or null; the last
+## one set down there (one of `food`'s: once he's taken it, the one in his jaws), and how many he's taken (for the
+## tests).
+var donut_down: RigidBody3D
+var donut: RigidBody3D
+var donuts_taken := 0
+## Setting it down: where it came from (the cook's hand), and how far on its way it is (-1 once it's lying there).
+var _set_from := Transform3D()
+var _set_t := -1.0
 
 var _lid: Node3D
 var _dug_this_run := false
@@ -98,6 +153,8 @@ func _ready() -> void:
 	_build_screen(st)
 	_build_dumpster(st)
 	_build_crates(st)
+	_build_bucket(st)
+	_build_side_crate(st)
 	var mesh := MeshInstance3D.new()
 	mesh.name = "DinerYardMesh"
 	mesh.mesh = LowPoly.commit(st)
@@ -139,6 +196,56 @@ func mouth() -> Vector3:
 	return middle() + Vector3(0, RIM - 0.1, 0)
 
 
+## The middle of the bucket's top, where he sits.
+func bucket_top() -> Vector3:
+	return BUCKET + Vector3(0, BUCKET_TOP, 0)
+
+
+## The middle of the napkin's top, on the crate at his side, where the donut's set down.
+func napkin_top() -> Vector3:
+	return SIDE_CRATE + Vector3(0, SIDE_TOP + NAPKIN_THICK, 0)
+
+
+## The cook sets the donut (`mesh`, in his hand) down on the napkin (cook.gd, as a noise sends him off his bucket, or
+## he goes after him): it's a thing lying there from now on, one of the diner's food, placed here. It goes from his hand
+## to the napkin over SET_TIME, then lies there, frozen, sparkling as loot does ("shiny"). It's his to take (`grabbable`)
+## from the start, as all the diner's food is once the town's tasks are on the list (camp_food.gd).
+func put_donut(mesh: Node3D) -> void:
+	var from := mesh.global_transform
+	if mesh.get_parent():
+		mesh.get_parent().remove_child(mesh)
+	mesh.transform = Transform3D()
+	var body: RigidBody3D = food.add(mesh, napkin_top(), 0.5, "donut")
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	body.freeze = true
+	body.set_meta("town_loot", true)
+	# The model sits on the body's origin (camp_food.gd `add`): the body starts where the model was in his hand, turned
+	# as it was there (unscaled: a body takes no scale).
+	var turned := from.basis.orthonormalized()
+	_set_from = Transform3D(turned, from.origin - turned * mesh.position)
+	_set_t = 0.0
+	body.global_transform = _set_from
+	body.reset_physics_interpolation()
+	donut_down = body
+	donut = body
+
+
+## The cook takes it back up off the napkin as he sits again (cook.gd): a donut for his hand, made here, the one lying
+## there gone. Null if it isn't there: taken, or carried off and dropped elsewhere.
+func take_donut_back() -> Node3D:
+	var lying: RigidBody3D = donut_down if donut_down else donut
+	if lying == null or not is_instance_valid(lying) or (player and player.held == lying) or _set_t >= 0.0 \
+			or Vector2(lying.global_position.x - SIDE_CRATE.x, lying.global_position.z - SIDE_CRATE.z).length() > ON_NAPKIN:
+		donut_down = null
+		return null
+	food.things.erase(lying)
+	lying.queue_free()
+	if donut == lying:
+		donut = null
+	donut_down = null
+	return donut_model()
+
+
 ## A bag lands in it (cook.gd): fresh trash, another burger in it. In it, he's thrown out, and the cook's after him.
 func bag_lands() -> void:
 	_dug_this_run = false
@@ -152,9 +259,13 @@ func can_dig(p: Player) -> bool:
 	return lid_up and not _dug_this_run and p.hiding_in == spot and p.can("grab")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_set_tick(delta)
 	if player == null:
 		return
+	# The donut on the napkin in his jaws: he's taken it (player.gd `_grab`, his reach and all).
+	if donut_down and player.held == donut_down:
+		_donut_taken()
 	# Out of it by a move key: always over the front rim, before player.gd would hop him out the key's way (this runs
 	# first, process_physics_priority).
 	if player.hiding_in == spot and not player.input_locked and player.can("leave_cover"):
@@ -182,6 +293,56 @@ func _dug() -> void:
 	burger.add_to_group("grabbable")
 	burger.reset_physics_interpolation()
 	player._grab(burger)
+
+
+## The donut on its way from his hand to the napkin (`put_donut`): eased there over SET_TIME, then lying there, his to
+## take.
+func _set_tick(delta: float) -> void:
+	if _set_t < 0.0 or donut_down == null:
+		return
+	_set_t += delta
+	var k := smoothstep(0.0, 1.0, minf(_set_t / SET_TIME, 1.0))
+	var rest := Transform3D(Basis(Vector3.UP, 0.5), napkin_top())
+	# Its way: up a little from his hand, then down onto the napkin.
+	var at := _set_from.interpolate_with(rest, k)
+	at.origin.y += sin(PI * k) * 0.06
+	donut_down.global_transform = at
+	if _set_t >= SET_TIME:
+		_set_t = -1.0
+		donut_down.global_transform = rest
+		donut_down.add_to_group("shiny")
+
+
+## Taken off the napkin, in his jaws (his own grab): task 3 ticks.
+func _donut_taken() -> void:
+	donut_down = null
+	_set_t = -1.0
+	donuts_taken += 1
+	if tasks:
+		tasks.done("donut")
+
+
+## The little milk crate at his side, upturned: teal plastic, a post at each corner and slats round its sides, a napkin
+## on its top. Solid as a box to its top.
+func _build_side_crate(st: SurfaceTool) -> void:
+	side_crate = _body("SideCrate", false)
+	var c := SIDE_CRATE
+	var h := SIDE_WIDE * 0.5
+	_box(st, side_crate, c - Vector3(h, 0, h), c + Vector3(h, SIDE_TOP, h), Color.TRANSPARENT)
+	_box(st, null, c + Vector3(-h, SIDE_TOP - 0.04, -h), c + Vector3(h, SIDE_TOP, h), CRATE_TEAL)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var post := c + Vector3(sx * (h - 0.02), 0, sz * (h - 0.02))
+			_box(st, null, post - Vector3(0.02, 0, 0.02), post + Vector3(0.02, SIDE_TOP - 0.04, 0.02), CRATE_TEAL)
+	for k in 3:
+		var y := 0.04 + k * (SIDE_TOP - 0.1) / 2.0
+		var color := CRATE_TEAL_DARK if k == 1 else CRATE_TEAL
+		for side in 4:
+			var b := Basis(Vector3.UP, side * PI * 0.5)
+			LowPoly.add_box(st, Transform3D(b, c + Vector3(0, y, 0) + b * Vector3(0, 0, h - 0.01)),
+				Vector3(SIDE_WIDE - 0.04, 0.035, 0.02), color)
+	LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, 0.4), napkin_top() - Vector3(0, NAPKIN_THICK * 0.5, 0)),
+		Vector3(NAPKIN, NAPKIN_THICK, NAPKIN), NAPKIN_WHITE)
 
 
 func _process(_delta: float) -> void:
@@ -233,6 +394,26 @@ func _build_crates(st: SurfaceTool) -> void:
 				WOOD)
 
 
+## The cook's bucket, upturned: a grey pail, wider at its foot, a rim round its foot and its base for a top. Solid to its
+## top (as a cylinder).
+func _build_bucket(st: SurfaceTool) -> void:
+	bucket = _body("Bucket", false)
+	var foot := BUCKET
+	LowPoly.add_tube(st, [foot, foot + Vector3(0, BUCKET_TOP - 0.01, 0)], [BUCKET_FOOT, BUCKET_LID], 12,
+		LowPoly.solid(BUCKET_GREY))
+	LowPoly.add_tube(st, [foot, foot + Vector3(0, 0.035, 0)], [BUCKET_FOOT + 0.012, BUCKET_FOOT + 0.008], 12,
+		LowPoly.solid(BUCKET_RIM))
+	LowPoly.add_tube(st, [foot + Vector3(0, BUCKET_TOP - 0.015, 0), foot + Vector3(0, BUCKET_TOP, 0)],
+		[BUCKET_LID + 0.004, BUCKET_LID], 12, LowPoly.solid(BUCKET_RIM))
+	var col := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = BUCKET_FOOT
+	shape.height = BUCKET_TOP
+	col.shape = shape
+	col.position = foot + Vector3(0, BUCKET_TOP * 0.5, 0)
+	bucket.add_child(col)
+
+
 ## The lid, its pivot on the back edge at the rim: its own mesh, propped up.
 func _build_lid() -> void:
 	_lid = Node3D.new()
@@ -259,6 +440,43 @@ func _burger_model() -> Node3D:
 	LowPoly.add_box(st, Transform3D(Basis(), Vector3(-0.02, 0.075, -0.015)), Vector3(0.09, 0.035, 0.1), BUN)
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Cheeseburger"
+	mesh.mesh = LowPoly.commit(st)
+	return mesh
+
+
+## A donut with pink icing and sprinkles, lying flat (its hole along its Y): on the bucket, in the cook's hand (cook.gd)
+## and, taken, in his jaws.
+static func donut_model() -> Node3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var around := 12
+	var tube := 6
+	var ring := func(i: int, j: int) -> Vector3:
+		var a := TAU * i / around
+		var b := TAU * j / tube
+		var out := Vector3(cos(a), 0, sin(a))
+		return out * (DONUT_R + cos(b) * DONUT_TUBE) + Vector3(0, sin(b) * DONUT_TUBE * 0.8 + DONUT_TUBE * 0.8, 0)
+	for i in around:
+		var mid := Vector3(cos(TAU * (i + 0.5) / around), 0, sin(TAU * (i + 0.5) / around)) * DONUT_R \
+			+ Vector3(0, DONUT_TUBE * 0.8, 0)
+		for j in tube:
+			var a: Vector3 = ring.call(i, j)
+			var b: Vector3 = ring.call(i + 1, j)
+			var c: Vector3 = ring.call(i + 1, j + 1)
+			var d: Vector3 = ring.call(i, j + 1)
+			# The icing on its top half, the dough below.
+			var top := (a.y + b.y + c.y + d.y) * 0.25 > DONUT_TUBE * 0.95
+			var color := ICING if top else DOUGH
+			LowPoly.add_tri(st, a, b, c, mid, color)
+			LowPoly.add_tri(st, a, c, d, mid, color)
+	for k in 9:
+		var a := TAU * (k + 0.37 * (k % 3)) / 9.0
+		var r := DONUT_R + DONUT_TUBE * (0.35 if k % 2 == 0 else -0.3)
+		var at := Vector3(cos(a) * r, DONUT_TUBE * 1.58, sin(a) * r)
+		LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, a * 1.7), at), Vector3(0.016, 0.006, 0.005),
+			SPRINKLES[k % SPRINKLES.size()])
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Donut"
 	mesh.mesh = LowPoly.commit(st)
 	return mesh
 

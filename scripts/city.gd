@@ -25,6 +25,10 @@ const Culvert := preload("res://scripts/culvert.gd")
 const Diner := preload("res://scripts/diner.gd")
 const LaneBins := preload("res://scripts/lane_bins.gd")
 const DinerPatio := preload("res://scripts/diner_patio.gd")
+const Birdbath := preload("res://scripts/birdbath.gd")
+const LotBin := preload("res://scripts/lot_bin.gd")
+const TownFame := preload("res://scripts/town_fame.gd")
+const CarPark := preload("res://scripts/car_park.gd")
 
 ## Level 1's, so the two meet: the bank behind him, its face's lean, the verge he lands on, the road's width.
 const BANK := ChaseLane.BANK
@@ -113,6 +117,21 @@ var lane_bins: Node3D
 ## Since 18 Dec 2026, the diner's patio: its tables, chairs and the pie, task 2 (diner_patio.gd; CHANGE-BRIEF.md, "what
 ## phase 3 of the city builds, the customer and the pie"). Built before the town, so its walkways go round them.
 var patio: Node3D
+## Since 19 Dec 2026, lot 2's birdbath (birdbath.gd; CHANGE-BRIEF.md, "what phase 4 of the city builds, its second
+## piece, the birdbath"); since 20 Dec 2026 a prop, its task taken out ("task 5 taken out, the birdbath left as a
+## prop").
+var birdbath: Node3D
+## Since 19 Dec 2026, lot 1's raccoon-proof bin (lot_bin.gd; CHANGE-BRIEF.md, "what phase 4 of the city builds, its third
+## piece, the raccoon-proof bin"); since 20 Dec 2026 a prop, its task, cords and motion light taken out ("task 4 taken
+## out, the bin left as a prop").
+var lot_bin: Node3D
+## Since 19 Dec 2026, the town's photos and posters and the canvas's four other lampposts (town_fame.gd; CHANGE-BRIEF.md,
+## "what phase 3 of the city builds, its last piece, photos and posters"): built before the town, so its walkways go
+## round the posts.
+var town_fame: Node3D
+## Since 20 Dec 2026, the car park's shopping cart, its parked cars and its trolley bay (car_park.gd; CHANGE-BRIEF.md,
+## "what the city builds, the car park's shopping cart").
+var car_park: Node3D
 ## The fence's gap's collider, on the gap's layer.
 var fence_gap: StaticBody3D
 ## The median's barrier, in the "hop_up" group.
@@ -168,6 +187,25 @@ func _ready() -> void:
 	lane_bins = LaneBins.new()
 	lane_bins.name = "LaneBins"
 	add_child(lane_bins)
+	# Since 19 Dec 2026, lot 2's birdbath (a prop since 20 Dec 2026), before the town too, so its walkways go round its
+	# bowl.
+	birdbath = Birdbath.new()
+	birdbath.name = "Birdbath"
+	add_child(birdbath)
+	# Since 19 Dec 2026, lot 1's bin (a prop since 20 Dec 2026), before the town too, so its walkways go round it.
+	lot_bin = LotBin.new()
+	lot_bin.name = "LotBin"
+	add_child(lot_bin)
+	# Since 19 Dec 2026, the town's photos and posters and its four other lampposts, before the town too, so its
+	# walkways go round the posts.
+	town_fame = TownFame.new()
+	town_fame.name = "TownFame"
+	add_child(town_fame)
+	# Since 20 Dec 2026, the car park's parked cars, its trolley bay and its stray cart, before the town too, so its
+	# walkways go round the cars and the bay (the cart's on the props' layer, which they leave out).
+	car_park = CarPark.new()
+	car_park.name = "CarPark"
+	add_child(car_park)
 	# Last, so its walkways are baked from everything above.
 	town = Town.new()
 	town.name = "Town"

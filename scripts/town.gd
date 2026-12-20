@@ -92,6 +92,8 @@ const PICKET_HIGH := 1.1
 ## open into the yard; "under", a shut gate hung SQUEEZE over a dug-out hollow; "broken", pickets broken off SQUEEZE up.
 ## The two squeezes are on the gap's layer: solid to him but while he sneaks, and to the people and the dogs always.
 const LOT_WAYS := [[52.5, 1.0, "open"], [64.5, 1.0, "open"], [78.7, 1.0, "under"], [84.5, 0.9, "broken"]]
+## Lots 1 and 2's gates standing open: their +X turned to the world's -Z, into the yard (`_build_lot_gate`).
+const LOT_GATE_OPEN := PI / 2.0
 const SQUEEZE := 0.6
 ## East of lot 4, to the east wall: a row of garages, one storey.
 const GARAGES := Rect2(90.5, -22.2, 3.8, 18.0)
@@ -178,6 +180,10 @@ var walkways: NavigationRegion3D
 var east_gate: StaticBody3D
 ## The two squeezes into lots 3 and 4, on the gap's layer.
 var squeezes: StaticBody3D
+## Since 19 Dec 2026 (CHANGE-BRIEF.md, "task 7, two dogs shut in the yards"), lots 1 and 2's gates, each a body of its
+## own, its origin at its hinge, standing open into the yard (`rotation.y` LOT_GATE_OPEN), on the fences' layer:
+## dog_trap.gd swings them shut on the dogs (rotation.y 0, across the gateway), as dog_van.gd swings the east gate.
+var lot_gates: Array[StaticBody3D] = []
 ## Since 17 Dec 2026, the moth's home from his arrival on, under the streetlight's lamp: where it circles from (its
 ## circle CIRCLES[0] goes over this, as over the campfire), lit all night (street_lamp.gd burning(), props/moths.gd).
 var streetlight: Node3D
@@ -535,11 +541,9 @@ func _build_yards(st: SurfaceTool) -> void:
 			add_child(marker)
 		match way[2]:
 			"open":
-				# Its gate stands open into the yard, along its hinge's side.
-				_box(st, _fences, Vector3(x0 + 0.01, 0.0, z - way[1]), Vector3(x0 + 0.06, PICKET_HIGH, z - 0.05))
-				_pickets(st, false, x0 + 0.035, z - way[1] + 0.05, z - 0.08, 0.1)
-				for y: float in [0.3, 0.85]:
-					_box(st, null, Vector3(x0 + 0.02, y, z - way[1]), Vector3(x0 + 0.08, y + 0.07, z - 0.05), PICKET)
+				# Its gate stands open into the yard, along its hinge's side: since 19 Dec 2026 a body of its own,
+				# for dog_trap.gd to shut (`_build_lot_gate`), where it stood and as it was drawn.
+				lot_gates.append(_build_lot_gate(Vector3(x0 + 0.035, 0.0, z - 0.05), way[1]))
 			"under":
 				# Shut, hung SQUEEZE over a hollow dug out under it: a squeeze.
 				_box(st, squeezes, Vector3(x0, -0.3, z - SOLID_THICK * 0.5), Vector3(x1, SOLID_TALL, z + SOLID_THICK * 0.5))
@@ -560,6 +564,27 @@ func _build_yards(st: SurfaceTool) -> void:
 	# Its door onto the lane.
 	_box(st, null, Vector3(GARAGES.position.x + 0.5, 0.0, GARAGES.end.y - 0.02), Vector3(GARAGES.end.x - 0.5, 2.2,
 		GARAGES.end.y + 0.04), DOOR)
+
+
+## Lots 1 and 2's gate (since 19 Dec 2026): a body of its own on the fences' layer, its origin at its hinge `hinge`, the
+## gate along its +X, `wide` long less its gap at the latch, standing open into the yard (LOT_GATE_OPEN: its +X along
+## the world's -Z) as the gate was drawn till then: solid to PICKET_HIGH, its pickets and two rails drawn with it.
+func _build_lot_gate(hinge: Vector3, wide: float) -> StaticBody3D:
+	var gate := _body("LotGate%d" % (lot_gates.size() + 1), ChaseLane.BARRIER_LAYER)
+	gate.position = hinge
+	gate.rotation.y = LOT_GATE_OPEN
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var long := wide - 0.05
+	_box(st, gate, Vector3(0.0, 0.0, -0.025), Vector3(long, PICKET_HIGH, 0.025))
+	_pickets(st, true, 0.0, 0.03, long - 0.03, 0.1)
+	for y: float in [0.3, 0.85]:
+		_box(st, null, Vector3(0.0, y, -0.03), Vector3(long, y + 0.07, 0.03), PICKET)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "LotGateMesh"
+	mesh.mesh = LowPoly.commit(st)
+	gate.add_child(mesh)
+	return gate
 
 
 ## A picket fence along the line from `a` to `b` (x, z; along x or along z), left open over each of `open` (from, to,

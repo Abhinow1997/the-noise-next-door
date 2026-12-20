@@ -8,9 +8,11 @@ extends CharacterBody3D
 ##     at their job, unless their job says not now (`can_react()`).
 ##   - **After him** at `chase_speed`: caught within REACH (not hidden, not in the air), he's shooed (player.gd
 ##     `startle`), dropping what he holds, never the beanie (Level 2's rules: "No losing: caught, he's shooed and drops
-##     what he has, never the beanie, and they take it back"). They stamp at him (STAMP, SHOO_TIME, in `shoo`), then:
-##     what he dropped is theirs (meta "town_loot"), they take it back (TAKE); otherwise back to their job. Not seen for
-##     LOSE, or further than GIVE_UP from where they set off, they stamp after him and go back.
+##     what he has, never the beanie, and they take it back"). What he dropped is theirs (meta "town_loot"): since
+##     19 Dec 2026 they go straight to it, their eyes on it, with no stamp, stand where their hand lands on it and pick
+##     it up (TAKE, their rig's `pick_up`), the thing easing up into their hand. Otherwise they stamp at him (STAMP,
+##     SHOO_TIME, in `shoo`) and go back to their job. Not seen for LOSE, or further than GIVE_UP from where they set
+##     off, they stamp after him and go back.
 ##   - **Hearing** a noise (town_folk.gd `noise`), they turn to it and look about from where they stand for LOOK_FOR
 ##     (LOOK, `look_about`), then back to their job. Never sent to it: the town has no occupancy map (decision 8).
 ##   - **Inside** (`inside`): out of sight and solid to nothing, seeing and hearing nothing.
@@ -39,9 +41,19 @@ const GO_TURN := 10.0
 const GO_UP := 0.15
 const GO_DOWN := 0.2
 const ARRIVE := 0.12
-## Taking back what he dropped: how near they stand to it, and when in their `bend` it's in their hand (s).
+## Taking back what he dropped, with a rig that has no `pick_clip`: how near they stand to it, and when in their `bend`
+## it's in their hand (s), as before 19 Dec 2026.
 const TAKE_NEAR := 0.55
 const TAKE_GRIP := 0.55
+## Since 19 Dec 2026 (CHANGE-BRIEF.md, "the town's people pick up what he drops"): how long the thing takes to come up
+## from where it lay into their grip (s); how near the spot they pick it up from they walk the last steps straight to
+## it, turning to face it (m); and the most those last steps take before they pick it up from where they are (s).
+const HAND_EASE := 0.15
+const STEP_NEAR := 0.6
+const STEP_MOST := 1.0
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the city's finale, the catcher's arrival, the marshmallow trap, and home to his
+## tree"): set by dog_van.gd while the catcher's arrival holds the keys. Seeing him then starts no chase.
+static var on_hold := false
 
 ## Set before it's added.
 var folk: Node
@@ -50,11 +62,20 @@ var player: Player
 var rig := ""
 ## How far they see at their routine (SIGHT; since 18 Dec 2026 the customer's changes with what she's doing).
 var sight := SIGHT
+## The town's light (town_light.gd), found once it's there. Since 19 Dec 2026.
+var _light: Node
 var walk_natural := 1.10
 var run_natural := 3.56
 var chase_speed := 3.1
 ## Where in their right hand (mano_L's space) they hold things.
 var hand_grip := Vector3(0.0204, 0.1065, 0.0347)
+## Picking up what he dropped (since 19 Dec 2026): their rig's clip for it, when in it their hand's on the thing (s),
+## and where their hand is then from where they stand, facing the way they set off to it (their own space, m). The
+## low-poly man's `pick_up` (animate_lowpoly_man.py PICK, his right hand, frame 15 at 25 fps); others set their own.
+## A rig without the clip bends to it (`bend`) from TAKE_NEAR, as before.
+var pick_clip := "pick_up"
+var pick_grip := 0.6
+var pick_reach := Vector3(-0.16, 0.0, 0.40)
 
 var state := State.JOB
 var model: Node3D
@@ -80,6 +101,12 @@ var _path_to := Vector3(INF, INF, INF)
 var _path_age := 0.0
 var _speed_now := 0.0
 var _taken := false
+## Which way they face, picking it up (set as they set off to it), how long their last steps have taken, and the
+## thing's way up into their hand: from where it lay, in their hand's space, and how far along (-1 when it's not).
+var _take_yaw := 0.0
+var _near_t := 0.0
+var _ease_from := Transform3D()
+var _ease_t := -1.0
 
 
 func _ready() -> void:
@@ -108,15 +135,23 @@ func _ready() -> void:
 	add_child(eyes)
 
 
+## How much further they see him where he stands: the town's light (town_light.gd `sight_scale()`), or 1.
+func _lit() -> float:
+	if _light == null or not is_instance_valid(_light):
+		_light = get_tree().get_first_node_in_group("town_light")
+	return _light.sight_scale() if _light else 1.0
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	velocity = Vector3.ZERO
 	eyes.blind = inside
 	eyes.show_on_ground(not inside)
-	eyes.reach = sight * (SNEAK_SIGHT if player and player.sneaking else 1.0)
+	# Since 19 Dec 2026, half as far again with him standing in the town's light (town_light.gd).
+	eyes.reach = sight * (SNEAK_SIGHT if player and player.sneaking else 1.0) * _lit()
 	if player and eyes.seeing and not inside:
 		folk.saw(eyes.seen_at)
-		if state in [State.JOB, State.LOOK] and can_react():
+		if state in [State.JOB, State.LOOK] and can_react() and not on_hold:
 			_after_him()
 	match state:
 		State.JOB:
@@ -135,6 +170,7 @@ func _physics_process(delta: float) -> void:
 				_to(State.TAKE if take_item and is_instance_valid(take_item) else State.JOB)
 		State.TAKE:
 			_take(delta)
+	_place_carried(delta)
 	if not inside:
 		move_and_slide()
 		global_position.y = 0.0
@@ -186,7 +222,8 @@ func _chase(delta: float) -> void:
 		catches += 1
 		player.startle(global_position)
 		take_item = item if item and item.has_meta("town_loot") else null
-		_to(State.STAMP)
+		# Since 19 Dec 2026, what he dropped first: straight to it, with no stamp at him.
+		_to(State.TAKE if take_item else State.STAMP)
 		return
 	if not folk.seen_within(LOSE) or _flat(him - chased_from).length() > GIVE_UP:
 		take_item = null
@@ -199,22 +236,52 @@ func _chase(delta: float) -> void:
 func _take(delta: float) -> void:
 	if take_item == null or not is_instance_valid(take_item) or (player and player.held == take_item):
 		take_item = null
+		_ease_t = -1.0
 		_to(State.JOB)
 		return
-	var at := take_item.global_position
-	if not _taken and _flat(at - global_position).length() > TAKE_NEAR:
-		_t = 0.0
-		_go(at, walk_natural, delta, "walk", 1.0, TAKE_NEAR)
-		return
-	_face(at, delta)
-	_play("bend", 1.0, 0.15)
-	if not _taken and _t >= TAKE_GRIP:
+	var picks := anim != null and anim.has_animation(pick_clip)
+	var clip := pick_clip if picks else "bend"
+	var grip := pick_grip if picks else TAKE_GRIP
+	if not _taken:
+		var at := take_item.global_position
+		if picks:
+			# Where to stand, facing the way they set off, for their hand to land on it.
+			var spot := at - Basis(Vector3.UP, _take_yaw) * Vector3(pick_reach.x, 0.0, pick_reach.z)
+			var off := _flat(spot - global_position)
+			if off.length() > STEP_NEAR and _near_t <= 0.0:
+				_t = 0.0
+				_go(spot, walk_natural, delta, "walk", 1.0, 0.0)
+				return
+			if _near_t < STEP_MOST and (off.length() > 0.02 or absf(angle_difference(rotation.y, _take_yaw)) > 0.06):
+				# The last steps straight there, turning to face it (or from where they are, if something's in the way).
+				_t = 0.0
+				_near_t += delta
+				rotation.y = rotate_toward(rotation.y, _take_yaw, TURN * delta)
+				var step := minf(walk_natural * 0.7, off.length() / delta)
+				velocity = off.normalized() * step if off.length() > 0.005 else Vector3.ZERO
+				_play("walk", maxf(step / walk_natural, 0.45))
+				return
+		elif _flat(at - global_position).length() > TAKE_NEAR:
+			_t = 0.0
+			_go(at, walk_natural, delta, "walk", 1.0, TAKE_NEAR)
+			return
+		if not picks:
+			_face(at, delta)
+	_play(clip, 1.0, 0.15)
+	if not _taken and _t >= grip:
 		_taken = true
+		var lay := take_item.global_transform
 		hold(take_item)
-	if _taken and _t >= _clip_length("bend", 1.0):
+		if _hand and take_item.get_parent() == _hand:
+			# Up from where it lay into their grip, not jumping there (`_place_carried`).
+			_ease_from = _hand.global_transform.affine_inverse() * lay
+			take_item.transform = _ease_from
+			_ease_t = 0.0
+	if _taken and _t >= _clip_length(clip, 1.0):
 		var item := take_item
 		take_item = null
 		_taken = false
+		_ease_t = -1.0
 		_to(State.JOB)
 		took_back(item)
 
@@ -244,6 +311,25 @@ func hold(item: Node3D) -> void:
 	carrying = item
 
 
+## A body in their hand (what they took back) placed there every tick, as player.gd `_carry()` places what's in his
+## jaws: a frozen body left alone stays where it was last put, not following their hand (since 19 Dec 2026). Just
+## taken, it comes up from where it lay into their grip over HAND_EASE. Things of their job's own (the cook's bags, his
+## donut) they place themselves.
+func _place_carried(delta: float) -> void:
+	if not (carrying is RigidBody3D) or not is_instance_valid(carrying) or _hand == null \
+			or carrying.get_parent() != _hand:
+		_ease_t = -1.0
+		return
+	var grip := Transform3D(Basis(), hand_grip)
+	if _ease_t >= 0.0:
+		_ease_t += delta
+		var k := smoothstep(0.0, 1.0, minf(_ease_t / HAND_EASE, 1.0))
+		grip = _ease_from.interpolate_with(grip, k)
+		if k >= 1.0:
+			_ease_t = -1.0
+	carrying.transform = grip
+
+
 ## Lets go of what's in their hand (whoever it goes to places it from now on).
 func let_go() -> Node3D:
 	var item := carrying
@@ -266,6 +352,11 @@ func _to(to: State) -> void:
 	_path_to = Vector3(INF, INF, INF)
 	if to == State.TAKE:
 		_taken = false
+		_near_t = 0.0
+		_ease_t = -1.0
+		if take_item and is_instance_valid(take_item):
+			var d := _flat(take_item.global_position - global_position)
+			_take_yaw = atan2(d.x, d.z) if d.length() > 0.05 else rotation.y
 
 
 ## Walking (or running) toward `to` along the town's walkways, as camp_person.gd `_go`, slowing to stop within `arrive`

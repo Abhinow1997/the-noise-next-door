@@ -5,10 +5,12 @@ extends SceneTree
 ## modes it sees are the importer's, from raccoon_v2.glb.import's _subresources) and reads back:
 ##   - every track in every clip resolves to a real node and property, bone or blend shape (the
 ##     course's check, as in tests/test_balloon_float.gd, branching on track type);
-##   - all seventeen clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
+##   - all twenty clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
 ##     `rummage`, 27 Nov 2026; twelve until `drag_walk`, the same day; thirteen until `tie`, 7 Dec 2026; fourteen until
 ##     `roll`, 16 Dec 2026, CHANGE-BRIEF.md's revision "the roll gets a ball of his own"; fifteen until `sniff` and
-##     `rub_paws`, 17 Dec 2026, its revision "what phase 2 of the city builds, the arrival");
+##     `rub_paws`, 17 Dec 2026, its revision "what phase 2 of the city builds, the arrival"; seventeen until `cart_push`
+##     and `ride`, 20 Dec 2026, its revision "what the city builds, the car park's shopping cart"; nineteen until
+##     `straighten`, 20 Dec 2026, its revision "the city's finale", step 4, home at his tree);
 ##   - jump's length is 10/24 s and jump_land's 4/24 s (within half a frame); every clip's step is
 ##     1/24 s exactly (is_equal_approx). (jump was 12/24 s, keyed at 0, 2, 4, 6 and 12, until the
 ##     brief's revision of 21 Nov 2026, "the jump plays as it did before, in three phases of its own");
@@ -16,9 +18,10 @@ extends SceneTree
 ##     (1/48 s), never ==, on every track not held through that frame (the importer drops the keys
 ##     of a hold); each key time is printed beside the frame it comes from;
 ##   - jump's last pose is its own, not a copy of its first (a one-shot);
-##   - loop modes: the thirteen loops (the seven, `drag`, `push`, `rummage`, `drag_walk`, `tie` and `roll`) LOOP_LINEAR,
-##     jump and jump_land LOOP_NONE, and so are the arrival's two, `sniff` and `rub_paws`;
-##   - each of the arrival's two (17 Dec 2026): its length is its frames / 24 (within half a frame), and it starts and
+##   - loop modes: the fifteen loops (the seven, `drag`, `push`, `rummage`, `drag_walk`, `tie`, `roll`, and since 20 Dec
+##     2026 `cart_push` and `ride`) LOOP_LINEAR,
+##     jump and jump_land LOOP_NONE, and so are the arrival's two, `sniff` and `rub_paws`, and the ending's `straighten`;
+##   - each of the arrival's two (17 Dec 2026), and since 20 Dec 2026 `straighten`: its length is its frames / 24 (within half a frame), and it starts and
 ##     ends on his stand, idle's first pose, on every track idle has too (rotations within 0.1 degrees, positions and
 ##     scales within 1 mm), so he goes into it and back out of it without a jump;
 ##   - value_track_get_update_mode asked only of value tracks (CLAUDE.md, "Headless facts");
@@ -49,17 +52,17 @@ const HALF_FRAME := 1.0 / 48.0
 ## 7 Dec 2026 (anim_tie.py), and `roll` since 16 Dec 2026 (anim_roll.py; a whole turn, sought, never played on its own):
 ## loops like the seven.
 const LOOPS: Array[String] = ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "push", "rummage",
-	"drag_walk", "tie", "roll"]
+	"drag_walk", "tie", "roll", "cart_push", "ride"]
 const ONE_SHOTS: Array[String] = ["jump", "jump_land"]
 ## The arrival's two, since 17 Dec 2026 (anim_arrival.py): each played once, from his stand and back to it.
-const GESTURES: Array[String] = ["sniff", "rub_paws"]
-const GESTURE_FRAMES := {"sniff": 24, "rub_paws": 30}
+const GESTURES: Array[String] = ["sniff", "rub_paws", "straighten"]
+const GESTURE_FRAMES := {"sniff": 24, "rub_paws": 30, "straighten": 36}
 ## Each one-shot's length and the phase table's frames it must have keys on.
 const FRAMES := {"jump": 10, "jump_land": 4}
 const KEY_FRAMES := {"jump": [0, 3, 6, 10], "jump_land": [0, 4]}
 ## Each loop's cycle spec, in frames at 24 fps (the brief's revision of 21 Nov 2026).
 const LOOP_FRAMES := {"idle": 96, "walk": 24, "run": 16, "sneak": 48, "bored": 96, "sleep": 96, "climb": 24, "drag": 24, "push": 24,
-	"rummage": 48, "drag_walk": 16, "tie": 24, "roll": 24}
+	"rummage": 48, "drag_walk": 16, "tie": 24, "roll": 24, "cart_push": 12, "ride": 24}
 ## The seam's tolerance for positions and scales: 1 mm.
 const SEAM_MM := 0.001
 
@@ -115,12 +118,13 @@ func _run() -> void:
 
 	# All seventeen clips (nine until drag, 23 Nov 2026; ten until push, 24 Nov 2026; eleven until rummage, 27 Nov 2026;
 	# twelve until drag_walk, the same day; thirteen until tie, 7 Dec 2026; fourteen until roll, 16 Dec 2026; fifteen
-	# until sniff and rub_paws, 17 Dec 2026).
+	# until sniff and rub_paws, 17 Dec 2026; seventeen until cart_push and ride, 20 Dec 2026; nineteen until straighten,
+	# the same day).
 	var missing: Array[String] = []
 	for clip_name in LOOPS + ONE_SHOTS + GESTURES:
 		if not player.has_animation(clip_name):
 			missing.append(clip_name)
-	_check(missing.is_empty(), "all seventeen clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS + GESTURES),
+	_check(missing.is_empty(), "all twenty clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS + GESTURES),
 			"missing %s; the list is %s" % [missing, player.get_animation_list()])
 
 	for clip_name in LOOPS + ONE_SHOTS + GESTURES:

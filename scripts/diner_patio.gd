@@ -9,10 +9,17 @@ extends Node3D
 ##   - **Table A,** the north one: its two chairs empty, solid, not hop-ups.
 ##   - **The pie:** standing on the empty chair, E (`PieTake`, a press) takes it: task 2 ticks, and it's in his jaws, his
 ##     to eat (camp_food.gd), the cook's to take back if he's caught with it ("town_loot"). Once.
+##   - **Taken with his own grab** (since 19 Dec 2026; CHANGE-BRIEF.md, "the pie on the table, taken with his own
+##     grab, turned to it"; the author: "Fix the pie too", after the donut's): the pie lies on its plate at the
+##     table's edge by the empty chair (PIE_AT), a thing of its own, one of the diner's food (camp_food.gd): still,
+##     the cook's, sparkling. E up on the chair, his jaws free, turns him on the spot to it (player.gd
+##     `turn_and_take()`), and he leans to it and takes it as anything, the plate left on the table. Task 2 ticks as
+##     it's his. Till then it was made at his mouth.
 ##   - **The side door** (since 18 Dec 2026; CHANGE-BRIEF.md, "the customer's start, and the cook out of the side
 ##     door"): in the diner's back wall at its patio corner, where the game's camera sees it face on, drawn as the back
 ##     door is (diner_look.gd): the cook comes out of it when she calls him (cook.gd SIDE_DOOR). Drawn only.
-## The tables, the chairs and the pie on the table are placed only here; the pie once in his jaws by player.gd `_carry()`.
+## The tables, the chairs, the plate and the pie lying on it are placed only here; the pie once in his jaws by player.gd
+## `_carry()`.
 
 const Player := preload("res://scripts/player.gd")
 const Interactable := preload("res://scripts/interactable.gd")
@@ -33,10 +40,18 @@ const SEAT := 0.44
 const SEAT_HIGH := 0.45
 const BACK_HIGH := 0.42
 const BACK_THICK := 0.05
-## The pie on table B, toward the empty chair from the middle; and E's reach to it from his mouth on the chair.
-const PIE_AT := 0.18
+## The pie on table B, toward the empty chair from the middle; and E's reach to it from his mouth on the chair. Since
+## 19 Dec 2026 at the table's edge (0.18 m in before), so turned to it on the chair his lean reaches it; its plate's edge
+## 0.08 m in from the table's.
+const PIE_AT := 0.30
 const PIE_R := 0.13
 const PIE_REACH := 1.2
+const PLATE_THICK := 0.01
+## In his jaws by its rim (since 19 Dec 2026): its foot this far over his mouth and its middle this far out ahead of it, in
+## his mouth's own space (camp_food.gd's hold hangs a thing's middle just under his mouth: up on the chair, at the table,
+## half the pie went into the table's top and his chin).
+const PIE_HOLD_UP := 0.005
+const PIE_HOLD_AHEAD := 0.1
 ## Standing on the empty chair: his feet at least this high, within this of its seat's middle (level).
 const ON_SEAT_UP := 0.3
 const ON_SEAT_NEAR := 0.35
@@ -62,7 +77,8 @@ class PieTake extends "res://scripts/interactable.gd":
 	var patio: Node3D
 
 	func usable_by(player: Player) -> bool:
-		return patio.on_seat(player) and super.usable_by(player)
+		# Since 19 Dec 2026: only with his jaws free (holding something, E lets go of it first, as anywhere).
+		return patio.on_seat(player) and player.held == null and player.snack == null and super.usable_by(player)
 
 
 ## Set before it's added's ready runs its job (main.gd): the town's tasks, him, and the food the pie becomes.
@@ -73,11 +89,11 @@ var food: Node3D
 var empty_chair: StaticBody3D
 var her_chair: StaticBody3D
 var take: Interactable
-## The pie in his jaws once taken (one of `food`'s), and whether it's been taken.
+## The pie: lying on its plate on the table till he takes it, then his (one of `food`'s); and whether it's been taken.
 var pie: RigidBody3D
 var taken := false
 
-var _pie_mesh: MeshInstance3D
+var _plate_mesh: MeshInstance3D
 
 
 func _ready() -> void:
@@ -94,11 +110,11 @@ func _ready() -> void:
 	mesh.name = "PatioMesh"
 	mesh.mesh = LowPoly.commit(st)
 	add_child(mesh)
-	_pie_mesh = MeshInstance3D.new()
-	_pie_mesh.name = "PieOnTable"
-	_pie_mesh.mesh = _pie_model_mesh()
-	_pie_mesh.position = pie_spot()
-	add_child(_pie_mesh)
+	_plate_mesh = MeshInstance3D.new()
+	_plate_mesh.name = "PlateOnTable"
+	_plate_mesh.mesh = _plate_model_mesh()
+	_plate_mesh.position = pie_spot()
+	add_child(_plate_mesh)
 	take = PieTake.new()
 	take.patio = self
 	take.name = "PieTake"
@@ -108,9 +124,35 @@ func _ready() -> void:
 	take.facing = 180.0
 	take.prompt_height = 0.25
 	take.position = pie_spot()
-	take.enabled = func() -> bool: return not taken
-	take.finished.connect(_taken)
+	take.enabled = func() -> bool: return not taken and pie != null
+	take.finished.connect(_turn_to_pie)
 	add_child(take)
+
+
+## Since 19 Dec 2026: the pie laid on its plate once there's the diner's food to make it of (main.gd sets `food` after
+## this is built), and task 2 ticked as it's his.
+func _physics_process(_delta: float) -> void:
+	if pie == null and not taken and food:
+		_lay_pie()
+	if not taken and pie and player and player.held == pie:
+		_taken()
+
+
+## The pie on its plate: one of the diner's food, lying still, the cook's, sparkling (thought_bubbles.gd "shiny").
+func _lay_pie() -> void:
+	pie = food.add(_pie_model(), pie_spot() + Vector3(0, PLATE_THICK, 0), 0.0, "pie")
+	pie.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	pie.freeze = true
+	pie.set_meta("town_loot", true)
+	pie.set_meta("hold_offset", Vector3(0.0, PIE_HOLD_UP, -PIE_HOLD_AHEAD))
+	pie.add_to_group("shiny")
+	pie.reset_physics_interpolation()
+
+
+## E up on the chair: he turns to the pie, and takes it with his own grab (player.gd `turn_and_take()`).
+func _turn_to_pie() -> void:
+	if pie and not taken:
+		player.turn_and_take(pie)
 
 
 ## The side door in the diner's back wall, by the patio: steel in a chrome frame, a push bar, a kick plate, and its little
@@ -168,17 +210,11 @@ func on_seat(p: Player) -> bool:
 	return p.global_position.y >= ON_SEAT_UP and Vector2(d.x, d.z).length() <= ON_SEAT_NEAR
 
 
-## Taken: task 2 ticks, and the pie's in his jaws.
+## Taken: it's his, and task 2 ticks.
 func _taken() -> void:
 	taken = true
-	_pie_mesh.visible = false
 	if tasks:
 		tasks.done("pie")
-	pie = food.add(_pie_model(), player.model.mouth.global_position, 0.0, "pie")
-	pie.set_meta("town_loot", true)
-	pie.add_to_group("grabbable")
-	pie.reset_physics_interpolation()
-	player._grab(pie)
 
 
 # --- What's built ---------------------------------------------------------------------------------------------------
@@ -246,24 +282,36 @@ func _disc(st: SurfaceTool, foot: Vector3, r: float, thick: float, color: Color)
 		LowPoly.add_tri(st, foot + pa, foot + pb + up, foot + pa + up, mid, color)
 
 
-## A cherry pie on its plate, a slice gone: what stands on the table.
+## The plate it stands on, left on the table once he's taken the pie (since 19 Dec 2026).
+func _plate_model_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_disc(st, Vector3.ZERO, PIE_R + 0.03, PLATE_THICK, PLATE)
+	return LowPoly.commit(st)
+
+
+## A cherry pie, a slice gone, its foot at 0: what stands on the plate.
 func _pie_model_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_disc(st, Vector3.ZERO, PIE_R + 0.03, 0.01, PLATE)
-	_disc(st, Vector3(0, 0.01, 0), PIE_R, 0.035, CRUST_DARK)
-	_disc(st, Vector3(0, 0.045, 0), PIE_R - 0.012, 0.008, CRUST)
+	_disc(st, Vector3.ZERO, PIE_R, 0.035, CRUST_DARK)
+	_disc(st, Vector3(0, 0.035, 0), PIE_R - 0.012, 0.008, CRUST)
 	for i in 3:
 		var a := TAU * i / 3.0 + 0.3
-		LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, a), Vector3(0, 0.055, 0)), Vector3(PIE_R * 1.8, 0.006, 0.018), CRUST)
+		LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, a), Vector3(0, 0.045, 0)), Vector3(PIE_R * 1.8, 0.006, 0.018), CRUST)
 	# The slice gone: its filling shows at the cut.
-	LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, -0.5), Vector3(PIE_R * 0.45, 0.032, PIE_R * 0.3)),
+	LowPoly.add_box(st, Transform3D(Basis(Vector3.UP, -0.5), Vector3(PIE_R * 0.45, 0.022, PIE_R * 0.3)),
 			Vector3(PIE_R * 0.7, 0.03, 0.012), FILLING)
 	return LowPoly.commit(st)
 
 
+## In a holder (since 19 Dec 2026), so camp_food.gd measures it (it looks for the meshes under what it's given): its size
+## for his reach and how it hangs in his jaws, and a collider of its own if it's dropped.
 func _pie_model() -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Pie"
 	var mesh := MeshInstance3D.new()
-	mesh.name = "Pie"
+	mesh.name = "PieMesh"
 	mesh.mesh = _pie_model_mesh()
-	return mesh
+	holder.add_child(mesh)
+	return holder

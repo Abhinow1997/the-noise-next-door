@@ -40,6 +40,7 @@ const ChaseLane := preload("res://scripts/chase_lane.gd")
 const Town := City.Town
 const CampInput := preload("res://scripts/camp_input.gd")
 const CityArrival := preload("res://scripts/city_arrival.gd")
+const Dogs := preload("res://scripts/dogs.gd")
 
 const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
 
@@ -54,6 +55,10 @@ func _initialize() -> void:
 	print("Level 2's way in: the real game, %d physics ticks a second" % Engine.physics_ticks_per_second)
 	GameSave.set_aside()
 	Highway.held_off = true
+	# Since 19 Dec 2026 any noise wakes the dogs, and one that catches him snaps and he leaps away (CHANGE-BRIEF.md,
+	# "task 7, two dogs shut in the yards" and "a dog that catches him snaps, he bolts, and the chase goes on"): its walks
+	# by lots 3 and 4 would wake them. Held off, as the traffic is.
+	Dogs.held_off = true
 	CityArrival.held_off = true
 	_run()
 
@@ -424,7 +429,9 @@ func _run() -> void:
 	walk = await _route([Vector2(75.0, 4.0)])
 	_check("C6: on foot from the lane, the pocket park", walk[0] and Town.PARK.has_point(_v2(player.global_position)),
 		walk[1])
-	walk = await _route([Vector2(58.0, 4.0), Vector2(40.0, 7.0)])
+	# Since 20 Dec 2026 round the car park's parked cars (car_park.gd), north of the trolley bay and south of the cars,
+	# to the empty bay at x 40.5: the same spot, measured the same way.
+	walk = await _route([Vector2(58.0, 4.0), Vector2(52.5, 8.6), Vector2(40.0, 8.6), Vector2(40.0, 7.0)])
 	_check("C6: on foot, the car park", walk[0] and Town.CAR_PARK.has_point(_v2(player.global_position)), walk[1])
 
 	# The park's trees, his to climb.

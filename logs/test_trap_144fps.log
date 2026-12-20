@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's finale, the open gate: the real game, 60 physics ticks a second
+PASS  F1's "The gate: open": the van gone, the gate open, the catcher given up and in the van round the corner, out of sight, task 8 ticked, the keys his  (got phase 7, van shown false, gate open true, gave up true, in the van true, at (95.0, 0.0, -4.9), task 8 true, keys held false)
+PASS  F1's gate, out through its south part: the catcher out from the south corner, his net down on him  (got caught true, he came from (95.0, 0.0, 2.5), netted true, the hoop 0.000 m from him)
+PASS  three dodges: he's given up, stamps, scratches his head (confused) 2 s and walks out to the gateway, into the van, out of sight, after nobody all the while  (got dodged 3, stamped true, head-scratch 121 ticks (true), in the van true, round the corner true, after him false)
+PASS  the cutscene: on that tick the keys held and the town on hold, the camera on its way to the van, there while it drives off down the strip, gathering speed, its engine on and fading, its light bar dark, drawn only, out of sight 4 s on; the gate left open  (got held true/true, focus true, in view true then false, engine true -8.0 to -38.0 dB, dark true, solid false, down the strip true to z 24.8, gone 241 ticks on, gate shut false)
+PASS  then the camera eased back to him over 1.5 s, and the keys his, the town off hold  (got keys false, on hold false, focus <null>, 91 ticks back)
+PASS  safe: the music up 4 dB over 1.5 s, and the TO DO page up on its own, everything on it crossed off, away 5 s later  (got page up true, all crossed off true, music -7.00 dB (-7.00), page up after false)
+PASS  the gate open: walking out through it, on the tick his middle's 0.4 m past the wall's line he's caught, the keys held, the catcher out from round the corner, a "!" over him, the ring on him  (got caught true at x 94.717 (the line 94.70), the catcher out true)
+PASS  his net down on him 0.35 s later, netted where he stands: no leap away  (got netted true, the hoop 0.000 m from him, leapt false, moved 0.00 m)
+PASS  0.8 s later he's tipped into the carrier, out of the catcher's hands as he bends: in it, its door at the catcher's end slammed shut within 0.12 s and solid, the carrier's hop  (got shut in 47 ticks after netted, the carrier out 24 ticks after, bent true, in it true, door shut true, at his end true, hop 0.120 m)
+PASS  the beanie's knocked up off his head and lands back on it  (got up 0.300, back true)
+PASS  the town's music stops dead, the slam, the trombone 0.35 s on, and the catcher laughing  (got music playing false, trombone 22 ticks after, laughing true)
+PASS  shut in, the keys held: he stays in  (got moved 0.00 m)
+PASS  2.5 s on the screen fades to black, then on to the ending at his tree, the save left at Level 2  (got fade 151 ticks after, black true, back Main:<Node3D#1075453102946>, ending HomeEnding:<Node3D#1164624009488>, save 2 (2 before))
+13 checks, 0 failed
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

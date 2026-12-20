@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's cook's coffee break: the real game, 60 physics ticks a second
+PASS  the bucket by the back door, upturned, solid to its top (0.40 m), the town's walkways round it  (got its walkways 0.47 m from its middle)
+PASS  his `coffee` on his rig, 6 s, looping  (got 6.0 s, loop 1)
+PASS  his first run ends with his coffee break: in by the back door after his second bag, out again BREAK_FETCH (3 s) on, his mug in his left hand and a donut in his right  (got run 1, out 3.02 s after he went in, at the back door 0.00 m, mug true, donut in mano_L)
+PASS  sat on his bucket (4.2 s on) facing the lane, in his `coffee`, his hips over the bucket, his eyes where his head is  (got seated true, 0.000 m off his seat, facing 0.00 rad, in coffee, his hips 0.017 m off the bucket's middle and 0.51 m up, the donut in mano_L, the mug shown in mano_R)
+PASS  the donut in his hand: nothing on the napkin for him to take, him by the crate behind the cook  (got holding <null>)
+PASS  he gets up after BREAK_TIME (20-30 s) and goes in by the back door, his mug and donut away  (got sat 26.90 s, in 4.2 s later, next run in 10.0 s)
+PASS  his second run has no break: two bags and back in, and still in BREAK_FETCH (3 s) later  (got run 2, breaks 1, INSIDE)
+PASS  his chitter 4.4 m off, out of his sight: he turns to it on his bucket, still sat there, and back to the lane  (got turned 1.48 rad (1.48 to face it), his seat 0.000 m off, back 0.9 s on, lures 0)
+PASS  a noise 10.6 m off (heard 20 m, as the big dog's bark): further than LURE_FAR (10 m), he only turns to it  (got turned 0.88 rad (0.88 to face it), lures 0)
+PASS  his chitter 5.8 m off, in front of him but out of his reach: he sets the donut down, from his hand (0.12 m off it) onto the napkin on the crate at his side over SET_TIME (0.3 s), and gets up to look  (got lures 1, set down in 0.28 s, lying 0.000 m from the napkin's middle, LURED)
+PASS  it lies there as a thing of its own: one of the diner's food, the cook's ("town_loot"), still, his to take, sparkling, and not on the bucket  (got 0.53 m from the bucket's top)
+PASS  left there, he comes back and takes it up off the napkin (0.032 m from it as he does) into his hand over GRIP_TIME (0.3 s), and sits again, the napkin bare  (got in his grip 0.28 s on, seated true, the napkin bare)
+PASS  task 3: E by the crate, and he leans to the donut (his reach 1.00) and it comes up off the napkin into his jaws, as anything he takes  (got holding it true, 0.016 m from his mouth)
+PASS  as it's his, "Swipe the cook's coffee-break donut" ticks: the donut in his jaws, his to eat  (got done true on tick 0 of the grab, in his jaws true)
+PASS  he walks to LURE_STOP (1.3 m) of it, within 0.3 m of that, and looks about there for LURE_LOOK (8 s)  (got 1.50 m from it, looked 8.02 s)
+PASS  back at his bucket he finds it gone: he scratches his head (`confused`) for MISSING_LOOK (3 s) and goes in, his mug away  (got missed 1, confused true, 3.02 s, in 4.1 s later)
+PASS  he comes back too soon: sees him with it, catches him; the donut dropped, the beanie kept  (got had it true, caught 10.9 s on, holding <null>, beanie true)
+PASS  he takes it back and carries it in by the back door, the break over, his mug away; the task stays done  (got gone 5.2 s on, in 0.0 s later, breaks 3, done true)
+PASS  breaks held off (for the tests that measure his runs as they were): his odd run 3, two bags and back in, no break  (got breaks 3, INSIDE)
+Level 2's cook's coffee break: 19 checks, 0 failed
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

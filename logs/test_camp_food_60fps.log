@@ -5,11 +5,11 @@ PASS  the food: three s'mores, the donut and the marshmallow bag, the loaf and t
 PASS  the s'mores and the donut are loose, on PROP_LAYER, nobody's loot  (got true)
 PASS  before the camp's tasks are on the list, a s'more isn't his to pick up; then it is  (got [false, true])
 PASS  left alone for 2 s, they stay on their logs (the most any moved: 0.000 m); the donut on the other log seat, 0.34 m up, 0.30 m from its middle  (got 0.0)
-PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@3305:<RigidBody3D#169684769068>)
+PASS  E picks a s'more up in his jaws, as loot is  (got @RigidBody3D@3305:<RigidBody3D#182435453269>)
 PASS  seen just now, he can't eat it: E drops it, as ever  (got [false, <null>])
 PASS  unseen and still, he could eat it, and a tap of E still drops it  (got [true, true, <null>])
-PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@3747:<Node3D#235552120366>])
-PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@3747:<Node3D#235552120366>])
+PASS  held, E has him sit up and eat it from his paws: it's his snack now, not a thing he holds  (got [true, <null>, @Node3D@3749:<Node3D#248571240038>])
+PASS  let go part way, it's back in his mouth, smaller (0.53 of its size); a tap of E doesn't drop it now  (got [0.53333336114883, @Node3D@3749:<Node3D#248571240038>])
 ERROR: Attempted to find an invalid (previously freed?) object instance into a 'TypedArray'.
    at: _internal_validate_object (./core/variant/container_type_validate.h:97)
    GDScript backtrace (most recent call first):

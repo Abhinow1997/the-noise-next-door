@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's windows: the real game, 60 physics ticks a second
+PASS  Level 2 builds the four houses' windows, two cones each at the ground-floor windows, 6 m and 70°, looking into the yards; all dark, nobody watching, the cones hidden  (got (53.20, -13.05) (57.80, -13.05) (63.20, -13.05) (67.80, -13.05) (73.20, -13.05) (77.80, -13.05) (83.20, -13.05) (87.80, -13.05) )
+PASS  dark, they see nothing: he stands 2.5 m in front of lot 2's west window  (got photos 0, lit [false, false, false, false])
+PASS  his footfalls light none: running past lot 2's windows  (got 12 footfalls heard, lit [false, false, false, false])
+PASS  his laugh in the lane, 10.1 m from lot 2's ear, past 8 m, lights none  (got [false, false, false, false])
+PASS  his laugh in lot 2's yard, 7.1 m from its ear, lights lot 2 alone  (got [false, true, false, false], 0.000 s after)
+PASS  nobody at its windows till 1.0 s on; then a figure at each, its lit panes, and its cones on the ground  (got watching 1.03 s after it was lit)
+PASS  7 m out in its yard, out of their 6 m, he isn't seen  (got photos 0)
+PASS  sneaking 4.5 m in front of its west window, not seen; standing up, seen  (got there true, seen 0.067 s after he stood up)
+PASS  seen: a photo, its flash, the town told where he is, a shout from the window heard 10 m round, sharp  (got photos 1, told 0.00 m off, shouts [[13.1500000000002, (65.5, 1.6, -13.05), 10.0, true, ["TinyDog"]]])
+PASS  nobody comes out: none of the town's people after him  (got false)
+PASS  the shout lights no other house, not lot 1's 10.0 m off  (got [false, true, false, false])
+PASS  in its sight, one photo; out of it and back 2 s after the last, another  (got 1, then out: true, then 2)
+PASS  lit as long as it sees him (2 s past its first 12 s), and dark 12 s after it last did  (got dark 12.033 s after it last saw him)
+PASS  his laugh in lot 1's yard lights it; 6.6 m from its windows, he isn't seen  (got lit true, photos 0)
+PASS  walking into its west window's sight: a photo, the town told, and in 4 s nobody comes out, the beanie on his head  (got photo at tick 2123, someone after him false)
+PASS  the dogs shut in lots 1 and 2, barking at their gates (heard 10 m), light those two houses, not 3 or 4  (got [true, true, false, false], [[3964, "house 2 lit"]])
+windows: 16 of 16 checks passed

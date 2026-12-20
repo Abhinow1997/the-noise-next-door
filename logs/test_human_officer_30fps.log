@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The officer on the male human, his clips
+PASS  one skeleton and one player; his body and its small things (13) all skinned on that skeleton; the rig's node as it is, so the skeleton's space is his  (got 1 skeletons' bones 62, 13 meshes, 13 skinned)
+PASS  his six clips and no others, every one the town's people or he plays: bend, guard, look_about, run, shoo, walk  (got ["bend", "guard", "look_about", "run", "shoo", "walk"])
+PASS  each its length (guard 4 s, walk 1.17 s, run 0.67 s, look_about 3 s, shoo 1.125 s, bend 1.5 s), a key every 1/24 s  (got ["guard 4.000 s, 97 keys", "walk 1.167 s, 29 keys", "run 0.667 s, 17 keys", "look_about 3.000 s, 73 keys", "shoo 1.125 s, 28 keys", "bend 1.500 s, 37 keys"])
+PASS  guard, walk, run and look_about loop; shoo and bend play once  (got ["guard 1", "walk 1", "run 1", "look_about 1", "shoo 0", "bend 0"])
+PASS  each loop ends where it starts, so it wraps with no jump  (got at most 0.0010 rad, 0.0000 m)
+PASS  the lunge starts and ends on his guard, the bend starts on it, so they blend from it and back  (got shoo (0.000691, 0.0) and (0.000977, 0.0), bend (0.000691, 0.0))
+PASS  walk in place: a planted foot goes back at its clip's 1.11 m/s, so its feet don't slide at the speed the town's people move him (1.10 m/s)  (got 1.114 m/s over 22 planted frames)
+PASS  run in place: a planted foot goes back at its clip's 3.60 m/s, so its feet don't slide at the speed the town's people move him (3.56 m/s)  (got 3.600 m/s over 6 planted frames)
+PASS  standing in his guard, his soles on the ground  (got lowest 0.0000 m)
+PASS  in every clip his body never goes under the ground  (got lowest -0.0000 m, guard frame 16)
+PASS  in his guard the torch is ahead of him at his waist, pointing ahead and down, in his right fist; the catch-pole upright in his left  (got torch at (-0.149356, 1.097851, 0.294945), pole up 0.98 at least)
+PASS  walking, running and looking about, he carries the catch-pole upright, not swinging it  (got up 0.95 at least)
+PASS  looking about, his head turns at least 45° each way, and his torch goes with his shoulders, 15° each way  (got head -58° to 58° (from 0°), torch -53° to -0°)
+PASS  his lunge (`shoo`): the catch-pole thrust out ahead of him and down, its loop low by the raccoon, a metre on  (got the pole along (-0.000915, -0.45122, 0.892412), its loop at (0.107852, 0.189367, 1.753978))
+PASS  his bend: by TAKE_GRIP (0.55 s) his right hand is down at the ground ahead of him, and by its end at his chest  (got at (-0.127413, 0.304453, 0.377323), then (-0.129543, 1.081323, 0.205718))
+15 checks, 0 failed

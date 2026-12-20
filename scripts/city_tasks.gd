@@ -12,6 +12,12 @@ extends "res://scripts/camp_tasks.gd"
 ## as the canvas's Tasks page has them, "they come up as key tasks at the bottom of the screen as the finale reaches
 ## them, as the cake's did. They're not on the page." Its phases (5 and 6) put each on with `add_finale()`
 ## (camp_tasks.gd), which marks it a key task and `finale`; the page never shows one (`shown`).
+## Since 19 Dec 2026 (CHANGE-BRIEF.md, "task 7, two dogs shut in the yards"; the author, "any tasks can be done in any
+## order in the city and after all are ticked we trigger the arrival"), task 7 is the dogs shut in lots 1 and 2, "Give
+## the dogs a time-out", one of the town's own on the page from the start, so every task but the van's can be done in
+## any order. FINALE is the van's alone, which comes once all of the town's are ticked (dog_van.gd). Since 20 Dec 2026
+## (CHANGE-BRIEF.md, "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree", step 2) it's
+## tiring out the catcher in his rounds, ticked as he gives up (dog_van.gd), where it was slipping under the van.
 
 
 func _init() -> void:
@@ -24,25 +30,25 @@ func _init() -> void:
 			"hint": "Wait for the phone ding."},
 		{"id": "donut", "text": "Swipe the cook's coffee-break donut", "done": false, "town": true,
 			"hint": "Make a racket elsewhere."},
-		{"id": "bin", "text": "Prove the raccoon-proof bin wrong", "done": false, "town": true,
-			"hint": "Three cords. Stay dark."},
-		{"id": "birdbath", "text": "Wash dinner in the birdbath, obviously", "done": false, "town": true,
-			"hint": "Bring food. Mind the dog."},
 		{"id": "dominoes", "text": "Topple the bins like dominoes", "done": false, "town": true,
 			"hint": "Shove the first one."},
+		{"id": "dogs", "text": "Give the dogs a time-out", "done": false, "town": true,
+			"hint": "Lure each in. Shut gate."},
+		# Since 20 Dec 2026 (CHANGE-BRIEF.md, "what the city builds, the car park's shopping cart"; car_park.gd).
+		{"id": "cart", "text": "Take a shopping cart for a joyride", "done": false, "town": true,
+			"hint": "Push it, hop in, steer."},
 	]
 
 
-## The finale's two, put on the list as the finale reaches each (`add_finale()`), at the bottom of the screen, never on
-## the page.
+## The finale's, put on the list as the finale reaches it (`add_finale()`), at the bottom of the screen, never on the
+## page: since 19 Dec 2026 the van's alone (task 7's on the page).
 const FINALE: Array[Dictionary] = [
-	{"id": "dogs", "text": "Send the dogs up the wrong tree", "hint": "Circle a tree, then vanish."},
-	{"id": "van", "text": "Slip past the dogcatcher's van", "hint": "Under it, not past it."},
+	{"id": "van", "text": "Tire out the huffing dogcatcher", "hint": "Run, jump, duck his net."},
 ]
 
 
-## The tasks the page shows: the road alone till he's arrived, then it and the town's six (as camp_tasks.gd shows the
-## first alone till the tutorial reveals the camp's). Never the finale's two.
+## The tasks the page shows: the road alone till he's arrived, then it and the town's (six since 20 Dec 2026), as
+## camp_tasks.gd shows the first alone till the tutorial reveals the camp's. Never the finale's.
 func shown() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for task: Dictionary in list:
@@ -53,6 +59,8 @@ func shown() -> Array[Dictionary]:
 	return out
 
 
-## How many of the town's six are done.
+## How many of the town's tasks are done (six since 20 Dec 2026, the dogs' among them; the raccoon-proof bin's and the
+## birdbath's were taken out that day: CHANGE-BRIEF.md, "task 4 taken out, the bin left as a prop", and "task 5 taken
+## out, the birdbath left as a prop"; the shopping cart's put on: "what the city builds, the car park's shopping cart").
 func town_done() -> int:
 	return list.filter(func(t: Dictionary) -> bool: return t.get("town", false) and t.done).size()

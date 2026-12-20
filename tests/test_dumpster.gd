@@ -81,6 +81,9 @@ func _load_city() -> void:
 		await process_frame
 	Highway.held_off = true
 	CityArrival.held_off = true
+	# His coffee break (since 19 Dec 2026, cook.gd) held off: this measures his trash runs as they were, with no break
+	# after his first (tests/test_donut.gd has the break).
+	Cook.breaks_held_off = true
 	DevMenu._next = "city"
 	level = (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(level)
@@ -388,7 +391,8 @@ func _run() -> void:
 	var kept: WeakRef = weakref(burger)
 	var taken := await _until(func(): return cook.carrying == kept.get_ref(), 6.0)
 	var gone := await _until(func(): return kept.get_ref() == null, 8.0)
-	_check("the cook stamps, takes the burger back (bend) and carries it in through the back door", taken >= 0.0
+	_check("the cook goes straight to the burger, picks it up (pick_up; since 19 Dec 2026, no stamp first) and carries "
+		+ "it in through the back door", taken >= 0.0
 		and gone >= 0.0, "in hand %.2f s, gone %.2f s on" % [taken, gone])
 
 	# --- No slam: his run over, back in, the lid left up ---
@@ -403,4 +407,5 @@ func _finish() -> void:
 	print("Level 2's diner yard: %d checks, %d failed" % [_checks, _failed])
 	Highway.held_off = false
 	CityArrival.held_off = false
+	Cook.breaks_held_off = false
 	quit(1 if _failed > 0 else 0)

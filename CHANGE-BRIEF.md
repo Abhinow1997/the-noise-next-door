@@ -4292,7 +4292,7 @@ Gone from the numbers: `LID_UP` (12 s), `PROP_TIME` (0.4 s), `TRAPPED` (1 s), `R
 - his run: out, a toss, back in for the next, a toss, back in;
 - whether the dumpster's now too easy, with only his two bags to watch for.
 
-(Drafted by Claude Code on 18 Dec 2026 from the build and its runs, at my word: "the dumpster should be open by default", and of its two ways, "Always open, no slam". Not yet kept.)
+(Drafted by Claude Code on 18 Dec 2026 from the build and its runs, at my word: "the dumpster should be open by default", and of its two ways, "Always open, no slam". Kept by me on 19 Dec 2026: "Keep it".)
 
 ---
 
@@ -4389,4 +4389,2481 @@ Gone from the numbers: `LID_UP` (12 s), `PROP_TIME` (0.4 s), `TRAPPED` (1 s), `R
 - the sausage dog barking up the ringed one, the others joining it, and staying there;
 - whether 4.3 m of smell and 5 s of barking feel right, and whether it's too easy or too hard with the dogs after him.
 
-(Drafted by Claude Code on 18 Dec 2026 from the piece's build and its runs, at my word: "Start piece 4", and of its options, "Four, as the canvas", "Either park tree", "Stay barking up it" and "A faint ring on the ground". Not yet kept.)
+(Drafted by Claude Code on 18 Dec 2026 from the piece's build and its runs, at my word: "Start piece 4", and of its options, "Four, as the canvas", "Either park tree", "Stay barking up it" and "A faint ring on the ground". Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: what phase 4 of the city builds, its second piece, the birdbath
+
+"What is remaining? Keep working on the task for the city level. It should feel natural, like we have done it for the forest level. Look at the tasks that are remaining and just keep doing them." This is task 5, "Wash dinner in the birdbath, obviously", from what's left of phase 4 of "Level 2, the city, from where the roll leaves him", taken first so that four of tasks 1 to 6 can be done in play and the dogs can grow restless. The canvas's Tasks page: "Carries any food in past the big dog asleep in the lane, and holds E 2 s at the bowl. The splashing is heard 3 m." Ticked: "It's washed, and he eats it there." If it goes wrong: "The big dog wakes, and the finale starts early." The original text stays above, as this file's rule is.
+
+**As built** (`scripts/birdbath.gd`, new, built by `city.gd` before the town, so the town's walkways go round it):
+- **Where:** in lot 2's yard, where the canvas has it, at (65.5, −8.7): a low stone birdbath, its bowl `BOWL_R` round and its rim `RIM` up, on a pedestal and a plinth, with water in it, in grey. It's solid as its bowl, on layer 1.
+- **Washing:** with food in his jaws (the diner's: the cheeseburger, the pie), E held `WASH` at its rim, from any of its four sides: up over it, his head and front paws down in the water, in his `rummage`, as at the camp's cooler (interactable.gd `dig`). He splashes, a noise `SPLASH_HEARD` round every half second. Let go of short, it falls back, as every job's does.
+- **At the bowl, its E first:** with food not yet washed, E there washes it, and the E at his mouth that would eat it waits (`camp_food.gd` `held_off`, a Callable `main.gd` sets to the birdbath's; unset in Level 1, so nothing changes there).
+- **Eaten there:** washed, it's his to eat as anywhere (`camp_food.gd`: E held, sat up, bite by bite). Eaten within `EAT_NEAR` of the bowl, task 5 ticks, with its chime. Carried off and eaten elsewhere, it doesn't. Once.
+- **Mind the dog** (`dogs.gd` `heard_asleep()`): asleep in the lane, the big dog wakes at any noise it hears while he's carrying food (in his jaws or started on), restless or not, and the finale starts early: task 7 at the bottom of the screen, and the dogs loose (`wake()`).
+
+| Name | Value | What it is |
+|---|---|---|
+| `SPOT` | (65.5, −8.7) | its middle, in lot 2's yard (the canvas's) |
+| `BOWL_R`, `RIM` | 0.54 m; 0.42 m | its bowl's reach round (the canvas's); its rim's height, low, for his front paws to get over (the camp's cooler's is 0.28 to 0.4 m) |
+| `WASH`, `SPLASH_HEARD` | 2 s; 3 m | E held to wash it; how far its splashing's heard (the canvas's) |
+| `DIG_REACH`, `DIG_FACING` | 0.6 m; 110° | how near the rim his mouth must be, and how far round he can face, as at the cooler |
+| `EAT_NEAR` | 1.5 m | how far out from the bowl's rim he can be, eating what he washed, for it to count as eaten there |
+
+**What the canvas didn't say** (Claude Code's):
+- **What wakes the big dog.** The canvas's big dog sleeps in the lane, 7.7 m from the birdbath, so the splashing's 3 m can't reach it. Its "Mind the dog" is read as carrying food past it: any noise it hears asleep while he has food wakes it. That's his running within 6 m of it, his laugh within 8 m, his landing within 6 m. Walking or sneaking past it with food, it sleeps on.
+- **That holds anywhere, all level long,** not only on the way to the birdbath: with the dumpster's cheeseburger or the pie in his jaws, running past it wakes it.
+- **"Eats it there":** within 1.5 m of the bowl's rim, eaten whole (E held, as anywhere).
+- **The rim's height,** 0.42 m: low for a birdbath, so the rummage he has reads as washing in it.
+- **No splash drawn and no sound yet:** the splashing is a noise the town hears. The look is phase 7's, the sound phase 8's.
+- **Done once:** a second meal washed there does nothing.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- the town's walkways round its bowl: from lot 2's gate to behind it, the way keeps 0.90 m from its middle at the nearest;
+- with nothing in his jaws, no E at it; with food, its E shown, not eating it;
+- E held 1 s: in his `rummage`, 2 splashes heard 3 m; let go of, it fell back to 0.353 a second later;
+- held again: washed 1.35 s on (2 s, less what was left); then no E at the bowl, and eating it there his;
+- eaten 3.69 m from its middle: eaten, the task not ticked;
+- a second, washed in 2.033 s (2.050 s at 30 fps), eaten at the bowl: task 5 ticked, with its chime; then with more food, no E to wash it;
+- running past the big dog asleep with nothing in his jaws, it slept on; walking past it with food, it slept on; running past it with food, it woke, and task 7 was on.
+
+**The tests:**
+- **`tests/test_birdbath.gd`** (new, 14 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: where it is, its walkways, no E without food, its E with food, washing, falling back, washed, eaten elsewhere, eaten there, once, and minding the dog three ways. 14 of 14 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - `held_off` not set, so eating it wins at the bowl: 7 of 14 fail, the first "at the bowl with food, its E is the one shown, not eating it there";
+  - food not waking the dog: 1 of 14 fails, the last;
+  - eaten anywhere ticking it: 2 of 14 fail, the first "carried off and eaten 3.7 m away ... the task isn't ticked".
+- **The others that reach the code it changes,** each as before, with no script error in any: `tests/test_city_ground.gd` 51 at 30, 60 and 144 fps (its walkways and walks round lot 2's yard); at 60 fps, the dogs' `test_dogs.gd` 26 and `test_wrong_tree.gd` 22, the food's `test_camp_food.gd` 16 and `--camp-test` 31 (Level 1's, `held_off` unset), the diner's `test_dumpster.gd` 22 and `test_pie.gd` 24, and `test_dominoes.gd` 13, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8 and `test_fonts.gd` 13. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/birdbath.gd`, `tests/test_birdbath.gd`;
+- **Changed:** `scripts/city.gd` (it builds the birdbath, before the town), `scripts/main.gd` (its wiring), `scripts/camp_food.gd` (`held_off`), `scripts/dogs.gd` (the big dog woken by a noise while he has food), SOURCES.md.
+- **Not touched:** `town.gd`, `diner.gd`, `cook.gd` and the town's other files; Level 1's food and camp, but for `held_off`, unset there; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands":
+- the birdbath in lot 2's yard at the game camera;
+- washing at it with the burger or the pie: whether the rummage reads as washing;
+- eating it there, and the task;
+- carrying food past the big dog, quietly and running.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "Look at the tasks that are remaining and just keep doing them". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 19 Dec 2026: what phase 6 of the city builds, the van, the officer and the level's end
+
+"Look at the tasks that are remaining and just keep doing them." This is phase 6 of "Level 2, the city, from where the roll leaves him": task 8, "Slip past the dogcatcher's van" (a key task), the officer, and the level's end. The canvas's Tasks page: "The officer's torch sweeps the lane. He sneaks under the van (0.35 m clear, about 1.4 s) to the gate the officer left open." Ticked: "Through the east gate, on to Level 3, the block." If it goes wrong: "The torch finds him: a catch-pole lunge misses, and he's shooed west." Its Rules page: "Animal control: the van, a torch, a catch-pole. Opens the east gate and leaves it open." The plan's phase 6: "the van turning into the lane as the dogs bark; the officer's torch, and the gate he leaves open; under the van, through the gate; a card, 'To be continued' and 'Next: the block', then the title". The original text stays above, as this file's rule is.
+
+**As built:**
+- **The van comes** (`scripts/dog_van.gd`, new, built by `main.gd` after the dogs): the dogs fooled (task 7 ticked), their barking brings animal control. `VAN_AFTER` later the van comes down the strip outside the town's east wall from the north, out of sight round the block, and `DRIVE` later it's pulled up across the east gate, outside it, so the dogs can't run out through it. Task 8 goes on at the bottom of the screen, the key task, not on the page.
+- **The van:** white, low-poly, built in code: its box, a lower cab at its nose with a dark windscreen, a dark rocker, bumpers, four wheels, a paw on each side with "Animal Control" under it (Patrick Hand), an amber light bar blinking on its roof, headlights and tail lights.
+  - Parked, its underside is a collider on the gap's layer, as the chase's stone is: solid to him but while he sneaks, and to everyone else always, `CLEAR` over the ground under its body. Its wheels are solid.
+  - Its whole bulk is on a layer of its own (`SKIRT_LAYER`) that nothing runs into and only the officer's torch is blocked by, so his torch can't see under it from any side.
+  - Driving in, it's drawn only.
+- **The gate:** `OPEN_AFTER` after the van's parked, the officer unlocks it, and over `GATE_SWING` it swings open into the lane about its north post, left lying open along the lane's north side, solid to nothing. town.gd builds it, shut, on its own body; from the van's coming, only `dog_van.gd` moves it.
+- **The officer** (`scripts/officer.gd`, new, one of the town's people, `town_person.gd`): the low-poly man's rig and clips, in a khaki uniform shirt (pockets, a gold badge, a blue patch on each arm), olive trousers with a belt, and a blue peaked cap (`scripts/officer_wear.gd`, `tools/blender/build_officer_wear.py`, as the cook's look); a torch in his right hand and a catch-pole in his left, drawn in code.
+  - In the van, out of sight, seeing and hearing nothing, till the gate's open. Then he comes in through the gateway and walks to his `POST` in the lane, 2.7 m in from it.
+  - There he stands guard in `guard`, facing the barking (the tree the dogs were fooled up), turning his torch `SWEEP` each way from it over `SWEEP_TIME`: his whole body turns, and his torch with it.
+  - **His torch is his eyes:** a cone `BEAM` wide and `TORCH_REACH` long, times the town's `SNEAK_SIGHT` while he sneaks (5.5 m), shown on the ground as every cone is, with a spotlight along it. He's in the town's hearing: a noise turns him and his torch to it, and he looks about.
+  - **Seeing him,** he's after him as the town's people are, a "!" over him: caught, he's shooed (`player.gd` `startle`, away from the officer, so west), dropping what he holds, never the beanie; the officer stamps (`shoo`), then walks straight back to his post, not after him again on his way though he sees him, and rests there `REST` before his torch sends him after him again. So too when he's lost him. What he takes back goes in the van.
+- **Through** (`dog_van.gd`): the van plugs the gateway, so the only way on is under it, sneaking. Out from under its far side, `PAST` clear of it: task 8 ticks, with its chime; the keys are held, and he runs on into the block on his own for `RUN_ON` on a floor laid past the gate (the city's ground ends 1 m past the wall).
+- **The end:** as Level 1's: the screen fades over `FADE_TIME` to the card, "To be continued" and under it "Next: the block", in the game's hand, the city's music easing out under it (`main.gd` `city_music_out()`), held `END_HOLD`, then the title, Level 1 under it. The save stays where it is: "Till Level 3 is built, Level 2's card leaves the save at Level 2."
+- **F1's "The van: at the gate"** (`--dev-start=van`): Level 2, him in the back lane by the domino bins, four of the town's six ticked, the dogs fooled up the oak at once (`dogs.gd` `fool_now()`), task 7 ticked, so the van comes.
+
+| Name | Value | What it is |
+|---|---|---|
+| `VAN_AFTER`, `DRIVE`, `DRIVE_FROM` | 3 s; 4 s; 26 m | from the dogs fooled to the van coming; its drive down the strip; how far north of its spot it comes from |
+| `SPOT`, `SIZE` | (95.55, −1.2); 2.0 × 2.45 × 6.0 m | its middle, parked across the gate outside it, its west side 0.25 m off the wall's line; wide, high, long |
+| `CLEAR`, `UNDER_TALL` | 0.62 m; 1.4 m | its underside over the ground; its underside's collider, on the gap's layer, up to this |
+| `OPEN_AFTER`, `GATE_SWING` | 0.6 s; 1.5 s | parked, then the gate unlocked; its swing open |
+| `POST` | (91.6, −1.2) | the officer's post in the lane |
+| `TORCH_REACH`, `BEAM` | 10 m; 30° | his torch: how far, how wide |
+| `SWEEP`, `SWEEP_TIME` | 70°; 5 s | how far each way from the barking it turns; a sweep there and back |
+| `REST` | 2 s | back at his post after a chase, before he's after him again |
+| `PAST`, `RUN_ON` | 0.35 m; 1.6 s | through, past the van's far side; then on into the block on his own |
+| `FADE_TIME`, `END_HOLD` | 1.2 s; 3 s | the fade to the card, and the card held, as Level 1's |
+
+**What the canvas and the plan didn't say, or what's built otherwise** (Claude Code's):
+- **Where the van stops.** The canvas has it stop in the lane at x 65 to 71, the gate open 24 m further on. The pocket park is open to the lane all along its north side, so he could walk round the van to the gate, and "Under it, not past it" wouldn't hold. So it pulls up across the gate, outside it, its length along the wall, where it plugs the gateway: the only way through the gate is under it. The plan's "turning into the lane" becomes pulling up across the gate.
+- **Its clearance,** 0.62 m, not the canvas's 0.35 m: the beanie he wears is 0.56 to 0.57 m over his feet sneaking, so under 0.35 m it would go into the van. It's the chase's stone's 0.6 m, and a little.
+- **Under it takes about 2 s,** not 1.4 s: the van's 2 m wide, and he sneaks at 1 m/s.
+- **The officer's rig. Level 2's decision 4 has him on `human_male.glb`, dressed. He's on the low-poly man's, as the cook is,** because `human_male.glb` is plain clay with no clips, and the officer needs a walk, a run, a stand, a look about and a stamp now. Mine to decide: keep him so, or move him to `human_male.glb` with clips of his own, a piece of its own (and the officer's own body for Level 3).
+- **No new clips.** The canvas's "the officer's torch sweep and catch-pole lunge": his sweep is his whole body turning in `guard`, and his lunge is the town's catch, his `shoo`. The two clips are for later, with his rig.
+- **He faces the barking:** the tree the dogs were fooled up, so where it's safe to come round him depends on which tree. Behind him, by the van, is never swept.
+- **One shoo, then back to his post and a rest,** as the cook's at the patio (CHANGE-BRIEF.md, "the customer's start, and the cook out of the side door"): standing still in front of him, he was caught again and again.
+- **The dogs** stay barking up their tree: the van doesn't take them.
+- **No sound yet:** the siren, the van and the officer are phase 8's. The task's chime plays.
+
+**Measured** (19 Dec 2026), at 60 fps (30 and 144 below):
+- the van came 181 ticks after the dogs were fooled (`VAN_AFTER`, and the tick it sees the task on), was parked 240 ticks (`DRIVE`) later at (95.55, −1.2), the gate unlocked 36 ticks after that and open 90 ticks after that, its far end lying at (88.3, −4.2);
+- the officer came in at (93.9, −1.2), walked to his post, and faced the oak at −74.2°, his torch turning from −70.0° to 70.0° about that;
+- sneaking 6.53 m in front of him through a whole sweep, not seen; standing there, his torch found him within the sweep and he was after him;
+- caught, he leapt from (85.34, 0.57) to (83.80, 0.99), west, the beanie on his head;
+- put in his torch's beam on the officer's way back, he was seen and not chased; back at his post, the officer was after him again 2.50 s later;
+- behind him, by the van, never seen through a sweep; under the van, not seen with the officer turned to it; in the gateway, seen;
+- upright, the van stopped him at x 94.26; sneaking, he was under it 2.0 s and through 163 ticks after he set off, at x 96.92, then ran on to x 102.94 in 1.6 s;
+- the card; the city's music at −14.6 dB by then, from −11.0 dB; the save at Level 2, as before; then the title, Level 1 under it;
+- the same at 30, 60 and 144 fps, line for line, but his walk under the van, a tick longer at 30 fps (164 ticks).
+
+**The tests:**
+- **`tests/test_van.gd`** (new, 25 checks), the real game from F1's points, with real input, the traffic and the arrival held off:
+  - F1's "The van: at the gate";
+  - before the dogs are fooled: no van, the officer in it, the gate shut;
+  - the van's coming, parking, solid, task 8 the key task, the gate open, the officer out, dressed, at his post, sweeping, his torch;
+  - his torch: sneaking out of its reach, standing in it, the chase and the "!", caught and leapt west with the beanie, straight back, the rest;
+  - behind him never seen; under the van never seen, even looked at; in the gateway seen;
+  - upright, the van stops him; sneaking, under it and through: task 8, its chime, the keys, the run on, the card, the music, the save, the title.
+  - 25 of 25 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - the van never made solid: 4 of 25 fail, the first "parked, it's solid";
+  - no walking back after a chase (`returning` never set): 2 of 25 fail, the first "he walks straight back to his post";
+  - his torch not blocked by the van's bulk: 2 of 25 fail, its settings and "under the van ... he's out of the torch's sight" (seen).
+- **The others that reach the code it changes,** each as before, with no script error in any: `test_city_ground.gd` 51 at 30, 60 and 144 fps; at 60 fps `test_dogs.gd` 26, `test_wrong_tree.gd` 22 (the van now comes after its dogs are fooled), `test_birdbath.gd` 14, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 24, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, and with F1's new button `test_fonts.gd`, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/dog_van.gd`, `scripts/officer.gd`, `scripts/officer_wear.gd`, `tools/blender/build_officer_wear.py`, `assets/characters/lowpoly_man_officer.png`, `assets/characters/officer_wear.glb` (and their imports), `tests/test_van.gd`;
+- **Changed:** `scripts/main.gd` (the van and the officer, F1's "van" point, `city_music_out()`), `scripts/dev_menu.gd` (its button), `scripts/dogs.gd` (`fool_now()`), SOURCES.md.
+- **Not touched:** `town.gd` (its gate is moved, not changed), `town_person.gd`, `cook.gd` and the town's other files; Level 1; `shaders/`; the low-poly man's `.blend`, `.glb` and clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate":
+- the van at the game camera: coming down past the wall, pulled up across the gate, its paw and words;
+- the gate swinging open, and the officer coming in: his uniform and cap, his torch and catch-pole;
+- his torch's sweep, and coming round him unseen;
+- sneaking under the van, and the run on into the block;
+- the card, and back to the title;
+- whether he should be on `human_male.glb`, with clips of his own.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "Look at the tasks that are remaining and just keep doing them". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 19 Dec 2026: the officer on the male human, with clips of his own
+
+"Build human_male's clips". Level 2's decision 4, kept on 16 Dec 2026, has lot 1's owner and the officer on `human_male.glb`, dressed. The van's revision above built the officer on the low-poly man instead, because the male human had no clips, and left the choice to me. This makes the officer the male human, dressed, with clips of his own. The original text stays above, as this file's rule is.
+
+**As built:**
+- **The man stood up and dressed** (`tools/blender/build_human_male.py`, new), in a background Blender, from `assets/characters/humans.blend`, which it doesn't save:
+  - stood as the camper on the male human is (`build_human_camper.py`'s stance), and that made his rig's rest pose; centred on his feet, his soles on the ground;
+  - **dressed on his own body,** not in clothes over it, so nothing pokes through as he moves. His body is cut along clean seams first (the belt, the boots' tops, the cuffs, the collar), then each face coloured as its part: a khaki shirt with long sleeves and a collar, olive trousers, a black belt, dark boots, his skin and his hair;
+  - **his small things,** each a mesh of its own on his surface, skinned as the body under it: a blue cap with a brim, a nose, eyes, brows and a moustache, a gold badge, pocket flaps, a placket and buttons, a brass buckle and a blue patch on each arm;
+  - the colours as the low-poly officer's were: the shirt `c2ad80`, the trousers `454f3b`, the cap `2f5d7c`, the van's paw blue.
+- **His clips** (`tools/blender/animate_human_male.py`, new), keyed on his 62 bones at 24 fps, in place, on the solver `animate_human_camper.py` keys the camper on the male human with (its legs solved to planted feet, its arms to points):
+
+| Clip | Frames | What it is |
+|---|---|---|
+| `guard` | 96 (4 s), loops | on watch: the torch out ahead of him in his right fist, the catch-pole upright in his left, breathing, his weight shifting, glancing about |
+| `walk` | 28, loops | the camper's stroll, 1.11 m/s at its own rate (the town's people walk at 1.10), the pole carried upright at his side |
+| `run` | 16, loops | the camper's run, 3.60 m/s (they run at 3.56), the same |
+| `look_about` | 72 (3 s), loops | from his guard, his shoulders and head turning one way and the other, the torch going with them |
+| `shoo` | 27 (1.125 s) | the catch-pole's lunge: a wind-up, then the pole thrust out ahead of him and down at the raccoon, and back to his guard |
+| `bend` | 36 (1.5 s) | he stoops and picks a thing up off the ground ahead of him in his right hand, in it by `TAKE_GRIP` (0.55 s), and straightens up with it at his chest |
+
+- **`assets/characters/human_officer.glb`** and `.blend`; its `.glb.import` has the four loops, 24 fps, and the animation optimizer off, as the dogs'. Built twice, byte for byte the same.
+- **`scripts/officer.gd`:** his rig is `human_officer.glb`; his torch rides his right hand (`Hum_r.002`), along its fingers, and his catch-pole his left (`Hum_l.002`), along its thumb's side; what he takes back goes in his right hand (`hold()`, on his own rig's bone). His torch's light, his sweep, his post and his chase are as they were.
+- **Gone,** never kept: `scripts/officer_wear.gd`, `tools/blender/build_officer_wear.py`, `assets/characters/lowpoly_man_officer.png`, `officer_wear.glb` and `officer_wear_atlas.png`.
+- **`tools/blender/animate_human_camper.py`:** its solver can be given another body's soles and palm (`Body`'s `soles`, `low`, `palm`), the camper's as before by default. Nothing it makes changes.
+
+| Name | Value | What it is |
+|---|---|---|
+| `BOOT_TOP`, `BELT`, `COLLAR` | 0.15 m; 0.965 to 1.025 m; 1.455 to 1.505 m | his clothes' seams, over his soles |
+| `CUFF` | 0.012 m | his cuffs, this far short of his wrists |
+| `PALM` | (0.259, 0.020, 0.784) | his left palm at rest, where a solved hand's target goes (the right mirrors it) |
+| `FIST` | 0.075 m | how far along his hand's bone his torch and pole sit, in his fist |
+
+**What my word didn't say** (Claude Code's):
+- **The officer only, for now.** Lot 1's owner is task 4's, and comes on the same body and clips, dressed in its `DRESS` table, with what he needs added then (his broom).
+- **Clothes as colours on his body,** not garments over it, as the camper on the male human's are: that's what keeps him from poking through as he bends and lunges. They read as a shirt and trousers from the game's camera; up close, he's a mannequin in a uniform.
+- **A baseball cap,** not the low-poly officer's peaked one: animal control's, and it reads at the game's camera.
+- **The catch-pole's lunge is his `shoo`:** town_person.gd plays `shoo` when anyone catches him, so the lunge needs no change there.
+- **His left hand carries the pole steady** walking and running, so it doesn't swing a metre round; his right swings with the torch.
+- **His bend's hand stops about 0.3 m off the ground** in a deep stoop, short of where the solver aims it. The thing he takes back is put in his hand at `TAKE_GRIP` by the game, wherever it lay.
+
+**Measured** (19 Dec 2026):
+- **in Blender:** 13 parts, 3,025 triangles, 1.805 m to the top of his cap; his limbs reach their targets within 3 mm in his guard, walk, run, look about and lunge;
+- **in the game** (`tests/test_human_officer.gd`, his clips from their own tracks, the same at 30, 60 and 144 fps):
+  - a planted foot goes back at 1.113 m/s walking and 3.557 m/s running;
+  - standing, his soles at 0.000 m; in every clip, his body never lower than −0.005 m;
+  - his guard: the torch at his waist, 0.29 m ahead of him, pointing ahead and down; the pole within 12° of upright, and within 18° walking, running and looking about;
+  - looking about, his head turns 58° each way;
+  - his lunge: the pole 26° down, its loop 0.22 m off the ground and 1.76 m ahead of him;
+  - his bend: his right hand 0.30 m off the ground and 0.38 m ahead of him at `TAKE_GRIP`, and at his chest, 1.08 m up, by its end.
+- **the van's test,** as before: the officer out at (93.9, −1.2), at his post facing the oak, his sweep −70° to 70°, caught and leapt west, back to his post, rested 2.50 s; under the van not seen; through in 163 ticks.
+
+**The tests:**
+- **`tests/test_human_officer.gd`** (new, 15 checks), his `.glb` as Godot imports it:
+  - one skeleton and one player, his body and its 12 small things skinned on it;
+  - his six clips and no others, the ones the town's people and he play; their lengths, a key every 1/24 s, the loops looping and their seams; the lunge starting and ending on his guard, the bend starting on it;
+  - the walk and the run in place, at the speeds the town's people move him;
+  - his soles on the ground, and his body never under it;
+  - his guard's torch and pole; the pole carried upright; looking about; his lunge; his bend.
+
+  15 of 15 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back after and the `.glb` rebuilt byte for byte as it was:
+  - his walk without the pole carried: 1 of 15 fails, "walking, running and looking about, he carries the catch-pole upright" (it fell to −0.07, swinging forward);
+  - the lunge set to loop in its import: 1 of 15 fails, the loops' check;
+  - his clips imported at 30 fps: 1 of 15 fails, their keys' (121 keys in the guard's 4 s).
+- **`tests/test_van.gd`:** 25 checks, as before. One measures differently, with the same expected value: "the officer's out through the gateway, in his uniform and cap, his torch in one hand and his catch-pole in the other", which looked for the low-poly officer's texture and cap, now finds him on `human_officer.glb`, his body's shirt khaki, his cap skinned on his skeleton, his torch in his right hand and his pole in his left. 25 of 25 at 30, 60 and 144 fps.
+- **The city's tests,** each of which builds the officer, at 60 fps, each as before, with no script error in any: `test_city_ground.gd` 51, `test_dogs.gd` 26, `test_wrong_tree.gd` 22 (the van comes after its dogs are fooled), `test_birdbath.gd` 14, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 24, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13 and `test_pause_menu.gd` 26. Level 1 builds no officer. A scratch run: his `hold()` puts what he takes back in his right fist, 0.28 m off the ground at `TAKE_GRIP`. The whole list isn't run for this piece.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate"; or the stills in `design/level2/officer/`:
+- the officer at the game's camera at night: whether he reads as animal control, beside the low-poly cook and the girl;
+- his guard and sweep with the torch; his walk to his post with the pole;
+- his lunge when he catches the raccoon;
+- whether the mannequin's look up close is all right, or wants clothes of their own.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "Build human_male's clips". Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: what phase 4 of the city builds, its third piece, the raccoon-proof bin
+
+"Look at the tasks that are remaining and just keep doing them." This is task 4, "Prove the raccoon-proof bin wrong", from what's left of phase 4 of "Level 2, the city, from where the roll leaves him", with lot 1's owner, on the male human as Level 2's decision 4 has him. The canvas's Tasks page: "Hold E 1.2 s on each of three bungee cords. The third is reached only from the blind strip along the wall." Ticked: "The lid flies off over the fence, with a clang heard 10 m." If it goes wrong: "2 s in its light: the owner comes out with a broom." Its Rules page: "Lot 1's owner ... in a dressing gown, with a broom: out after 2 s in the motion light; hooks the cords back on." The original text stays above, as this file's rule is.
+
+**As built:**
+- **The bin** (`scripts/lot_bin.gd`, new, built by `city.gd` after the birdbath and before the town, so the town's walkways go round it): a green wheelie bin on lot 1's back porch, east of the back door, where the canvas has it, 0.58 × 1.05 × 0.69 m, its back 1.15 m off the house's wall, solid on layer 1.
+- **Its three cords,** bungees strapped over its lid, one over its front, one down its west side and one over its back. E held `CORD_HOLD` (1.2 s) at one tugs it off with his jaws (his `drag`, as at the tablecloth).
+- **The motion light,** on the wall over the bin: the owner's, against raccoons. It lights a fan of the yard `LIGHT_REACH` (5 m) out and 60° each side of straight out from the wall, but not the strip along the wall itself (`BLIND`, 0.9 m), which it can't see down into.
+  - The front and west cords are in its fan; the back one is reached only from the dark strip, and the way to it along the wall is dark only in that strip. The yard's east side is in its light; its west side, by the fence, isn't.
+  - It comes on as he's in its fan, and stays on `LIGHT_STAY` (4 s) after it last saw him.
+  - Hidden, he isn't seen by it.
+- **All three off:** the lid flies off over the fence into lot 2 (`LID_FLY`, 0.9 s) and lands with a clang heard `CLANG_HEARD` (10 m), sharp. Task 4 ticks on the tick the lid comes off, with its chime, once. What was in it spills out on the porch: a chicken leg, his to eat as the diner's food is (`camp_food.gd`), and the owner's to take back if he's caught with it.
+- **In its light `LIGHT_FOR` (2 s) at a stretch** (stepping out of it starts the count again), it calls lot 1's owner.
+- **Lot 1's owner** (`scripts/lot_owner.gd`, new, one of the town's people, built by `main.gd`): indoors, out of sight, seeing and hearing nothing, till his light calls him. Then:
+  1. he's out of his back door after him, a "!" over him, giving up `GIVE_UP` from where the light saw him;
+  2. caught, the raccoon's shooed, dropping what he holds but the beanie, and the owner takes it back;
+  3. then, not after him again on his way (`answering`, as the cook's one shoo), he goes to his bin, bends to it and hooks back on whatever cords are off;
+  4. and goes back in, with whatever he took back.
+  - While he's out, his light calling again brings nobody more.
+- **His look** (`tools/blender/build_human_male.py -- owner`): the male human in a plum dressing gown to his knees, open at the neck over pale blue pyjamas, with lighter lapels, a sash and a pocket; slippers; bald on top with a grey fringe. His clips are the officer's (`animate_human_male.py`). `assets/characters/human_owner.glb` and `.blend`; its `.glb.import` as the officer's.
+- **His broom and his mug** (`lot_owner.gd`), in his hands: the broom up from his left fist with its bristles at the top, raised over him in his guard and swatted down at the raccoon in his lunge (`shoo`); a mug of tea in his right.
+
+| Name | Value | What it is |
+|---|---|---|
+| `BIN_AT`, `BIN` | (57.1, −11.7); 0.58 × 1.05 × 0.69 m | the bin on lot 1's porch (the canvas's), and its size (the brief's 1.05 m high) |
+| `CORD_HOLD`, `CORD_REACH`, `CORD_FACING` | 1.2 s; 0.5 m; 50° | E held at a cord (the canvas's), how near and how far round |
+| `LIGHT_AT`, `LIGHT_REACH`, `LIGHT_HALF` | (57.1, 2.6, −13.12); 5 m; 60° | the motion light on the wall over the bin, how far its fan reaches (the brief's 5 m), how wide each side |
+| `BLIND` | 0.9 m | the strip along the wall it can't see |
+| `LIGHT_FOR`, `LIGHT_STAY` | 2 s; 4 s | in its light at a stretch, the owner's called (the canvas's); how long it stays on after |
+| `LID_FLY`, `LID_LAND`, `CLANG_HEARD` | 0.9 s; (62.0, −10.6); 10 m | the lid's flight, where it lands in lot 2, and its clang (the canvas's 10 m) |
+| `DOOR`, `HOOK_AT` | (55.4, −12.75); (57.1, −10.85) | where the owner comes out and goes in; where he stands to hook the cords back on |
+
+**What the canvas didn't say** (Claude Code's):
+- **The owner is the male human,** as decision 4 has him, not the canvas's chubby man.
+- **Where the light is,** and its fan: over the bin, 60° each side of straight out, and the dark strip 0.9 m along the wall, so the bin's back is in it and its front and west side aren't.
+  - Built first by the back door, 2.6 m west of the bin. There the bin's back was out of the fan's side anyway, so the dark strip did nothing: the test passed with it taken out. Over the bin, the strip is the only dark way to the back cord.
+- **"2 s in its light" is at a stretch:** stepping out into the dark starts the count again. So each of the front and west cords can be tugged off in the light, 1.2 s, without bringing him out, if he steps out between them.
+- **He tugs the cords off with his jaws** (`drag`). No new clip.
+- **What was in it:** a chicken leg, the town's food, his to eat.
+- **Where the lid lands:** over lot 1's east fence, in lot 2's yard. Its clang can wake the big dog asleep in the lane once the dogs are restless (9.3 m off), as any noise can.
+- **The broom bristles-up,** so the officer's clips serve him: raised in his guard, swatted down in his lunge. And a mug of tea, for the man in his dressing gown.
+- **With the lid off,** the light can still call him out; there's nothing to hook, so after his shoo he goes straight back in.
+- **Not built:** being seen half as far again in the light (phase 3's light); the windows that light up at a noise (phase 4's next piece); the clang's and the owner's sounds (phase 8).
+
+**Measured** (19 Dec 2026), at 60 fps; the 144 fps run the same line for line, and the 30 fps run but for where his walk ended (4 cm) and a cord's time (1.25 s), as keys reach the game a tick late there now and then:
+- in from the lane by lot 1's gate, up the west fence and along the strip by the wall to behind the bin: never in the light;
+- the back cord from the dark strip: off 1.23 s into E, never in the light; the front and west cords not usable from there;
+- the west cord, in the light: off in 1.23 s; the owner called 120 ticks (2.0 s) after the light came on, out of his back door at (55.42, −12.72), after him with a "!", and caught him 0.15 s later, the beanie on his head;
+- him put 1.6 m in front of the owner on his way to the bin: not after him again; the cords all back on 2.43 s later, after one bend; back in 2.12 s after that; called once;
+- its light on as he stepped into it, dark 3.93 s after he was out of it;
+- all three again, the west and the front each 1.23 s in the light: nobody called; the lid landed at (62.0, 0.03, −10.6), a clang heard 10 m round, sharp; task 4 ticked on the lid's tick, one chime; a chicken leg on the porch at (56.98, −11.03).
+
+**The tests:**
+- **`tests/test_lot_bin.gd`** (new, 17 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: the bin, the owner and the light's fan; in from the lane in the dark; the back cord from the dark strip, and the others out of reach from there; the owner called, out, catching him, not after him again, hooking the cords back on and going in; the light's on and off; all three, the lid, its clang, the task and the chicken leg. 17 of 17 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after: 
+  - no dark strip along the wall (`BLIND` 0): 10 of 17 fail, the first the light's fan (dark in the strip: lit);
+  - the owner not hooking the cords back on: 1 of 17 fails, "he bends to the bin and hooks every cord back on" (two cords still off).
+- **The city's tests,** each as before, with no script error in any, run with the light at its first place by the back door (moving it changed only what it lights): `test_city_ground.gd` 51 at 30, 60 and 144 fps, its walks into lot 1's and lot 2's yards among them; at 60 fps `test_van.gd` 25, `test_human_officer.gd` 15, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_birdbath.gd` 14, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 24, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13 and `test_pause_menu.gd` 26. Level 1 builds no bin. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/lot_bin.gd`, `scripts/lot_owner.gd`, `tests/test_lot_bin.gd`, `assets/characters/human_owner.glb` and `.blend` (and their imports), the stills in `design/level2/owner/`;
+- **Changed:** `scripts/city.gd` (the bin, before the town: three lines, with city-town-grey's word asked), `scripts/main.gd` (its wiring, and the owner), `tools/blender/build_human_male.py` (the owner's `DRESS`, his gown's open neck, his fringe), `tools/blender/README.md`, SOURCES.md.
+- **Not touched:** `town.gd` and the town's other files; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through lot 1's gate off the back lane:
+- the bin, its cords and the motion light on the porch at the game's camera;
+- the light's fan: whether the dark strip along the wall reads as the way to the back cord;
+- the owner in his dressing gown with his broom and mug, out of his back door after him, and hooking the cords back on;
+- the lid flying over the fence into lot 2.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "Look at the tasks that are remaining and just keep doing them". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: what phase 3 of the city builds, the cook's coffee break and the donut
+
+"The donut (task 3)". This is task 3, "Swipe the cook's coffee-break donut", hint "Make a racket elsewhere.", phase 3's second piece as the diner was split ("Cook first"). The canvas's Tasks page: "Every other run, the cook sits on his bucket for 20–30 s, facing the lane. A noise 5 m off sends him to look for 8 s." Ticked: "The donut is in his mouth." Wrong: "He comes back too soon: shooed, and the donut taken back." The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 19 Dec 2026:
+- the donut: "In his hand". The other was on a crate beside him all through his break;
+- the canvas's 5 m: "At least 5 m off". The other was within 5 m;
+- his sit: "New clip, sat on the bucket". The other was standing, in his `drink`;
+- which runs: "First run, then every other". The other was his second run, then every other.
+
+**As built:**
+- **The bucket** (`diner.gd`, `BUCKET`): upturned by the back door, where the canvas's level map has it, at (45.5, −9.0), 1.2 m out from the diner's back wall and east of the hatch. A grey pail, wider at its foot, 0.40 m high, solid to its top as a cylinder on layer 1, so the town's walkways go round it.
+- **His break** (`cook.gd`): runs 1, 3, 5 and so on end with it, after his second bag:
+  1. in by the back door for his coffee, `BREAK_FETCH` (3 s);
+  2. out again, his mug in his left hand and a donut in his right, to his bucket;
+  3. sat on it facing the lane, in his `coffee`, for `BREAK_TIME` (20 to 30 s), drawn from numbers of its own, seeded, so his runs' times are as they were;
+  4. back in with them. His next run comes at least `BREAK_REST` (10 s) after he's in.
+- **A noise while he sits:**
+  - **at least `LURE_FROM` (5 m) off him, and no further than `LURE_FAR` (10 m):** he sets the donut down on the bucket's top, gets up, walks to `LURE_STOP` (1.3 m) of it and looks about there for `LURE_LOOK` (8 s). His walk can take up to `LURE_WALK` (12 s). Then he comes back;
+  - **nearer, or further:** he turns to it where he sits, his seat on the bucket as he turns, for `LOOK_FOR` (2 s), and back to the lane.
+- **Back at his bucket:** he picks the donut up and sits again. If it's gone, he scratches his head (`confused`) for `MISSING_LOOK` (3 s), and goes in. His break's over.
+- **Task 3** (`diner.gd` `DonutTake`): while the donut's on the bucket, E (a press) takes it. The task ticks, with its chime, and it's in his jaws: his to eat (`camp_food.gd`), and the cook's to take back if he's caught with it ("town_loot"), as the burger and the pie are. While it's in the cook's hand there's no E at the bucket.
+- **He comes back too soon:** seeing him, he's after him, as the town's people are. Caught, the raccoon drops the donut and keeps the beanie. The cook takes it back, carries it in by the back door, and his break's over. The task stays done.
+- **Going after him from his bucket,** or answering the customer's call, he sets the donut down on the bucket first, then picks it up when he's back.
+- **His new clip, `coffee`,** on the low-poly man's rig, keyed in Blender as his others are (`tools/blender/animate_lowpoly_man.py` `coffee_clip()`):
+  - 150 frames at 25 fps (6 s), looping, in place: his root `SIT_BACK` (0.39 m) in front of the bucket's middle, his hips down over it;
+  - sat with the donut in his right hand and the mug in his left, both resting on his thighs near his knees;
+  - a bite of the donut, chewing, a look one way, a sip of coffee with his head back, a look the other way.
+  - Re-exported, his other 17 clips, his mesh, his skin and his nodes came out byte for byte as they were. `coffee` is all the export adds. Its loop is in `lowpoly_man.glb.import`.
+- **His mug and the donut in his hand** are drawn in code: a cream diner mug with a teal band (the neon cup's teal), and a donut with pink icing and sprinkles (nothing red). Both are held by his hand bones, placed only by `cook.gd`. On the bucket the donut's placed only by `diner.gd`, and in the raccoon's jaws by `player.gd` `_carry()`.
+- **Sat, he sees from where his head is** (`SEATED_EYES`), and he's solid to the raccoon but doesn't move.
+
+| Name | Value | What it is |
+|---|---|---|
+| `BUCKET`, `BUCKET_TOP` | (45.5, −9.0); 0.40 m | the bucket's middle (the canvas's), and its top |
+| `BREAK_FETCH` | 3 s | inside for his coffee |
+| `BREAK_TIME` | 20 to 30 s | sat on his bucket (the canvas's) |
+| `BREAK_REST` | 10 s | in again, the least before his next run |
+| `SIT_BACK` | 0.39 m | his root in front of the bucket's middle, sat (the clip's) |
+| `LURE_FROM`, `LURE_FAR` | 5 m; 10 m | how far off a noise sends him to look: at least the canvas's 5 m, and no further than 10 m |
+| `LURE_STOP`, `LURE_WALK`, `LURE_LOOK` | 1.3 m; 12 s; 8 s | how near it he walks, the most his walk can take, and how long he looks (the canvas's 8 s) |
+| `MISSING_LOOK` | 3 s | back to find it gone, his head-scratch |
+
+**What the brief and the canvas didn't say** (Claude Code's):
+- **No further than 10 m.** A dog's bark carries 20 m, so without it he'd walk off across the town at the dogs. His own chitter carries 8 m, so for the raccoon's noises it never matters.
+- **Where he goes to look:** to the noise, as a man in the camp went to his lead, stopping 1.3 m short.
+- **Coming back to find it gone,** he scratches his head and goes in, so a swiped donut reads as one.
+- **A nearer noise** turns him round on his bucket. Turned toward the raccoon, he can see him, so the racket has to come from out of his reach.
+- **His coffee goes with him:** he keeps the mug in his hand when he goes to look, or after the raccoon.
+- **The dumpster test holds his breaks off** (`Cook.breaks_held_off`, as `Highway.held_off`): it measures his trash runs as they were. With the break in, his runs after the first come later, and 5 of its 22 checks fail.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- **his break:** after his first run's second bag, in by the back door, out again 3.02 s later with his mug and a donut, and sat on his bucket 4.2 s after that. Sat, his root 0.000 m off his seat, facing the lane, in his `coffee`; his hips 0.017 m off the bucket's middle and 0.51 m up;
+- **with the donut in his hand,** no E at the bucket, the raccoon right beside it behind him;
+- **sat** 26.90 s, then in again 4.2 s later, his mug and donut away, his next run 10.0 s off;
+- **his second run:** two bags and back in, with no break;
+- **a nearer noise,** his chitter 4.4 m off, out of his sight: he turned 1.48 rad to it on his bucket, his seat on it to the millimetre, and was back facing the lane 0.9 s after his look;
+- **a noise 10.6 m off,** heard 20 m: he turned 0.88 rad to it, and stayed sat;
+- **his chitter 5.8 m off,** in front of him but out of his reach: the donut down on the bucket's top and him up on the same tick. He looked about 1.48 m from it, for 8.02 s;
+- **task 3,** E at the bucket while he was off it: ticked, the donut in his jaws;
+- **back to find it gone:** `confused` for 3.02 s, then in 4.2 s later, his mug away;
+- **too soon:** back 11.9 s after the donut was taken, he caught him with it. The donut dropped, the beanie on his head; he carried it in by the back door, gone 8.9 s on, and his break was over, the task still done;
+- **held off,** his third run: two bags and back in, with no break;
+- the three rates' lines the same, to the last digit.
+
+**The tests:**
+- **`tests/test_donut.gd`** (new, 16 checks), the real game from F1's city start, with real input, the traffic and the arrival held off, at 30, 60 and 144 fps:
+  - the bucket, solid, the walkways round it; his `coffee` on his rig, 6 s, looping;
+  - his first run's break: in, out with his mug and donut, sat right, no E at the bucket while the donut's in his hand, up after `BREAK_TIME` and in;
+  - his second run with no break;
+  - a nearer noise, and one past `LURE_FAR`: he turns on his bucket and stays;
+  - his chitter 5.8 m off: the donut down, and him off to look;
+  - task 3; his look; back to find it gone;
+  - too soon: caught, the donut dropped and taken back in, the beanie kept, the task still done;
+  - breaks held off.
+
+  16 of 16 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `cook.gd` put back byte for byte after:
+  - every noise sending him off (`LURE_FROM` 0): 4 of 16 fail, the first the nearer noise's (he walked off, 2.6 m off his seat);
+  - the donut kept in his hand as he goes to look: 6 of 16 fail, the first the lure's (no donut on the bucket).
+- **`tests/test_dumpster.gd`** (22 checks, as before) holds his breaks off. Without it, with the break, 5 of 22 fail at 60 fps, from "hidden in it and away, the cook never saw him" on: his second run comes later. With it, 22 of 22 at 30, 60 and 144 fps.
+- **`tests/test_pie.gd`:** 24 of 24 at 60 fps, as it is, with the breaks on.
+- **The others that build the cook or his rig,** at 60 fps, each as before, with no script error in any:
+  - the city's, with the breaks on: `test_city_ground.gd` 51, `test_highway.gd` 30, `test_dominoes.gd` 13, `test_arrival.gd` 16, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8;
+  - the dogs session's: `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_birdbath.gd` 14, `test_lot_bin.gd` 17 and `test_human_officer.gd` 15;
+  - Level 1's, with the low-poly man's rig: `test_keeper_logs.gd` 11 and `test_chase_lane.gd` 26 (the men's `climb`); and `test_fonts.gd`.
+- **The whole list isn't run for this piece.** It's run at phase 3's end.
+
+**What it touches:**
+- **New:** `tests/test_donut.gd`;
+- **Changed:** `scripts/cook.gd`, `scripts/diner.gd`, `tools/blender/animate_lowpoly_man.py`, `assets/characters/lowpoly_man.blend`, `.glb` and `.glb.import`, `tests/test_dumpster.gd` (its breaks held off);
+- **Not touched:** `main.gd`; Level 1 (the camp's low-poly man and the keeper have the clip but never play it); `shaders/`; his other clips; `project.godot`; the camping pack.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then round to the diner's yard. His first run is 45 s in, and his break about 14 s after that:
+- the cook on his bucket: his sit, the bite and the sip, the mug and the donut in his hands;
+- a chitter from the back lane's mouth, him setting the donut down and going to look;
+- taking the donut from the bucket, and him finding it gone;
+- whether 8 s looking, and his walk there and back, is too long a window or too short.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "The donut (task 3)", and of its options, "In his hand", "At least 5 m off", "New clip, sat on the bucket" and "First run, then every other". Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: what phase 4 of the city builds, its fourth piece, the windows
+
+"The windows", of Claude Code's two next pieces, after "Look at the tasks that are remaining and just keep doing them". This is the last piece of phase 4 of "Level 2, the city, from where the roll leaves him", the canvas's Rules page: "The windows: Lit by noise, they see 6 m in a 70° cone, snap photos and call out. Only lot 1's owner comes out." Level 2's numbers: "The windows | 6 m, 70° | lit by a noise, how far they see, in what cone". The original text stays above, as this file's rule is.
+
+**As built** (`scripts/house_windows.gd`, new, built by `main.gd` `_ready_city()` after lot 1's owner):
+- **Lit by noise:** a noise heard `LOUD` (8 m) or further round that reaches a house's back wall's middle (`ear()`) lights all four of its windows. That's his laugh, a clang, the dominoes, a dog's bark; not his footfalls or his landing (6 m), nor the birdbath's splash (3 m).
+  - It stays lit `LIT_FOR` (12 s) after the last such noise, and as long as it sees him.
+  - It reads what the town heard (`town_folk.gd` `heard_log`) and writes nothing there.
+- **Someone comes to the window:** `WAKE` (1 s) after it's lit, a figure, head and shoulders, at each of its two ground-floor windows. From then they watch.
+- **What they see:** a cone from each ground-floor window (`vision_cone.gd`, the camp's), `SIGHT` (6 m) long and `SIGHT_ANGLE` (70°) wide, the canvas's, times the town's `SNEAK_SIGHT` (0.55) while he sneaks. They see over the pickets, as the town's people do, and never him hidden. Their cones show on the ground while they watch, red as they spot him.
+- **Seeing him:**
+  - the house tells the town where he is (`town_folk.gd` `saw()`), every tick it sees him;
+  - it snaps a photo: a white flash at its windows, counted (`photos`, `snapped`) for the posters to come. At most one every `PHOTO_GAP` (2 s), and one while it keeps seeing him;
+  - it calls out: a shout from the window, heard `SHOUT_HEARD` (10 m) round, sharp. The town's people and the dogs hear it as any noise. It lights no other house.
+- **Only lot 1's owner comes out:** lot 1's house calls him (`called`, `lot_owner.gd` `called()`), as his motion light does. While he's out, neither calls him again.
+- **Its look:** each lit house's panes glow warm, drawn just over house_look.gd's glass and behind its curtains and blinds, so they show between them; a warm light on its yard; the flash's light. Nothing in it is solid, and it writes nothing to the houses.
+
+| Name | Value | What it is |
+|---|---|---|
+| `LOUD` | 8 m | a noise heard this far round or further lights a house: his laugh and anything louder |
+| `EAR_HIGH`, `OUT` | 1.6 m; 0.15 m | where a house hears from, and its windows see from: its back wall's middle, and each ground-floor window's, this high and out from the wall |
+| `LIT_FOR` | 12 s | lit after the last noise, and after it last saw him |
+| `WAKE` | 1 s | from lit to someone at the window, watching |
+| `SIGHT`, `SIGHT_ANGLE` | 6 m; 70° | each ground-floor window's cone (the canvas's) |
+| `PHOTO_GAP` | 2 s | the least between a house's photos |
+| `SHOUT_HEARD` | 10 m | its shout, sharp |
+| `GLOW`, `YARD_LIGHT`, `YARD_REACH` | 1.15; 1.6; 5.5 m | the lit panes (the diner's windows' glow), and the warm light on the yard |
+| `FLASH`, `FLASH_LIGHT` | 0.25 s; 7 | a photo's flash |
+
+**What the canvas didn't say** (Claude Code's):
+- **Which noises:** "lit by noise" is read as a noise loud enough to wake a house, his laugh or louder. So he can run through a dark yard; a laugh in it lights it.
+- **Where a house hears:** at its back wall's middle. All four windows light together.
+- **Only the ground floor sees.** The upstairs windows light, and look on.
+- **A beat before they watch** (`WAKE`, 1 s): someone has to come to the window, so a laugh that lights a house leaves a moment to get out of its sight.
+- **The photos** are counted for the posters, phase 3's last piece; till then only the flash shows them. The click is phase 8's.
+- **Calling out** is a shout of its own. The town's people are out of its reach of the yards, the owner is indoors hearing nothing, and the big dog asleep in the lane is 12 m or more from every house. Loose, the big dog goes to it, as to any noise.
+- **A shout lights no other house:** lot 1's and lot 2's are exactly 10 m apart, so otherwise one would light the next.
+- **The dominoes' "the cook comes to look"** isn't built: the cook's yard is 33 m off. Their clangs light lots 2 and 3; photos flash only if he's in their yards, and he's in the lane.
+- **The dogs' barks:** waking in the lane, the big dog's bark lights lots 1 to 3. Fooled up the oak, its barks are 20.9 m from lot 2's ear and 21.4 m from lot 1's, so the houses stay dark.
+- **Task 4's lid:** its clang lights lots 1 and 2. In the bin test's own run, 60 fps, lot 1 lit as the lid landed and snapped him at the bin 1.03 s later, so after the lid the yard's watched, and taking the chicken leg is a dash. Its owner was out already there, called by the motion light, so the window's call brought nobody more.
+- **Not built:** being seen half as far again in a lit window's light (phase 3's light).
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- dark, he stood 2.5 m in front of a window for 1.5 s, not seen;
+- running past lot 2's windows, 12 footfalls heard, no house lit;
+- his laugh in the lane, 10.1 m from lot 2's ear: none lit;
+- his laugh in lot 2's yard, 7.1 m from its ear: lot 2 lit on the tick after, alone; watching 1.03 s on, the figures and its cones showing; 7 m out, not seen;
+- sneaking 4.5 m in front of its west window, not seen; standing up, seen 0.067 s after (0.083 s at 30 fps): a photo, the flash, the town told where he was, to 0.00 m, and a shout from the window heard 10 m round, sharp; lot 1, 10.0 m off, not lit by it; the owner still in;
+- in its sight 2.5 s more, one photo; out of it and back, a second;
+- still lit 14 s after the laugh, seeing him; dark 12.033 s after it last saw him;
+- lot 1, lit by his laugh 6.6 m from its windows, out of the motion light: walking into its west window's sight, a photo, and the owner out of his back door on the same tick, after him, the motion light never calling; caught 1.68 s on, the beanie kept, and back in 5.92 s after;
+- the big dog waking: its bark lit lots 1, 2 and 3 on the tick after, not lot 4;
+- the 60 and 144 fps runs line for line; at 30 fps three lines a tick apart, as a key reaches the game a tick late there now and then.
+
+**The tests:**
+- **`tests/test_windows.gd`** (new, 17 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: the windows built; dark, they see nothing; his footfalls light none; his laugh in the lane lights none; his laugh in lot 2's yard lights lot 2 alone; nobody at its windows till `WAKE`; out of their reach, not seen; sneaking, then standing up; seen: a photo, its flash, the town told, the shout; lot 2 calls nobody out; the shout lights no other house; one photo, then another; lit while it sees him, and dark `LIT_FOR` after; lot 1 lit; its window calls the owner, not the light; he catches him and goes back in; a dog's bark. 17 of 17 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `house_windows.gd` put back byte for byte after:
+  - every noise lighting them (`LOUD` 0): 6 of 17 fail, the first "his footfalls light none";
+  - a shout lighting the next house: 1 of 17 fails, "the shout lights no other house" (lots 1, 2 and 3 lit);
+  - lot 1's window calling nobody: 2 of 17 fail, the first the owner's;
+  - no `WAKE`: 1 of 17 fails, "nobody at its windows till 1.0 s on".
+- **The city's tests, at 60 fps,** each as before, with no script error in any: `test_lot_bin.gd` 17, `test_city_ground.gd` 51, `test_birdbath.gd` 14, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_dominoes.gd` 13, `test_dumpster.gd` 22, `test_pie.gd` 24, `test_donut.gd` 16 (city-tasks' task 3, built alongside), `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_human_officer.gd` 15, `test_fonts.gd` 13 and `test_pause_menu.gd` 26. The two that walk the yards, `test_city_ground.gd` and `test_lot_bin.gd`, also at 30 and 144 fps, 51 and 17 each.
+- **Level 1's aren't run:** it builds no town. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/house_windows.gd`, `tests/test_windows.gd`;
+- **Changed:** `scripts/main.gd` (a preload, a var and its wiring after lot 1's owner), SOURCES.md.
+- **Not touched:** `town.gd`, `house_look.gd`, `town_folk.gd`, `lot_owner.gd` and the town's other files; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through lot 1's or lot 2's gate off the back lane:
+- a laugh in a yard: the windows lighting, the figures at them a second later, and their cones on the ground;
+- being seen: the flash, and the cone going red;
+- lot 1's owner coming out at his window's call;
+- whether 8 m, a second's beat and 12 s lit feel right, or the yards are too easy or too hard;
+- the windows lighting as the big dog wakes, and as the dominoes go over.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "The windows". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: the donut on a crate at his side, taken with his own grab
+
+"for the cook's donut steal it feels really cluncky currently he sits on the donut in the same location its place the way u grab it as well or try to get it as well is weird". This changes how task 3's donut is set down and taken, from "what phase 3 of the city builds, the cook's coffee break and the donut" (kept the same day). The original text stays above, as this file's rule is.
+
+**What was wrong,** in stills at the game camera:
+- **Where it went:** sent off by a noise, the cook set the donut down on the top of the bucket he sits on. So it lay on his seat, and he sat back down where it had been.
+- **How it was taken:** E at the bucket, a press from up to 0.9 m off (`DonutTake`), took it. The donut on the bucket went, and a new one was made at his mouth, so it popped into his jaws. He didn't move to it or reach for it, unlike everything else he picks up in the game.
+
+**My choice,** from Claude Code's two ways, each shown as stills in the game on 19 Dec 2026: "A: crate at his side". The other was a napkin on the ground beside the bucket.
+
+**As built:**
+- **The crate** (`diner.gd` `SIDE_CRATE`): a little milk crate, upturned, beside his bucket at his right hand, with a napkin on top. It's teal plastic with a post at each corner and slats round its sides. It's solid as a box on layer 1, so the town's walkways go round it. Drawn only in code.
+- **Setting it down** (`put_donut`): sent off by a noise, or going after the raccoon, the cook sets the donut on the napkin. It goes from his hand to the napkin over `SET_TIME`, up a little and down.
+- **Lying there:** it's a real thing of its own, one of the diner's food (`camp_food.gd`). It's frozen, the cook's ("town_loot"), and his to take ("grabbable", as all the diner's food is once the town's tasks are on the list). It sparkles as loot does ("shiny").
+- **Taking it:** E by the crate takes it as he takes anything (`player.gd` `_grab`). He leans to it, and it comes up off the napkin into his jaws, the grab's lines bursting round it.
+  - Task 3 ticks on that tick, as it's his.
+  - It's his to eat, and the cook's to take back if he's caught with it, as before.
+  - `DonutTake` and the donut made at his mouth are gone.
+- **Left there:** back at his bucket, the cook takes it up off the napkin. It comes into his hand over `GRIP_TIME` (`cook.gd`), and he sits again. Gone, he scratches his head facing the crate, where it was, and goes in, as before.
+- **While he sits,** it's in his hand, as before (the brief's "In his hand").
+- **One writer each:** the donut on its way down and lying on the napkin `diner.gd`; in the cook's hand `cook.gd`, its way up into his grip too; in the raccoon's jaws `player.gd` `_carry()`.
+
+| Name | Value | What it is |
+|---|---|---|
+| `SIDE_CRATE` | (45.0, −9.15) | the crate's middle, beside his bucket at his right hand |
+| `SIDE_WIDE`, `SIDE_TOP` | 0.34 m; 0.28 m | how wide it is, and its top: under `camp_food.gd` `HIGH` (0.3 m), so it's his to take from the ground, at his mouth's height |
+| `NAPKIN` | 0.2 m, 0.006 m thick | the napkin on it |
+| `SET_TIME` | 0.3 s | the donut from his hand to the napkin |
+| `ON_NAPKIN` | 0.15 m | how near the napkin's middle it must lie for the cook to find it there when he's back |
+| `GRIP_TIME` | 0.3 s | picked back up, the donut from the napkin into his grip |
+
+**What my choice didn't say** (Claude Code's):
+- **Which side:** his right, the hand he holds the donut in. His mug stays in his left hand when he goes to look, as before.
+- **The crate's height:** 0.28 m, his mouth's height, so he only leans in to take it. Over 0.3 m the game has anything he takes from up high be his only once he's up there too.
+- **Taken and dropped back on the napkin,** it's there for the cook to take back up. Dropped elsewhere, the napkin's bare.
+- **No sound,** as before.
+- **The pie** (task 2) is still taken by a press from the empty chair, made at his mouth as the donut was. It isn't changed here.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps, the same at each but for a few millimetres:
+- the donut set down from 0.12 m off his hand, onto the napkin 0.28 s on, a tick within `SET_TIME`, lying 0.000 m from its middle and 0.53 m from the bucket's top;
+- left there, he took it up 0.011 to 0.032 m from the napkin, in his grip 0.28 s on, and sat again, the napkin bare;
+- E by the crate: he leaned to it, his reach to 1.00, and it was in his jaws 0.016 to 0.020 m from his mouth; task 3 ticked on the grab's tick;
+- gone, his head-scratch 3.02 s, and in 4.1 s later; too soon, caught 10.9 s on, the donut dropped, the beanie kept, and carried in 7.8 s on, as before.
+
+**The tests:**
+- **`tests/test_donut.gd`:** 19 checks (16 before), at 30, 60 and 144 fps.
+  - **Changed (2):**
+    - "the donut in his hand: no E at the bucket" becomes: nothing on the napkin for him to take, E by the crate taking nothing;
+    - "he sets the donut down on the bucket" becomes: he sets it down from his hand onto the napkin over `SET_TIME`.
+  - **Replaced (1):** "task 3: its E at the bucket, and E takes the donut" becomes two: he leans to it and it comes up off the napkin into his jaws; and as it's his, the task ticks, on the grab's tick.
+  - **New (2):**
+    - it lies there as a thing of its own: food, the cook's, still, his to take, sparkling, and not on the bucket;
+    - left there, he comes back, takes it up off the napkin into his hand over `GRIP_TIME`, and sits again.
+  - The raccoon takes it from beside the crate (`BY_CRATE`), where he took it from beside the bucket.
+  - 19 of 19 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - the donut set down on his bucket again: 8 of 19 fail, the first "not on the bucket" (0.01 m from its top);
+  - no easing down or up: 2 of 19 fail, the setting down ("set down in 0.00 s") and the picking up ("in his grip 0.00 s on").
+- **The city's tests, all of which build the diner,** each as before, with no script error in any: `test_city_ground.gd` 51 at 30, 60 and 144 fps; at 60 fps `test_dumpster.gd` 22, `test_pie.gd` 24, `test_arrival.gd` 16, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_dominoes.gd` 13, `test_city_music.gd` 7, `test_highway.gd` 30, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_birdbath.gd` 14, `test_lot_bin.gd` 17, `test_windows.gd` 17 and `test_fonts.gd` 13. They ran with the dogs session's town lampposts on disk.
+- **Level 1's aren't run:** it builds no diner. The whole list isn't run for this piece.
+
+**What it touches:** `scripts/diner.gd`, `scripts/cook.gd`, `tests/test_donut.gd`, SOURCES.md. **Not touched:** `main.gd`, `town.gd` and the town's other files; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then round to the diner's yard. His first run is 45 s in, and his break about 14 s after that:
+- the crate at his side as he sits, and the donut in his hand;
+- a chitter from the back lane's mouth, and him setting it down on the napkin;
+- taking it: whether leaning in and grabbing it reads, and its sparkle;
+- him coming back to an empty napkin, or taking it back up if it's still there.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "for the cook's donut steal it feels really cluncky currently he sits on the donut in the same location its place the way u grab it as well or try to get it as well is weird", and of its two ways, "A: crate at his side". Not yet kept.)
+
+---
+
+### Revised 19 Dec 2026: what phase 3 of the city builds, its last piece, photos and posters
+
+"Photos and posters", of Claude Code's next pieces, after "Look at the tasks that are remaining and just keep doing them". This is phase 3's last piece of "Level 2, the city, from where the roll leaves him", without its light, which is the next. The canvas's Rules: "Photos and fame: Whoever sees him snaps a photo: a flash, a click. Every 3 photos a lamppost poster goes up, his face in the beanie: how the camper finds him." The GDD (§ the neighbours): "whenever a neighbour sees him, they snap a photo. It's a consequence of being seen, not a task, and it builds his fame". STORYBOARD.md: "a lamppost poster showing only his picture in the beanie", and "The beanie photo is the same picture everywhere it appears: the poster (panels 10 and 13) and the camper's phone (14)." The original text stays above, as this file's rule is.
+
+**As built** (`scripts/town_fame.gd`, new, built by `city.gd` before the town, wired by `main.gd` after the customer):
+- **Who snaps him:**
+  - the neighbours, from their lit windows (`house_windows.gd` `snapped`, the windows' piece);
+  - the customer on the patio, with her phone: whenever her cone starts seeing him.
+  - Each at most once every `PHOTO_GAP` (2 s).
+- **Her flash:** a white burst of light from her phone as she snaps him, going with it as she starts up. The windows flash their own.
+- **The posters:** for every `POSTER_EVERY` (3) photos, a poster goes up on the lamppost nearest where the last of them was snapped, of those with room.
+  - It's the beanie photo on a sheet of paper, taped at its top corners, on the post's face toward the camera, a little askew.
+  - A post takes three, at `SLOTS` 1.55, 0.98 and 2.12 m up, in that order.
+  - It pops up from a fifth of its size, with a little overshoot, over `POP` (0.35 s).
+  - The paper and the picture glow a little of their own (`GLOW`), so they read at night.
+- **The beanie photo** (`assets/textures/beanie_photo.png`, 480 × 600): rendered in Blender by `tools/blender/render_beanie_photo.py` from the game's own models. He's in his `idle`, the camper's beanie on his head where the game wears it in Level 2, under a phone's flash with the night behind him. It's the one picture, for the posters now and the camper's phone in the epilogue.
+- **The lampposts:** town.gd's streetlight at the back lane's mouth, and the canvas map's four other streetlights (`POSTS`):
+  - on the sidewalk by the patio, its arm over the frontage road;
+  - between the back lane and the car park;
+  - at the pocket park's north-west corner, by its path's mouth: the map's "the poster";
+  - at the park's north edge.
+  - The last three reach over the lane. Each is in grey as town.gd's is: its post solid on layer 1, its arm and lamp drawn only. Built before the town, so the town's walkways go round them. Their light is the next piece's.
+- **It decides nothing:** what it counts and puts up is presentation, and nothing in Level 2 reads it.
+
+| Name | Value | What it is |
+|---|---|---|
+| `PHOTO_GAP` | 2 s | the least between one photographer's photos |
+| `POSTER_EVERY` | 3 | photos to a poster (the canvas's) |
+| `POSTS` | (28.75, −15.2), (43.5, 2.3), (55.7, 2.3), (73.5, 2.3) | the four new lampposts' feet, from the canvas map's streetlights |
+| `POST_HIGH`, `ARM` | 4.8 m; 1.6 m | as town.gd's streetlight |
+| `SLOTS` | 1.55, 0.98, 2.12 m | where on a post its three posters go, in order |
+| `PAPER`, `PICTURE` | 0.44 × 0.56 m; 0.38 × 0.475 m | the poster's paper, and the photo on it |
+| `GLOW` | 0.3 | how much the paper and the photo glow of their own |
+| `POP` | 0.35 s | a poster popping up |
+| `FLASH`, `FLASH_LIGHT` | 0.25 s; 6 | her phone's flash |
+
+**What the canvas didn't say** (Claude Code's):
+- **"Whoever sees him"** is read with the GDD's "a neighbour": the windows' neighbours, and the customer, whom the canvas has snap him. The cook, lot 1's owner and the officer are at work, and snap none.
+- **The poster's picture is a render,** not a drawing: his own model in the beanie, as the game draws him, flash-lit as a phone photo, so it's "the same picture everywhere".
+- **No words on the poster:** STORYBOARD.md has "only his picture".
+- **Which lamppost:** the nearest to where the photo that made it was snapped, so his fame shows up where he's been. The canvas has one place marked "the poster", the park's lamppost; it gets them when he's snapped near the park.
+- **Four new lampposts,** where the canvas map has its streetlights, as the posters' posts. Placed: the patio's on the sidewalk's kerb side; the other three in the 1 m strip south of the lane; the park's moved 0.8 m west, off its path's mouth.
+- **When the posts are full** (15 posters, 45 photos), no more go up; the photos are still counted.
+- **The click** is phase 8's, the sound.
+- **Nothing tells him** a poster's gone up: it's there in town to be found. Mine to decide in play.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- the four posts where `POSTS` has them, the walkways' nearest to a post's middle 0.33 m; walking into one, he's stopped 0.36 m short of its middle;
+- eating, the customer saw him on the tick he stood there: a photo, hers, and her flash 0.08 to 0.10 m over her phone; the cook came out after him and caught him, and snapped none;
+- lot 2's lit window: with hers, two photos and no poster; its second, the third photo, put a poster on the post nearest where it was snapped (the park's corner), at 1.55 m, facing the camera, the beanie photo on it, popping up from 0.20 of its size to full size 0.350 to 0.367 s on;
+- three more there: a second poster on the same post, at 0.98 m;
+- three from lot 4's window: a poster on the park's north-edge post, the nearest to lot 4;
+- in Blender, the photo rendered twice came out the same, pixel for pixel.
+
+**The tests:**
+- **`tests/test_fame.gd`** (new, 11 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: the lampposts; the walkways round them; walking into one; her photo and flash; the cook's none; no poster at two; the poster at three on the nearest post, facing the camera, the photo on it; its pop; the next slot; the post nearest lot 4; nothing solid but the posts. 11 of 11 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `town_fame.gd` put back byte for byte after and run clean again:
+  - a poster every 2 photos: 3 of 11 fail, the first "with hers, two photos, and no poster";
+  - always the first post, not the nearest: 2 of 11 fail, the first the third photo's poster (post 0, the nearest 3);
+  - the posts not solid: 3 of 11 fail, the first the lampposts' (and the walkways' nearest 0.00 m, he walked through).
+- **The city's tests, at 60 fps,** each as before, with no script error in any: `test_city_ground.gd` 51 (also at 30 and 144: the posts are in its walkways, and none of its walks comes within 1.4 m of one), `test_windows.gd` 17, `test_pie.gd` 24 (the customer), `test_lot_bin.gd` 17, `test_birdbath.gd` 14, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_dominoes.gd` 13, `test_dumpster.gd` 22, `test_donut.gd` 19 (city-tasks' and cook-look's, built alongside), `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_human_officer.gd` 15, `test_fonts.gd` 13 and `test_pause_menu.gd` 26.
+- **Level 1's aren't run:** it builds no town. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/town_fame.gd`, `tests/test_fame.gd`, `tools/blender/render_beanie_photo.py`, `assets/textures/beanie_photo.png` (and its `.import`, with mipmaps for 3D);
+- **Changed:** `scripts/city.gd` (a preload, a var and its add_child before the town; city-town-grey told), `scripts/main.gd` (its wiring after the customer), SOURCES.md, `tools/blender/README.md`.
+- **Not touched:** `town.gd`, `customer.gd`, `house_windows.gd` and the town's other files; `raccoon_v2.blend` and `chubby_boy.glb`; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands":
+- the beanie photo itself (`assets/textures/beanie_photo.png`);
+- the four new lampposts at the game camera;
+- the customer's flash when she sees him;
+- being snapped three times (a laugh in lot 2's yard, then in and out of its window's sight), and the poster popping up on the park's corner post: its size, and whether it reads at night;
+- whether a poster going up should be shown or heard somehow when he isn't near it.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "Photos and posters". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: the pie on the table, taken with his own grab, turned to it
+
+"Fix the pie too", after "the donut on a crate at his side, taken with his own grab", for task 2's pie as for the donut. This changes how the pie is taken, from "what phase 3 of the city builds, the customer and the pie" (kept on 18 Dec 2026). The original text stays above, as this file's rule is.
+
+**What was wrong,** as with the donut: up on the empty chair, E (`PieTake`, a press, from up to 1.2 m off) hid the pie on the table and made a new one at his mouth, so it popped into his jaws. He didn't turn to it or reach for it. Hopping up from the south he faces north, and the pie was to his west, 1.06 m from his mouth.
+
+**As built:**
+- **The pie lies on its plate** (`diner_patio.gd` `_lay_pie()`): a real thing of its own, one of the diner's food (`camp_food.gd`). It's still, the cook's ("town_loot"), and it sparkles as loot does ("shiny"). It's at the table's edge by the empty chair (`PIE_AT`, 0.30 m from the table's middle, where it was 0.18 m), so once he's turned to it his lean reaches it.
+- **Up there:** it's on the table, so from the ground his own grab doesn't reach it (`camp_food.gd` `HIGH`, `UP_THERE`, as for anything kept up high).
+- **E up on the chair** (`PieTake`, a press, as before, and only with his jaws free):
+  - he turns on the spot to face it (`player.gd` `turn_and_take()`), as fast as he turns walking (`turn_speed`), stepping round as he does when he turns on the spot;
+  - then he takes it with his own grab (`player.gd` `_grab`): he leans to it, and it comes up off its plate into his jaws, the grab's lines bursting round it. The plate stays on the table;
+  - till he's turned, or for `TAKE_TURN_MOST` (0.4 s) at most, the move keys wait and he stays where he stands.
+- **Task 2 ticks** as it's his, on the tick after.
+- **In his jaws** he holds it by its rim, the pie out ahead of his mouth, level with it (`PIE_HOLD_UP`, `PIE_HOLD_AHEAD`).
+- **What stays:** it's his to eat, and the cook's to take back if he's caught with it, carried in by the side door; she doesn't see him scrolling; once.
+- **One writer each:** the plate and the pie lying on it `diner_patio.gd`; the pie in his jaws `player.gd` `_carry()`; his turn `player.gd`.
+
+| Name | Value | What it is |
+|---|---|---|
+| `PIE_AT` | 0.30 m | the pie toward the empty chair from table B's middle, at its edge (0.18 m before); its plate's edge 0.08 m in from the table's |
+| `PLATE_THICK` | 0.01 m | its plate, left on the table |
+| `PIE_HOLD_UP`, `PIE_HOLD_AHEAD` | 0.005; 0.1 | in his jaws, its foot this far over his mouth and its middle this far out ahead of it, in his mouth's own space |
+| `TAKE_TURN_MOST` | 0.4 s | the longest his turn on the spot takes before he takes it anyway |
+| `TAKE_TURN_THERE` | 0.05 rad | turned to within this of facing it, he takes it |
+
+**What my word didn't say** (Claude Code's):
+- **Why E turns him.** Measured, tapping toward the table on the chair, he walked off its seat before he'd turned 40°: the seat is 0.44 m and he's 0.6 m long. So E turns him on the spot. It's the one thing added to his movement (`player.gd`, `TAKE_TURN_*`), which this change otherwise leaves alone. Only the pie asks for it.
+- **The plate stays** on the table, and the pie goes.
+- **Held by its rim:** `camp_food.gd` hangs a thing's middle just under his mouth. Up on the chair his mouth is level with the table's top, so half of the pie went into the table and his chin.
+- **The pie's model in a holder:** `camp_food.gd` measures a thing by the meshes under what it's given. The pie was a bare mesh, so since the patio was built it had no size for his reach, its middle at his mouth, and a flat collider if he dropped it.
+- **With something in his jaws,** E on the chair lets go of it first, as anywhere. Then E takes the pie.
+- **Turned, he's pushed 0.16 m forward** off the chair's back, and stays on the seat.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- the pie on its plate at (32.80, 0.77, −12.70), the plate on the table's top;
+- from the ground by the table, his mouth 0.38 m from it across: E took nothing;
+- up on the chair from the south, facing north: 1.77 rad off facing it, 0.76 m from it;
+- E: turned to it in 0.15 s (0.17 s at 30 fps), on the chair all the while, moved 0.16 m (0.18 m at 30 fps). His reach to 1.00, the pie 0.080 m from his mouth after, the plate left on the table;
+- task 2 ticked on the tick after he had it; she never saw him, scrolling;
+- caught with it, the cook carried it in by the side door, gone 4.22 to 4.25 s after it was in his hand (4.47 s before).
+
+**The tests:**
+- **`tests/test_pie.gd`:** 27 checks (24 before), at 30, 60 and 144 fps.
+  - **Changed (1):** "the pie on table B, on its top, toward the empty chair" becomes: on its plate at the table's edge, a thing of its own, the diner's food, still, the cook's, sparkling.
+  - **Replaced (1):** "E there: task 2 ticks, and the pie's in his jaws, off the table" becomes three: he turns on the spot to it, on the chair all the while, and takes it as he faces it; he leans to it and it comes up off its plate into his jaws, the plate left on the table; as it's his, task 2 ticks.
+  - **New (1):** from the ground by the table, his mouth under the pie, E doesn't take it.
+  - 27 of 27 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `diner_patio.gd` put back byte for byte after:
+  - his grab with no turn: 1 of 27 fails, the turn's ("1.77 rad off facing it, then 1.77");
+  - the pie's "up there" guard off: 5 of 27 fail, the first "from the ground by the table ... E doesn't take it" (he took it from the ground).
+- **The others that reach the code it changes,** each as before, with no script error in any:
+  - the city's, at 60 fps: `test_city_ground.gd` 51, `test_dumpster.gd` 22, `test_donut.gd` 19, `test_birdbath.gd` 14 (the diner's food washed), `test_fame.gd` 11 (her photo), `test_dominoes.gd` 13, `test_arrival.gd` 16, `test_culvert.gd` 15, `test_highway.gd` 30, `test_city_moth.gd` 8, `test_lot_bin.gd` 17, `test_windows.gd` 17, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` and `test_pause_menu.gd` 26;
+  - Level 1's that use his grab and his movement, at 60 fps, since `player.gd` changed: `--camp-test` 31, `test_camp_food.gd` 16, `test_chase_lane.gd` 26, `test_cake_finale.gd` 33, `test_jump_states.gd` 89, `test_chair_drag.gd` 33, `--bearbag-test` 38, `--tasks-test` 48, `test_cooler_table.gd` 18, `test_climb_trees.gd` 8 and `test_box_scare.gd` 30.
+  - The whole list isn't run for this piece. Only the pie calls his turn.
+
+**What it touches:** `scripts/diner_patio.gd`, `scripts/player.gd` (`turn_and_take()`, `TAKE_TURN_*`), `tests/test_pie.gd`, SOURCES.md. **Not touched:** `main.gd`, `customer.gd`, `cook.gd`; Level 1's grab; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through the fence's gap to the diner's patio; while she scrolls, F onto the empty chair from its south side, then E:
+- the pie on its plate at the table's edge, sparkling;
+- his turn on the spot to it: whether 0.15 s reads, or is too quick;
+- his lean, and the pie held by its rim, the plate left on the table.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "Fix the pie too". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 19 Dec 2026: what phase 3 of the city builds, the light
+
+"Build the light", of Claude Code's next pieces, after "Look at the tasks that are remaining and just keep doing them". This is phase 3's light from "Level 2, the city, from where the roll leaves him": "light: in the streetlights and the diner's light he's seen 1.5 times as far, as in the camp's firelight". The canvas's Rules: "Light: Streetlights, the porch's motion light, lit windows: in light he's seen half as far again, as in the camp's firelight. The dark between is his." Its map: "streetlight: seen 1.5× as far". The original text stays above, as this file's rule is.
+
+**As built** (`scripts/town_light.gd`, new, built by `main.gd` `_ready_city()` after the houses' windows):
+- **The streetlights lit:** the five, town.gd's at the back lane's mouth and town_fame.gd's four. From under each lamp a spotlight shines straight down, sodium warm, its pool `POOL` (3.5 m) round on the ground. Its edge is firm, so the pool reads as a disc of light with the dark between. The lamp's face glows.
+- **The diner's back door:** a pool `DOOR_POOL` (2.5 m) round under its caged lamp, on the service yard, lit the same way from just under the lamp. diner_look.gd's own light over the door lit the yard all over, with no pool to see.
+- **Its pools,** each a disc on the ground:
+  - the five streetlights';
+  - the diner's back door's;
+  - lot 1's motion light's fan, while it's on (lot_bin.gd `lit`, `sees()`), not the strip along the wall;
+  - a lit house's yard, while its windows are lit (house_windows.gd `lit()`), `YARD_POOL` round under its yard light.
+- **Seen half as far again:** standing in a pool, not sneaking, he's seen `LIT_SIGHT` (1.5) as far (`sight_scale()`), as the camp's at their calm in the firelight (camp_person.gd `FIRELIT_SIGHT`). Crouching, he isn't. It's for:
+  - the town's people (`town_person.gd`, one line, city-tasks' file, with its OK): the cook, the customer, lot 1's owner and the officer. Their cones on the ground grow as he steps into light, as the campers' do in the firelight;
+  - the tiny dog's eyes (`dog.gd`, one line).
+- **It decides nothing else,** and writes nothing but its own lights. Nothing in it is solid.
+
+| Name | Value | What it is |
+|---|---|---|
+| `LIT_SIGHT` | 1.5 | how much further he's seen standing in light (the canvas's "half as far again") |
+| `POOL` | 3.5 m | a streetlight's pool on the ground, round under its lamp |
+| `DOOR_LAMP`, `DOOR_HIGH`, `DOOR_POOL` | (41.0, −9.6); 2.3 m; 2.5 m | the diner's back door's pool, from just under its lamp |
+| `YARD_OUT`, `YARD_POOL` | 1 m; 3.5 m | a lit house's yard: its pool's middle out from the house's back wall, and how far round |
+| `SODIUM`, `LAMP_ENERGY`, `DOOR_ENERGY` | warm orange; 4; 2.5 | the streetlights' light, and how bright |
+| `EDGE` | 0.7 | how firm a pool's edge is (Godot's `spot_angle_attenuation`: the lower, the firmer) |
+| `FACE_GLOW` | 3 | a lamp's face glowing |
+
+**What the canvas and the plan didn't say** (Claude Code's):
+- **How big a pool is:** 3.5 m round a streetlight. The back lane is 6 m across, so a pool lights most of it where a lamp is, and leaves 5 to 11 m of dark between: the stretch between the back lane's mouth and the car park's lamp, and between each of the three lamps along the lane.
+- **"The diner's light"** is read as its back-door lamp's, on the service yard where the cook works. Its lit windows and signs light its walls, and the patio stays dark: the customer's sight (2 m eating, 0.6 m scrolling) is task 2's balance, and her chair is 5.0 m from the patio's lamppost's lamp, outside its 3.5 m pool.
+- **The windows' own sight isn't lengthened.** The canvas gives a lit window's sight as 6 m: they're the light. Mine to decide.
+- **The tiny dog's eyes are lengthened,** as the town's people's are: it's the one dog that sees. Mine to decide.
+- **The officer's torch** is lengthened in a pool as anyone's sight is, but no pool is near the gate or his post: the nearest lamp is 18 m off.
+- **The streetlights' light is built here,** ahead of phase 7, the look, so the pools can be seen. The town.gd streetlight said its light would come in the look's phase.
+- **No sound,** and the lamps don't flicker.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps, the three runs the same line for line:
+- each streetlight's spotlight straight down from its lamp, its cone meeting the ground 3.50 m from under it;
+- 11 pools: the five streetlights, the diner's back door, lot 1's motion light, the four yards;
+- inside each streetlight's pool, 0.1 m in from its edge, lit, and 0.1 m past it dark; the diner's back door's lit; the back lane between the second and third lamps, (49.6, −1.0), dark;
+- lot 1's motion light's fan dark before he stepped into it, lit with him in it, the strip along the wall dark, and dark again 3.93 s after he left it;
+- lot 2's yard dark, and lit by his laugh there with its windows;
+- standing in a streetlight's pool, 1.5; sneaking in it, 1.0; in the dark, 1.0;
+- the cook's reach 5.25 m standing in light, 1.93 m sneaking in it, 3.5 m in the dark; the customer's half again her sight in light, her sight in the dark;
+- lot 2's window's reach 6.00 m with him in its lit yard;
+- the tiny dog facing him 7.3 m off: in the dark, its reach 6.00 m, not seen in a second; under the third lamp as far off, its reach 9.00 m, seen 0.03 s on.
+- In stills at the game camera at night, each pool a warm disc on the lane, him lit in it, the dark between (`design/level2/light/`).
+
+**The tests:**
+- **`tests/test_light.gd`** (new, 11 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: the streetlights lit, the pools, nothing solid; where it's lit; the motion light's fan; a lit house's yard; the windows' own sight; half as far again, not sneaking, not in the dark; the town's people's eyes; the tiny dog. 11 of 11 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `town_light.gd` put back byte for byte after and run clean again (11 of 11):
+  - `LIT_SIGHT` 1.0: 3 of 11 fail, the first "half as far again standing in light" ([1.0, 1.0, 1.0]);
+  - sneaking seen further too: 2 of 11 fail, the first the same ([1.5, 1.5, 1.0]);
+  - the motion light always on: 1 of 11 fails, its fan's ("dark false").
+- **A test measuring differently, with the same expected values:** `tests/test_pie.gd` (city-tasks', its edit) read the customer's sight from her cone's reach while he waited out of the way at `AWAY`, (58.0, −1.0), in the third lamp's pool, 25 m from her: "how far she sees" got 3.0, 0.9, 5.25 and 0.6 m. `AWAY` is now (50.0, −1.0), in the dark between the second and third lamps, so her reach is read as it is on her patio. Its expected values are as they were.
+- **The city's tests,** each as before, with no script error in any:
+  - at 30, 60 and 144 fps: `test_pie.gd` 27 (with its `AWAY` moved; 26 of 27 at 60 fps before), `test_dumpster.gd` 22, `test_donut.gd` 19, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_van.gd` 25, `test_lot_bin.gd` 17, `test_windows.gd` 17, `test_birdbath.gd` 14, `test_fame.gd` 11 and `test_city_ground.gd` 51;
+  - at 60 fps: `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8 and `test_human_officer.gd` 15.
+- **Level 1's aren't run:** it builds no town, and `town_person.gd` and `dog.gd` are the city's.
+
+**What it touches:**
+- **New:** `scripts/town_light.gd`, `tests/test_light.gd`, the stills in `design/level2/light/`;
+- **Changed:** `scripts/main.gd` (a preload, a var and its wiring after the windows), `scripts/town_person.gd` (one line and `_lit()`, city-tasks' file, with its OK), `scripts/dog.gd` (one line and `_lit()`), `tests/test_pie.gd` (`AWAY`, city-tasks' edit), SOURCES.md.
+- **Not touched:** `town.gd`, `town_fame.gd`, `diner_look.gd`, `lot_bin.gd`, `house_windows.gd`; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through the fence's gap and along the back lane:
+- the pools at the game camera: whether they read, how bright, and whether the dark between is dark enough;
+- the cook's cone growing as he steps into the back door's pool;
+- whether the windows' own sight and the tiny dog's should be as they are.
+
+(Drafted by Claude Code on 19 Dec 2026 from the piece's build and its runs, at my word: "Build the light". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+
+---
+
+### Revised 19 Dec 2026: the camper comes as the catcher, with a net
+
+"when all the city tasks are done the catcher should come using his van the same fat guy with a unifrom we can make and with pole to catch like a pole with a web at the end like the ones with bug cather something like this", with a picture of a cartoon bug catcher holding a butterfly net on a long pole. This changes "what phase 6 of the city builds, the van, the officer and the level's end" (not yet kept) and "the officer on the male human, with clips of his own" (kept on 19 Dec 2026). The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 19 Dec 2026:
+- who: "The camper himself": Level 1's camper, the same man, in an animal-control uniform with a cap where his beanie was, in the officer's place. The other was the camper's body as a new man, so the camper stayed apart for the ending;
+- when the van comes: "All six and the dogs": once all six of the town's tasks are done and the dogs are fooled, whichever comes last. The others were as now (the dogs fooled), and all six, dogs or not;
+- the net: "need to think something better gameplay wise", then, of Claude Code's four ideas, "Dodge his swing". The others were wriggling out of the net, luring him off the van with a noise, and him netting the dogs first;
+- his look: "A: khaki uniform", from two looks shown as stills. The other was navy coveralls under a hi-vis vest.
+
+**What it changes above:**
+- **Level 2's decision 4,** "Not the chubby boy's rig, as the canvas had the owner: that's the camper's, and he has to stay recognisable when he drives the raccoon home (STORYBOARD.md, panel 14)": for the catcher, my words now have the camper himself. Lot 1's owner stays on the male human.
+- **The officer on the male human:** he's the camper now. `human_officer.glb`, its `.blend`, its builders and `tests/test_human_officer.gd` stay in the repo, unused by the game; mine to keep for later or to take out.
+- **The van's coming:** "the dogs fooled (task 7), their barking brings animal control" becomes: the town's six done and the dogs fooled, whichever comes last. The barking still plays as the call.
+- **The canvas's "a catch-pole lunge misses":** a net, in his swing, step 2 below.
+
+**How it's built,** a step at a time, each played and kept by me before the next:
+1. **The camper as the catcher, and the van's wait** (this note): his uniform and cap, his net and torch, his clips as the camper has them, in the officer's place; the van waiting for the six and the dogs.
+2. **Dodge his swing:** seen within his reach, he winds up an overhead swing of the net, a ring on the ground where it will land; out of the ring, it slams down and sticks, and he tugs it free, his torch down: the window to get past him. With a clip of his own for the swing and the tug, keyed in Blender as his others are.
+
+**As built, step 1:**
+- **His look** (`tools/blender/build_catcher_wear.py`, new, in Blender, from `chubby_boy.blend`, which it doesn't save):
+  - `assets/characters/chubby_boy_catcher.png`: his own texture, his red sweater a khaki uniform shirt (the officer's khaki, `c2ad80`) with a placket and five buttons, two chest pockets with flaps and buttons, a gold badge over his left pocket and a blue patch with a pale paw on each upper arm; his jeans olive trousers (`454f3b`). Each keeps a softened shading of his own folds. His sweater's old logo is patched over first;
+  - `assets/characters/catcher_wear.glb`: his rig with no clips, and a blue baseball cap (`Cap`, the van's blue, `2f5d7c`) with a white paw on its front, its crown fitted out over his head and hair, skinned to his head bone;
+  - built twice, both files byte for byte the same.
+- **Put on him** (`scripts/catcher_wear.gd`, new, as `cook_wear.gd` dresses the cook): his body's texture swapped, the cap moved onto his own skeleton, and his red beanie hidden, since the raccoon wears it.
+- **The catcher** (`scripts/officer.gd`): the camper's rig (`chubby_boy.glb`) and his clips, `guard`, `walk`, `run`, `look_about`, `shoo` and `bend`, played as they were by the officer. The code keeps the name "officer", as the stone keeps "trunk".
+  - **His net,** in his right hand, drawn in code: a wooden pole 1.7 m long with a dark grip where he holds it, 0.62 m up from its foot; a wire hoop 0.21 m round at its top, facing ahead; and a wire bag hanging back from it, sagging at its end.
+  - **Carried upright:** its place follows his right fist, and its turn is his own, tipped forward 9° and out to his right 7° (`NET_TIP`). So his arm's swing carries it along without flinging it about (a RemoteTransform3D on his hand, moving only its place).
+  - **His torch** in his left hand, as the officer's was in his right; what he takes back goes in his left hand with it.
+  - His torch is still his eyes, 10 m and 30°, and his post, his sweep, his one shoo and his rest are as they were.
+- **The van** (`scripts/dog_van.gd` `all_done()`): it's called on the tick the last of the town's six and the dogs' task are both done, whichever comes last. Then all as before: `VAN_AFTER`, the drive, the gate, the catcher out.
+- **F1's "The van: at the gate"** (`main.gd`): all six of the town's tasks ticked, where it ticked four, and the dogs fooled at once.
+
+| Name | Value | What it is |
+|---|---|---|
+| `NET_POLE`, `NET_GRIP`, `GRIP_LONG` | 1.7 m; 0.62 m; 0.26 m | the net's pole, where along it from its foot he holds it, and its grip |
+| `HOOP_R`, `BAG_DEEP`, `BAG_SAG` | 0.21 m; 2.5; 0.24 m | the hoop's radius; how much deeper than wide its bag hangs back; how far its end sags |
+| `NET_TIP` | 9° forward, 7° out | how far the net's tipped from upright as he carries it |
+| `RIGHT_HAND`, `LEFT_HAND`, `FIST` | `mano_L`, `mano_R`; 0.07 m | his hands on the camper's rig (his right is its _L side), and where in a fist a thing sits |
+
+**What my choices didn't say** (Claude Code's):
+- **His net in his right hand, his torch in his left.** The net's his tool; the torch is his eyes, as before.
+- **The net carried upright, whatever his arms do.** The camper's clips weren't keyed for a pole, so in his hand it would swing about by a metre. The swing, step 2, will turn it with his arms.
+- **His cap's blue and the paw** are the van's, so the two read as one.
+- **What goes wrong if he isn't dodged** (step 2's): as now, he's shooed west, keeping the beanie.
+
+**Measured** (19 Dec 2026):
+- **in Blender:** his cap's crown pushed out to clear his head and hair by 12 mm along each of its ways out (`CAP_GAP`); built twice, the same to the byte;
+- **in the game,** at 30, 60 and 144 fps: the catcher out at (93.9, −1.2) through the gateway, dressed, his cap on his skeleton, his beanie hidden; his net 11.4° off upright all the way to his post and through the chase, its foot never lower than 0.11 m; his torch's sweep −70° to 70° about the oak, as before;
+- the dogs fooled with four of the six done: no van, 5 s on; five done: none; the sixth done: the van called on the next tick, and parked, opened and his post as before.
+- In stills at the game camera, at night: `design/level2/catcher/` (`game_post.png`, `game_post_close.png`, `game_walk_close.png`), and the two looks in Blender (`looks_*.jpg`).
+
+**The tests:**
+- **`tests/test_van.gd`:** 28 checks (25 before), at 30, 60 and 144 fps.
+  - **Changed (3):**
+    - F1's van point: the town's six ticked too;
+    - the officer out through the gateway "on the male human in his uniform and cap, his torch in his right hand and his catch-pole in his left" becomes: the camper in his khaki uniform and cap, his beanie hidden, his torch in his left hand and his net in his right;
+    - "caught (the catch-pole's lunge misses), he's leapt away west" becomes "caught, he's leapt away west". Its values are the same.
+  - **New (3):**
+    - the dogs fooled with four of the town's six done: still no van;
+    - five done, still none; the last of the six done: the van's called on that tick;
+    - walking to his post and running after him, he carries his net upright, its foot never into the ground.
+  - 28 of 28 at 30, 60 and 144 fps. At 30 and 144 fps it prints "2 resources still in use at exit": Level 1's forest and lullaby loops, left as it goes back to the title, as before.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - the van on the dogs alone: 2 of 28 fail, the two new waits;
+  - the catcher not dressed: 1 of 28 fails, his look;
+  - his net turning with his hand: 1 of 28 fails, the net's (177° off upright).
+- **A test measuring differently, with the same expected values:** `tests/test_human_officer.gd` read his hands' bones from `officer.gd`, which now names the camper's, and failed 4 of 15. It measures the male human's `.glb`, which the game no longer plays, so it has its own copy of his hands now (`Hum_r.002`, `Hum_l.002`, 0.075 m): 15 of 15 at 30, 60 and 144 fps.
+- **The city's tests,** at 60 fps, each as before, with no script error in any: `test_city_ground.gd` 51, `test_dogs.gd` 26, `test_wrong_tree.gd` 22, `test_birdbath.gd` 14, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_lot_bin.gd` 17, `test_windows.gd` 17, `test_fame.gd` 11, `test_light.gd` 11, and with F1's van point, `test_fonts.gd` 13, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8.
+- **Level 1's aren't run:** it builds no catcher, and the camper's files aren't changed.
+
+**What it touches:**
+- **New:** `tools/blender/build_catcher_wear.py`, `scripts/catcher_wear.gd`, `assets/characters/chubby_boy_catcher.png` and `catcher_wear.glb` (and their imports), the stills in `design/level2/catcher/`;
+- **Changed:** `scripts/officer.gd`, `scripts/dog_van.gd`, `scripts/main.gd` (F1's van point), `tests/test_van.gd`, `tests/test_human_officer.gd` (its own hands), SOURCES.md, `tools/blender/README.md`.
+- **Not touched:** the camper's `.blend`, `.glb` and clips; Level 1; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate":
+- the camper as the catcher at the game camera: the uniform, the cap, the net and the torch;
+- the net as he walks to his post, stands guard and runs after him;
+- whether the van coming only once everything's done feels right.
+
+(Drafted by Claude Code on 19 Dec 2026 from step 1's build and its runs, at my words: "the same fat guy with a unifrom ... with pole to catch like a pole with a web at the end", and of its options, "The camper himself", "All six and the dogs", "Dodge his swing" and "A: khaki uniform". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: task 7, two dogs shut in the yards
+
+"remove the big dog and we work with 2 dogs and trap the dog in one lot each", "gate should work", "the door is shut by the raccoon", and "yea similar to the forest any tasks can be done in any order in the city and after all are ticked we trigger the arrival". This changes task 7 from "what phase 5 of the city builds, its fourth piece, the wrong tree" (kept on 18 Dec 2026), the dogs from its third piece, "the dogs in the town" (kept on 18 Dec 2026), and when the van comes, from "the camper comes as the catcher, with a net" (kept on 19 Dec 2026). The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 19 Dec 2026:
+- which lots: "Lots 1 and 2", the two yards whose gates stand open. The other was their own lots, 3 and 4;
+- shutting one in: "Lead it in, loop out". The other was baiting it in with food;
+- when they're after him: "Woken by a noise", at any point in the level. The other was awake from the start;
+- the birdbath's "Mind the dog": "The tiny dog minds it". The other was no dog to mind, its hint changed.
+
+**What changes in play:**
+
+| Before | Now |
+|---|---|
+| Three dogs: the big dog asleep in the back lane, the tiny dog in lot 3's yard, the sausage dog in lot 4's | Two: the tiny dog sitting in lot 3's yard by its west fence, next to the birdbath's yard, and the sausage dog asleep in lot 4's. The big dog's gone |
+| Asleep till four of the town's six are done, then woken by the next noise the big dog hears, or 40 s on | Asleep till either hears a noise, at any point in the level: his laugh, his running, the dominoes' clangs, a shout |
+| Task 7, "Send the dogs up the wrong tree", the finale's: three laps of a tree, then up the other; all three fooled up it | Task 7, "Give the dogs a time-out", "Lure each in. Shut gate.", one of the town's, on the page: each dog shut in lot 1's or lot 2's yard by its gate |
+| The van once the town's six are done and the dogs fooled | The van once all seven of the town's are done, in any order. The finale's only task is the van's |
+
+**As built:**
+- **The gates** (`town.gd`, `_build_lot_gate()`): lots 1 and 2's gateways each have a picket gate now, hung on the gateway's west post and standing open into the yard, along its side (`LOT_GATE_OPEN`). Each is a body of its own on the fences' layer, solid to everyone, drawn in code as the pickets are. Lots 3 and 4 are as they were.
+- **Shutting one** (`scripts/dog_trap.gd`, new): he leads a dog into the yard after him, loops round it and out of the gate ahead of it, and E as he's out kicks the gate shut behind him.
+  - **Its E** (a press) shows only with his middle in the lane, no further than `SHUT_REACH` from the gateway's middle, whichever way he faces, with a loose dog behind the gate: in the yard, or in its gateway (`GATEWAY`).
+  - **The gate** swings shut over `SWING`, with a clang heard `SHUT_HEARD`. Its collider's off while it swings, so it shoves a dog in the gateway back into the yard.
+  - **Every loose dog behind it is shut in** (`dogs.gd` `shut_in()`): it trots to its spot `BEHIND` the gate and barks at it from there for good, heard 10 m (`dog.gd` SHUT).
+  - Once shut, a gate stays shut, and only `dog_trap.gd` moves it.
+- **Task 7** ticks, with its chime, once both dogs are shut in, one in each yard or both in one.
+- **The dogs** (`dogs.gd`, `dog.gd`):
+  - the big dog, its ears, being restless, his scent ring, the wrong tree and being fooled are gone;
+  - asleep, any noise either hears wakes them both (`heard_asleep()`): the sausage dog gets up (`wake`), the tiny dog's straight off;
+  - cornered, they bark at him and go home as before, to their spots in the lane in front of lots 1 and 2;
+  - up a tree, they still bark up it at him. A shut dog's out of it;
+  - with the sausage dog shut in and the tiny dog loose, it trots home and looks about there when it doesn't see him.
+- **The birdbath** (task 5): its hint stays "Bring food. Mind the dog.". The tiny dog sits 6.3 m from its bowl, next door. The splashing (3 m) doesn't reach it; a laugh, or running by the fence between the yards, does.
+- **The van** (`dog_van.gd`): called on the tick the last of the town's seven is done, whichever it is. The catcher faces the barking: the middle of the dogs shut in (`dogs.gd` `barking_at()`).
+- **F1:** "The dogs: after him" wakes them; "The van: at the gate" ticks the town's tasks and shuts the tiny dog in lot 1 and the sausage dog in lot 2 at once (`trap_now()`). "The dogs: restless" is gone.
+- **Held off** (`dogs.gd` `held_off`, new, as `Highway.held_off`): a test that measures something else near the yards sets it, and no noise wakes them; only `wake()` called directly does.
+
+| Name | Value | What it is |
+|---|---|---|
+| `RESTS` (tiny) | (71.8, −8.5) | where the tiny dog sits, by lot 3's west fence, next to the birdbath's yard (75.5, −8.5 before) |
+| `HOMES` | (62, −0.5), (64, −0.5) | where they go home to, cornering him: in the lane, in front of lots 1 and 2 |
+| `LOT_GATE_OPEN` | 90° | lots 1 and 2's gates standing open into the yard |
+| `SWING`, `SHUT_HEARD` | 0.4 s; 6 m | a gate swinging shut, and its clang |
+| `SHUT_REACH`, `OUT_BY` | 1.6 m; 0 m | its E: how near the gateway's middle his middle must be, and how far past the fence's line into the lane |
+| `GATEWAY` | 0.25 m | a dog this far past the fence's line toward the lane, at most, is behind the gate |
+| `BEHIND` | 1.35 m | shut in, how far behind the gate's middle a dog stands, barking at it |
+
+Gone from the numbers: `RESTLESS_AT`, `RESTLESS_WAIT`, `LAPS`, `RING_*`, `RING_SMELL`, `SPREAD`'s ring use, `TREED_TIME`, the big dog's `BIG_ACCEL` and its bark's 20 m.
+
+**What my choices didn't say** (Claude Code's):
+- **E whichever way he faces.** Chased into lot 2 and out, measured, the tiny dog runs 1.3 m behind him. Facing the gate as first built, it was out of the gate after him before he'd turned round, every time. So E kicks it shut behind him as he dashes out.
+- **How long he has:** about 0.37 s from E showing, with the tiny dog on his heels and him running on. Measured in a scratch run at 60 fps, not kept: kicked 21 ticks after E showed, the gate shut it in; 24 ticks after, it was out and cornered him. The sausage dog, following his trail at 2.2 m/s, gives him seconds. Mine to decide: leave the tiny dog's window as it is, or widen it, for instance with the dogs stopping to sniff in a strange yard.
+- **A dog in the gateway** as he kicks it is shoved back in, as a swinging gate would. A dog past it is out.
+- **Both in one yard** counts too.
+- **The tiny dog's moved** 3.7 m west in lot 3's yard, so it's next door to the birdbath for "Mind the dog".
+- **Their barks behind the gates light** lots 1 and 2's houses for good (the windows, lit by a noise heard 8 m or more): their windows watch their yards from then on. Not the lane.
+- **Left in the repo, unused:** the big dog's files (`dog_big.glb`, in `dogs.blend` and `build_dogs.py`), and its clips.
+- **Not built:** the gate's creak and the barks' sound (phase 8).
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- the gates open into lots 1 and 2's yards, hung at x 52.04 and 64.04, on the fences' layer;
+- with no dog behind it, no E;
+- the tiny dog chased him into lot 2, round the birdbath and out: no E in the yard; E as his middle was 0.05 m past the fence, the dog 1.30 m behind him, in the yard;
+- waited, the dog was out 0.43 s after E showed: E gone, the gate still open;
+- again, E the tick it showed: the gate shut in 0.400 s, not solid as it swung, one clang; the dog, 1.25 m inside as he kicked it, trotted to its spot behind the gate and barked there, 10 barks in 5 s;
+- walking at the shut gate from the lane, he was stopped, his middle at z −3.94;
+- the sausage dog followed his trail into lot 1 and round it while he ran ahead; E, standing just out of the gate, shut it in;
+- both shut in: task 7 ticked with one chime, the pack's done, nothing after him, and walking the lane past both gates, no corners;
+- the pack's decisions the same at 60 and 144 fps, tick for tick; at 30 fps 3 and 9 ticks later, as keys reach the game a tick or two late there.
+
+**The tests:**
+- **`tests/test_dog_trap.gd`** (new, 12 checks), the real game from F1's city start, with real input, the traffic and the arrival held off: the task, the gates, no E with no dog, led in and out, too late, kicked shut, the tiny dog shut in, it stays, the gate solid, the sausage dog shut in, both shut in, past both gates. 12 of 12 at 30, 60 and 144 fps.
+- **`tests/test_dogs.gd`:** 24 checks (26 before), at 30, 60 and 144 fps.
+  - **Gone (2):** the big dog's ears, and its looking about where it heard him.
+  - **Changed:**
+    - the pack: two dogs, the tiny dog and the sausage dog;
+    - where they are: the big dog's out;
+    - the walkways: "the big dog's can't get there" becomes the walkways alone don't get there;
+    - "asleep they do nothing: he walks past the big dog and laughs by it" becomes: he walks the lane past both their yards and laughs 9.7 m from the nearest, out of its earshot;
+    - "loose: the big dog gets up and barks once" becomes: his laugh 6 m from the tiny dog wakes them, the sausage dog getting up, the tiny dog straight off;
+    - cornered, "all three" become both, and home is "their spots in the lane";
+    - up the oak, the sausage dog comes to the bay where the big dog did.
+  - 24 of 24, the pack's decisions the same tick for tick at the three rates.
+- **`tests/test_wrong_tree.gd`** (22 checks): taken out, with its logs.
+- **`tests/test_van.gd`:** 28 checks, as before. Changed: F1's van point, the dogs shut in; "the dogs fooled with four of the six done" becomes the dogs shut in with four of the other six done, still no van; the last of the town's tasks calls it; the finale's task is the van's alone; the catcher faces the barking yards.
+- **`tests/test_arrival.gd`** (16 checks, the town session's, told): four of its expected values change with this revision, with the same intent: eight on the list and the finale's one to come (seven and two before); the town's seven come on the list as he arrives (six); the page comes up with eight on it (seven); and the finale's task put on, the key task, is the van's ("dogs"). 16 of 16 at 30, 60 and 144 fps.
+- **`tests/test_birdbath.gd`:** 15 checks (14 before), 15 of 15 at 30, 60 and 144 fps. Its "mind the dog" now has the tiny dog: running along the lane out of its earshot, and walking into lot 2's yard with food, they sleep on; all his washing and eating at the bowl, they sleep on (new); running by the fence between the two yards wakes them, where running past the big dog with food did.
+- **`tests/test_windows.gd`:** 17 checks, as before. "The big dog's bark as it wakes lights lots 1 to 3" becomes: the dogs shut in lots 1 and 2, barking at their gates (heard 10 m), light those two houses, not 3 or 4.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - E only with him facing the gate, as first built: 8 of 12 fail, the first "out in the lane, E shows" (it showed only 2.45 m out, the dog out after him);
+  - the gate solid as it swings: 1 of 12 fails, its swing's;
+  - task 7 ticked with one dog shut in: 2 of 12 fail, the first "the tiny dog's shut in" (the pack done already);
+  - no noise waking them: 2 of 24 fail in the dogs test, the first "a noise wakes them", and 1 of 15 in the birdbath's, "running by the fence".
+- **Tests measuring differently, with the same expected values:** now that any noise wakes the dogs, two tests that measure something else hold them off.
+  - **`tests/test_windows.gd`:** its laughs in lot 2's yard woke them, the tiny dog's yaps lit lot 4's house, and "the shout lights no other house" failed. Held off, 17 of 17 at 30, 60 and 144 fps.
+  - **`tests/test_donut.gd`** (the city tasks session's, told): its noise heard 20 m woke the tiny dog 17 m off, they cornered him, he dropped the donut, and 2 of 19 failed, "he comes back too soon". Held off, 19 of 19 at 30, 60 and 144 fps.
+- **The city's tests,** each as before, with no script error in any:
+  - at 60 fps: `test_city_ground.gd` 51, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_lot_bin.gd` 17, `test_dominoes.gd` 13, `test_fame.gd` 11 and `test_light.gd` 11, and with F1's buttons, `test_fonts.gd` 13, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8;
+  - the ones by the yards also at 30 and 144 fps, as the dogs now wake on their noises: `test_city_ground.gd`, `test_lot_bin.gd`, `test_dominoes.gd`, `test_fame.gd`, `test_light.gd` and `test_pie.gd`;
+  - `test_van.gd`, `test_arrival.gd` and `test_birdbath.gd` at 30, 60 and 144 fps, as above.
+- **Level 1's aren't run:** it builds no dogs, and its code isn't touched. The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `scripts/dog_trap.gd`, `tests/test_dog_trap.gd`, the stills in `design/level2/trap/`;
+- **Changed:** `scripts/dogs.gd`, `scripts/dog.gd`, `scripts/scent.gd` (the ring out), `scripts/dog_van.gd`, `scripts/main.gd` (the trap, F1's points), `scripts/dev_menu.gd` ("The dogs: restless" out), `scripts/birdbath.gd` (a comment), `scripts/town.gd` and `scripts/city_tasks.gd` (the town session's, told), `tests/test_dogs.gd`, `tests/test_van.gd`, `tests/test_birdbath.gd`, `tests/test_windows.gd`, `tests/test_arrival.gd` and `tests/test_donut.gd` (the town's and the city tasks session's, told), SOURCES.md;
+- **Taken out:** `tests/test_wrong_tree.gd` and its logs;
+- **Not touched:** the dogs' rigs and clips; Level 1; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The dogs: after him", or F1's "The city: where he lands" and a laugh by lot 3:
+- the gates standing open at the game camera;
+- leading the tiny dog into lot 2 and out, and kicking the gate shut: whether 0.37 s is too tight;
+- leading the sausage dog in on his trail;
+- the two dogs barking behind the gates, and the van once everything's done.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my words above, and of its options, "Lots 1 and 2", "Lead it in, loop out", "Woken by a noise" and "The tiny dog minds it". Its choices above are Claude Code's. Kept by me the same day: "the trapping is good".)
+
+---
+
+### Revised 19 Dec 2026: a dog that catches him snaps, he bolts, and the chase goes on
+
+"the trapping is good but the mechinics of when the dogs chase and get the raccon looks very werid". This changes what a dog catching him does, from "what phase 5 of the city builds, its third piece, the dogs in the town" (kept on 18 Dec 2026, its "Cornered"), and how the tiny dog's cone is drawn. The trap, from the revision before this one, isn't changed. The original text stays above, as this file's rule is.
+
+**What was wrong,** filmed by Claude Code at the game camera, a frame every 0.25 s (`design/level2/dogs/catch_before.png`): the tiny dog reached him, and he was frozen for 2 s, the keys held, while it yapped at his nose; the sausage dog "barked at him" from its yard across the town without coming; he hopped 1.5 m; then both dogs turned and trotted back to the lane in front of lots 1 and 2, leaving him standing there, and waited 3 s before they hunted again. And in a streetlight's pool the tiny dog's cone, drawn as far as it sees him there (9 m), covered most of the screen in red.
+
+**My choices,** from Claude Code's options on 19 Dec 2026:
+- a catch: "Snap, he bolts, chase on". The others were the dogs chasing him off their turf and then going back to sleep, and the catch as it was but quicker;
+- the dogs' cones: "Smaller and fainter". The others were keeping it as it was, and no cone for the dogs.
+
+**As built:**
+- **Caught** (`dogs.gd` `_snap()`): a loose dog touching him snaps and yaps at him (a bark, heard 10 m), and he leaps away at once, as when the cook catches him (`player.gd` `startle`): dropping what he holds, never the beanie, his keys his.
+- **That dog** (`dog.gd` BARK) stands barking at him (`bark`), facing him, for `SNAP_BARK` (1.5 s), his head start. Then it's after him again by its own sense.
+- **The other dog** hunts on. Nobody goes home, and the pack never stops hunting (its CORNERED, HOME and WAIT are gone, with `CORNER_BARK`, `RESTART` and `HOME_MOST`).
+- **The tiny dog's cone** (`dog.gd`): drawn at half the strength of the town's people's (`CONE_FAINT`), yellow and red alike, and only as far as it sees him in the dark (6 m, 3.3 m while he sneaks), never the half again the town's light gives it. What it sees is as it was, 9 m standing in light.
+
+| Name | Value | What it is |
+|---|---|---|
+| `SNAP_BARK` | 1.5 s | caught him, how long a dog stands barking at him before it's after him again |
+| `CONE_FAINT` | 0.5 | the tiny dog's cone, drawn at this share of the people's strength |
+
+**What my choices didn't say** (Claude Code's):
+- **His head start:** 1.5 s and his 1.6 m leap. Running at 4 m/s he's about 7.6 m ahead by the time the tiny dog sets off again at 3.6 m/s. Standing still, it reaches him again and snaps again.
+- **Its sight in light** is as the light's revision has it, 1.5 times as far: only its cone's drawing stops at its sight in the dark. So in a pool it can see him a little past the end of its drawn cone. Mine to decide: leave it, or take the light off the tiny dog's eyes.
+- **No clip is new:** its snap is its `bark`, his leap the startle he has.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- the tiny dog reached him 0.90 s after it set off: on that tick he was leaping away, the snack he held dropped, the beanie on his head, his keys his;
+- it barked at him where it stood for 1.52 s (it moved 0.00 m), then it was after him again, the sausage dog hunting all the while;
+- the pack's decisions the same at 30, 60 and 144 fps, tick for tick;
+- filmed at the game camera (`catch_after.png`): caught, he ran off west along the lane; the tiny dog barked, chased him, lost sight of him and looked where it last saw him;
+- in a streetlight's pool the tiny dog sees him 9.0 m, its cone drawn 6.0 m, its yellow and red at 0.25 and 0.325 strength (0.5 and 0.65 before).
+
+**The tests:**
+- **`tests/test_dogs.gd`:** 24 checks, as before.
+  - **Gone (3):** cornered, both barking at him, the keys held; barked at 2 s, he leaps away; they go home and set off again 3 s after.
+  - **New (3):** caught, the tiny dog snaps and yaps, and he leaps away at once, dropping what he held, keeping the beanie, his keys his; it barks SNAP_BARK where it stands, then it's after him again, the sausage dog hunting on and nobody going home; its cone drawn at half the people's strength, and only as far as it sees him in the dark.
+  - 24 of 24 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - a catch freezing him, the keys held: 3 of 24 fail, the first "caught: ... his keys his";
+  - the dog going no further after its snap: 1 of 24 fails, "then it's after him again";
+  - the cone drawn as far as it sees in light: 1 of 24 fails, the cone's (drawn 9.0 m).
+- **Tests measuring differently, with the same expected values:** with the dogs snapping at him, two more tests that measure something else hold them off (`Dogs.held_off`):
+  - **`tests/test_city_ground.gd`** (the town session's, told): its walks by lots 3 and 4 woke them, and their snaps leapt him off his line; 2 of 51 failed at 60 fps, lot 3's shut gate and lot 4's broken pickets. Held off, 51 of 51 at 30, 60 and 144 fps.
+  - **`tests/test_fame.gd`:** at 30 fps it took a seventh photo with the dogs about, and "three more there: a second poster" failed. Held off, 11 of 11 at 30, 60 and 144 fps.
+- **The others that wake the dogs or reach them,** each as before at 30, 60 and 144 fps, with no script error: `test_dog_trap.gd` 12, `test_birdbath.gd` 15, `test_van.gd` 28, `test_windows.gd` 17, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_lot_bin.gd` 17, `test_light.gd` 11 and `test_pie.gd` 27. Level 1's aren't run: it builds no dogs.
+
+**What it touches:** `scripts/dogs.gd`, `scripts/dog.gd`, `tests/test_dogs.gd`, `tests/test_city_ground.gd` (the town session's, told), `tests/test_fame.gd`, SOURCES.md, and the frames in `design/level2/dogs/`. **Not touched:** the trap (`dog_trap.gd`), `vision_cone.gd` and `shaders/` (only the tiny dog's own cone material's colours are set), the dogs' rigs and clips, Level 1, `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The dogs: after him", or the frames in `design/level2/dogs/catch_after.png` beside `catch_before.png`:
+- a catch: the snap, his leap, and running off with the dog after him;
+- the tiny dog's cone, fainter and shorter, in the lane's light.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "the mechinics of when the dogs chase and get the raccon looks very werid", and of its options, "Snap, he bolts, chase on" and "Smaller and fainter". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: the dogs keep to the houses' lane and the park
+
+"the dogs need to stick until the house road". This changes where the dogs go, from "what phase 5 of the city builds, its third piece, the dogs in the town" (kept on 18 Dec 2026) and the two revisions before this one, both kept. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 19 Dec 2026:
+- their patch: "The lane and the park". The others were the houses' lane only, and their chasing him till he's back on the houses' road;
+- at its edge: "Bark, then go to sleep". The other was barking, then hunting their patch again.
+
+**Before:** loose, the dogs went anywhere the town's walkways reach: after him down the lane to the diner, across the car park, round the park.
+
+**As built** (`dogs.gd`, `dog.gd`):
+- **Their patch** (`PATCH`): the back lane from the houses' west end (x 50.5) to the east wall, the four yards, and the pocket park. Not the lane past the houses toward the diner, the car park, the diner's yard, or the grass round the park.
+- **They never go off it:** wherever a dog's going (after him, to where it last saw him, along his trail, to a bay) is kept on it (`dog.gd` `_go`, `dogs.gd` `on_patch`). His trail off it is no use to the sausage dog: it loses it there, as at the water.
+- **Him off it** (the pack's `EDGE`): each loose dog runs to the edge of the lane or the park nearest him (`EDGE_IN` inside it, each to its own side, `EDGE_SIDE`) and barks after him there, facing him, heard 10 m, for `EDGE_BARK` (3 s) once it's there, or gives up `EDGE_MOST` (10 s) after it set off.
+- **Back on it** while they're there, they're after him again.
+- **Then each goes home** (`HOME`): it trots back to where it lay (the tiny dog in lot 3's yard, the sausage dog in lot 4's), turns the way it lay, and lies down: sitting, or asleep. Once both are down they're asleep again (`ASLEEP`), till a noise wakes them, as at the start. A noise heard on their way home, with him on their patch, sends them after him again.
+- **Shut in a yard,** a dog stays shut in, as before.
+
+| Name | Value | What it is |
+|---|---|---|
+| `PATCH` | x 50.5 to 94.3, z −4.2 to 1.8; x 50.5 to 90.5, z −13.2 to −4.2; x 54.5 to 89.5, z 1.8 to 14.8 | their patch: the lane, the yards, the park |
+| `EDGES` | the lane's and the park's | the edges he can leave it by (the yards' are fences and houses) |
+| `EDGE_IN` | 0.5 m | how far inside its edge they stop |
+| `EDGE_BARK`, `EDGE_MOST` | 3 s; 10 s | how long each barks after him there; the longest it tries to get there |
+| `EDGE_SIDE` | 0.5 m either way | each one's side of the spot nearest him, so they don't stand in one another |
+| `HOME_TURN_MOST` | 1 s | back where it lay, the longest it turns to the way it lay before it lies down |
+
+**What my choices didn't say** (Claude Code's):
+- **"The house road"** is the back lane in front of the four houses, from the houses' west end: lot 1's west fence, x 50.5. The lane goes on west past it to the diner, which isn't theirs.
+- **Each barks its own 3 s** once it's at the edge: the sausage dog, slower, gets there later and barks later. Barking 3 s from when he left, it turned for home before it got there.
+- **The edge spots are on the lane and the park only:** first built on the whole patch, the tiny dog barked at him from inside lot 1's yard, through its fence.
+- **The trap** is inside their patch, so it's as it was.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps:
+- him off at x 50.48, the pack at its edge on that tick; back on, they were after him again 0.77 s later;
+- off for good, running west to x 44: the furthest west either went was x 51.74 and 51.23; each barked after him there 3.02 s, 11 barks heard 10 m;
+- then each trotted home and lay down where it lay, the tiny dog sitting in lot 3, the sausage dog asleep in lot 4, asleep again 32.7 s after he left;
+- asleep again, his laugh by lot 3 woke them on the tick;
+- the pack's decisions the same at 60 and 144 fps, tick for tick; at 30 fps 2 to 4 ticks later, as keys reach the game a tick or two late there.
+
+**The tests:**
+- **`tests/test_dogs.gd`:** 29 checks (24 before), 29 of 29 at 30, 60 and 144 fps.
+  - **New (5):** their patch, where it is and isn't; off it the pack's at its edge, and back on, after him again; off for good, neither past its edge, each barking after him there EDGE_BARK; then each home, lying down where it lay, asleep again; asleep again, a laugh wakes them.
+  - **Measuring differently, with the same expected values:** where he goes out of the dogs' way (`AWAY`), so that they hunt on, is now in the park's far corner, on their patch, not the car park, off it.
+- **`tests/test_dog_trap.gd`:** 12 checks, as before. The sausage dog's start is 2 m east, on their patch: he was at x 50, off it. 12 of 12 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - no patch, everywhere theirs: 4 of 29 fail, the first "their patch" (off for good, they ran after him to x 21.6, the kerb strip by the town fence);
+  - barked, they never lie down: 2 of 29 fail, the first "each barks after him there EDGE_BARK" (they barked 43 s);
+  - back on their patch, they stay at its edge: 1 of 29 fails, "back on, they're after him again".
+- **The others that wake the dogs or reach them,** each as before, with no script error: at 60 fps `test_windows.gd` 17, `test_donut.gd` 19, `test_fame.gd` 11, `test_city_ground.gd` 51 and `test_arrival.gd` 16; at 30, 60 and 144 fps `test_birdbath.gd` 15, `test_van.gd` 28, `test_dominoes.gd` 13, `test_lot_bin.gd` 17, `test_light.gd` 11 and `test_pie.gd` 27. Level 1's aren't run: it builds no dogs.
+
+**What it touches:** `scripts/dogs.gd`, `scripts/dog.gd`, `tests/test_dogs.gd`, `tests/test_dog_trap.gd`, SOURCES.md. **Not touched:** the trap, the town, the dogs' rigs and clips, Level 1, `shaders/`, `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The dogs: after him":
+- running off down the lane toward the diner, or out of the park: the dogs stopping at the edge and barking after him;
+- them trotting home and lying down;
+- whether the patch is the right size: the lane past the houses, the park.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "the dogs need to stick until the house road", and of its options, "The lane and the park" and "Bark, then go to sleep". Its choices above are Claude Code's. Kept by me on 20 Dec 2026: "Keep it".)
+
+---
+
+### Revised 19 Dec 2026: the town's people pick up what he drops
+
+"when the donout is dropped or any item is dropped the npc who scred and made it drop should focus on the item dropped and get it the animation to featch it back from the ground is werid and not working correctly". This changes how the town's people take back what he drops, from "what phase 3 of the city builds, its first piece, the cook and the dumpster" (kept on 17 Dec 2026): "caught, the raccoon's shooed, dropping what he holds, never the beanie. They stamp at him (`shoo`, 1.1 s), then take back what's theirs ("town_loot") in their hand (`bend`)". The original text stays above, as this file's rule is.
+
+**What was wrong,** measured headless at 60 fps, the cook catching him with a cheeseburger in the diner's yard:
+- **Focus:** caught, he stamped at the raccoon for 1.1 s first, facing where he'd leapt to, not at the burger, before he walked to it.
+- **The clip:** the cook's and the catcher's `bend` is the camp's look-down: his hands onto his knees, peering ahead and down. Nothing in it reaches for the ground.
+- **The grip:** at it, the burger lying 0.54 m ahead of him was 1.05 m from his hand, at his knee 0.75 m up. It jumped into his hand there, and went round with his hand on his knee for 2.3 s while he peered about.
+- **Not held:** once in his hand, a body taken back no longer followed it. A frozen body left alone stays where it was last put, so as he straightened up and carried it in, it stayed behind at the ground's height, moving only with his feet. Lot 1's owner's `bend` does reach down, but its hand stops 0.3 m off the ground.
+
+**As built:**
+- **Straight to it** (`town_person.gd` `_chase()`): caught with something of theirs in his jaws, the one who caught him goes straight to it on the tick he's caught (TAKE), with no stamp at him. With nothing of theirs dropped, they stamp at him as before.
+- **Where he stands** (`_take()`): facing the way he set off to it, where his hand lands on it in his clip (`pick_reach`, his own space). He walks there along the town's walkways. Within `STEP_NEAR` (0.6 m) of it, the last steps go straight there, turning to face that way; after `STEP_MOST` (1 s) of them, if something's in the way, he picks it up from where he is.
+- **His `pick_up`** (`pick_clip`, `pick_grip`), a clip of his own: eyes on it, a squat, one hand down on it at the grip, then up with it held in front of his belly, in 1.5 to 1.6 s.
+  - **The cook** (the low-poly man): his right hand, his left on his knee. 40 frames at 25 fps; on it at frame 15 (0.6 s), 0.40 m ahead of him and 0.16 m to his right.
+  - **The catcher** (the camper): his left hand, his right holding his net up at his side, its fist 0.88 m up, so the net's foot stays off the ground. What he takes back goes in his left hand, with his torch, as before. 40 frames; on it at frame 15, 0.42 m ahead and 0.16 m to his left.
+  - **Lot 1's owner** (the male human): his right hand, his left on his knee. 36 frames at 24 fps; on it at frame 14 (0.583 s), 0.42 m ahead and 0.11 m to his right. His `bend` stays as it was, for hooking his bin's cords back on.
+  - A rig without the clip bends to it from `TAKE_NEAR`, as before. Every town person's has it.
+- **Into his hand** (`_place_carried()`): at the grip it comes up from where it lay into his grip over `HAND_EASE` (0.15 s). From then on, while it's in his hand, he places it there every physics tick, as `player.gd` `_carry()` does what's in the raccoon's jaws. What's of their job's own (the cook's bags and his donut) they place themselves, as before.
+- **Then, as before:** the cook carries it in, the owner keeps it, the catcher puts it in the van. The catcher's walk back to his post (`returning`) starts as he finishes picking it up, as it did after his stamp (`officer.gd` `_to`).
+- **One writer each:** what they've taken back is placed only by them (`town_person.gd`), and their AnimationPlayers are played only there, as before.
+
+| Name | Value | What it is |
+|---|---|---|
+| `pick_clip`, `pick_grip` | `pick_up`; 0.6 s (the owner's 0.583 s) | their clip for picking it up, and when in it their hand's on it |
+| `pick_reach` | the cook's (−0.16, 0.40), the catcher's (0.16, 0.42), the owner's (−0.11, 0.42) m | where their hand is then, from where they stand: to their side and ahead |
+| `STEP_NEAR`, `STEP_MOST` | 0.6 m; 1 s | the last steps straight to where they pick it up from, and the most they take |
+| `HAND_EASE` | 0.15 s | from where it lay into their grip |
+
+**The clips,** keyed in Blender as the rigs' others are:
+- **The camper's and the low-poly man's,** one function, `tools/blender/animate_chubby.py` `pick_up_clip()`, with each man's own numbers (`PICK`; the low-poly man's in `animate_lowpoly_man.py`): his hand reaches its place on the ground at the grip frame, and on every frame from there to the end. On the way down it trails its place by up to 2.5 cm (the camper) and 3.4 cm (the low-poly man).
+- **The male human's,** `tools/blender/animate_human_male.py` `pick_keys()`, rebuilt by `build_human_male.py -- owner`: his hand on its place at the grip frame and from there on; on the way down it trails by up to 10 cm, his arm reaching.
+- **What else they changed:** re-keyed alone (`CHUBBY_ONLY=pick_up`, `LOWPOLY_MAN_ONLY=pick_up`), every other clip of the camper's and the low-poly man's rigs, their meshes, skins and nodes came out byte for byte as they were. Rebuilt, the owner's six other clips came out byte for byte as they were. Four vertices of his body at his collar's V are coloured as his gown, where the build on disk had them as his pyjamas. The builder as it is now gives that, the same every time it's run, with this change or without it.
+- None of them loops, so no `.glb.import` changes.
+
+**What my words didn't say** (Claude Code's):
+- **No stamp at all** when he dropped something of theirs: "focus on the item dropped" is read as going for it at once. With nothing dropped, the stamp stays.
+- **A squat,** not a stoop, so the hand gets right down to the ground.
+- **The catcher's left hand:** his right holds his net, and in a squat it would drive the net's foot into the ground. So his right hand comes up at his side as he starts, and his left picks it up.
+- **The owner gets a clip of his own,** in the officer's clips' file (city-dogs' session's, told), as his `bend` stops short of the ground and stays for the cords.
+- **The thing placed every tick** in their hand was a bug as old as the take-back: shown up once it was picked off the ground and carried up.
+
+**Measured** (19 Dec 2026), at 30, 60 and 144 fps, from F1's city start (the cook, then the owner) and F1's van start (the catcher):
+- **straight to it:** each of the three was in TAKE on the tick he caught him, and never stamped;
+- **his walk and his pick-up:** each walked straight to where he picks it up from, at most 1.2 cm further from it than he'd been, and had it in hand 1.07 to 2.87 s after the catch (the cook; how far the burger fell from him differs with the frame rate), 1.55 to 1.57 s (the owner) and 1.58 s (the catcher), in his `pick_up`, facing it within 14° to 23° (it's to one side of him);
+- **his hand on it:** his grip 3.4 to 11.1 cm from where it lay (the cook 6.7 to 8.1 cm, the owner 3.4 to 6.6 cm, the catcher 8.6 to 11.1 cm). Before, the cook's hand was 0.91 m from it, at his knee;
+- **into his hand:** in his grip 0.15 s on; at most 0.134 to 0.143 m in a thirtieth of a second on its way and as he stood up with it, about 4.2 m/s, his hand's own speed (before, a jump of about 1 m in a tick);
+- **held:** the cook's burger rode in his hand, 0.00 to 0.07 m from his grip, up to his chest (1.16 m) and at 0.96 to 1.08 m as he carried it in (before, it stayed at 0.06 m, at the ground's height);
+- **the catcher's net:** its foot at least 7.0 cm off the ground all the while;
+- **then:** the cook carried it in, the owner kept it, the catcher's went in the van and he walked back to his post.
+
+**The tests:**
+- **`tests/test_take_back.gd`** (new, 13 checks), the real game, the traffic, the arrival and the dogs held off, at 30, 60 and 144 fps: for each of the cook, lot 1's owner and the catcher, straight to it with no stamp; his walk and his `pick_up`, his hand within `HAND_NEAR` (0.12 m) of where it lay; into his grip with no jump, at most `POP_MOST` (0.2 m) in a thirtieth of a second; and then as before. The catcher's net never into the ground. 13 of 13 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `town_person.gd` put back byte for byte after:
+  - a stamp first, as before: 3 of 13 fail, each one's "straight to what he dropped" (stamped);
+  - `bend` in place of `pick_up`, from `TAKE_NEAR`, as before: 6 of 13 fail, each one's pick-up (in `bend`, his hand off it), the cook's and the catcher's "no jump" (0.28 and 0.25 m in a thirtieth of a second) and the catcher's net (its foot 2.2 cm into the ground);
+  - what they took back not placed every tick: 3 of 13 fail, each one's "into his grip" (not in it: it stayed where it was put).
+- **`tests/test_dumpster.gd`:** 22 checks, as before. One check's words change, with the same expected value: "the cook stamps, takes the burger back (bend) and carries it in through the back door" becomes "the cook goes straight to the burger, picks it up (pick_up; since 19 Dec 2026, no stamp first) and carries it in". Measured: in his hand 0.80 s, gone 4.95 s on.
+- **The tests that take things back,** each as before at 30, 60 and 144 fps, with no script error: `test_dumpster.gd` 22, `test_pie.gd` 27 (the pie in the cook's hand 0.38 s, gone 3.25 s on, by the side door), `test_donut.gd` 19, `test_lot_bin.gd` 17 and `test_van.gd` 28.
+- **The others,** at 60 fps, each as before, with no script error: the city's, `test_dogs.gd` 29, `test_dog_trap.gd` 12, `test_birdbath.gd` 15, `test_windows.gd` 17, `test_fame.gd` 11, `test_light.gd` 11, `test_city_ground.gd` 51, `test_highway.gd` 30, `test_culvert.gd` 15, `test_arrival.gd` 16, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8 and `test_fonts.gd` 13; and Level 1's that load the camper's and the low-poly man's rigs, `test_chase_lane.gd` 26, `test_keeper_logs.gd` 11, `--camp-test` 31, `test_cake_finale.gd` 33, `test_trip_line.gd` 21, `test_box_scare.gd` 30 and `test_camp_leads.gd` 106, its decisions as logged.
+- **The whole list isn't run for this piece.**
+
+**What it touches:**
+- **New:** `tests/test_take_back.gd`, the stills in `design/level2/takeback/`;
+- **Changed:** `scripts/town_person.gd`, `scripts/officer.gd` and `scripts/lot_owner.gd` (city-dogs' session's, told), `tools/blender/animate_chubby.py`, `animate_lowpoly_man.py`, `animate_human_male.py` (city-dogs' session's, told), `assets/characters/chubby_boy.blend` and `.glb`, `lowpoly_man.blend` and `.glb`, `human_owner.blend` and `.glb`, `tests/test_dumpster.gd` (one check's words), SOURCES.md, `tools/blender/README.md`.
+- **Not touched:** `cook.gd`, the diner, the patio, the bin; Level 1's code (the camper's and the low-poly man's rigs gain a clip it never plays); `shaders/`; `project.godot`; every other clip.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", or the stills in `design/level2/takeback/`:
+- caught with the burger (the dumpster) or the pie (the patio): the cook going straight to it, squatting and picking it up, and carrying it in;
+- the catcher at the van (F1's "The van: at the gate"), with something of the town's in his jaws: his left hand down to it, his net up in his right;
+- lot 1's owner, caught with the chicken leg off his porch.
+
+(Drafted by Claude Code on 19 Dec 2026 from the build and its runs, at my word: "when the donout is dropped or any item is dropped the npc who scred and made it drop should focus on the item dropped and get it the animation to featch it back from the ground is werid and not working correctly". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 20 Dec 2026: lot 1's owner taken out, and the motion light just a light
+
+"no remove the house owner completely why do we even have it ?" This changes "what phase 4 of the city builds, its third piece, the raccoon-proof bin" and "what phase 4 of the city builds, its fourth piece, the windows" (both kept on 19 Dec 2026), and "the town's people pick up what he drops" (not yet kept). The original text stays above, as this file's rule is.
+
+**Why he was there:** the canvas gave task 4 a way to go wrong, "2 s in its light: the owner comes out with a broom", and its Rules page has "Only lot 1's owner comes out" of the windows. Level 2's decision 4 put him on the male human.
+
+**My choice,** from Claude Code's two ways on 20 Dec 2026: "keep it light". Of the two, that's "Just a light". The other was the house waking, its windows lit, after 2 s in the motion light.
+
+**As built:**
+- **Lot 1's owner is gone:** `scripts/lot_owner.gd`, `assets/characters/human_owner.glb` and `.blend` (and their imports), and his stills in `design/level2/owner/` are deleted. None of them was ever committed. `main.gd` builds no owner.
+- **The motion light** (`lot_bin.gd`) is just a light: it comes on as he's in its fan, and goes off `LIGHT_STAY` (4 s) after it last saw him, as before. It calls nobody. In it he's seen half as far again, as in any of the town's light (`town_light.gd`, unchanged). Gone: its `called` signal, `LIGHT_FOR`, and `needs_hooking()` and `hook_back()`.
+- **The cords** stay off once he's tugged them off: nobody hooks them back on.
+- **The windows** (`house_windows.gd`): lot 1's calls nobody. Every house's windows still light up at a loud noise, watch, snap him and call out.
+- **Task 4's hint** (`city_tasks.gd`, city-town-grey's, told): "Tug off all three cords.", where it was "Three cords. Stay dark.". Its name is as it was.
+- **The chicken leg** spilled from the bin is still the town's ("town_loot"): if anyone in the town catches him with it, they take it back.
+- **`tools/blender/build_human_male.py`:** the owner's `DRESS` entry is gone. The dressing options only he used (a robe's hem, an open V at the neck, a fringe of hair) stay in its code, unused. The officer's files stay, unused, as before.
+
+**What it changes above:**
+- in the bin's revision: "If it goes wrong: '2 s in its light: the owner comes out with a broom'", lot 1's owner, his look, `LIGHT_FOR`, `DOOR` and `HOOK_AT`;
+- in the windows' revision: "Only lot 1's owner comes out" and lot 1's call;
+- in the take-back's revision: lot 1's owner as one of the three who take things back, and his `pick_up` on the male human, which the game no longer plays.
+
+**Not fixed, as it no longer matters:** the patch of gown colour at his throat, and his broom reading as a sign at night.
+
+**The tests:**
+- **`tests/test_lot_bin.gd`:** 13 checks (17 before), 13 of 13 at 30, 60 and 144 fps.
+  - **Changed (1):** "the owner indoors ..." becomes: lot 1 has no owner, nobody of that name in the city, none kept by the level, the bin calls nobody, and its hint is "Tug off all three cords.".
+  - **Replaced (5 by 1):** the owner called out after 2 s in the light, out of his back door after him, catching him, hooking the cords back on, and going back in become: the west cord, in its light, then 3 s more in it, nobody comes and the cords stay off.
+  - **Changed (1):** "all three, the west and the front each in the light less than 2 s: nobody called" becomes: the third, the front, in the light: all three off, nobody ever came. The back and the west are still off from before, so he tugs only the front.
+  - **Broken on purpose,** at 60 fps, the old hint put back: 1 of 13 fails, the no-owner check (hint "Three cords. Stay dark."). Restored byte for byte, 13 of 13.
+- **`tests/test_windows.gd`:** 16 checks (17 before), 16 of 16 at 30, 60 and 144 fps.
+  - "lot 2 calls nobody out: the owner's still in" becomes: nobody comes out, none of the town's people after him.
+  - Lot 1's two checks, the owner out after him and his catch, become one: walking into its west window's sight, out of the motion light, a photo and the town told, and in 4 s nobody comes out, the beanie on his head.
+- **`tests/test_take_back.gd`** (cook-look's, told): 9 checks (13 before), the owner's four gone, the cook's and the catcher's as they were. 9 of 9 at 30, 60 and 144 fps.
+- **The city's others,** at 60 fps, each as before, with no script error in any: `test_light.gd` 11 (the motion light's fan), `test_fame.gd` 11, `test_arrival.gd` 16 (the hint's 5 words at most), `test_city_ground.gd` 51, `test_van.gd` 28, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_birdbath.gd` 15, `test_dogs.gd` 29, `test_dog_trap.gd` 12, `test_dominoes.gd` 13, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4 and `test_tree_crowns.gd` 8. Some print "resources still in use at exit", as before; the wrapper doesn't catch it.
+- **Level 1's aren't run:** it builds no town.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through lot 1's gate off the back lane: the bin and its motion light with nobody coming out, and the new hint on the TO DO page.
+
+(Drafted by Claude Code on 20 Dec 2026 from the change and its runs, at my word: "no remove the house owner completely why do we even have it ?", and of its two ways, "keep it light". Kept by me the same day: "Keep all three".)
+
+---
+
+### Revised 20 Dec 2026: task 4 taken out, the bin left as a prop
+
+"no remove this task", of task 4, "Prove the raccoon-proof bin wrong", after its owner was taken out (the revision before this one, not yet kept). This changes "what phase 4 of the city builds, its third piece, the raccoon-proof bin" (kept on 19 Dec 2026), "what phase 3 of the city builds, the light" (kept on 19 Dec 2026), and the revision before this one. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026:
+- the bin itself: "Leave it as a prop". The other was to take the bin out of lot 1's yard too;
+- the design canvas: "Leave the canvas". Its Tasks page still lists task 4; this brief says it's out. The other was to take it off the canvas too.
+
+**As built:**
+- **The town's tasks are six:** the dumpster, the pie, the donut, the birdbath, the dominoes and the dogs (`city_tasks.gd`, city-town-grey's, told). The TO DO page has seven on it as he arrives, the road crossed off. The finale's is still the van's.
+- **The van** (`dog_van.gd`, unchanged) comes once all of the town's tasks are done, in any order: now those six.
+- **The bin** (`lot_bin.gd`) is a plain green wheelie bin on lot 1's porch where it stood, its lid on, solid on layer 1, with nothing to do. Gone with the task: its three cords and their E, the motion light over it, the lid's flight over the fence and its clang, and the chicken leg. It's still built before the town (`city.gd`, a comment changed, told), so the town's walkways still go round it.
+- **The town's light** (`town_light.gd`): lot 1's motion light's pool is gone. Ten pools: the five streetlights, the diner's back door and the four lit yards.
+- **`main.gd`:** the bin's wiring is gone. F1's "The van: at the gate" ticks the town's tasks as before, now six.
+- **The canvas** isn't changed.
+
+**What it changes above:**
+- the bin's revision: all of task 4, its cords, its motion light, its lid and its chicken leg; the bin stays;
+- the light's revision: lot 1's motion light among the pools ("11 pools" is now 10);
+- the revision before this one: the motion light "just a light", and task 4's hint "Tug off all three cords.", both gone with the task;
+- Level 2's revision: "the canvas's nine tasks" are eight; task 4's row in its table is out;
+- "the camper comes as the catcher, with a net": "All six and the dogs" meant six tasks then the dogs; with the dogs' task one of the town's since "task 7, two dogs shut in the yards", it's now six in all.
+
+**The tests:**
+- **`tests/test_lot_bin.gd`,** rewritten for the prop: 3 checks (13 before), 3 of 3 at 30, 60 and 144 fps.
+  - the bin on lot 1's porch where it stood, solid on layer 1, 1.05 m high, its lid on, nothing on it to use or light;
+  - the town's tasks: six, none of them the bin's;
+  - walking at it from the yard, he's stopped at it, and E there takes nothing and ticks nothing.
+  - **Broken on purpose,** at 60 fps, each restored byte for byte after and run clean:
+    - task 4 put back on the list: 1 of 3 fails, the town's tasks (seven, the bin's among them); and `test_arrival.gd` 2 of 16 (eight on the list, 8 on the page);
+    - a light left on the bin: 1 of 3 fails, the prop's.
+- **`tests/test_arrival.gd`** (city-town-grey's, told): 16 checks, as before, its counts with the same intent: eight tasks in all, seven on the list and the finale's one to come; the town's six as he arrives; seven on the page. 16 of 16 at 30, 60 and 144 fps.
+- **`tests/test_van.gd`:** 28 checks, as before: F1's van point ticks the town's six; the dogs shut in with three of the town's other five done, still no van; one short, still none; the last done, the van. 28 of 28 at 30, 60 and 144 fps.
+- **`tests/test_light.gd`:** 11 checks, as before: the town's pools are ten, with no motion light; "lot 1's motion light's fan lit only while it's on" becomes: lot 1's porch in front of the bin dark, standing there too, the bin with no light. 11 of 11 at 30, 60 and 144 fps.
+- **`tests/test_windows.gd`:** 16 checks, as before, the motion light out of two of them. 16 of 16 at 30, 60 and 144 fps.
+- **The city's others,** at 60 fps, each as before, with no script error in any: `test_dog_trap.gd` 12, `test_take_back.gd` 9, `test_fame.gd` 11, `test_city_ground.gd` 51, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_birdbath.gd` 15, `test_dogs.gd` 29, `test_dominoes.gd` 13, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13 and `test_pause_menu.gd` 26.
+- **Level 1's aren't run:** it builds no town.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands": the TO DO page as he arrives, with six of the town's tasks; lot 1's yard with the bin standing on its porch; F1's "The van: at the gate" still bringing the van.
+
+(Drafted by Claude Code on 20 Dec 2026 from the change and its runs, at my word: "no remove this task", and of its options, "Leave it as a prop" and "Leave the canvas". Kept by me the same day: "Keep all three".)
+
+---
+
+### Revised 20 Dec 2026: task 5 taken out, the birdbath left as a prop
+
+"remove it", of task 5, "Wash dinner in the birdbath, obviously", asked "what why would one wash a donot ?" and told the raccoon joke. This changes "what phase 4 of the city builds, its second piece, the birdbath" (not yet kept), "task 7, two dogs shut in the yards" (kept on 19 Dec 2026), and the revision before this one. The original text stays above, as this file's rule is.
+
+**My choice,** from Claude Code's two ways on 20 Dec 2026: "Leave it as a prop". The other was to take the birdbath out of lot 2's yard too. The canvas isn't changed, as for task 4, where I chose "Leave the canvas".
+
+**As built:**
+- **The town's tasks are five:** the dumpster, the pie, the donut, the dominoes and the dogs (`city_tasks.gd`, city-town-grey's, told). The TO DO page has six on it as he arrives, the road crossed off. The finale's is still the van's.
+- **The van** (`dog_van.gd`, unchanged) comes once all of the town's tasks are done, in any order: now those five.
+- **The birdbath** (`birdbath.gd`) is a low stone birdbath in lot 2's yard where it stood, water in its bowl, solid on layer 1, with nothing to do. Gone with the task: its four ways to wash at it, the splashing, and eating there. It's still built before the town (`city.gd`, a comment changed, told), so the town's walkways still go round it, and the tiny dog's run round it in the trap is as it was.
+- **`camp_food.gd`:** its `held_off`, added for the birdbath alone and unset in Level 1, is gone (city-tasks told). Level 1's food is as it was before it.
+- **`main.gd`:** the birdbath's wiring is gone. F1's "The van: at the gate" ticks the town's tasks as before, now five.
+- **The dogs** stay where they are: the tiny dog in lot 3's yard by its west fence, which was next to the birdbath for "Mind the dog". Any noise still wakes them.
+
+**What it changes above:**
+- the birdbath's revision: all of task 5, the washing, eating there and minding the dog; the birdbath stays;
+- "task 7, two dogs shut in the yards": "The tiny dog minds it" goes with the task;
+- the revision before this one: the town's six tasks are five;
+- Level 2's revision: the canvas's tasks are seven; task 5's row in its table is out.
+
+**The tests:**
+- **`tests/test_birdbath.gd`** (15 checks) and its logs are gone, never committed.
+- **`tests/test_lot_bin.gd`,** now both props: 4 checks (3 before), 4 of 4 at 30, 60 and 144 fps.
+  - **New (1):** the birdbath in lot 2's yard where it stood, solid on layer 1, its water in it, nothing on it to use.
+  - **Changed (1):** the town's tasks: five, none of them the bin's or the birdbath's.
+  - **Broken on purpose,** at 60 fps, each restored byte for byte after and run clean:
+    - task 5 put back on the list: 1 of 4 fails, the town's tasks (six, the birdbath's among them); and `test_arrival.gd` 2 of 16 (seven on the list, 7 on the page);
+    - a way to wash left on the birdbath: 1 of 4 fails, its prop check (1 to use).
+- **`tests/test_arrival.gd`** (city-town-grey's, told): 16 checks, as before, its counts with the same intent: seven tasks in all, six on the list and the finale's one to come; the town's five as he arrives; six on the page. 16 of 16 at 30, 60 and 144 fps.
+- **`tests/test_van.gd`:** 28 checks, as before: F1's van point ticks the town's five; the dogs shut in with two of the town's other four done, still no van; one short, still none; the last done, the van. 28 of 28 at 30, 60 and 144 fps.
+- **The others,** at 60 fps, each as before, with no script error in any: Level 1's food, `test_camp_food.gd` 16 and `--camp-test` 31 (`camp_food.gd` changed); the city's, `test_dog_trap.gd` 12, `test_city_ground.gd` 51 (its walks into lot 2's yard), `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dogs.gd` 29, `test_windows.gd` 16, `test_light.gd` 11, `test_fame.gd` 11, `test_take_back.gd` 9, `test_dominoes.gd` 13, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13 and `test_pause_menu.gd` 26.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands": the TO DO page as he arrives, with five of the town's tasks; the birdbath in lot 2's yard with nothing to do.
+
+(Drafted by Claude Code on 20 Dec 2026 from the change and its runs, at my word: "remove it", and of its two ways, "Leave it as a prop". Kept by me the same day: "Keep all three".)
+
+---
+
+### Revised 20 Dec 2026: the catcher swings his net, and he dodges it
+
+"Build the swing". This is step 2 of "the camper comes as the catcher, with a net" (kept on 19 Dec 2026), its "Dodge his swing": "seen within his reach, he winds up an overhead swing of the net, a ring on the ground where it will land; out of the ring, it slams down and sticks, and he tugs it free, his torch down: the window to get past him". It changes how the catcher catches him, from "what phase 6 of the city builds, the van, the officer and the level's end" (kept). The original text stays above, as this file's rule is.
+
+**As built** (`scripts/officer.gd`):
+- **The swing:** after him and within `SWING_FROM` (1.8 m), not hopping or hidden or under the van, he stops chasing and swings his net (his `swing`):
+  - a ring `NET_R` (0.45 m) round shows on the ground where the raccoon stands, shrinking in from `RING_FROM` (1.6 times as big) as the net comes down;
+  - facing it, he steps to where his swing lands the net's hoop on it (`stand_off()`, 1.53 m from its middle), at most `SWING_STEP` (3 m/s);
+  - he raises the net over his head, and `WIND` (0.6 s) after the ring shows, slams it down on it.
+- **Still in the ring as it lands:** he's netted. He's shooed west, dropping what he holds but the beanie, as a catch was, and the net stays down a beat (`HIT_HOLD`, 0.3 s). Then the catcher stamps or takes back what he dropped and walks back to his post, as before.
+- **Out of it:** the net sticks in the ground, its hoop on the ring. For `STUCK` (2.5 s) he tugs at it (his `tug`), his torch pointing at the ground: he sees nothing, his cone's off the ground, and there's no "!" over him. Then he's free, and walks back to his post and rests there, as after a chase: the window to get past him.
+- **His net** (presentation, this script's): carried upright, raised over his head as he winds up, aimed down at the ring as it slams down, its hoop's far rim on the ground and its bag up off it, aimed at where it landed as he tugs, and easing back upright after. Its place still follows his right hand.
+- **His two new clips,** on the camper's rig, keyed in Blender as his others are (`tools/blender/animate_chubby.py` `swing_clip()`, `tug_clip()`):
+  - `swing`, 25 frames at 25 fps (1 s), once: the net raised in his right hand up over his head, leaning back, then slammed down ahead of him at frame 15 (0.6 s), bent forward over it, and held;
+  - `tug`, 25 frames (1 s), looping: bent over the net on the ground, two tugs a loop, leaning back on each, his torch in his left hand pointed down;
+  - re-keyed alone (`CHUBBY_ONLY=swing,tug`), his other 19 clips came out key for key as they were. `tug`'s loop is in `chubby_boy.glb.import`.
+
+| Name | Value | What it is |
+|---|---|---|
+| `SWING_FROM` | 1.8 m | after him and this near, he swings |
+| `WIND` | 0.6 s | from the ring showing to the net landing on it |
+| `NET_R`, `RING_W` | 0.45 m; 0.06 m | how far round the ring is, and its line |
+| `RING_FROM` | 1.6 | the ring's size as it shows, shrinking to its own as the net lands |
+| `STUCK` | 2.5 s | how long he tugs at the net when it misses |
+| `SLAM_HAND` | (−0.166, 0.836, 0.470) m | his right hand as the net lands, in his own space (to his right, up, ahead), measured on his rig in the game |
+| `SWING_STEP` | 3 m/s | how fast he steps to where he swings from |
+| `HIT_HOLD` | 0.3 s | netting him, how long the net stays down |
+| `TORCH_DOWN` | 1.1 rad | how far his torch tips down as he tugs |
+
+**What it didn't say** (Claude Code's):
+- **Where the net lands:** where the raccoon stood as the swing started, not where he'll be. Moving at all when the ring shows is enough to dodge it: walking, he's 1.2 m away by the time it lands, and sneaking 0.6 m.
+- **The net, not his arm, does the reaching:** the game turns the net and stands him where the hoop lands on the ring. The clip keys only his body.
+- **Netted, he's still shooed west,** as the canvas's catch-pole lunge had it, whichever side the catcher comes from.
+- **After a miss** he walks back to his post as after any chase, not after him again on the way, and rests there `REST` (2 s). So the window is the tug, his walk back and his rest.
+- **One swing a chase:** hit or miss, the chase is over.
+- **No sound yet:** the swoosh and the thud are phase 8's.
+
+**Measured** (20 Dec 2026), the same at 30, 60 and 144 fps but for the hoop's last centimetre:
+- standing 4 m off in his beam, he swung on tick 721, the ring where he stood; the net landed 36 ticks (0.6 s) later;
+- standing still: netted, he leapt from x 87.63 to 86.03, west, the beanie on his head; the hoop 0.007 to 0.014 m from the ring's middle, its far rim within 0.004 m of the ground;
+- stepping out of the ring as it showed: 0.95 m out by the time it landed, the net stuck, its hoop 0.000 to 0.001 m from the ring's middle, not caught;
+- as he tugged: in `tug`, blind, his cone off the ground, no "!"; walking past him 0.80 m from him, inside his reach (1 m): not seen, not caught;
+- 150 ticks (2.5 s) after it landed he was free and walking back to his post; half a second on, his net 11.4° off upright, as he carries it.
+
+**The tests:**
+- **`tests/test_net_swing.gd`** (new, 10 checks), the real game from F1's "The van: at the gate", with real input: his two clips; the swing and its ring; `WIND`; netted; the hoop on the ring; the dodge; the tug, blind; walking past him; free and back to his post; the net upright again. 10 of 10 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, restored byte for byte after and run clean:
+  - always netted, the ring not looked at: 4 of 10 fail, the first the dodge's (caught 0.91 m out of the ring);
+  - his torch not down as he tugs: 2 of 10 fail, the tug's (not blind, his cone shown) and walking past him (seen).
+- **`tests/test_van.gd`:** 28 checks, as before. One measures differently, with the same expected value: "walking to his post and running after him, he carries his net upright" now watches the net only while he isn't swinging it, and half a second after. 28 of 28 at 30, 60 and 144 fps.
+- **`tests/test_take_back.gd`:** 9 of 9 at 30, 60 and 144 fps: the catcher's catch is now a net.
+- **The others,** at 60 fps, each as before, with no script error in any: the city's, `test_dog_trap.gd` 12, `test_dogs.gd` 29, `test_lot_bin.gd` 4, `test_arrival.gd` 16, `test_city_ground.gd` 51, `test_windows.gd` 16, `test_light.gd` 11, `test_fame.gd` 11, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_fonts.gd` 13, `test_pause_menu.gd` 26; and Level 1's that load the camper's rig, `test_cake_finale.gd` 33, `test_chase_lane.gd` 26, `test_trip_line.gd` 21, `test_box_scare.gd` 30, `--camp-test` 31 and `test_camp_leads.gd` 106, its decisions as logged.
+- **Not this change's:** `test_tree_crowns.gd` fails 1 of 8, twice, since the car park's shopping cart, parked cars and trolley bay (another session's, being built) went in: its walk out from behind a tree by the car park. That session was told.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate", or the stills in `design/level2/catcher/` (`swing_*.png`):
+- the swing at the game camera: the net raised, the ring, and the slam;
+- dodging out of the ring, the net stuck, and him tugging at it, his torch down;
+- whether 0.6 s is too long or too short to react, and whether 2.5 s stuck is enough to get past him under the van.
+
+(Drafted by Claude Code on 20 Dec 2026 from the build and its runs, at my word: "Build the swing", and of its ideas for the net, "Dodge his swing". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 20 Dec 2026: what the city builds, the car park's shopping cart
+
+"need a new task maybe in the parking lot". Of four ideas from the design session I picked a shopping cart joyride: a stray cart in the car park, ridden into the trolley bay with a crash. This adds a sixth town task to Level 2, so the van now waits for all six. It's a named change to his movement: pushing and riding the cart. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026, shown first as two stills of a grey mock-up at the game camera (`design/level2/cart/`):
+- **how it goes:** "Push, then hop on". The other was hopping in and rocking it;
+- **what goes wrong:** "Just a racket". The others were the cook coming to look, with or without wheeling the cart back;
+- **where:** "West to east, as the still";
+- **his look riding it:** "New ride clip". The other was his idle;
+- **taking hold:** "E held at its back". The other was walking into its back;
+- **the crash:** "Flung out over the rail". The other was staying in the cart.
+
+**Its pieces** (Claude Code's split):
+1. **The cart, the car park and the task** (this one), with his `push` while he pushes and his idle while he rides, as stand-ins.
+2. **His two clips,** `ride` (standing in the basket, front paws up on its front rim, head out over it, ears back, tail streaming) and `cart_push` (up on his hind legs behind it, his hind legs running), keyed in Blender as his others are.
+
+**As built:**
+- **The car park** (`scripts/car_park.gd`, new, built by `city.gd` before the town, so the town's walkways go round its cars and its bay):
+  - **four parked cars,** nose in, in the bays along its north side, at x 36.5, 42.5, 44.5 and 48.5. Each is Level 1's car (`road_car.gd`), standing still with its headlights off, in a box of its own on layer 1;
+  - **the trolley bay** at its east end, x 48.6 to 51.4, open to the west, with rails down its sides and across its end, and three carts nested in it, solid as one block;
+  - **the stray cart** (`scripts/shopping_cart.gd`, new) at its west end, by its way in from the sidewalk, at (34.2, 10.6), its front facing east.
+- **The cart:**
+  - grey wire and teal plastic, built in code as one mesh;
+  - on the props' layer (`player.gd` PROP_LAYER), so it's solid to him and left out of the people's walkways and sight;
+  - it runs into the world and the fences' layer;
+  - it's placed only by itself, on the physics tick.
+- **Pushing** (`player.gd` `push_cart()`, `_cart_process()`):
+  - **taking hold:** E at either end takes hold of it, its E shown there. He steps in to its end (`CART_STEP_IN`) and rears up behind it, in his `push`. He pushes it while E's held.
+  - **steering:** the move keys turn it toward where they point (`PUSH_STEER`).
+  - **speed:** while the keys point the way it's going, it gathers speed (`PUSH_ACCEL`) up to `PUSH_TOP`. Pointed back, or with no keys, he holds it back (`HOLD_BRAKE`).
+  - **letting go:** let go of E and he lets go of it; it rolls on empty. Caught on something more than `CART_SLIP` from his place, he lets go too.
+  - **into something solid,** pushed, it stops dead.
+- **Riding:**
+  - **in:** F while pushing hops him into its basket, to where it'll be (`CART_IN_TIME`), facing the way it's going.
+  - **in it:** he's placed on its seat every tick, his collider off. It rolls on, slowing (`ROLL_DRAG` on the car park, its way in and the back lane; `ROUGH_DRAG` anywhere else).
+  - **steering:** the move keys turn it toward where they point, at `STEER_RATE` at `STEER_FULL` or faster and gentler slower.
+  - **out:** F hops him out to its side, to his right, or his left if that's walled. It rolls on empty.
+  - Space still chitters.
+- **Rolling on,** with nobody steering it, its axis lines up with the way it rolls, whichever end leads, as a cart's casters let it (`ALIGN_RATE`).
+- **Into anything,** rolling, it bounces off, keeping `SLIDE_KEEP` of its speed along what it hit and `BOUNCE_KEEP` of it back off it.
+- **A parked car's alarm** (my "Just a racket"):
+  - **what sets it off:** the cart hitting a parked car at `ALARM_FROM` or faster, pushed, ridden or empty.
+  - **what it does:** for `ALARM_TIME` its four amber indicators flash, an amber light flashes over it, and it wails (`assets/audio/sfx/car-alarm.wav`). That's a noise heard `ALARM_HEARD` round, sharp, every `ALARM_EVERY` (`town_folk.gd` `noise`).
+  - Hit again, it starts over. Nobody comes for it, and he stays in the cart.
+- **The crash:** ridden into the nested carts:
+  - the task ticks, with its chime;
+  - a clang is heard `CLANG_HEARD` round, sharp (`assets/audio/sfx/cart-crash.wav`);
+  - the cart is nested behind the others for good (`NEST`), its E gone;
+  - he's flung out of its basket forward over the end rail (`player.gd` `fling()`), curled up in his `roll` ball and tumbling nose first, onto his feet past it (`LAND`). The beanie stays on his head.
+  - Pushed in, or rolling in empty, the cart only bumps them.
+- **The task** (`city_tasks.gd`): "Take a shopping cart for a joyride", hint "Push it, hop in, steer.". It's a town task, on the page, done in any order. The van now comes once all six of the town's tasks are done (`dog_van.gd`, unchanged).
+- **Its sounds** (`design/sfx/make_cart_sounds.py`, new) are made by Claude Code from plain synthesised tones and noise, as the cars' and the ding are. They're the same every time they're made. The alarm loops by its `.import`.
+
+| Name | Value | What it is |
+|---|---|---|
+| `CART_AT`, `CART_YAW` | (34.2, 10.6); −100° | the stray cart's start, its front a little south of east |
+| `PARKED` | x 36.5, 42.5, 44.5, 48.5, z 5.3 | the four parked cars' middles, nose north. The bay at x 40.5 stays empty |
+| `BAY_AT`, `BAY_SIZE` | (50.0, 10.6); 2.8 × 1.5 m | the trolley bay, open to the west |
+| `NEST`, `LAND` | (49.95, 10.6); x 52.9 | where the cart ends up crashed; where he lands, flung out |
+| `PUSH_TOP`, `PUSH_ACCEL`, `PUSH_STEER`, `HOLD_BRAKE` | 3.2 m/s; 1.4 m/s each second; 1.8 rad/s; 2.5 m/s each second | pushing it |
+| `ROLL_DRAG`, `ROUGH_DRAG` | 0.45; 3.0 m/s each second | rolling on: on the car park, its way in and the lane; anywhere else |
+| `STEER_RATE`, `STEER_FULL` | 1.1 rad/s; 1.5 m/s | ridden, how fast the keys turn it, at that speed or faster |
+| `BOUNCE_KEEP`, `SLIDE_KEEP` | 0.3; 0.8 | its speed kept off what it hits, back off it and along it |
+| `ALIGN_RATE` | 5 rad/s | its casters lining it up with the way it rolls |
+| `CART_STEP_IN`, `CART_SLIP` | 0.25 s; 0.6 m | taking hold, his step in; pushing, how far he can be pulled off his place before he lets go |
+| `CART_IN_TIME`, `CART_OUT_TIME`, `CART_OUT` | 0.4 s; 0.4 s; 0.85 m | his hops in and out; how far out to its side he lands |
+| `FLING_TIME`, `FLING_HIGH` | 0.75 s; 1.1 m | flung out by the crash |
+| `CART_CLEAR` | 1 m | let go of it, how far apart his middle and its must be before he's solid to it again |
+| `ALARM_FROM`, `ALARM_TIME`, `ALARM_HEARD`, `ALARM_EVERY` | 0.4 m/s; 8 s; 20 m; 1 s | a parked car's alarm |
+| `CLANG_HEARD` | 14 m | the crash's clang, as the dominoes' |
+
+**What my choices didn't say** (Claude Code's):
+- **Either end:** it can be pushed from either end, and it goes away from him. So a cart left in the bay, or against a wall, can be pushed back out from its other end.
+- **Only riding counts:** pushed or rolling into the bay, it's a bump.
+- **The parked cars' places:** the bay at x 40.5 is left empty. The town's test walks to (40, 7) in the car park, and the dogs' tests wait at (40, 8).
+- **The trolley bay's place:** its open end is at x 48.6, clear of `tests/test_tree_crowns.gd`'s walk north out from behind the row's third tree, at x 47.9. Built first from x 47.6, it was in that walk's way: the dogs session found that test failing 1 of 8 at 60 fps, "walking out from behind it, its crown's back to 0.55 within FADE_TIME" (−1.000 s).
+- **Nobody hears the alarm but whoever's within 20 m:** in play that's nobody. The cook's spot is about 14 m off and he only turns to look, and the houses and the dogs are further.
+- **Its sounds are made here,** not downloaded or generated. The crash's clang has a sound, where the dominoes' clangs don't yet.
+- **His stand-ins this piece:** his `push` is in place, so while he pushes fast his hind feet slide. Riding, he stands in his idle. Piece 2's clips are for both.
+
+**Measured** (20 Dec 2026), the same at 30, 60 and 144 fps:
+- **at its start:** the walkways keep at least 1.20 m from a parked car's middle and 1.10 m from the nested carts'. Walking into the cart, he's stopped with his middle 0.76 to 0.79 m from its middle, and it doesn't move;
+- **its E:** shown at its back, and not from its side;
+- **pushing:**
+  - he takes hold 0.000 m from his place, in his `push`;
+  - pushing east, it was at 1.33 to 1.35 m/s 1 s in and 3.20 m/s at most, 0.0° off the keys, him 0.000 m off his place;
+  - let go of, it slowed 0.450 m/s each second and stopped 3.8 s on;
+- **the alarm:** pushed into the parked car at x 44.5, it stopped dead. Its alarm flashed on 240 ticks and off 239. It was heard 8 times, each sharp, 19.5 m off, and not 20.5 m off, then it was quiet;
+- **riding:**
+  - he was on its seat to 0.0000 m every tick, and it slowed 0.450 m/s each second;
+  - steered south, it turned 0.51 rad in 0.5 s, at most 1.10 rad/s;
+  - hopping out, he landed 1.30 m from its middle, on his feet, and it rolled on at 1.92 m/s;
+  - ridden into a parked car at 1.39 m/s, it bounced back off it at 0.41 m/s, the alarm going off, him still in it;
+- **into the bay:**
+  - rolled in empty, it bumped the nested carts and stopped at x 49.10, with no task;
+  - ridden in, the task ticked on the crash's tick, with one chime. The clang was heard once, sharp, 13.5 m off, and not 14.5 m off. The cart was nested at (49.95, 10.6), its E gone. He was curled up as he flew, and landed on his feet at (52.9, 10.6), the beanie on his head.
+
+**The tests:**
+- **`tests/test_cart.gd`** (new, 18 checks), the real game from F1's city start, with real input, the traffic, the arrival and the dogs held off: the car park; its walkways; walking into the cart; its E; taking hold; pushing; letting go; the alarm; hopping in and riding; steering; hopping out; riding into a car; rolling into the bay empty; the crash: the task, the clang, the cart nested, his fling; once. 18 of 18 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - an empty cart's bump counted as the crash: 7 of 18 fail, the first "E let go of" (the empty cart rolled into the bay and was counted) and then "rolled empty into the trolley bay ... no task";
+  - the alarm's noise not sharp: 1 of 18 fails, the alarm's;
+  - rolling, it stops dead on a hit, with no bounce: 1 of 18 fails, "ridden into a parked car, it bounces back".
+- **Tests measuring differently, with the same expected values:**
+  - **`tests/test_city_ground.gd`** (the town session's): its walk to the car park, from (58, 4) straight to (40, 7), now crosses the parked cars. So it goes round them, by (52.5, 8.6) and (40, 8.6), to the same spot.
+  - **`tests/test_arrival.gd`:** the city's list has seven, the town's six, and the page seven, where it had six, five and six.
+  - **`tests/test_van.gd`** (the dogs session's): F1's van start ticks the town's six, where it ticked five; and the test ticks the cart's task with the donut's, so the dominoes' is still the last.
+- **The others that reach the code it changes,** each as before, with no script error in any:
+  - at 30, 60 and 144 fps: `test_city_ground.gd` 51, `test_arrival.gd` 16 and `test_van.gd` 28;
+  - the city's at 60 fps: `test_dogs.gd` 29, `test_dog_trap.gd` 12, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8 (with the bay moved), `test_lot_bin.gd` 4, `test_windows.gd` 16, `test_fame.gd` 11, `test_light.gd` 11 and `test_take_back.gd` 9;
+  - Level 1's that reach `player.gd`, at 60 fps: `test_jump_states.gd` 89, `test_chair_drag.gd` 33, `--camp-test` 31, `test_cake_finale.gd` 33, `test_chase_lane.gd` 26, `--bearbag-test` 38, `--tasks-test` 48, `test_box_scare.gd` 30, `test_camp_food.gd` 16, `test_pause_menu.gd` 26, `test_fonts.gd` 13, `test_climb_trees.gd` 8 and `test_raccoon_rig.gd` 91.
+  - The cart test and the ground test were run again after the bay was moved: 18 of 18 at 30, 60 and 144 fps, and 51 of 51 at 60 fps.
+- **`tests/test_lot_bin.gd`** (the dogs session's, its own edit): its check that the town's tasks are five, none of them the bin's or the birdbath's, now has six, the cart's among them. 4 of 4 at 60 fps.
+- The whole list isn't run for this piece.
+- **Level 1 has no cart:** `player.gd`'s changes run only while he pushes or rides one.
+
+**What it touches:**
+- **New:** `scripts/car_park.gd`, `scripts/shopping_cart.gd`, `tests/test_cart.gd`, `design/sfx/make_cart_sounds.py`, `assets/audio/sfx/car-alarm.wav` and `cart-crash.wav` (and their imports), `previews/cart_preview.gd` and `.tscn` (the mock-up the stills came from), `design/level2/cart/`;
+- **Changed:**
+  - `scripts/player.gd`: pushing and riding the cart, and `fling()`;
+  - `scripts/city.gd`: the car park, before the town;
+  - `scripts/main.gd`: three lines wiring it;
+  - `scripts/city_tasks.gd`: the task;
+  - `tests/test_city_ground.gd`, `tests/test_arrival.gd` and `tests/test_van.gd`, as above;
+  - SOURCES.md.
+- **Not touched:** `town.gd`, `road_car.gd`, `dog_van.gd`; Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then through the fence's gap and south to the car park:
+- the car park at the game camera: the parked cars, the trolley bay and the cart;
+- pushing the cart, and steering it;
+- hopping in, riding it and steering it, and whether it's too fast, too slow, or too hard to steer into the bay;
+- a parked car's alarm, its flashing and its wail;
+- the crash, and his fling over the rail;
+- his `push` sliding and his idle riding, till piece 2's clips.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "need a new task maybe in the parking lot", and of its options, "Push, then hop on", "Just a racket", "West to east, as the still", "New ride clip", "E held at its back" and "Flung out over the rail". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 20 Dec 2026: what the city builds, the car park's shopping cart, piece 2, his two clips
+
+"Start piece 2". This is the second piece of "what the city builds, the car park's shopping cart" (kept the same day): his own clips for pushing the cart and riding it, in place of piece 1's stand-ins, his `push` and his idle. The original text stays above, as this file's rule is.
+
+**As built:**
+- **Two clips of his own,** on his rig, keyed in Blender as his others are (`design/character/raccoon_v2/anim.py` `cart_push` and `ride`, built alone by `anim_cart.py`, new). Both loop (`LOOP_LINEAR`, in `raccoon_v2.glb.import`), and both are reared up, as his `push` is.
+  - **`cart_push`,** 12 frames (0.5 s):
+    - he's up on his hind legs behind the cart, his front paws planted on the middle of its basket's back wall (`CART_WALL`), leaning into it;
+    - his hind legs run under him, a stride each by turns (`CART_RUN`), his hips rolling with the steps;
+    - his head is level, his ears flat with the effort, and his tail out level behind him, off the ground.
+  - **`ride`,** 24 frames (1 s):
+    - he's up on his hind legs in its basket, his front paws gripping its front rim (`RIDE_RIM`);
+    - his head is out over the rim, chin up into the wind and looking about, his ears blown flat and fluttering, his eyes screwed up with glee;
+    - his tail is raised up like a flag behind him;
+    - the cart's rattle shakes him, three wobbles a second.
+- **How the game plays them** (`raccoon_model.gd`, his AnimationPlayer's one writer):
+  - two inputs from `player.gd`: `cart_pushing` and `riding`;
+  - pushing, `cart_push` is paced as a gait (`GAITS`), as fast as he's going over the clip's own speed, at most 3 times, so his planted hind paw keeps still on the ground. Standing still behind it, it holds;
+  - riding, `ride` plays at its own speed.
+- **The cart, fitted to them** (`shopping_cart.gd`):
+  - where he pushes it from, `PUSH_AT`, is 0.558 m from its middle (0.6 before), so his front paws are on its basket's end wall;
+  - where he rides it, `SEAT`, is 0.294 m toward its front from its middle (its middle before), so his front paws are on its front rim. Riding it backwards, the same toward its back.
+- **`previews/cart_preview.gd`** now shows the real car park, with him riding the stray cart and pushing a second one, at the game camera.
+
+| Name | Value | What it is |
+|---|---|---|
+| `CART_WALL` | (0, −0.16, 0.62) | his front paws' wrists in `cart_push`, from his origin, in the model's units: 0.128 m ahead of him and 0.5 m up at his size |
+| `CART_RUN` | a stride of 0.36, half the cycle down, 0.07 lift | his hind legs in `cart_push`, in the model's units: a planted paw goes back at 1.44 a second, 1.15 m/s at his size |
+| `RIDE_RIM` | (0, −0.17, 0.63) | his front paws' wrists in `ride`: 0.136 m ahead of him and 0.504 m up at his size |
+| `GAITS` `cart_push` | 0.36, 0.5, 0.5 s, 3 | its pace: the stride, the share of the cycle a paw's down, the cycle, the fastest it's played |
+| `PUSH_AT` | 0.558 m | where he pushes the cart from, from its middle (0.6 m before) |
+| `SEAT` | (0, 0.47, −0.294) | where he rides it, from its middle (its middle before) |
+
+**What my choice didn't say** (Claude Code's):
+- **A clip for pushing too:** "New ride clip" was for riding. Pushing, his `push` stand-in is in place, so at speed his hind feet slid along the ground. So `cart_push` runs, as piece 1's note said piece 2 would.
+- **The riding tail up like a flag:** streaming straight back, it went 0.1 m out through the basket's back wall, under its rim. Raised, its tip stays inside the basket and over the rim. It was out through the wall in the first try, measured in Blender (0.13 of the model's units past it), and then just inside it.
+- **Pushing, his tail off the ground:** in the first try it lay on the ground behind him.
+- **Standing behind it,** with the cart still, `cart_push` holds where it is, as his gaits do standing still.
+- **The hop in and out** are his hop, as in piece 1.
+
+**Measured** (20 Dec 2026):
+- **In Blender** (`anim_cart.py`'s report):
+  - both loop with no seam;
+  - his front paws' wrists reach their places exactly, and never move from them: (±0.075, −0.16, 0.62) pushing, (±0.12, −0.17, 0.63) riding;
+  - pushing, his planted hind paw goes back at 1.44 a second, his paws never under the ground, and his tail's tip at least 0.32 up;
+  - riding, his hind paws stay planted. His head is 0.866 to 0.876 up, over the rim, and his tail's tip is at most 0.896 behind him, inside the basket's back wall at 0.905, and at least 0.732 up, over its rim at 0.61;
+  - exported, every one of his other seventeen clips came out byte for byte as it was, and so did his mesh, his skin, his bones and his materials. `cart_push` and `ride` are all the export adds. Exported twice, the `.glb` came out byte for byte the same.
+- **In the game,** the cart test, the same at 30, 60 and 144 fps:
+  - pushing at 3.20 m/s, his `cart_push` played at 2.78 times, which is 3.20 m/s over its own 1.15 m/s. His front paws' wrists were 0.430 m back from the cart's middle, on its end wall at 0.43 m, 0.497 m up and 0.06 m either side;
+  - riding, his `ride`, with his front paws' wrists 0.430 m forward of its middle and 0.974 m up, on its front rim at 0.96 m.
+
+**The tests:**
+- **`tests/test_raccoon_rig.gd`:** 101 checks (91 before).
+  - "all seventeen clips exist" becomes "all nineteen clips exist", with `cart_push` and `ride`.
+  - **New (10):** for each of the two as one of his loops: its step, 1/24 s; its loop mode, `LOOP_LINEAR`; its update modes; its length, 12/24 and 24/24 s; and its seam.
+  - 101 of 101.
+- **`tests/test_cart.gd`:** 20 checks (18 before), at 30, 60 and 144 fps.
+  - **Changed (1):** "E held at its back: he takes hold, up on his hind legs (push), at its end" becomes "(cart_push)".
+  - **New (2):**
+    - pushing, his hind legs run as fast as it goes (`cart_push` at its speed over the clip's own), his front paws on its end wall;
+    - riding, in his `ride`, his front paws on its front rim.
+  - **Measuring differently, with the same expected values:** where the test stands him behind the cart to take hold is now where walking into it stops him, 0.78 m from its middle, where it was 0.1 m behind where he pushes from. Closer, now that he pushes from nearer it, he was standing in it, and was shoved through it.
+  - 20 of 20 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - `cart_push` not paced as a gait: 1 of 20 fails, the pushing one (it played at 1.00 times, not 2.78);
+  - riding not shown: 1 of 20 fails, the riding one (his idle);
+  - the seat in the cart's middle again: 1 of 20 fails, the riding one (his paws 0.136 m from the middle, not on its rim).
+- **The others that read his rig's clips or reach the code it changes,** each as before, with no script error in any:
+  - his jump's: `test_jump_edges.gd` 239, 238 and 238 at 30, 60 and 144 fps; at 60 fps `jump_pins.gd` 26, `test_jump_states.gd` 89, and `a3_asset_check.gd` passes;
+  - the city's, at 60 fps: `test_arrival.gd` 16, `test_highway.gd` 30, `test_culvert.gd` 15, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dogs.gd` 29, `test_dog_trap.gd` 12, `test_take_back.gd` 9, `test_city_ground.gd` 51 and `test_van.gd` 28;
+  - Level 1's that reach `player.gd` and his model, at 60 fps: `test_chair_drag.gd` 33, `--camp-test` 31, `test_cake_finale.gd` 33, `test_chase_lane.gd` 26, `--bearbag-test` 38, `--tasks-test` 48, `test_box_scare.gd` 30, `test_camp_food.gd` 16, `test_pause_menu.gd` 26, `test_fonts.gd` 13 and `test_climb_trees.gd` 8.
+  - The whole list isn't run for this piece.
+
+**What it touches:**
+- **New:** `design/character/raccoon_v2/anim_cart.py`;
+- **Changed:** `design/character/raccoon_v2/anim.py` (`cart_push`, `ride`); `assets/characters/raccoon_v2.blend`, `.glb` and `.glb.import`; `assets/characters/export_raccoon_v2.py`; `scripts/raccoon_model.gd`; `scripts/player.gd`; `scripts/shopping_cart.gd`; `tests/test_raccoon_rig.gd`; `tests/test_cart.gd`; `previews/cart_preview.gd`; SOURCES.md.
+- **Not touched:** his other seventeen clips, his mesh and his skin; `car_park.gd`; Level 1; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The city: where he lands", then south to the car park; or the stills in `design/level2/cart/` (`clips_wide.png`, `ride_close.png`, `push_close.png`):
+- pushing the cart: his hind legs running, his paws on it, and how fast his legs go at its top speed;
+- riding it: his paws on the rim, his head out over it, the wobble, and his tail up like a flag;
+- whether the handle over his head reads, pushing.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "Start piece 2". Its choices above are Claude Code's. Kept by me the same day: "Keep it".)
+
+---
+
+### Revised 20 Dec 2026: the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree
+
+"when all the city tasks are finished then make the cathcher come stopping the gameplay and makinh sure we see the guy coming  and from there we need some gameplay for us to play with and then eventually getting caught for triggering the final of leaving us back to the tree and ending the game". This changes the level's end, from "what phase 6 of the city builds, the van, the officer and the level's end" (not yet kept), "the camper comes as the catcher, with a net" and "the catcher swings his net, and he dodges it" (both kept). It brings in the storyboard's ending, panels 13 to 15. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026, with the storyboard's panels 13 to 15 beside them:
+- what I play, and what catches me: "Dodge him, then the trap". The others were the marshmallow trap alone, and keeping away till his net lands;
+- his arrival: "Camera to the van and back". The other was a cut to the lane;
+- the ending: "Panels 14 and 15, then 'The End?'". The other was panel 14 alone, then "The End";
+- the save: "Keep it at Level 2". The other was clearing it.
+
+**What changes in play:**
+
+| Now | With this revision |
+|---|---|
+| The town's six done: out of sight, the van pulls up across the east gate, and the catcher comes in to his post | The keys are held, and the camera eases over to the east gate: the van pulls up, the gate swings open, and the camper climbs out with his net. Then it eases back to him, and the keys are his again |
+| The catcher stands guard at his post, his torch sweeping; seeing him there, he's after him | He comes after him, wherever he is in the town, his torch ahead of him |
+| Netted, he's shooed west, and the catcher walks back to his post | Netted, he's shooed west, as now, and the catcher comes after him again |
+| Task 8, "Slip past the dogcatcher's van": under the van and through the gate, "To be continued", "Next: the block", the title | Task 8 is dodging three of his swings. The way under the van and through the gate goes |
+| — | Three swings dodged, he gives up. He fetches a carrier from the van, sets it down in the back lane with its door propped open on a stick, lays a trail of marshmallows to it, and hides behind the van |
+| — | E eats each marshmallow. The last is inside the carrier: taking it, the stick flies out and the door slams. Caught |
+| — | The ending at his tree, out of the player's hands: panel 14, then panel 15, "The End?", the title. The save stays at Level 2 |
+
+**The beats,** from the town's last task:
+1. **Here he comes:** the keys are held. The camera eases over to the east gate. The van pulls up across it, its light bar blinking, the gate swings open, and the camper climbs out with his net. The camera eases back to the raccoon, and the keys are his again. Task 8 is the key task at the bottom of the screen.
+2. **The hunt:** the camper comes after him, walking, his torch ahead. Seeing him in it, he runs. Within reach, he swings, a ring on the ground where the net will land, as now.
+   - Netted: shooed west, the beanie kept, and he's after him again.
+   - Out of the ring: the net sticks, and he tugs it free, blind, as now. That's one dodged.
+3. **He gives up:** the third dodged, task 8 ticks. He stamps, then fetches the carrier from the van's back.
+4. **The trap,** storyboard panel 13: he sets the carrier down in the back lane, its door propped open on a stick, and lays a trail of marshmallows from it along the lane. Then he goes and hides behind the van, the stick's string in his hand.
+5. **Caught:** E eats each marshmallow where it lies. The last is inside the carrier. Taking it, the camper yanks the string: the stick flies out and the door slams, the carrier hopping, the beanie knocked up off his head and back down. The town's music stops dead, a sad trombone goes "wah-wah", and the camper pops up from behind the van, laughing, his net held high. The screen fades.
+6. **Home at last,** panel 14: his tree in Level 1's forest, at night. The van pulls up under it, the camper kneels and opens the carrier, the beanie photo on his phone. The raccoon tumbles out, straightens the beanie, and scurries up the trunk into his hole. The camper gets back in the van and drives off. Crickets.
+7. **Here we go again,** panel 15: from his hole, as the title frames it. The party's bass starts thumping below again. He sits up, grins and rubs his paws, and the picture irises out on him. "The End?", then the title.
+
+**What my choices didn't say** (Claude Code's, from reading the code, for me to keep or change):
+- **He comes after him wherever he is:** he's come for him, so he heads for where the raccoon is along the town's walkways, not only for where he's seen him. Seeing him in his torch, he runs; out of it, he walks.
+- **Task 8:** "Dodge the dogcatcher's net three times", hint "Step out of the ring." Its id stays "van". It's ticked by the third net that sticks, whichever swings they were. A net that lands doesn't take one off.
+- **Through the arrival nobody catches him:** the keys are held, and the dogs are shut in.
+- **The van's underside:** solid to him, sneaking or not, so there's no way out through the gate. The gate stays open behind it.
+- **The carrier:** built in code, a plastic pet carrier with a wire door at one end and the van's paw on its side, as panel 13 has it. It's set down in the back lane west of the van, its door facing west, and the trail runs west from it.
+- **The marshmallows** look as the camp's do. E at one eats it in one bite, in his eating, where it lies. The last lies inside the carrier, at its back, so he's all the way in when he takes it.
+- **Nothing hurries him:** once the trail's laid, the camper waits behind the van for as long as it takes. The trap is the only thing left to do.
+- **Caught, the keys stay held** from that tick to the title.
+- **The beanie** is knocked up off his head and lands back on it, so he's still wearing it at his tree. It's placed only by `worn_beanie.gd`, as now.
+- **The ending is a scene of its own:** `main.gd` builds it in place of a level, as it builds Level 1 or the city: Level 1's forest and his home pine alone, with no camp and no campers. The party's gone home.
+- **The van brings him home,** not the teal station wagon: the camper is the catcher, and the carrier is the van's. The camper's friend, who shrugs in panel 14, isn't there.
+- **The new party in panel 15** is only heard, with a faint warm light below: no new group, van or roaster.
+- **The iris-out** is drawn in code, a black ring closing in on him. No shader.
+- **The sounds** the game hasn't got, the carrier's slam and the sad trombone, are made in code by Claude Code, as the cars' are.
+- **The save** stays at Level 2. Continue opens the city again.
+
+**The rules, as they'll be measured:**
+- **E1.** On the tick the town's last task is done, the keys are held. The camera eases to the van's spot, holds while the van pulls up, the gate opens and the camper's out, then eases back to him. Then the keys are his. Nobody can catch him through it.
+- **E2.** The van's underside is solid to him, sneaking or not. Nothing gets him past the gate's line.
+- **E3.** The camper comes after him wherever he is, walking, and runs while he sees him. Within `SWING_FROM` he swings, as now. Netted, he's shooed west, keeping the beanie, and the camper's after him again after `REST`.
+- **E4.** Each net that sticks counts one. The third ticks task 8, with its chime.
+- **E5.** Then the camper fetches the carrier, sets it down and lays the trail, `TRAIL` marshmallows `TRAIL_GAP` apart. He swings at nobody from then on.
+- **E6.** E at a marshmallow eats it. The last, inside the carrier, slams the door on the tick he takes it: caught.
+- **E7.** Caught: the keys held to the title; the town's music stops dead; the slam and the trombone; the beanie back on his head; the fade.
+- **E8.** The ending plays out of the player's hands: the carrier opened under his tree, him up into his hole, the van gone; then the bass below, his grin and his paw rub, the iris-out, "The End?", the title.
+- **E9.** The save is still Level 2 after the ending, and Continue opens the city.
+- **E10.** The camera, the iris-out and the sounds are presentation. They decide nothing and write no game state.
+
+**The numbers** (Claude Code's, to tune in play):
+
+| Name | Value | What it is |
+|---|---|---|
+| `ARRIVE_EASE` | 1.5 s | the camera easing over to the van, and back to him |
+| `DODGES` | 3 | swings dodged before he gives up |
+| `TRAIL`, `TRAIL_GAP` | 5; 1.2 m | marshmallows in the trail, the last in the carrier, and how far apart |
+| `CARRIER` | 1.0 × 0.7 × 0.75 m | the carrier, long, wide and high: room for him with the beanie on (0.67 m) |
+| `CAUGHT_FADE` | 1.5 s | from the slam to black |
+| `IRIS` | 1.5 s | the iris-out |
+| `END_HOLD` | 3 s | "The End?" held, before the title |
+
+**How it's built,** a step at a time. Each is played and kept by me before the next:
+1. **The arrival:** the town's last task holds the keys, the camera to the van and back; the van's underside solid; the old end, under the van and through the gate, out.
+2. **The hunt:** the camper after him wherever he is; three dodges, task 8.
+3. **The trap:** the carrier, the trail, the slam, caught.
+4. **Home at last,** panel 14: the ending's scene, at his tree.
+5. **Here we go again,** panel 15: the bass, the grin, the iris-out, "The End?", the title.
+
+**What it touches:**
+- `scripts/dog_van.gd` and `scripts/officer.gd`: the arrival, the hunt, the carrier and the trail;
+- `scripts/main.gd`: the arrival's camera, and the ending's scene;
+- `scripts/city_tasks.gd` (the town's session's): task 8's name and hint;
+- `scripts/worn_beanie.gd`: knocked up and back down;
+- new: the carrier, the trail, the ending's scene, and the slam's and the trombone's sounds;
+- the tests: `tests/test_van.gd` and `tests/test_net_swing.gd` as each step changes them; new ones for the trap and the ending; `tests/test_arrival.gd`'s check of task 8's name (the town's session's).
+- **Not touched:** Level 1's camp and its tests; `shaders/`; the clips, unless a step finds one wanting, which it says first; `project.godot`; the camping pack.
+
+**For my eyes,** at each step, in a windowed run (F1's "The van: at the gate", and points for the trap and the ending as they're built):
+- the camera going over to the van and back: whether we see him coming;
+- the hunt: whether three dodges is enough, or too many;
+- the carrier, the trail and the slam;
+- the ending at his tree, and the iris-out.
+
+(Drafted by Claude Code on 20 Dec 2026 from my words, my answers that day and the storyboard's panels 13 to 15. What my choices didn't say, the rules, the numbers and the steps are Claude Code's. Kept by me the same day: "Keep it, start step 1".)
+
+---
+
+### Revised 20 Dec 2026: what step 1 of the city's finale builds, the catcher's arrival
+
+"Keep it, start step 1". This is step 1 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" (kept the same day): the arrival, the van's underside made solid to him, and the old end, under the van and through the gate, taken out. The original text stays above, as this file's rule is.
+
+**As built:**
+- **When it starts** (`dog_van.gd` `_clear()`): on the tick the town's last task is done, with nobody in the town after him and him on his own feet: not hopping, crawling or held. If someone's after him then, the van waits till they aren't.
+- **Through it** (`_arrive()`, `_view_tick()`, `_arrived()`):
+  - the keys are held (`player.gd` `keys_held`);
+  - nobody in the town comes after him (`town_person.gd` `on_hold`, the city's tasks session's file, with its word): seeing him, they don't start a chase. He can't run then;
+  - the camera eases over to the gateway over `ARRIVE_EASE` (main.gd `camera_focus`), from where he is;
+  - it holds there while the van comes down the strip, pulls up across the gate, the gate swings open and the catcher steps out through the gateway, and `ARRIVE_HOLD` more;
+  - it eases back to him over `ARRIVE_EASE`, and the keys are his again.
+- **The van sets off sooner:** `VAN_AFTER` is 1 s (3 s before), so it's on its way as the camera goes over.
+- **The camera's aim follows the eased point exactly** (`main.gd` `camera_focus_exact`, set only by the arrival). With the tutorial's own glide on top, in the test's pan from the verge to the gate, 95 m, its aim was still 3.1 m short 0.3 s after the eased point got there. The tutorial's pan is as it was.
+- **The van's underside is solid to him, sneaking or not** (its collider on layer 1, where it was on the gap's layer). The gate's left open behind it, and the van plugs the gateway, so nothing gets him past the gate's line.
+- **Gone:** the way under it and through the gate, task 8's tick there, the run on into the block, its floor, the fade and the card ("To be continued", "Next: the block") and the way back to the title. `officer.gd` no longer asks whether he's under the van.
+- **Task 8** still goes on as the van parks, with its old words, "Slip past the dogcatcher's van" and "Under it, not past it.": step 2 gives it its new ones and its tick.
+- **After the arrival** the catcher goes to his post and stands guard, as before. Step 2 sends him after him.
+
+| Name | Value | What it is |
+|---|---|---|
+| `ARRIVE_EASE` | 1.5 s | the camera easing over to the van, and back to him |
+| `ARRIVE_HOLD` | 1.2 s | how long it holds once the catcher's out |
+| `VIEW_AT` | (94.0, −1.8) | where it looks: the gateway, a little north of the van's middle, so its drive in shows |
+| `VAN_AFTER` | 1 s | from the town's tasks done to the van setting off (3 s before) |
+
+**What the brief didn't say** (Claude Code's):
+- **The van waits for nobody after him:** the arrival holds the keys, so a chase going on then would catch him with no way to run.
+- **"Nobody can catch him through it"** is everyone in the town not starting a chase. The dogs are shut in by then.
+- **He doesn't climb out of a door:** the van has no side door drawn; he steps out through the gateway as the gate's open, as before.
+- **The whole arrival** is 9.8 s from the last task to the keys: the van's 1 s and its 4 s drive (the camera going over in the first 1.5 s), the gate's 0.6 s and 1.5 s, 1.2 s on him, and 1.5 s back.
+
+**Measured** (20 Dec 2026), at 30, 60 and 144 fps:
+- line for line the same at the three rates, the last of the town's tasks done on tick 550:
+  - the keys held, the town on hold and the camera on its way over on tick 551;
+  - the van on its way 60 ticks later (1.0 s), parked 240 ticks after that (4.0 s), the gate unlocked 36 ticks on (0.6 s) and open 90 ticks on (1.5 s), the catcher out at (93.9, −1.2);
+  - 1.8 s in, the camera's aim on the gateway, exactly where the arrival put it, (94.0, −1.8); the van in its view as it parked, and the catcher as he stepped out;
+  - put 3 m in front of the catcher in his torch's beam as he stepped out, he was seen, and nobody in the town was after him from the last task to the keys;
+  - the camera on its way back 73 ticks after the catcher was out (1.2 s), and the keys his 91 ticks after that (1.5 s); the town off hold, the camera his;
+- upright at the van from the gateway, he was stopped at x 94.26; sneaking at it for 2 s, stopped there too, x 94.26: no way under it;
+- in stills at the game camera in a windowed run, with the last task ticked in play (`design/level2/finale/arrival_sheet.png`): him in the back lane, the camera over the fences to the east gate, the van coming down the strip behind it and pulling up, the gate swinging open, the catcher stepping out with his net, and back to him. The task's crossed-off scrap shows over the first 6 s, as it does for every task.
+
+**The tests:**
+- **`tests/test_van.gd`:** 25 checks (28 before), at 30, 60 and 144 fps.
+  - **New (5):**
+    - on the tick the last task's done, the keys held, the town on hold, the camera on its way over;
+    - the camera there `ARRIVE_EASE` on, on the gateway, holding: the van in its view as it's parked, the catcher as he's out;
+    - through it, put in the catcher's torch, he's seen and nobody's after him;
+    - `ARRIVE_HOLD` after he's out the camera's on its way back, and `ARRIVE_EASE` after that the keys are his, the town off hold, the camera his;
+    - sneaking at the van, it stops him too: no way under it, nor past the gate's line.
+  - **Changed (1):** "parked, it's solid: under it on the gap's layer" becomes "under it on layer 1".
+  - **Gone (8):** under the van, out of the torch's sight; sneaking under it and through, task 8 ticked; its chime; the run on into the block; the card; the music easing out under it; the save left at Level 2 by it; and back to the title.
+  - 25 of 25 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `dog_van.gd` put back byte for byte after and run clean:
+  - the keys not held: 2 of 25 fail, the first the arrival's on-the-tick check ("keys false");
+  - the town not held: 2 of 25 fail, the first the same, and "through the arrival ... nobody's after him" ("nobody after him false": the catcher chased him);
+  - the underside on the gap's layer again: 2 of 25 fail, its layer and the sneak ("at most x 96.21": under it and out the far side).
+- **The others that reach the code it changes,** the van, the catcher, the town's people and the camera's focus, each as before, with no script error in any: `tests/test_net_swing.gd` 10 at 30, 60 and 144 fps (the arrival now plays at F1's van point first); at 60 fps `test_take_back.gd` 9, `test_dog_trap.gd` 12, `test_arrival.gd` 16, `--tutorial-test` 41 (the tutorial's pan, `camera_focus`), `test_city_ground.gd` 51, `test_dogs.gd` 29, `test_pie.gd` 27, `test_dumpster.gd` 22, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_windows.gd` 16, `test_fame.gd` 11, `test_light.gd` 11, `test_lot_bin.gd` 4, `test_cart.gd` 20, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13 and `test_pause_menu.gd` 26.
+- The whole list isn't run for this step.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" (the town's tasks all ticked, so the arrival plays at once):
+- whether the camera's pan over, the van pulling up and him stepping out read as "the guy coming";
+- whether 1.5 s each way is too quick across the town, and whether 9.8 s is too long to hold the keys;
+- where the camera looks while the van comes down the strip.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep it, start step 1". Its choices above are Claude Code's. Kept by me the same day: "Keep it, start step 2".)
+
+---
+
+### Revised 20 Dec 2026: what step 2 of the city's finale builds, the hunt
+
+"Keep it, start step 2". This is step 2 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" (kept the same day): the catcher after him wherever he is, and task 8, three dodges of his net. The original text stays above, as this file's rule is.
+
+**As built** (`officer.gd`, `dog_van.gd`):
+- **The hunt starts** as the arrival ends (`dog_van.gd` `_arrived()` → `officer.gd` `hunt()`).
+- **Hunting** (`_hunt()`): he heads for where the raccoon is along the town's walkways, walking, his torch ahead. Within `HUNT_NEAR` of him without seeing him (him hidden), he stands and looks about.
+- **Seeing him in his torch,** he's after him, running, as before, and within `SWING_FROM` he swings, the ring on the ground, as before.
+- **Netted,** he's shooed west, keeping the beanie, as before. Then the catcher stands `REST` where he is, and he's after him again. He doesn't go back to his post.
+- **A dodge:** out of the ring as the net lands, it sticks, and he tugs it free for `STUCK`, blind, as before. That's one dodged (`dodges`). Then `REST` where he is, and he's after him again. A net that lands takes none off.
+- **The third dodged** (`DODGES`), he's given up (`gave_up`). On that tick task 8 ticks, with its chime (`dog_van.gd`, which writes the task). Tugged free, he stamps at it, walks back to his post and stands guard there, sweeping as before. He's after nobody and swings at nobody from then on.
+- **Task 8's words** (`city_tasks.gd`, the town's session's file, with its word): "Dodge the dogcatcher's net three times" (6 words), hint "Step out of the ring." (5). Its id stays "van". They were "Slip past the dogcatcher's van" and "Under it, not past it.".
+- **Hunting, he hears nothing** (`hear()`): he knows where he is, and the dogs barking behind the gates would stop him every few steps.
+- **Up a tree, he doesn't swing** at him (`player.gd` `climbing`): the ring would be on the ground under him.
+- **A test that measures something else of his** (his post and sweep, his swing, his taking back) holds the hunt off (`Officer.hunt_held_off`), as the town's other `held_off`s: after the arrival he goes to his post and stands guard, as before.
+
+| Name | Value | What it is |
+|---|---|---|
+| `DODGES` | 3 | nets stuck before he gives up (the revision's) |
+| `HUNT_NEAR` | 1.2 m | how near him, not seeing him, he stops and looks about |
+| `REST` | 2 s | as before; hunting, how long he stands where he is after a catch, a lost chase or his net stuck |
+
+**What the revision didn't say** (Claude Code's):
+- **He walks the hunt and runs the chase:** 1.1 m/s coming after him, 3.1 m/s once he's seen him, as the town's people do. His run is still slower than the raccoon's, 4 m/s.
+- **After a dodge the window is `STUCK` and `REST`,** 4.5 s, before he comes again.
+- **Given up, he goes back to his post** till step 3 has him fetch the carrier.
+- **The dodges count only while he's hunting,** so a swing before the arrival's over, or held off by a test, counts none.
+
+**Measured** (20 Dec 2026), the hunt test at 30, 60 and 144 fps:
+- line for line the same at the three rates, his log included;
+- **the hunt:** the arrival over, he was hunting, task 8 the key task in its new words. Far off in the park, 33.7 m from him and out of his torch's reach, he came 6.6 m nearer in 6 s, walking, never running;
+- **seen:** put 4 m in front of him, he was after him, running, a "!" over him, and swung from 1.77 m;
+- **netted:** standing still, shooed west 1.6 m, the beanie on his head, no dodge counted. Then he stood 2.02 s where he was, 0.00 m moved, no nearer his post (8.8 m off), and was after him again;
+- **dodges:** out of the ring as it showed, the net stuck: one dodged. Netted after it: still one. Two more dodged: on the third, on tick 2532, he'd given up and task 8 ticked on the same tick, once, with one chime;
+- **given up:** tugged free 2.5 s later, he stamped, walked back to his post and stood guard in `guard`. Put 4 m in front of him there through a whole sweep, he saw him and was after nobody, and swung no more;
+- his log: swings on ticks 1011, 1260, 1527, 1878, 2145 and 2496; netted, netted, missed, netted, missed, missed and gave up; free 150 ticks after each miss (2.5 s);
+- in stills at the game camera in a windowed run, from F1's van start (`design/level2/finale/hunt_sheet.png`): his torch's light coming down the lane after him, the ring under him as the net goes up, the net stuck and him tugging at it, task 8 crossed off on the third, and him back at his post.
+
+**The tests:**
+- **`tests/test_hunt.gd`** (new, 9 checks), the real game from F1's "The van: at the gate", at 30, 60 and 144 fps:
+  - the arrival over, he's hunting, and task 8's the key task in its new words, 6 and 5 words;
+  - far off, out of his sight, he comes after him along the walkways, walking;
+  - seen in his torch, he's after him, running, a "!" over him, and swings within `SWING_FROM`;
+  - standing still, netted: shooed west, the beanie on, no dodge counted;
+  - after it, `REST` where he is, not back to his post, then after him again;
+  - a dodge, one dodged; netted then, none taken off;
+  - the third dodged: task 8 ticks on that tick, once, with its chime; given up;
+  - tugged free, he stamps and goes back to his post; in his torch there, after nobody and swinging at nobody.
+
+  9 of 9 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `officer.gd` put back byte for byte after and run clean:
+  - no hunt: 7 of 9 fail, the first the hunt's ("hunting false");
+  - a net that lands counted as a dodge: 5 of 9 fail, the first "netted ... no dodge counted" ("dodges 1");
+  - given up and still after him: 1 of 9 fails, the last ("after him true").
+- **Held off,** measuring as before with the same expected values (`Officer.hunt_held_off`): `tests/test_van.gd` 25, `tests/test_net_swing.gd` 10 (both at 30, 60 and 144 fps) and `tests/test_take_back.gd` 9 (the cook's look session's file, with its word; at 60 fps). Each measures his post, his sweep, his swing or his taking back.
+- **Task 8's words:** `tests/test_arrival.gd` 16 and `tests/test_dog_trap.gd` 12, which check its id and its words' counts, and `tests/test_lot_bin.gd` 4, at 60 fps, each as before.
+- No script error in any. The whole list isn't run for this step.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" (the arrival plays, then the hunt):
+- the catcher coming after him down the lane, and running once he's seen him;
+- baiting his swing and stepping out of the ring, three times;
+- whether three dodges is too many or too few, and whether 4.5 s after each is enough;
+- task 8 ticking, and him stamping and going back to his post.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep it, start step 2". Its choices above are Claude Code's. Kept by me the same day: "Keep, start step 3".)
+
+---
+
+### Revised 20 Dec 2026: what step 3 of the city's finale builds, the trap
+
+"Keep, start step 3". This is step 3 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" (kept the same day): the carrier, the marshmallow trail and the capture, as STORYBOARD.md's panel 13 has them. The original text stays above, as this file's rule is.
+
+**As built** (`scripts/van_trap.gd`, new, built by `dog_van.gd`; the catcher's part in `officer.gd` `_trap()`):
+- **Given up,** tugged free and stamped, he sets the trap, after nobody all the while:
+  1. to the gateway (`FETCH_AT`), facing the van, he bends (`bend`), and the carrier's out in front of him, carried across him;
+  2. he carries it (`carry`) to just east of its spot (`SET_FROM`) and bends to set it down: it's eased from his hands to `CARRIER_AT` over `SET_EASE`, its door at its west end propped open on a stick, and a marshmallow at its back;
+  3. round its north side (`NORTH_OF`), he lays the trail out from its door, four marshmallows `TRAIL_GAP` apart, bending at each from `LAY_OFF` north of it;
+  4. he waits by the gateway (`WAIT_AT`) in `guard`, facing it, the string from the stick in his left hand. Now it's armed.
+- **The carrier** is drawn in code: a grey plastic pet carrier with a seam round its middle, vents on its sides, the van's paw on each side and a carry handle, and a wire door hinged along the top of its west end. Its top, back and sides are solid, so he goes in only by its door; its back wall is solid `BACK_THICK` in from its back, so he stops with his head inside.
+- **The trail's four:** E at one eats it in one bite, where it lies: sat up with it in his paws (his `eating`), the keys held for `MUNCH`, then his again.
+- **The one at its back,** the trail's last, can be taken only once he's waiting, and only with all of him in, his middle `IN_BY` past the door and his mouth within `BACK_REACH` of it. Taking it springs the trap.
+- **Sprung,** on that tick:
+  - the keys are held, and stay held;
+  - the stick flies off on its string to the catcher, and the door slams shut over `SLAM` and is solid;
+  - the carrier hops `HOP`;
+  - the marshmallow's in his teeth;
+  - the beanie's knocked up off his head and lands back on it (`worn_beanie.gd` `knock()`, its one writer still);
+  - the town's music stops dead (`main.gd` `city_music_stop()`), with the slam, and `TROMBONE_AFTER` on a sad trombone;
+  - the catcher yanks the string (`shoo`) and laughs (`dance`).
+- **`CAUGHT_HOLD` later** the screen fades to black over `CAUGHT_FADE`, and `BLACK_HOLD` on it's back to the title, the save left at Level 2. That's till step 4 builds his tree.
+- **F1's "The trap: laid"** (`--dev-start=trap`): the town's tasks ticked, the dogs shut in, the van parked, the catcher given up and waiting, and the trap laid and armed, at once (`dog_van.gd` `trap_now()`).
+- **The sounds** are made in code by Claude Code (`design/sfx/make_trap_sounds.py`), as the cart's are: `assets/audio/sfx/carrier-slam.wav`, a snap, a hollow plastic thump and the wire door's rattle; and `assets/audio/sfx/sad-trombone.wav`, four notes sliding down a semitone each, the last held with a wobble, through a plunger-mute "wah". The same every time they're made.
+- **F1's city starts tick their tasks before the TO DO list is built,** as Level 1's do (`main.gd` `_ready_city`), at my word, of six crossed-off scraps stacked over the screen at F1's van start: "it should be similar to what we have in the forest level". The list comes up with them crossed off, and no scrap shows for each. In play nothing changes: each task done still comes up on its scrap.
+- **One writer each:** the carrier, its door, the stick, the string and the marshmallows, `van_trap.gd`, which also places the carrier in front of the catcher as he carries it (it reads where he is); the catcher, `officer.gd`.
+
+| Name | Value | What it is |
+|---|---|---|
+| `CARRIER_AT`, `CARRIER` | (89.6, −1.2); 1.0 × 0.75 × 0.7 m | the carrier's middle in the back lane, its door west; its size, long, high, wide (the revision's) |
+| `TRAIL`, `TRAIL_GAP` | 5; 1.2 m | the revision's: the last at its back, `BACK_IN` (0.1 m) in from it |
+| `MALLOW_R`, `MALLOW_HIGH` | 0.06 m; 0.08 m | a marshmallow, big enough to read at the game camera, glowing a little of its own |
+| `PICK_REACH`, `PICK_FACING` | 0.6 m; 80° | E at one of the trail |
+| `BACK_REACH`, `IN_BY`, `BACK_THICK` | 0.25 m; 0.33 m; 0.15 m | the last: how near his mouth, how far past the door his middle, and how thick its back wall's solid |
+| `MUNCH` | 0.8 s | one bite, the keys held |
+| `CARRY_AHEAD`, `CARRY_UP`, `SET_EASE` | 0.7 m; 0.35 m; 0.4 s | carried in front of him, across him; set down, eased |
+| `DOOR_OPEN`, `SLAM`, `HOP`, `HOP_TIME`, `STICK_FLY` | 1.35 rad; 0.12 s; 0.12 m; 0.3 s; 0.4 s | the door propped open and slammed, the carrier's hop, the stick's flight |
+| `TROMBONE_AFTER` | 0.35 s | from the slam to the trombone |
+| `CAUGHT_HOLD`, `CAUGHT_FADE`, `BLACK_HOLD` | 2.5 s; 1.5 s; 1.0 s | caught: till the fade, the fade (the revision's), and black before the title |
+| `FETCH_AT`, `SET_FROM`, `NORTH_OF`, `WAIT_AT` | (93.4, −1.2); (90.8, −1.2); (89.6, −2.4); (92.4, −2.8) | where the catcher fetches it, sets it down from, goes round it by, and waits |
+| `FETCH_BEND`, `SET_BEND`, `LAY_BEND`, `YANK` | 1.0 s; 1.0 s; 0.7 s; 0.6 s | his bends, and his yank |
+
+**What the revision didn't say** (Claude Code's):
+- **Where he waits:** by the gateway, north of the lane's middle, 3 m east of the carrier, standing in `guard`, not behind the van. The van's outside the town's wall, where nobody walks. So he pops up from nowhere; he yanks and laughs where he stands.
+- **His laugh is his `dance`:** the camper's rig has no laugh. No clip is new.
+- **"The last"** is the one at its back. Taking the trail's four first isn't needed: going straight in and taking it springs the trap too.
+- **Nothing hurries him**, as the revision has it: armed, he waits as long as it takes.
+- **The trail's four are there to eat as soon as each is laid,** while he's still laying the rest.
+- **The music** stops dead and stays off till the title.
+
+**Measured** (20 Dec 2026), at 30, 60 and 144 fps:
+- line for line the same at the three rates but for a tick in two places at 30 fps, as keys reach the game a tick late there now and then;
+- **F1's "The trap: laid":** the van parked, the catcher given up at (92.4, −2.8), task 8 ticked, the trap armed, four of the trail laid and the last at its back;
+- **from F1's van start, three dodges:** given up, he went to the gateway (0.17 m from `FETCH_AT`), bent, and had the carrier out 0.70 m in front of him, across him; he carried it in `carry` (142 of its 143 ticks: on its first, his bend's still the clip) and set it down on its spot, solid, its door propped open at 1.35 rad, the last at its back not yet to take;
+- **the trail:** laid in order out from its door, each on its spot, 1.2 m apart; then he waited at (92.24, −2.78) in `guard`, the string in his hand: armed;
+- **its side:** walking at it, he was stopped with his middle at z −1.84, 0.29 m out from its side;
+- **one of the trail:** E, and it was eaten in one bite, sat up with it, the keys held 46 ticks (47 at 30 fps), then his;
+- **half in,** his mouth 0.22 m from the last but his tail out of the door: E did nothing;
+- **all the way in,** his middle at x 89.62, 0.52 m past its door: E, and it was sprung a tick later (two at 30 fps): the keys held, the door shut within 0.12 s and solid, the carrier's hop 0.12 m, the stick gone, the last in his teeth; the catcher yanked and laughed; the beanie up 0.30 and back down on his head; the music stopped, and the trombone 22 ticks on;
+- **shut in:** the move keys moved him 0.00 m;
+- **the end:** the fade 151 ticks after the slam (2.5 s), black, and the title, Level 1 under it, the save still Level 2;
+- in stills at the game camera in a windowed run, from F1's trap start (`design/level2/finale/trap_sheet.png`): the trail along the lane, him eating one, going in under the propped door, the string to the catcher, the door shut with his tail poking out of it, the stick flying, the catcher laughing, and the fade. Its frames came at 60 fps through the slam.
+
+**The tests:**
+- **`tests/test_trap.gd`** (new, 13 checks), the real game from F1's points, at 30, 60 and 144 fps:
+  - F1's "The trap: laid";
+  - three dodges: given up, to the gateway, the carrier out in front of him, across him;
+  - carried in `carry`, set down eased, solid, the door propped open, the last at its back not yet to take;
+  - the trail laid, in order, `TRAIL_GAP` apart; waiting in `guard`, armed, the string shown;
+  - its side solid;
+  - one of the trail in one bite, sat up, the keys held `MUNCH`;
+  - half in, E at the last does nothing;
+  - all the way in, E at the last: sprung on that tick, and all that comes with it;
+  - the catcher yanks it and laughs;
+  - the beanie knocked up and back on;
+  - the music stopped dead, the slam, the trombone `TROMBONE_AFTER` on;
+  - shut in;
+  - `CAUGHT_HOLD` on the fade, black, the title, the save still Level 2.
+
+  13 of 13 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, `van_trap.gd` put back byte for byte after and run clean:
+  - the last taken with him half in: 1 of 13 fails, the half-in check (it sprang);
+  - the door never shutting: 1 of 13 fails, the slam's ("door shut false");
+  - the music not stopped: 1 of 13 fails, the music's ("music playing true").
+- **`tests/test_hunt.gd`:** 9 checks, as before, at 30, 60 and 144 fps. Its last check measures differently, with the expected value step 3 changes: "tugged free, he stamps, goes back to his post and stands guard" becomes "he stamps and goes off to set the trap"; in his torch on his way, after nobody and swinging at nobody, as before.
+- **The others,** each as before, with no script error in any: at 60 fps `test_van.gd` 25, `test_net_swing.gd` 10, `test_take_back.gd` 9, `test_arrival.gd` 16, `test_dog_trap.gd` 12 and `test_dogs.gd` 29 (all from F1's starts, which now tick their tasks before the TO DO list is built); and the city's others, built with the trap in every run: `test_city_ground.gd` 51, `test_pie.gd` 27, `test_dumpster.gd` 22, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_windows.gd` 16, `test_fame.gd` 11, `test_light.gd` 11, `test_lot_bin.gd` 4, `test_cart.gd` 20, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4, `test_tree_crowns.gd` 8, `test_fonts.gd` 13, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8.
+- The whole list isn't run for this step.
+
+**For my eyes,** in a windowed run, F1's "The trap: laid", or "The van: at the gate" and three dodges to see him set it:
+- the carrier and the trail at the game camera, and whether the marshmallows read;
+- him fetching, carrying, setting it down and laying the trail;
+- eating one, sat up;
+- going in, and the slam: the door, the hop, the beanie, the music stopping, the trombone, his laugh;
+- the sounds themselves.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep, start step 3". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 20 Dec 2026: the city's finale's step 3 again, the open gate, a surprise in place of the trap
+
+"the final task i dont like they way its preety clear tht its a trap i want a element of supirse where the user thinks he is safe and completes in ivading the catcher but currrently it seems very nothing". This changes step 3 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" (kept), and replaces "what step 3 of the city's finale builds, the trap" (built, not kept). The original text stays above, as this file's rule is.
+
+**My choices,** on 20 Dec 2026:
+- the surprise, of four ways put to me through the city's session: "The open gate". After the third dodge the catcher gives up and drives off. The music swells, the TO DO list is all crossed off, and the east gate stands open: the way out of town. Walking out through it, he's netted: the catcher was waiting just round the corner. The others were a fake "YOU ESCAPED!" card with a record scratch, a pizza box in the lane with the catcher bursting out of the dumpster, and being caught mid-celebration with no input;
+- what catches him: "Net, then the carrier". The other was the net alone;
+- his driving off: "A short cutscene". The other was seen with the controls mine;
+- what stays of step 3 as built: "Carrier, slam, trombone". The other was the trombone and his laugh only;
+- the ending: "Yes, as planned", panels 14 and 15, steps 4 and 5.
+
+**What changes in play:**
+
+| As step 3 built it | With this revision |
+|---|---|
+| The third dodged, he stamps, fetches a carrier, sets it down in the lane and lays a marshmallow trail to it | The third dodged, he stamps and slumps, scratching his head. He walks out through the gateway and gets back in the van |
+| He waits by the gateway, the string in his hand | A short cutscene: the keys held, the camera eases over to the van and watches it pull away up the strip, its engine fading and its light bar going dark, the gate left open; then back to him |
+| — | The music swells, and the TO DO page comes up on its own, everything on it crossed off. The keys are his |
+| Taking the last marshmallow inside the carrier slams its door | Walking out through the open gate, past the wall's line: the catcher steps out from round the corner, north of the gateway, and his net drops over him before he can move. Then he tips him into the carrier and its door slams |
+| The slam, the music stopping dead, the sad trombone, the catcher laughing, the fade | The same |
+
+**The beats,** from the third dodge:
+1. **He gives up:** tugged free, task 8 ticks. He stamps, then scratches his head (`confused`), and walks out to the gateway. He's in the van (out of sight, as before he came out).
+2. **He drives off,** a cutscene: the keys held, the town on hold (`on_hold`), the camera eased over to the van, as for his arrival. The van pulls away north up the strip, gathering speed, its engine heard from it and fading, its light bar going dark. The gate's left open. The camera eases back to him, and the keys are his again.
+3. **Safe:** the music swells, and the TO DO page comes up once, as at his arrival, everything on it crossed off.
+4. **The way out:** the east gate stands open, the van gone. Walking out through it, past the wall's line:
+   - on that tick the keys are held;
+   - the catcher steps out from round the corner, north of the gateway, just outside the wall, and his net drops over him (`swing`, its ring with no time to step out of it);
+   - the net holds him a beat, then the catcher tips him into the carrier, and its door slams.
+5. **Caught,** as step 3 built it: the carrier hops, the beanie's knocked up and lands back on his head, the town's music stops dead, the slam and the sad trombone, the catcher laughing (`dance`). Then the fade, and (till step 4) the title.
+
+**What my choices didn't say** (Claude Code's):
+- **His slump is his `confused`:** the head-scratch the town's people and the campers already have. No clip is new.
+- **The van drives off the way it came,** north up the strip, eased out from a standstill, over `DRIVE_OFF`, and is gone round the block. Its engine is the city's cars' (`car-engine.wav`, the highway's), looping from the van, fading over the drive.
+- **The music swells** by `SWELL_DB` over `SWELL_IN`, and stays up till it stops dead at the slam.
+- **The TO DO page** comes up on its own as the cutscene ends, as it does once after his arrival, and goes `PAGE_UP` later or with Tab.
+- **Where he waits:** just outside the wall, north of the gateway (`HIDE_AT`). He's set there as the van drives off, out of sight (`inside`) till he steps out, so nobody, the camera included, sees him there.
+- **Past the wall's line:** his middle `OUT_PAST` past it, inside the gateway's span. The city's ground goes 1 m past the wall, so he's on it.
+- **No dodging this one:** the keys are held from the tick he's past the line, and the net lands on him `NET_DOWN` later. The ring shows, too late.
+- **Into the carrier:** the net holds him `NET_HOLD`; then the carrier's set down beside the catcher, and he's put in it (`player.gd` places him, as it always does: van_trap.gd asks it to), the door slamming shut on him.
+- **Gone from step 3 as built:** the trail and its marshmallows, the stick, the string, the catcher fetching and setting the carrier and laying the trail, waiting by the gateway, the one-bite munch, and F1's "The trap: laid". F1 gets "The gate: open" in its place: the van gone, the gate open, the catcher waiting round the corner.
+- **Kept from it:** the carrier (its look, its solid shell and door), the slam, the hop, the beanie's knock, the music stopping dead, the trombone, his laugh, the fade, and the title after it (till step 4).
+
+**The rules, as they'll be measured:**
+- **G1.** The third dodged, task 8 ticks, and he stamps, scratches his head and walks out to the gateway, into the van, after nobody all the while.
+- **G2.** Then the keys are held, the town on hold, and the camera eases to the van, watches it drive off north out of sight, its engine fading, its light bar dark, then eases back. Then the keys are his.
+- **G3.** As the keys are his: the music up `SWELL_DB`, the TO DO page up on its own once, everything on it crossed off.
+- **G4.** The gate stays open, and nothing but the wall's line stands in the gateway.
+- **G5.** Walking out through the gateway, on the tick his middle is `OUT_PAST` past the wall's line: the keys held, the catcher out from round the corner, his net down on him `NET_DOWN` later, wherever he is.
+- **G6.** `NET_HOLD` later he's in the carrier, its door slammed shut on him; the slam, the music stopped dead, the trombone `TROMBONE_AFTER` on, the beanie knocked and back on, the catcher laughing.
+- **G7.** `CAUGHT_HOLD` after the slam, the fade, then (till step 4) the title, the save still Level 2.
+
+**The numbers** (Claude Code's, to tune in play):
+
+| Name | Value | What it is |
+|---|---|---|
+| `SLUMP` | 2 s | his head-scratch, giving up |
+| `DRIVE_OFF` | 4 s | the van pulling away north, out of sight (its `DRIVE_FROM`, 26 m) |
+| `SWELL_DB`, `SWELL_IN` | +4 dB; 1.5 s | the music swelling as the keys are his again |
+| `HIDE_AT` | (95.0, −4.9) | where he waits, just outside the wall, north of the gateway |
+| `OUT_PAST` | 0.4 m | how far past the wall's line his middle is when he's netted |
+| `NET_DOWN` | 0.35 s | from his stepping out to his net landing |
+| `NET_HOLD` | 0.8 s | the net over him before he's tipped into the carrier |
+
+**How it's built:** one step, this step 3 again, kept by me before step 4.
+
+**What it touches:**
+- `scripts/van_trap.gd`: the trail, the stick and the string out; the capture by the gate;
+- `scripts/officer.gd`: the trap-setting out; giving up, into the van, waiting round the corner, stepping out with his net;
+- `scripts/dog_van.gd`: driving off, the cutscene, the music's swell, the TO DO page;
+- `scripts/main.gd`: the music's swell, and F1's "The gate: open" in place of "The trap: laid"; `scripts/dev_menu.gd`;
+- `scripts/player.gd`: the one thing it can't yet do, being put in the carrier, if `place()` won't do;
+- the tests: `tests/test_trap.gd` rewritten for the gate; `tests/test_hunt.gd`'s last check.
+- **Not touched:** Level 1, `shaders/`, the clips, `project.godot`; steps 4 and 5 as planned.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" and three dodges, or F1's "The gate: open":
+- whether his giving up and driving off reads as safe;
+- the music's swell and the page all crossed off;
+- the surprise at the gate: whether it lands, and whether 0.35 s is too quick to read;
+- the carrier and the slam after the net.
+
+(Drafted by Claude Code on 20 Dec 2026 from my words relayed by the city's session, my answers that day and the code. What my choices didn't say, the rules and the numbers are Claude Code's. Kept by me the same day: "Keep it, build it".)
+
+---
+
+### Revised 20 Dec 2026: what step 3 of the city's finale builds again, the open gate
+
+"Keep it, build it", of the revision before this one, "the city's finale's step 3 again, the open gate, a surprise in place of the trap". This is that step as built: the catcher gives up and drives off, and nets him round the corner as he walks out through the open gate. The marshmallow trap built first ("what step 3 of the city's finale builds, the trap", not kept) is gone, but for its carrier, its slam and its trombone. The original text stays above, as this file's rule is.
+
+**As built:**
+- **He gives up** (`officer.gd` `_gate()`, G1): tugged free after the third dodge, task 8 ticks and he stamps (`shoo`), as before.
+  - Then he scratches his head in `confused` for `SLUMP` (2 s), where he stands.
+  - He walks out along the walkways to the gateway (`OFFICER_IN`), and he's in the van (`in_van`, out of sight).
+  - From when he's given up he hears nothing and is after nobody.
+- **He drives off** (`dog_van.gd`, G2): with him in the van and nobody after the raccoon, the cutscene plays, as the arrival did:
+  - the keys are held and the town is on hold;
+  - the camera eases over to the gateway (`VIEW_AT`) over `ARRIVE_EASE` (1.5 s);
+  - there the van pulls away from a standstill, gathering speed, down the strip over `DRIVE_OFF` (4 s), `DRIVE_FROM` (26 m) on, out of sight. Its engine (`car-engine.wav`, the city's cars') plays from it and fades `ENGINE_FADE` (30 dB) over the drive, its light bar's dark, and it's drawn only, solid to nothing;
+  - the gate's left open, lying along the lane's north side;
+  - the camera eases back to him over `ARRIVE_EASE`, and the keys are his again.
+- **Safe** (G3): as the keys are his, the town's music swells `SWELL_DB` (4 dB) over `SWELL_IN` (1.5 s) and stays up (`main.gd` `city_music_swell()`). The TO DO page comes up on its own, once, everything on it crossed off, and goes `CityArrival.PAGE_UP` (5 s) later, as at his arrival, or with Tab.
+- **The open gate** (G4): nothing stands in the gateway.
+- **Caught** (G5), on the tick his middle is `OUT_PAST` (0.4 m) past the wall's line in the gateway (`dog_van.gd` → `van_trap.gd` `caught()`):
+  - the keys are held, and stay held to the title;
+  - the catcher steps out from round the corner nearer him (`officer.gd` `pounce()`), a "!" over him;
+  - the ring shows on the ground where he is;
+  - the catcher's `swing` plays `POUNCE_RATE` (1.7) times as fast, so the net's down on him `NET_DOWN` (0.35 s) later, as he steps up to `POUNCE_STEP` (7 m/s) to where its hoop lands on him;
+  - netted where he stands: no leap away, and no dodging it.
+- **Into the carrier** (G6, `van_trap.gd`):
+  - the net holds him `NET_HOLD` (0.8 s);
+  - over its last `SET_EASE` (0.4 s), the catcher bends (`bend`) and the carrier's eased from in front of him to the ground beside the raccoon, `CARRIER_OUT` (0.75 m) past the wall's line, along the wall, its door at the catcher's end;
+  - then he's in it (`player.gd` `place()`, asked by `van_trap.gd`), 0.1 m in from its middle toward its door, facing its back, and its door slams shut on him over `SLAM` (0.12 s), solid;
+  - with it the carrier hops, the beanie's knocked up off his head and lands back on it, the town's music stops dead, the slam, the trombone `TROMBONE_AFTER` (0.35 s) on, and the catcher laughs (`dance`).
+- **The end** (G7): `CAUGHT_HOLD` (2.5 s) after the slam the screen fades to black, and (till step 4) it's back to the title, the save left at Level 2, as step 3 first built it.
+- **F1's "The gate: open"** (`--dev-start=gate`), in place of "The trap: laid": Level 2 with the town's tasks ticked, the dogs shut in, the catcher given up and round the corner, the van gone and the gate open, at once, with no cutscene, no swell and no page (`dog_van.gd` `gate_now()`).
+- **Gone:** the trail and its marshmallows, the stick and its string, the catcher setting the trap and waiting by the gateway, the bite (`MUNCH`), and F1's "The trap: laid".
+
+| Name | Value | What it is |
+|---|---|---|
+| `SLUMP` | 2 s | his head-scratch, giving up (the revision's) |
+| `HIDE_AT`, `HIDE_SOUTH` | (95.0, −4.9); (95.0, 2.5) | where he waits round the corner, out of sight: north of the gateway (the revision's), and its mirror south of it |
+| `DRIVE_OFF` | 4 s | the van pulling away out of sight (the revision's) |
+| `ENGINE_DB`, `ENGINE_FADE` | −8 dB; 30 dB | its engine, and how much quieter it's faded by the drive's end |
+| `SWELL_DB`, `SWELL_IN` | 4 dB; 1.5 s | the music's swell (the revision's) |
+| `OUT_PAST` | 0.4 m | how far past the wall's line his middle is when he's caught (the revision's) |
+| `NET_DOWN`, `POUNCE_RATE` | 0.35 s; 1.71 | his net down on him (the revision's); his `swing` played as fast as its own `WIND` (0.6 s) over that |
+| `POUNCE_STEP`, `STEP_FROM` | 7 m/s; x 94.9 | how fast he can step to where its hoop lands on him; never in from there, so he keeps out past the gateposts |
+| `NET_HOLD`, `SET_EASE` | 0.8 s; 0.4 s | the net holding him (the revision's); the carrier's ease down, its last part |
+| `CARRIER_OUT`, `IN_AT` | 0.75 m; 0.1 m | the carrier's middle past the wall's line; him in it, in from its middle toward its door |
+
+**What the revision didn't say, or what's built otherwise** (Claude Code's):
+- **The van drives off south, nose first,** down the strip, not north up it the way it came. It's parked nose south, so north would have it reversing. South, it drives down the screen toward the camera and out of the bottom of the view.
+- **Two corners:** he steps out from the corner nearer him, north of the gateway (`HIDE_AT`) or its mirror south of it. The gateway's 6 m wide: from the north corner alone, his step to a raccoon at its south side would be 5 m in 0.35 s.
+- **A "!" over him** as he steps out, as over the town's people after him.
+- **The carrier's eased out of his hands** in the last 0.4 s of the net's hold, as he bends, and set down out past the wall's line, clear of the gateposts. His hands hold his net and torch; the carrier comes from in front of him.
+- **His walk to the van** is along the walkways at his walk (1.1 m/s) from wherever the third dodge was: from the far end of the town, about half a minute. The van waits for him, and for nobody after the raccoon.
+- **No new clip:** his head-scratch is his `confused`, his pounce his `swing` played faster.
+
+**Measured** (20 Dec 2026), at 30, 60 and 144 fps:
+- the same at the three rates, line for line, but the beanie's knock, 0.300 or 0.299 m up;
+- **F1's "The gate: open":** the van gone, the gate open, the catcher in the van round the corner at (95.0, −4.9), task 8 ticked, the keys his;
+- **from it, out through the gateway's south part:** the catcher out from the south corner, (95.0, 2.5), his net's hoop on him to the millimetre;
+- **from F1's "The van: at the gate", three dodges:** he stamped, scratched his head in `confused` 121 ticks (2.02 s), and walked to the gateway and into the van, after nobody all the while;
+- **the cutscene:**
+  - from the tick he was in the van, the keys held and the town on hold, the camera on the gateway while it drove off;
+  - the van in the camera's view as it pulled away, and out of it by its end, 26 m on down the strip, gone 241 ticks (4.02 s) after it set off;
+  - its engine playing, from −8 to −38 dB, its light bar dark, solid to nothing, the gate left open;
+  - the camera back on him 91 ticks (1.52 s) after it set off back, the keys his, the town off hold;
+- **safe:** the music at −7.00 dB 1.7 s on (−11 dB and its 4 dB swell), the TO DO page up on the same tick, everything on it crossed off, and away 5 s later;
+- **the catch:** walking out through the gateway's north part, caught on the tick his middle was at x 94.717 (the line 94.70), the keys held, the catcher out from the north corner, a "!" over him, the ring on him; his net down on him `NET_DOWN` later, its hoop on him to the millimetre; he moved 0.00 m;
+- **into the carrier:** the carrier out of the catcher's hands 24 ticks (0.40 s) after the net was down, as he bent; him in it and its door shut on him 47 ticks (0.78 s) after, at the catcher's end, within `SLAM`, solid; the carrier's hop 0.120 m; the beanie up 0.30 m and back on; the music stopped; the trombone 22 ticks (0.37 s) on; the catcher laughing;
+- **shut in:** the move keys moved him 0.00 m; the fade 151 ticks (2.52 s) after, black, then the title, the save still Level 2.
+
+**The tests:**
+- **`tests/test_trap.gd`,** rewritten for the gate: 13 checks (13 for the trap before), at 30, 60 and 144 fps.
+  - F1's "The gate: open"; out through the gateway's south part, from the south corner;
+  - G1: three dodges, his stamp, his head-scratch for `SLUMP`, his walk into the van, after nobody;
+  - G2: the cutscene; the camera back and the keys his;
+  - G3: the swell and the page;
+  - G4 and G5: the gate open, and caught on the tick he's `OUT_PAST` past the line; his net down on him `NET_DOWN` later, no leap away;
+  - G6: in the carrier `NET_HOLD` later, its door shut and solid, the hop; the beanie; the music, the slam, the trombone and his laugh;
+  - G7: shut in; the fade, the title and the save.
+  - 13 of 13 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each file put back byte for byte after:
+  - the van left where it's parked: 1 of 13 fails, the cutscene's;
+  - the page not brought up: 1 of 13 fails, the safe check ("page up false");
+  - netted with a leap away: 1 of 13 fails, the net's ("leapt true");
+  - the carrier's door never solid: 1 of 13 fails, the carrier's.
+- **`tests/test_hunt.gd`:** 9 checks, as before. Its last check changes with this step: "tugged free, he stamps and goes off to set the trap" becomes "he stamps, scratches his head and walks off to the gateway"; in his torch on his way, after nobody and swinging at nobody, as before. 9 of 9 at 30, 60 and 144 fps.
+- **The city's others,** at 60 fps: each as before, with no script error in any: `test_van.gd` 25, `test_net_swing.gd` 10, `test_take_back.gd` 9, `test_dog_trap.gd` 12, `test_dogs.gd` 29, `test_arrival.gd` 16, `test_city_ground.gd` 51, `test_pie.gd` 27, `test_dumpster.gd` 22, `test_donut.gd` 19, `test_dominoes.gd` 13, `test_windows.gd` 16, `test_fame.gd` 11, `test_light.gd` 11, `test_lot_bin.gd` 4, `test_cart.gd` 20, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_diner_look.gd` 4, `test_house_look.gd` 4 and `test_tree_crowns.gd` 8; and with F1's new button, `test_fonts.gd` 13, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8.
+- **Level 1's aren't run:** it builds no van, catcher or carrier, and the code it shares (`main.gd`) changed only in the city's lines and F1's list. The whole list isn't run for this step.
+
+**What it touches:**
+- **Changed:** `scripts/van_trap.gd` (rewritten), `scripts/officer.gd`, `scripts/dog_van.gd`, `scripts/main.gd` (`city_music_swell()`, F1's "gate" point), `scripts/dev_menu.gd` (its button), `tests/test_trap.gd` (rewritten), `tests/test_hunt.gd` (its last check), SOURCES.md, the stills in `design/level2/finale/` (`gate_*.png`).
+- **Not touched:** the catcher's and the raccoon's clips; Level 1; `shaders/`; `project.godot`; steps 4 and 5.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" and three dodges (or F1's "The gate: open" for the surprise alone), or the stills in `design/level2/finale/` (`gate_*.png`, `gate_sheet.png`):
+- his head-scratch and his walk to the van;
+- the van driving off: whether it reads as him giving up, and south toward the camera;
+- the music's swell and the page all crossed off: whether you feel safe;
+- the surprise at the gate: whether it lands, and whether 0.35 s is too quick to read;
+- the carrier coming down and the slam.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep it, build it". Its choices above are Claude Code's. Kept by me the same day: "Keep it, start step 4".)
+
+---
+
+### Revised 20 Dec 2026: what step 4 of the city's finale builds, home at his tree
+
+"Keep it, start step 4". This is step 4 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" (kept): the game's ending at his tree, STORYBOARD.md's panel 14. Step 5, panel 15, comes after it. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026:
+- the camera: "Game camera on the tree". The other was a low design shot of its own, at eye level, as the storyboard draws panel 14;
+- the camper: "A kneel clip of his own". The other was his `pick_up` squat, held;
+- the raccoon: "Paws to the beanie, a clip". The other was the beanie wobbling straight with no new clip;
+- the start: "Fade in, the van parked". The other was the van driving up first, about 8 s more.
+
+**As built:**
+- **The hand-off** (`van_trap.gd` `_end`, `main.gd` `home_ending()`): shut in the carrier at the open gate, the fade to black goes on to the ending in place of the title. The scene starts again with the ending chosen, as Continue starts Level 2. The save's left at Level 2.
+- **The scene** (`main.gd` `_ready_home()`), a level of its own:
+  - Level 1's forest, its night life, the gnome and the stump, his home pine his one tree;
+  - no camp and no city;
+  - him with the beanie on (`worn_beanie.gd`), in the carrier;
+  - the lullaby from its start, the storyboard's MUS-THEME-SLOW for panel 14, with the crickets under it;
+  - the pause page, M and N as ever, and no TO DO list.
+- **Out of the player's hands from start to end** (E8): the keys are held all through, and asleep he's kept asleep.
+- **The beats** (`scripts/home_ending.gd`, new), each on the physics tick's clock, so they come on the same tick at every frame rate:
+  1. **From black,** over `FADE_IN`:
+     - the van parked by his tree, its engine idling, its headlights on and its light bar dark, drawn only;
+     - the carrier set down shut in front of the trunk, its door toward the camera;
+     - the camper, the catcher in his uniform and cap, standing at its side, facing the camera.
+  2. **He kneels** (his `kneel`, from `KNEEL_AT`), takes the door and lifts it open (`van_trap.gd` `open_door`, over `DOOR_LIFT`).
+  3. **Out of the carrier:**
+     - the raccoon tumbles out toward the camera, curled up (`player.gd` `fling`, shorter and lower, `OUT_TIME` and `OUT_HIGH`), the beanie knocked askew on his head (`worn_beanie.gd` `tilt`);
+     - landed, he sits up and tugs it straight (his `straighten`, a `gesture`; `worn_beanie.gd` `straighten`);
+     - he scurries round the camper and the carrier (`RUN_VIA`), up the trunk and into his hollow (`player.gd` `run_off`, as the tutorial's "Runnn!" sends him), and he's asleep there.
+  4. **The phone:** meanwhile the camper takes his phone out, the beanie photo on it, looks at it and holds it out to the raccoon, and puts it away.
+  5. **The van away:**
+     - he gets up, walks to the van and gets in, and the door shuts (its sound);
+     - `DOOR_AFTER` later the van pulls away nose first, toward the camera, its engine revving and fading (`dog_van.gd` `drive_home_off`), and it's gone.
+  6. **On him asleep:** the van gone, the camera lets go of his tree and eases in on him asleep in the hollow (`main.gd`'s sleep view, held off till then).
+  7. **The end:** `SETTLE` and `HOLD` later, the screen fades to black, and `BLACK` later it's back to the title, till step 5 builds panel 15. About 19 s from the fade in.
+- **The van and the carrier** are the city's own (`dog_van.gd`, `van_trap.gd`), each with a home mode: no catcher, no tasks, no trap.
+- **His phone** is drawn in code: a dark slab in his right hand (`mano_L`), the beanie photo (`assets/textures/beanie_photo.png`) on its screen, on both faces, glowing a little on his face.
+- **Two new clips,** each keyed in Blender as their others are:
+  - **the camper's `kneel`** (`tools/blender/animate_chubby.py` `kneel_clip()`), 100 frames at 25 fps (4 s), once:
+    - a step and down onto his right knee;
+    - his left hand round the carrier's door's near edge, following its arc up as it opens;
+    - his hand to his knee, his phone up in his right hand, looked at, then held out to the carrier;
+    - his hands off, and up;
+  - **the raccoon's `straighten`** (`design/character/raccoon_v2/anim.py` `straighten()`, built alone by `anim_straighten.py`), 36 frames at 24 fps (1.5 s), once:
+    - he sits up as in his `rub_paws`;
+    - both front paws to the beanie's brim, two tugs with a nod of his head, his ears back;
+    - back down to his stand.
+  - Neither loops, so no `.glb.import` changes.
+- **Its two sounds** (`design/sfx/make_home_sounds.py`, new), made by Claude Code from plain synthesised tones and noise, as the carrier's slam is:
+  - `car-door.wav`, the van's door shut;
+  - `crickets-loop.wav`, a 4 s loop of crickets.
+- **F1's "Home: at his tree"** (`--dev-start=home`) starts the ending from its start.
+
+| Name | Value | What it is |
+|---|---|---|
+| `CARRIER_AT`, `CARRIER_TURN` | (3.0, 1.0); its door south | the carrier, south-east of the trunk (his tree at (0, −0.5)), its door toward the camera |
+| `KNEEL_OFF` | (−0.62, 0.2) | the camper's root from the carrier, at its west side facing south: his kneel has it at his left, its door ahead |
+| `VAN_AT`, `VAN_DOOR` | (6.2, −0.5), nose south; (4.7, 2.0) | the van, behind them to the east; where the camper gets in, by its cab's west door |
+| `RUN_VIA`, `VIA_NEAR` | (1.2, 2.3); 0.35 m | the way round them to his tree |
+| `CAMERA_AT`, `HOME_PULL` | (2.8, 0.9); 1.35 | the camera's aim while the van's there; how much further back it is, so all of them are in view |
+| `FADE_IN`, `KNEEL_AT` | 1.2 s; 0.4 s | the fade in from black; his kneel from then |
+| `DOOR_FRAME`, `OUT_FRAME` | 30; 41 | his kneel's frames: the door taken; the raccoon out, just after it's open |
+| `PHONE_FROM`, `PHONE_TILL` | 47; 84 | his phone in his hand |
+| `DOOR_LIFT` | 0.4 s | the door lifted open, his kneel's frames 30 to 40 |
+| `OUT_TO`, `OUT_TIME`, `OUT_HIGH` | 0.9 m; 0.6 s; 0.3 m | his tumble out of the carrier's door |
+| `ASKEW` | 0.45 rad | the beanie knocked askew |
+| `STRAIGHT_AT`, `STRAIGHT_TIME` | 0.51 s; 0.45 s | into his `straighten`, the beanie turned back straight, over this |
+| `WALK`, `DOOR_AFTER` | 1.1 m/s; 0.8 s | the camper's walk to the van; in it, till it drives off |
+| `IDLE_DB`, `IDLE_PITCH` | −14 dB; 0.8 | the van's engine idling |
+| `SETTLE`, `HOLD`, `FADE_OUT`, `BLACK` | 3 s; 2 s; 1.5 s; 1 s | the van gone: the sleep view's ease in, then on him asleep, the fade, black |
+| `CRICKETS_DB`, `DOOR_DB` | −16 dB; −4 dB | how loud the crickets and the door are |
+
+**What my choices didn't say** (Claude Code's):
+- **The layout:** all of it south-east of his tree, facing the camera, so the camper's phone and the raccoon's straighten are seen from the front. First built with the camper facing his tree, his back was to the camera and the phone couldn't be seen.
+- **The van drives away nose first toward the camera,** as in the city.
+- **No friend:** the camper comes alone, as the revision has it, and he gets in at the van's west door.
+- **The camera stays wide** on the tree, the carrier, the camper and the van till the van's gone, then eases in on him asleep. So the van's seen leaving, and the end leads into panel 15's view from his hollow.
+- **His phone** shows the photo on both faces, so it reads whichever way his hand turns it.
+- **The van's engine** is the city's cars' own sound, idling lower and slower, then revving up as it pulls away.
+
+**Measured** (20 Dec 2026), the ending's test at 30, 60 and 144 fps, the 60 and 144 fps runs the same line for line, and 30 fps the same but for the beanie's tween, a tick later:
+- the screen clear 72 ticks in (1.2 s);
+- his kneel from tick 25, the door taken 73 ticks after, open 24 ticks after that;
+- the raccoon out 99 ticks into his kneel (frame 41), landed 36 ticks after, on his spot, facing out;
+- the beanie 0.45 rad askew, straight again 55 ticks after he landed;
+- the phone out from his kneel's frame 47.1 to 83.8, in his right hand, the photo on it;
+- he never came within 1.22 m of the camper or 1.40 m of the carrier, and was home in his hollow on tick 414, asleep on 432;
+- the camper up 241 ticks into his kneel, in the van on tick 399;
+- the van away 49 ticks later, its engine from −8.1 to −37.9 dB, gone 239 ticks after that;
+- the camera let go of his tree the tick after the van was gone, the sleep view in 180 ticks later;
+- the fade 300 ticks after that, then the title, the save still Level 2;
+- **in Blender:**
+  - the kneel's limbs short of their places by at most 5.0 mm, his right knee 0.073 m up, his hand on the door's edge on its frames and on his phone's places;
+  - the straighten's first and last keys on his stance, his paws' pads at most 0.090 of his units from the brim as he tugs;
+  - exported, the camper's rig gained only `kneel` and the raccoon's only `straighten`: every other clip, mesh, skin and node the same.
+
+**The tests:**
+- **`tests/test_home.gd`** (new, 17 checks), the real game from F1's "Home: at his tree", at 30, 60 and 144 fps:
+  - the scene; him in the carrier; the van; the camper; the crickets and the lullaby; the camera;
+  - the fade in; the kneel and the door; out of the carrier; the straighten, the move keys moving him nowhere; the phone;
+  - up into his hollow, asleep, never into the camper or the carrier; the move keys not waking him;
+  - the camper to the van; the van away; the camera let go of and easing in;
+  - the fade, the title and the save.
+
+  17 of 17 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - the van never driven off: 9 of 17 fail, the first the door's (read as the scene fades, which never comes), and the van's ("away -400 ticks after");
+  - the beanie never turned back straight: 1 of 17 fails, the straighten's;
+  - his phone in his left hand: 1 of 17 fails, the phone's ("hand mano_R").
+  - Built first, the phone's check compared the hand with the ending's own name for it, so the wrong hand passed. It now checks the camper's right hand by its bone, as officer.gd names it.
+- **`tests/test_raccoon_rig.gd`:** 106 checks (101 before). "all nineteen clips exist" becomes "all twenty clips exist", with `straighten`. **New (5):** for `straighten` as one of his gestures: its step, its loop mode, its update modes, its length, 36/24 s, and that it starts and ends on his stand. 106 of 106.
+- **`tests/test_trap.gd`:** its last check now has the fade go on to the ending at his tree, not the title, with the same save. Shut in from F1's "The gate: open", a scratch run at 60 fps came to the ending's scene, its kneel started.
+  - **Not run through, for a reason not this step's:** at 15:07 that day, while this step's tests ran, another session changed `scripts/officer.gd` and `scripts/city_tasks.gd`. Task 8 became "Tire out the huffing dogcatcher", hint "Run, jump, duck his net.", "tiring out the catcher in his rounds".
+  - With that, `tests/test_trap.gd` failed 10 of 13 at 30, 60 and 144 fps, from its three dodges on (none dodged). Its first three checks, from F1's "The gate: open", passed. This step doesn't touch the catcher.
+  - **Since then,** with its dodges brought up to that change (the next revision, "the catcher's fight can be lost"), 13 of 13 at 30, 60 and 144 fps, its last check this step's: the catch at the open gate goes on to the ending at his tree.
+- **The others that reach the code it changes,** at 60 fps:
+  - Level 1's, each as before, with no script error in any:
+    - his rig's and his jumps': `jump_pins.gd` 26, `test_jump_states.gd` 89, `test_jump_edges.gd` 238;
+    - the camper's rig, his naps and main.gd: `test_chase_lane.gd` 26, `test_cake_finale.gd` 33, `--camp-test` 31, `--tutorial-test` 41, `--sound-test`, `test_fonts.gd` 13, `test_pause_menu.gd` 26 and `test_climb_trees.gd` 8;
+  - the city's, each as before, with no script error in any: `test_cart.gd` 20 (his fling), `test_van.gd` 25, `test_take_back.gd` 9, `test_arrival.gd` 16, `test_city_ground.gd` 51, `test_dumpster.gd` 22, `test_pie.gd` 27, `test_donut.gd` 19, `test_dogs.gd` 29, `test_dog_trap.gd` 12, `test_highway.gd` 30, `test_culvert.gd` 15, `test_city_moth.gd` 8, `test_city_music.gd` 7, `test_dominoes.gd` 13, `test_windows.gd` 16, `test_fame.gd` 11, `test_light.gd` 11, `test_lot_bin.gd` 4, `test_diner_look.gd` 4, `test_house_look.gd` 4 and `test_tree_crowns.gd` 8;
+  - **failing since the other session's change to the catcher,** not this step's: `test_net_swing.gd` 4 of 10 (his wind-up is 0.7 s now, `WIND`, and its dodge no longer got him out of the ring), and `test_hunt.gd` 5 of 9, from its dodges on. Brought up to that change in the next revision, 10 of 10 and 9 of 9 at 30, 60 and 144 fps;
+  - the whole list isn't run for this step.
+
+**What it touches:**
+- **New:** `scripts/home_ending.gd`, `design/sfx/make_home_sounds.py`, `assets/audio/sfx/car-door.wav` and `crickets-loop.wav` (and their imports), `design/character/raccoon_v2/anim_straighten.py`, `tests/test_home.gd`, the stills in `design/level2/finale/` (`home_*.png`);
+- **Changed:**
+  - `scripts/main.gd`: `_ready_home()`, `home_ending()`, F1's "home", and the sleep view and nap music in the ending;
+  - `scripts/dev_menu.gd`: its button;
+  - `scripts/van_trap.gd` and `scripts/dog_van.gd`: their home modes, and the trap's end;
+  - `scripts/worn_beanie.gd`: `tilt()`, `straighten()`;
+  - `scripts/player.gd`: `fling`'s time and height;
+  - `scripts/raccoon_model.gd`: `straighten`;
+  - `tools/blender/animate_chubby.py`, `assets/characters/chubby_boy.blend` and `.glb`;
+  - `design/character/raccoon_v2/anim.py`, `assets/characters/raccoon_v2.blend` and `.glb`;
+  - `tests/test_raccoon_rig.gd`, `tests/test_trap.gd`, SOURCES.md.
+- **Not touched:** `officer.gd`, `city_tasks.gd` and the town's other files; Level 1's camp; `shaders/`; every other clip; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "Home: at his tree"; or the stills in `design/level2/finale/` (`home_sheet.png`, `home_*.png`):
+- the scene at his tree, the van, the carrier and the camper at the game camera;
+- the camper's kneel and his phone, and whether the photo reads;
+- the raccoon tumbling out, straightening the beanie, and up into his hollow;
+- the van driving off, and the camera easing in on him asleep;
+- the crickets, the door and the lullaby;
+- whether 19 s is too long or too short.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep it, start step 4", and of its options, "Game camera on the tree", "A kneel clip of his own", "Paws to the beanie, a clip" and "Fade in, the van parked". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 20 Dec 2026: the catcher's fight can be lost: netted three times, caught, and the fight again
+
+"but what is the losing in this boss level ? like what if the user doesnt dooge ?". This changes step 2 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" ("what step 2 of the city's finale builds, the hunt", kept). With it, it records the change to his swing and to task 8 made in another chat that afternoon, which had no note here. The original text stays above, as this file's rule is.
+
+**Till now** a net that landed on him cost only time:
+- he was shooed 1.6 m west, dropping what he held but the beanie;
+- the catcher was after him again 2 s later (`REST`);
+- a net that landed never took a dodge back.
+
+So not dodging lost nothing. Caught at the open gate is the story's end, not a loss: it always comes.
+
+**My choices,** from Claude Code's options on 20 Dec 2026:
+- what not dodging costs: "Caught: retry the fight". The others were a net that lands taking a dodge back, a net that lands wiping all the dodges, and no losing;
+- the other chat's change to his swing and to task 8, at 15:07: "Yes, build on it".
+
+**The other chat's change, kept as it is** (`officer.gd`, `city_tasks.gd`):
+- **The ring follows his feet** for its first `RING_FOLLOW` (0.35 s), then freezes, pulsing, till the net lands. The wind-up, `WIND`, is 0.7 s (0.6 s before), and the ring 0.6 m round (`NET_R`, 0.45 m before).
+- **A dodge only counts** with Shift held after the ring froze, and him out of it as the net lands. Otherwise he's netted.
+- **So a dodge is a run:** standing still as it freezes, he can't get out of it in time. Measured, running from a standstill he got 0.49 m in its 0.35 s. Running as it shows, he's out of it.
+- **Task 8** is "Tire out the huffing dogcatcher", hint "Run, jump, duck his net.", where it was "Dodge the dogcatcher's net three times", hint "Step out of the ring.". Its id is still "van".
+
+**As built:**
+- **Hunting, the nets that land on him are counted** (`officer.gd` `nettings`). A dodge doesn't take one back.
+- **The third that lands** (`CAUGHT_AFTER`) catches him for real, on that tick (`_catch_for_real`):
+  - no leap away: the net held down on him, the keys held;
+  - the town on hold, so nobody else is after him (`town_person.gd` `on_hold`);
+  - the hunt over.
+- **Into the carrier,** as at the gate (`van_trap.gd` `caught_in_hunt`):
+  - `NET_HOLD` (0.8 s) later the carrier's eased from the catcher's hands to the ground as he bends;
+  - it's set down where he stands, its door toward the catcher;
+  - he's in it, and the door slams on him.
+  - With it, as at the gate: the carrier's hop, the beanie knocked up and back on, the town's music stopped dead, the slam, the sad trombone, and the catcher laughing.
+- **The fight again** (`main.gd` `finale_retry`): `CAUGHT_HOLD` (2.5 s) later the screen fades to black, and the scene starts again at the fight, as F1's "The van: at the gate" starts it:
+  - the town's tasks done and the dogs shut in;
+  - the catcher's arrival: the van down the strip, the gate, him out, the camera there and back;
+  - then the hunt, his nets and dodges back to 0.
+  - The save's as it was, at Level 2. There's no game-over screen.
+- **Caught at the open gate,** after he's given up, is as before: on to the ending at his tree.
+
+| Name | Value | What it is |
+|---|---|---|
+| `CAUGHT_AFTER` | 3 | nets landed on him in the fight before he's caught for real |
+| `RING_FOLLOW` | 0.35 s | the other chat's: how long the ring follows his feet before it freezes |
+| `WIND`, `NET_R` | 0.7 s; 0.6 m | the other chat's: the wind-up (0.6 s before); the ring's reach (0.45 m before) |
+
+**What my choice didn't say** (Claude Code's):
+- **Three in all, not three in a row:** a dodge between them doesn't reset the count.
+- **The carrier's set down where he stands,** wherever in the town he's caught, so he goes into it with no jump. At the gate it's set down past the wall's line, as before.
+- **The fight again is the scene started again,** from the catcher's arrival. So what isn't saved goes back to how F1's van start has it: the posters on the lampposts and the photos' count, what's lying where. It's behind the black, and takes a moment.
+- **Nothing on the screen counts the nets.** The first two cost him only his leap away, as before, and the third is a surprise. Mine to decide in play whether a mark should show how many he has left.
+
+**Measured** (20 Dec 2026), the new test at 30, 60 and 144 fps:
+- the third net that landed caught him on its tick, after one before it, a dodge, and another;
+- no leap away (he moved 0.000 m), the keys held, the town on hold;
+- 47 ticks later the door shut on him, the carrier set down 23 ticks before that as the catcher bent;
+- him in the carrier, 0.1 m in from its middle toward its door, as at the gate; its door toward the catcher;
+- the trombone 22 ticks after the slam, the music stopped, the catcher laughing; the move keys moved him 0.000 m;
+- the fade 151 ticks after the slam, black, then the city again at the catcher's arrival, the keys held while the camera was at the van;
+- the town's tasks done and task 8 not, a new catcher with no nets landed and no dodges;
+- the arrival over, he was hunting again, the keys his, the town off hold, the save still Level 2.
+
+**The tests:**
+- **`tests/test_caught.gd`** (new, 10 checks), the real game from F1's "The van: at the gate", at 30, 60 and 144 fps:
+  - the arrival over, hunting, no nets landed;
+  - netted, one; a dodge, still one; netted again, two;
+  - the third: caught for real;
+  - the carrier, him in it, the door shut and solid;
+  - the beanie, the music, the slam, the trombone, the laugh; the move keys;
+  - the fade and the fight again; hunting again.
+
+  10 of 10 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - never caught (`CAUGHT_AFTER` 99): 6 of 10 fail, the first the third net's (he was leapt away 1.6 m);
+  - the fade on to the ending, not the fight again: 2 of 10 fail, the fight again's and the hunt again's;
+  - the town not held as he's caught: 1 of 10 fails, the third net's ("on hold false").
+- **The catcher's tests, brought up to the other chat's change,** each with the same expected values but task 8's words:
+  - **how they dodge:** as a player dodges, running across the lane as the ring shows, Shift held. Before, they put him out of the ring at once, or walked him out of it, which no longer gets him out in time;
+  - **`tests/test_hunt.gd`:**
+    - its first check expects task 8's new words;
+    - its third swing, after his rest, is dodged as its first dodge, where it landed on him till now. So it nets him twice, not three times, and its counts are as they were;
+  - `tests/test_net_swing.gd` and `tests/test_trap.gd`: their dodges.
+- **Measured,** each with no script error:
+  - `tests/test_hunt.gd` 9 of 9, `tests/test_net_swing.gd` 10 of 10 and `tests/test_trap.gd` 13 of 13, at 30, 60 and 144 fps. `test_trap.gd`'s last check is step 4's: the catch at the open gate goes on to the ending at his tree, now run through;
+  - `tests/test_van.gd` 25 of 25 at 30, 60 and 144 fps;
+  - at 60 fps, `tests/test_take_back.gd` 9, `tests/test_home.gd` 17, `tests/test_dog_trap.gd` 12 and `tests/test_arrival.gd` 16.
+- **Found, not changed:** shut in the carrier, the top of the beanie shows through its roof by the handle, and his tail out of its back. It's the same carrier as at the gate (step 3).
+- **Not run:** the whole list. Level 1 builds no catcher, and the city's tests that don't reach the finale don't reach what this changes.
+
+**What it touches:**
+- **New:** `tests/test_caught.gd`;
+- **Changed:** `scripts/officer.gd` (`nettings`, `caught_him`, `CAUGHT_AFTER`, `_catch_for_real`), `scripts/van_trap.gd` (`caught_in_hunt`, `retry`, its town hold), `scripts/main.gd` (`finale_retry`), `tests/test_hunt.gd`, `tests/test_net_swing.gd`, `tests/test_trap.gd`, SOURCES.md.
+- **Not touched:** the other chat's swing and task 8's words; the dogs, the town and Level 1; `shaders/`; the clips; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate", or the stills in `design/level2/finale/` (`caught_*.png`):
+- whether a dodge, running as the ring shows, feels fair at 0.7 s;
+- being netted the third time: the carrier, the slam and the trombone;
+- the fight starting again from his arrival, and whether that's too long a wait;
+- whether a mark should show how many nets he has left.
+
+(Drafted by Claude Code on 20 Dec 2026 from the build and its runs, at my word: "but what is the losing in this boss level ? like what if the user doesnt dooge ?", and of its options, "Caught: retry the fight" and "Yes, build on it". Its choices above are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 20 Dec 2026: the catcher's fight, read his swings
+
+"the mechanisms of the net catching i dont like how it has came out", and, of Claude Code's four ways to make it better, its third, "Read his swings (a boss fight)": "i like this plan the complete game mechaniscs and give me the plan of end to end flow of the same". Of the plan: "Keep it, write it up". This changes step 2 of "the city's finale, the catcher's arrival, the marshmallow trap, and home to his tree" ("what step 2 of the city's finale builds, the hunt", kept), and builds on the revision before this one, "the catcher's fight can be lost: netted three times, caught, and the fight again" (not yet kept), and the other chat's change to his slam and to task 8 it records. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026:
+- the fight: "Read his swings (a boss fight)": three kinds of swing, each with its own warning and its own answer;
+- being netted: "Keep it as built, no wriggle". The plan had him hauled to the van in the net and wriggling free with A and D; that's out. The others were a wriggle with the third net catching him, and a failed wriggle catching him;
+- after he's caught for real: "The round you lost in", not the catcher's arrival again.
+
+**What changes in play:**
+
+| Now | With this revision |
+|---|---|
+| One kind of swing, the overhead slam | Three: the slam, a low swing along the ground, and a head-high lunge, each with its own warning |
+| Three dodges tick task 8 | Four rounds, each of one kind but the last; win the fourth and task 8 ticks |
+| Running out of any swing's ring is a dodge | Only the right answer to each kind tires him: run out of the slam, jump the low swing, duck the lunge |
+| Caught for real (the third net), the fight again from his arrival | Caught for real (the third net in a round), the fight again from the start of that round, with no arrival |
+
+**The three swings:**
+
+| Swing | His warning (his clip) | Its mark on the ground | The right answer | Inside its mark, any other way |
+|---|---|---|---|---|
+| The slam | the net raised over his head (`swing`) | the ring, following his feet, then frozen and pulsing (as built) | out of the ring as it lands, Shift held since it froze (as built) | netted |
+| The low swing | crouched, the net held low behind him (`low_swing`, new) | a band round the front of him, an arrow along it the way the net will go | in the air as the net passes him: his feet over `LOW_HIGH` | netted |
+| The lunge | the net drawn back to his shoulder, aimed (`lunge`, new) | a lane from him toward him, following him, then frozen | sneaking (Ctrl) as the jab reaches him: under it | netted |
+
+- **Out of the low swing's reach, or out of the lunge's lane, as it lands** is a whiff: it nets nothing and counts for nothing, and he comes again. Only the right answer tires him. The slam's as built: out of its ring, Shift held, is its right answer.
+- **The jump's timing:** his jump has him 0.47 s in the air, his feet over 0.3 m for 0.32 s of it. The net goes round the band in `LOW_PASS` (0.4 s), so jumping as it comes round to him clears it.
+- **The duck:** the hoop's underside passes `JAB_HIGH` (0.6 m) over the ground: over him sneaking (the beanie's top 0.57 m), not standing (0.67 m). Sneaking is the duck; how low he's drawn decides nothing.
+
+**A round:**
+- **Between his swings** he hunts as now: walking after him, running once he sees him in his torch. In reach of his round's next swing (`SWING_FROM` 1.8 m for the slam, `LOW_FROM` 2.0 m, `LUNGE_FROM` 3.0 m), and seeing him, he winds it up.
+- **A right answer** puts him off balance for `OFF_BALANCE` (1.5 s), blind, his torch down:
+  - after a slam, his net stuck in the ground, tugging it free (`tug`, as built);
+  - after a low swing, spun round on the spot by his own swing, then a head-scratch (`confused`);
+  - after a lunge, overreached and flat on his face (`stumble`, then `stumble_up`).
+  - Then he's after him again, puffing harder: presentation only.
+- **The rounds:** round 1, two slams answered right; round 2, two low swings; round 3, two lunges; round 4, one of each in that order, his wind-ups `QUICK` (0.8) as long.
+- **Between rounds** he stops where he is and huffs, hands on knees (`bend`), for `HUFF` (2.5 s), after nobody.
+- **The first swing of each kind** in the fight shows its key, at the key prompts (`camp_input.gd`): "Run out of the ring", "Jump over it!", "Duck under it!". Not again after.
+- **No random numbers:** the order of the rounds and of round 4's swings is fixed.
+
+**Netted** (the revision before this one, as built): in his swing's mark with a wrong answer, he's netted: shooed west, the beanie on his head, and the catcher's after him again `REST` (2 s) later. Counted in the round (`nettings`), back to 0 as each round starts. The third in a round (`CAUGHT_AFTER`) catches him for real: the carrier set down where he stands, him in it, the slam, the beanie knocked and back on, the music stopped dead, the trombone, the catcher laughing, the fade.
+
+**Then the round again** (`main.gd` `finale_retry`): from black, the scene starts again at the start of the round he lost in, with no arrival:
+- the town's tasks done, the dogs shut in, the van parked across the gate;
+- the rounds before it won, the round's count back to 0;
+- him in the back lane `FACE_OFF` (6 m) west of the catcher, the catcher facing him, the keys his after `READY` (1 s).
+- The save's as it was, at Level 2. There's no game-over screen.
+
+**Won:** the fourth round's last right answer ticks task 8, "Tire out the huffing dogcatcher" (hint "Run, jump, duck his net.", as the other chat made them). Then, as built: off balance, the head-scratch, into the van, the drive off, the music's swell, the page all crossed off, and the open gate.
+
+**End to end:**
+1. The town's last task: the arrival, the keys held, the camera to the van and back (kept).
+2. The fight, rounds 1 to 4. Netted three times in a round, the carrier, and that round again.
+3. Won: task 8; he gives up and drives off; safe (kept).
+4. The open gate: netted round the corner, the carrier, the slam, the trombone, the fade (kept). Claude Code's suggestion, mine to take or leave: there he uses the slam, its ring already frozen under him.
+5. Home at his tree, panel 14 (built, not yet kept).
+6. Here we go again, panel 15: the bass below, his grin, the iris-out, "The End?", the title (to build).
+
+**The rules, as they'll be measured:**
+- **B1.** Four rounds, in order: two slams, two low swings, two lunges, then a slam, a low swing and a lunge at `QUICK` their wind-ups. A round's won when its swings have each been answered right.
+- **B2.** In reach of his round's next swing and seeing him, he winds it up, its mark on the ground following him, then frozen.
+- **B3.** The slam's answered right out of the ring as it lands, Shift held since it froze; the low swing's with his feet over `LOW_HIGH` as the net passes him; the lunge's sneaking as the jab reaches him.
+- **B4.** A right answer puts him off balance `OFF_BALANCE`, blind, and counts one to the round. Out of the low swing's reach or the lunge's lane as it lands, it counts nothing.
+- **B5.** Inside the mark with any other answer, he's netted, as built; the third in a round catches him for real.
+- **B6.** Caught for real: the round again from its start, `FACE_OFF` apart, its count at 0, the rounds before it won, no arrival, the save as it was.
+- **B7.** Between rounds he huffs `HUFF`, after nobody.
+- **B8.** Each kind's first swing in the fight shows its key prompt, 5 words at most; not again.
+- **B9.** Round 4 won: task 8 ticks on that tick, then the open gate, as built.
+- **B10.** The same swings, answers and rounds, on the same ticks, at 30, 60 and 144 fps.
+
+**The numbers** (Claude Code's, to tune in play):
+
+| Name | Value | What it is |
+|---|---|---|
+| `SWING_FROM`, `WIND`, `RING_FOLLOW`, `NET_R` | 1.8 m; 0.7 s; 0.35 s; 0.6 m | the slam, as the other chat built it |
+| `LOW_FROM`, `LOW_WIND` | 2.0 m; 0.7 s | the low swing: how near, and its wind-up |
+| `LOW_ARC`, `LOW_REACH`, `LOW_PASS`, `LOW_HIGH` | 160°; 2.4 m; 0.4 s; 0.3 m | its band: how wide round him, how far out, how long the net takes round it, and how high it sweeps |
+| `LUNGE_FROM`, `LUNGE_WIND`, `LANE_FOLLOW` | 3.0 m; 0.6 s; 0.3 s | the lunge: how near, its wind-up, and how long its lane follows him before it freezes |
+| `LANE`, `JAB`, `JAB_HIGH` | 3.2 × 0.9 m; 0.2 s; 0.6 m | its lane, long and wide; the jab down it; the hoop's underside over the ground |
+| `OFF_BALANCE` | 1.5 s | after a right answer, how long he's off balance, blind |
+| `HUFF` | 2.5 s | between rounds |
+| `QUICK` | 0.8 | round 4's wind-ups, as a share of their own |
+| `CAUGHT_AFTER` | 3 | nets in a round before he's caught for real (the revision before this one's), counted in each round |
+| `FACE_OFF`, `READY` | 6 m; 1 s | the round again: how far apart they start, and the keys his after |
+
+**What it didn't say** (Claude Code's):
+- **The lunge's answer is the duck, not "sneak aside"** as the plan's first words had it: stepping aside would be the slam's answer again. The plan's table had it so.
+- **Nets are counted in each round,** back to 0 as one starts, since the round's what starts again.
+- **"Huffing harder"** is presentation: his breath and sweat, no number changes with it.
+- **Clip names:** `low_swing` and `lunge`, not "sweep": `officer.gd`'s `SWEEP` is his torch's.
+- **Gone:** `DODGES`, a dodge being any step out of the ring, the hunt's dodge count, and "Dodge the dogcatcher's net three times".
+
+**How it's built,** a piece at a time, each played and kept by me before the next:
+1. **The rounds and the slam:** round 1 and its count, off balance after a slam, the huffing, the third net in a round, and the round again from its start (in place of the fight again from his arrival). The slam's ring and its Shift rule, and task 8's words, are built.
+2. **The low swing:** his `low_swing`, keyed in Blender as his others are; the band and its arrow, drawn in code as the ring is; the jump; round 2.
+3. **The lunge:** his `lunge`; the lane; the duck; round 3.
+4. **Round 4, the key prompts, and the sounds:** a whoosh for each swing and a thwack as a net lands, made in code as the trombone was.
+- Then the ending's step 5, panel 15.
+
+**What it touches:** `scripts/officer.gd`, `scripts/van_trap.gd`, `scripts/main.gd` (the round again), `scripts/camp_input.gd` (the key prompts, its city branch); `tools/blender/animate_chubby.py`, `assets/characters/chubby_boy.blend` and `.glb` (two new clips, neither looping, so its `.glb.import` doesn't change); a sound script and its sounds; the tests: `tests/test_hunt.gd`, `tests/test_caught.gd`, `tests/test_net_swing.gd` and `tests/test_trap.gd` as each piece changes them, and a new `tests/test_fight.gd`. **Not touched:** Level 1 (its camper gains two clips it never plays); the raccoon's clips: he runs, jumps and sneaks; `shaders/`; `project.godot`; the camping pack.
+
+**For my eyes,** each piece in a windowed run, F1's "The van: at the gate":
+- each swing's warning and its mark: can I read which is coming in time?
+- whether each answer feels fair: the slam at 0.7 s, the jump's timing, the duck;
+- him off balance, and huffing between rounds;
+- losing a round and starting it again: too harsh, or too easy?
+
+(Drafted by Claude Code on 20 Dec 2026 from the plan I kept in chat, "Keep it, write it up", and my answers that day. The rules, the numbers and the pieces are Claude Code's. Not yet kept.)

@@ -71,6 +71,9 @@ class Pose:
         self.scale = {}
         # Paws placed relative to a bone after the body has moved: {ik: (bone, offset)}.
         self.rel = {}
+        # Since 20 Dec 2026 (straighten): paws carried to a rest-pose point carried by a bone, after the body has moved,
+        # blended in by a weight: {ik: (bone, rest point, weight)}. Only clips that set it have it.
+        self.carry = {}
         # Paw pitch (radians, positive = toes down), carried to the paws by their controls.
         self.paw_pitch = {k: 0.0 for k in PAW}
 
@@ -94,6 +97,13 @@ def apply(pose, frame):
         bpy.context.view_layer.update()
         for k, (bone, off) in pose.rel.items():
             pose.paw[k] = PB[bone].matrix.translation + Vector(off) - PAW[k]
+    if pose.carry:
+        for k in PAW:
+            PB[k].location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        for k, (bone, point, w) in pose.carry.items():
+            at = PB[bone].matrix @ (rig.data.bones[bone].matrix_local.inverted() @ Vector(point))
+            pose.paw[k] = pose.paw[k].lerp(at - PAW[k], w)
     for k, rest in PAW.items():
         PB[k].location = wloc(k, pose.paw[k])
         PB[k].keyframe_insert("location", frame=frame)
@@ -1062,6 +1072,155 @@ def rub_paws(u, pose):
         turned += stood + (braced - stood) * r
 
 
+# --- straighten: home at last, Level 2's end (since 20 Dec 2026, a one-shot) ---------------------------------------------
+# CHANGE-BRIEF.md, "the city's finale", step 4 (STORYBOARD.md panel 14: "The raccoon tumbles out, straightens the beanie
+# and scurries up to his hole"); the author, of Claude Code's options, "Paws to the beanie, a clip". Out of the carrier
+# under his tree, the beanie knocked askew by his tumble, he puts it right.
+#
+# straighten, 36 frames (1.5 s): up onto his haunches as rub_paws, both front paws up to the beanie's brim either side
+# of his crown (BRIM, carried by his head), his head bowed to them, ears flat; two tugs at it, a nod with each; then
+# paws down, and down again onto all fours. The game straightens the beanie over the tugs (scripts/worn_beanie.gd).
+# It starts and ends on his stance. In place.
+P_STR = globals().get("P_STR", {})
+STR_UP = (0.0, 0.2, 0.8, 1.0)         # rearing up, sitting, and coming back down: the phase u at each end
+STR_REACH = (0.1, 0.3, 0.66, 0.8)     # paws up: from, there, leaving, down
+STR_TUGS = (0.34, 0.64, 2)            # the tugs: from, till, how many
+BRIM = (0.09, -0.40, 0.66)            # the beanie's brim at his left (his right mirrored), at rest, carried by his head
+
+
+def straighten(u, pose):
+    g = P_STR.get
+    stance(pose)
+    r = ease(u / STR_UP[1]) * (1.0 - ease((u - STR_UP[2]) / (STR_UP[3] - STR_UP[2])))
+    a0, a1, a2, a3 = STR_REACH
+    w = ease((u - a0) / (a1 - a0)) * (1.0 - ease((u - a2) / (a3 - a2)))
+    a, b, n = STR_TUGS
+    tug = math.sin(math.pi * n * (u - a) / (b - a)) ** 2 if a <= u <= b else 0.0
+    rear = g("rear", 1.05) * r
+    pose.turn("pelvis", X, -rear)                      # up on his haunches
+    pose.pelvis = Vector(g("seat", (0.0, -0.02, -0.17))) * r
+    pose.turn("spine", X, g("spine", -0.04) * r)
+    pose.turn("chest", X, g("chest", 0.0) * r)
+    pose.turn("neck", X, g("neck", 0.5) * r + g("bow", 0.3) * w)    # his head bowed to his paws
+    pose.turn("head", X, g("chin", 0.25) * r + g("nod", 0.16) * tug)
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, g("ears", -0.3) * w)          # flat back under it
+    # Front paws: up from under his chin (rub_paws's) to the brim, tugging it forward and down a little each time.
+    hands = Vector(g("hands", (0.0, -0.13, 0.6)))
+    pull = Vector(g("pull", (0.0, -0.025, -0.03)))
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        at = hands + Vector((sx * g("apart", 0.05), 0.0, 0.0))
+        pose.paw[k] = (at - PAW[k]) * r
+        pose.paw_pitch[k] = g("palms", -1.3) * r
+        brim = Vector((sx * BRIM[0], BRIM[1], BRIM[2])) + pull * tug
+        pose.carry[k] = ("head", brim, w * r)
+    # Hind paws planted under him.
+    foot = Vector(g("feet", (0.0, -0.04, 0.0)))
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = foot * r
+        pose.paw_pitch[k] = g("toes", -0.15) * r
+    eyes(pose, 1.0 - 0.3 * r - 0.4 * tug)
+    # The tail braced on the ground behind him, as rub_paws's.
+    droop = g("droop", 0.85)
+    want = [-droop, -0.25, 0.0, 0.08]
+    turned = -rear
+    for i, bone in enumerate(["tail1", "tail2", "tail3", "tail4"]):
+        braced = want[i] - (TAIL_REST[i] + turned)
+        stood = 1.25 * [0.45, 0.25, 0.18, 0.12][i] + 0.35 * i / 3
+        pose.turn(bone, X, (braced - stood) * r)
+        turned += stood + (braced - stood) * r
+
+
+# --- ride and cart_push: the car park's shopping cart, Level 2 (since 20 Dec 2026, loops) ---------------------------------
+# CHANGE-BRIEF.md's revision "what the city builds, the car park's shopping cart", piece 2 (the author: "New ride clip").
+# Both reared up as push is, in place: the cart and the game carry him (scripts/shopping_cart.gd, scripts/player.gd).
+#
+# cart_push, 12 frames (0.5 s): up on his hind legs behind the cart, his front paws planted on the middle of its basket's
+# back wall (CART_WALL: they stay put, as the cart goes where he goes), leaning into it, his hind legs running under him
+# (CART_RUN: a stride each, by turns), his head up and level, ears flat, tail streaming out behind off the ground. The
+# game plays it as fast as he's pushing (scripts/raccoon_model.gd GAITS), so the planted hind paw keeps still on the
+# ground. His tail stays off the ground, out level behind him.
+P_CART = globals().get("P_CART", {})
+CART_WALL = (0.0, -0.16, 0.62)        # where his front paws are on the back wall, from his origin (x, y, z)
+CART_RUN = dict(stride=0.36, duty=0.5, lift=0.07, phase={"foot_ik.L": 0.0, "foot_ik.R": 0.5})
+
+
+def _tail_streaming(pose, rear, want, u, wave):
+    """The tail out behind him, each piece at the slope in `want` (radians from level, after the body's rear-up `rear`),
+    rippling side to side by `wave`, as push's braced tail is worked out from the segments' rest slopes."""
+    turned = -rear
+    for i, b in enumerate(["tail1", "tail2", "tail3", "tail4"]):
+        turn = want[i] - (TAIL_REST[i] + turned)
+        pose.turn(b, X, turn)
+        pose.turn(b, Z, -wave * math.sin(TAU * 2 * u - i * 0.9) * (i + 1) / 4)
+        turned += turn
+
+
+def cart_push(u, pose):
+    g = P_CART.get
+    step = math.cos(2 * TAU * u)                       # +1 as each hind paw lands
+    side = math.sin(TAU * u)                           # the hips rolling with the steps
+    rear = g("rear", 1.05)
+    pose.turn("pelvis", X, -rear)                      # reared up, leaning into the cart
+    pose.turn("pelvis", Y, 0.05 * side)
+    pose.pelvis = Vector(g("seat", (0.0, -0.02, -0.2))) + Vector((0.0, 0.0, -0.012 * step))
+    pose.turn("spine", X, g("spine", -0.02))
+    pose.turn("spine", Y, -0.03 * side)
+    pose.turn("chest", X, g("chest", -0.02))
+    pose.turn("neck", X, g("neck", 0.55))
+    pose.turn("head", X, g("chin", 0.42) + 0.02 * step)  # level, looking ahead over his paws
+    pose.turn("head", Z, -0.03 * side)
+    wall = Vector(g("wall", CART_WALL))
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        pose.paw[k] = Vector((wall.x + sx * g("apart", 0.075), wall.y, wall.z)) - PAW[k]
+        pose.paw_pitch[k] = g("palms", -1.2)
+    run = CART_RUN
+    for k, p in run["phase"].items():
+        dy, dz = gait(u + p, g("stride", run["stride"]), g("lift", run["lift"]), run["duty"])
+        pose.paw[k] = Vector((0.0, g("feet_y", -0.05) + dy, dz))
+        pose.paw_pitch[k] = -0.15 + (0.6 if dz > 0.0 else 0.0) * min(1.0, dz / max(run["lift"], 1e-6))
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, -0.45)                         # flat back with the effort
+    eyes(pose, 0.75)
+    _tail_streaming(pose, rear, [0.05, 0.12, 0.16, 0.16], u, 0.12)
+
+
+# ride, 24 frames (1 s): in the cart's basket, up on his hind legs, his front paws up on its front rim (RIDE_RIM: they stay
+# put), his head out over it, chin up into the wind, ears blown flat, eyes screwed up with glee, his tail streaming out
+# behind, raised up like a flag so its tip clears the basket's back rim; the cart's rattle shakes him, three wobbles a second. The grin is his face's,
+# if the game shows it.
+P_RIDE = globals().get("P_RIDE", {})
+RIDE_RIM = (0.0, -0.17, 0.63)         # where his front paws are on the front rim, from his origin (x, y, z)
+
+
+def ride(u, pose):
+    g = P_RIDE.get
+    rattle = math.sin(3 * TAU * u)                     # three wobbles a second
+    jolt = math.sin(6 * TAU * u + 0.7)
+    rear = g("rear", 1.1)
+    pose.turn("pelvis", X, -rear)
+    pose.turn("pelvis", Y, 0.035 * rattle)
+    pose.pelvis = Vector(g("seat", (0.0, -0.02, -0.19))) + Vector((0.004 * rattle, 0.0, 0.006 * jolt))
+    pose.turn("spine", X, g("spine", -0.06))
+    pose.turn("spine", Y, -0.025 * rattle)
+    pose.turn("chest", X, g("chest", -0.06))
+    pose.turn("neck", X, g("neck", 0.7))               # his head out over the rim
+    pose.turn("head", X, g("chin", 0.3) - 0.02 * jolt)  # chin up into the wind
+    pose.turn("head", Y, 0.05 * rattle)
+    pose.turn("head", Z, 0.08 * math.sin(TAU * u))     # looking about as he goes
+    rim = Vector(g("rim", RIDE_RIM))
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        pose.paw[k] = Vector((rim.x + sx * g("apart", 0.12), rim.y, rim.z)) - PAW[k]
+        pose.paw_pitch[k] = g("grip", 0.5)             # gripping over it
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = Vector(g("feet", (0.0, -0.04, 0.0)))
+        pose.paw_pitch[k] = -0.15
+    for i, e in enumerate(("ear.L", "ear.R")):
+        pose.turn(e, X, -0.6 + 0.08 * math.sin(6 * TAU * u + i))   # blown flat, fluttering
+    eyes(pose, 0.45)
+    _tail_streaming(pose, rear, [0.85, 0.95, 0.9, 0.75], u, 0.18)
+
+
 make("idle", 96, idle)
 make("walk", 24, walk)
 make("run", 16, run, steady=0.25)
@@ -1088,6 +1247,13 @@ make("roll", 24, roll)
 # alone by anim_arrival.py.
 make_once("sniff", 24, sniff)
 make_once("rub_paws", 30, rub_paws)
+# Since 20 Dec 2026: straighten, 36 frames (1.5 s), the beanie put right under his tree, a one-shot; rebuilt alone by
+# anim_straighten.py.
+make_once("straighten", 36, straighten)
+# Since 20 Dec 2026: cart_push, 12 frames (0.5 s), and ride, 24 frames (1 s), the car park's shopping cart; rebuilt alone
+# by anim_cart.py.
+make("cart_push", 12, cart_push)
+make("ride", 24, ride)
 # The one-shots. jump (revision of 21 Nov 2026), 10 frames at 24 fps; each key's time:
 #   frame 0  = 0.0 s     the push-off
 #   frame 3  = 0.125 s   stretched up, snout first
@@ -1107,7 +1273,7 @@ ad.action = None
 for t in list(ad.nla_tracks):
     ad.nla_tracks.remove(t)
 for name in ("idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage", "tie",
-             "roll", "sniff", "rub_paws", "jump", "jump_land"):
+             "roll", "sniff", "rub_paws", "cart_push", "ride", "jump", "jump_land"):
     act = bpy.data.actions.get(name)
     if act:
         tr = ad.nla_tracks.new()

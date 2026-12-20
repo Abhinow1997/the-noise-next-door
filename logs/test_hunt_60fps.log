@@ -1,0 +1,623 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Level 2's finale, the hunt: the real game, 60 physics ticks a second
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://scripts/scribbles.gd:230)
+       [1] _draw (res://scripts/thought_bubble.gd:163)
+PASS  the arrival over, he's hunting him, and task 8's the key task: "Tire out the huffing dogcatcher" (5 words), "Run, jump, duck his net." (5)  (got hunting true, key { "id": "van", "text": "Tire out the huffing dogcatcher", "hint": "Run, jump, duck his net.", "done": false, "key": true, "finale": true })
+PASS  far off in the park, out of his torch's reach, he comes after him along the walkways, walking, not running  (got 33.7 m to 27.1 m in 6 s, walking true, chased false)
+PASS  seeing him in his torch 4 m off, he's after him, running, a "!" over him; within 1.8 m he swings  (got after true, mark true, ran true, swung from 1.77 m)
+PASS  standing still, netted: shooed west, the beanie still on his head, and no dodge counted  (got netted true, from (81.52557, 0.000273, -1.0) to (79.92558, 0.000273, -1.0), dodges 0)
+PASS  after it he stands 2 s where he is, not back to his post, then he's after him again  (got rested 2.02 s, moved 0.00 m, from his post 8.8 m to 8.8 m, again true)
+PASS  a dodge: out of the ring as it shows, the net sticks, and that's one dodged  (got missed true, dodges 1)
+PASS  netted after it: that doesn't take one off  (got netted true, dodges 1)
+PASS  the third dodged: task 8 ticks on that tick, once, with its chime, and he's given up  (got dodges 3, gave up true, missed at 2295, ticked at 2295, chimes 1)
+PASS  tugged free, he stamps, scratches his head and walks off to the gateway; in his torch on his way, he's after nobody and swings at nobody  (got stamped true, his head-scratch true (true), to the gateway true (step 2), seen true, after him false, swings 0 more)
+  his log: [[1011, "swing"], [1053, "netted"], [1266, "swing"], [1308, "missed"], [1458, "free"], [1623, "swing"], [1665, "netted"], [1896, "swing"], [1938, "missed"], [2088, "free"], [2253, "swing"], [2295, "missed"], [2295, "gave up"], [2445, "free"]]
+9 checks, 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

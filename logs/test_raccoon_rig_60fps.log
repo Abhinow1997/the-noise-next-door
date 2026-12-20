@@ -3,7 +3,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 PASS the rig res://assets/characters/raccoon_v2.glb loads
 PASS the rig has an AnimationPlayer
 PASS every track in every clip resolves to a real node and property, bone or blend shape
-PASS all seventeen clips exist (idle, walk, run, sneak, bored, sleep, climb, drag, push, rummage, drag_walk, tie, roll, jump, jump_land, sniff, rub_paws)
+PASS all twenty clips exist (idle, walk, run, sneak, bored, sleep, climb, drag, push, rummage, drag_walk, tie, roll, cart_push, ride, jump, jump_land, sniff, rub_paws, straighten)
   idle: 26 tracks, length 4.0000000000 s, step 0.0416666679 s, loop_mode 1
 PASS idle: step is 1/24 s
 PASS idle: loop_mode is Animation.LOOP_LINEAR
@@ -69,6 +69,16 @@ PASS roll: step is 1/24 s
 PASS roll: loop_mode is Animation.LOOP_LINEAR
   roll: no value tracks, so no update mode to ask
 PASS roll: update mode asked only of value tracks (0)
+  cart_push: 26 tracks, length 0.5000000000 s, step 0.0416666679 s, loop_mode 1
+PASS cart_push: step is 1/24 s
+PASS cart_push: loop_mode is Animation.LOOP_LINEAR
+  cart_push: no value tracks, so no update mode to ask
+PASS cart_push: update mode asked only of value tracks (0)
+  ride: 26 tracks, length 1.0000000000 s, step 0.0416666679 s, loop_mode 1
+PASS ride: step is 1/24 s
+PASS ride: loop_mode is Animation.LOOP_LINEAR
+  ride: no value tracks, so no update mode to ask
+PASS ride: update mode asked only of value tracks (0)
   jump: 26 tracks, length 0.4166666567 s, step 0.0416666679 s, loop_mode 0
 PASS jump: step is 1/24 s
 PASS jump: loop_mode is Animation.LOOP_NONE
@@ -89,6 +99,11 @@ PASS rub_paws: step is 1/24 s
 PASS rub_paws: loop_mode is Animation.LOOP_NONE
   rub_paws: no value tracks, so no update mode to ask
 PASS rub_paws: update mode asked only of value tracks (0)
+  straighten: 26 tracks, length 1.5000000000 s, step 0.0416666679 s, loop_mode 0
+PASS straighten: step is 1/24 s
+PASS straighten: loop_mode is Animation.LOOP_NONE
+  straighten: no value tracks, so no update mode to ask
+PASS straighten: update mode asked only of value tracks (0)
 PASS jump: length is 10/24 s (0.4167 s, within 1/48 s)
   jump keys on track 0 (RaccoonRig/Skeleton3D:pelvis): frame 0 at 0.0000000000 s, frame 1 at 0.0416666679 s, frame 2 at 0.0833333358 s, frame 3 at 0.1250000000 s, frame 4 at 0.1666666716 s, frame 5 at 0.2083333284 s, frame 6 at 0.2500000000 s, frame 7 at 0.2916666567 s, frame 8 at 0.3333333433 s, frame 9 at 0.3750000000 s, frame 10 at 0.4166666567 s
   jump frame 0 (0.0000000000 s): key at 0.0000000000 s on 26 of 26 tracks
@@ -142,10 +157,19 @@ PASS tie: the seam: every track's value at 0 matches its value at the length (26
 PASS roll: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
   roll seam: 3 tracks keyed at the length, 23 held to it from an earlier key; largest rotation gap 0.000977 rad, largest position or scale gap 0.0000 mm
 PASS roll: the seam: every track's value at 0 matches its value at the length (26 tracks)
+PASS cart_push: length is its cycle spec's 12/24 s (0.5000 s, within 1/48 s)
+  cart_push seam: 20 tracks keyed at the length, 6 held to it from an earlier key; largest rotation gap 0.000977 rad, largest position or scale gap 0.0000 mm
+PASS cart_push: the seam: every track's value at 0 matches its value at the length (26 tracks)
+PASS ride: length is its cycle spec's 24/24 s (1.0000 s, within 1/48 s)
+  ride seam: 22 tracks keyed at the length, 4 held to it from an earlier key; largest rotation gap 0.000000 rad, largest position or scale gap 0.0000 mm
+PASS ride: the seam: every track's value at 0 matches its value at the length (26 tracks)
 PASS sniff: length is 24/24 s (1.0000 s, within 1/48 s)
   sniff against his stand: 26 tracks compared; largest rotation off 0.0396 deg, position or scale off 0.0000 mm
 PASS sniff: it starts and ends on his stand, idle's first pose (26 tracks)
 PASS rub_paws: length is 30/24 s (1.2500 s, within 1/48 s)
   rub_paws against his stand: 26 tracks compared; largest rotation off 0.0396 deg, position or scale off 0.0000 mm
 PASS rub_paws: it starts and ends on his stand, idle's first pose (26 tracks)
-91 passed, 0 failed
+PASS straighten: length is 36/24 s (1.5000 s, within 1/48 s)
+  straighten against his stand: 26 tracks compared; largest rotation off 0.0396 deg, position or scale off 0.0000 mm
+PASS straighten: it starts and ends on his stand, idle's first pose (26 tracks)
+106 passed, 0 failed
