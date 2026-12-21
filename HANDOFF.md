@@ -202,3 +202,14 @@ At the author's word, "Start them". Built in this folder, tested in `../tnnd-bas
 **One difference from the brief:** "Couldn't save your progress." shows under the title's menu, which comes straight after Level 1's card, not under the card itself: `camp_finale.gd` was mid-edit by the author.
 
 **Not done:** `test_pause_menu.gd` brought up to the How to play page. The page now has seven lines, How to play and Quit sharing the last, and the test's clicks and keys land elsewhere from its first mouse check on.
+
+## Run 6: the export (20 Dec 2026)
+
+Windows Desktop on Forward Plus, the brief's target. From `d54d16a` with `export_presets.cfg` (new, uncommitted).
+
+- **Templates:** the official `Godot_v4.7.2-stable_export_templates.tpz` (1,281,349,702 bytes, its SHA-512 matching the release's `SHA512-SUMS.txt`), unpacked into `%APPDATA%\Godot\export_templates\4.7.2.stable\` (35 files). Exports run with the real `APPDATA`, not run-test.sh's scratch, or the templates aren't found.
+- **The preset:** "Windows Desktop", x86_64, `all_resources`; it excludes `tests/`, `previews/`, `asset_room/`, `hint_experiment/`, `logs/`, `tools/`, `youtube/`, `audit/`, `design/`, `teach/`, `pitch/`, `captures/` and `assets/props/camping_pack/`. No credentials (`.godot/export_credentials.cfg` is ignored and was never written). `application/modify_resources=false`, so no rcedit is needed.
+- **`--export-pack "Windows Desktop"`:** exit 0 in 12 s, 36,120,372 bytes, 392 files (`design/a10/export/pack-listing.txt`, from the export's own "Storing File" lines). Nothing from the excluded folders or the camping pack; the main scene, every script, the font and all 27 sounds are in it.
+- **`--export-release "Windows Desktop"`:** exit 0 in 4 s. `the-noise-next-door.exe` 109,268,480 bytes and `the-noise-next-door.pck` 36,120,372 bytes in `../tnnd-export/`, outside git. SHA-256s in `design/a10/export/SHA256.txt`.
+- **Run:** the exported exe, `--headless --quit-after 600`, with a scratch `APPDATA`: exit 0, no error or warning (`design/a10/export/run-headless.log`).
+- **State claimed:** export-ready, by that evidence. **Not done:** a windowed play of the exported build: the author's.

@@ -1,0 +1,446 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (15 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (19 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | camper.blend[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | chubby_boy.blend[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | dogs.blend[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | humans.blend[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | human_camper.blend[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | human_officer.blend[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | lowpoly_man.blend[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | raccoon.blend[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | raccoon_v2.blend[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | simple_girl.blend[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | donut.blend[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | keeper_box.blend[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | beanie_dropped.blend[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | cooler.blend[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | pizza_slice.blend[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | smore.blend[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | table_with_laptop.blend[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tent.blend[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | blue_metal_plate_nor_dx_1k.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1msavepack[22m | Started Packing (102 steps)[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-d61ee2998b078008a577723bbcd9ac60-moth_flutter.res[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-4d4db59cdf763fea9a18426a9f897226-stream_flow.res[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/chase-loop.wav-f53c334845e07b496f3a6bbf29836491.sample[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/chase-loop.wav.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/city-loop.wav-dac715f98ef7e3df7f929ce966f5d0b0.sample[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/city-loop.wav.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/forest-loop.wav-036d45586f20750a446f35d7b488e95e.sample[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/forest-loop.wav.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/happy-birthday.wav-2b25f09418da70cc1ea9e6fe2657f541.sample[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/happy-birthday.wav.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lullaby-loop.wav-bb7818998664446fbf3ab0e48a8eb3ff.sample[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/lullaby-loop.wav.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/party-beat.wav-67c2f611068145d19ce6b92ea84e670b.sample[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/audio/music/party-beat.wav.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/camper-huh.wav-ad1a7a725fb271973f151eb68946220b.sample[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/camper-huh.wav.import[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-alarm.wav-64a18b68080077f86c5bd9a893527823.sample[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-alarm.wav.import[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-door.wav-4a6cdf651d1541d3bee6e47ebed0c2f9.sample[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-door.wav.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-engine.wav-594bddc09dc5760359d5f705552290ae.sample[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-engine.wav.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-horn-1.wav-cb13ce5dd5c102e691877c9540a3334c.sample[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-horn-1.wav.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-horn-2.wav-b035245099de48513eb9f8f71a6b4e7f.sample[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-horn-2.wav.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/car-horn-3.wav-2592ce3157007ccccd5d72a19a0ae7ba.sample[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/car-horn-3.wav.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/carrier-slam.wav-9ecac12fc9876b89e06c3b16c97d6aa5.sample[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/carrier-slam.wav.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/cart-crash.wav-cf77b9d5f9c0153b7b866ad5347bf624.sample[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/cart-crash.wav.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/chitter.wav-8017e3ccd025a51ed15b2d1d12e1bbfc.sample[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/chitter.wav.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/climb-loop.wav-1c1a5af37a674ab348dd98a624963745.sample[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/climb-loop.wav.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/crickets-loop.wav-f5a3118292950b099fd8dd521583aafd.sample[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/crickets-loop.wav.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/net-thwack.wav-59c1e7e509aa4887640220bbd1f808fa.sample[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/net-thwack.wav.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/net-whoosh.wav-92c526432524274a23ec612e2a7b37da.sample[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/net-whoosh.wav.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/phone-ding.wav-2f41215bfa3409181af3217c13613962.sample[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/phone-ding.wav.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/run-loop.wav-fcffab228de38a6c2671382fbe50a578.sample[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/run-loop.wav.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/sad-trombone.wav-b6d21730e2537c6331a1f7344a244515.sample[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/sad-trombone.wav.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/scribble-pencil.wav-c4ea1e3d01a513938f93d6de274615c7.sample[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/scribble-pencil.wav.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/task-done-coin.wav-297a6b8e9e5ce93c05fcc5986a87e3a8.sample[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/task-done-coin.wav.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/truck-engine.wav-59f15735f18e23606a388fa6ef37504d.sample[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/truck-engine.wav.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/truck-horn.wav-3c077fd22f9584f7e5884dd4d9e6bdb1.sample[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/audio/sfx/truck-horn.wav.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/asleep.png-0d6b1144c076e380601c947a50eafdc7.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/asleep.png.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/bored.png-aac58a75cb3129aed955006add402cb6.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/bored.png.import[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/cutouts.json[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/idle.png-9a894fade06ae8bdda6a3e4ac9553899.ctex[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/idle.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/running.png-aa6a6eaace5219b6ba26f5cfbedf27f1.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/running.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/sneak.png-43b7e84a5639b2ff67e31aafddbeff43.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon/sneak.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/camper.glb-7e16fe7d0700342fa1b56f68fa29548e.scn[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/characters/camper.glb.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/catcher_wear.glb-1cda1294388c8edb92cd17a67bfceb35.scn[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/characters/catcher_wear.glb.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/chubby_boy.glb-95f0891f0d2917f909c5c64f3821a274.scn[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/characters/chubby_boy.glb.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/chubby_boy_catcher.png-814a096eb0bf10f8ddac0bf68a7080ba.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/characters/chubby_boy_catcher.png.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/chubby_boy_cicciotto.png-5224cf7e087ddd68cf748c048928b95b.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/characters/chubby_boy_cicciotto.png.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/cook_wear.glb-ffb3c65cde9e20bd65c28fb7d0ed9136.scn[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/characters/cook_wear.glb.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/cook_wear_atlas.png-fe62644e0da3a67dfdcca15c7f90277a.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/characters/cook_wear_atlas.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/dog_big.glb-ba17e64e6beab2383378af1f4a8e9f65.scn[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/characters/dog_big.glb.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/dog_sausage.glb-ab12cfdecbc7218808c1c803eb90b8d3.scn[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/characters/dog_sausage.glb.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/dog_tiny.glb-fd4c6bc4e2ad508c31d7720f638dce39.scn[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/characters/dog_tiny.glb.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/human_camper.glb-67c6e40252bd5833d0703cfd9c85a240.scn[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/characters/human_camper.glb.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/human_female.glb-78dbec88ab44083a1ffe8ca2fc42dd6a.scn[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/characters/human_female.glb.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/human_male.glb-6fc44f644cc3eea2f76a5cdb2f32afc4.scn[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/characters/human_male.glb.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/human_officer.glb-5114850f357a8d7f07746ce6dc61a947.scn[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/characters/human_officer.glb.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lowpoly_man.glb-79e0ebc4721576155a355f3027288c47.scn[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/characters/lowpoly_man.glb.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lowpoly_man_cook.png-0e09c5452c04a06d830446cea26b2261.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/characters/lowpoly_man_cook.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lowpoly_man_keeper.png-b6a6abb09118527f1a7e41aa32d6644d.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/characters/lowpoly_man_keeper.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lowpoly_man_OMO1.png-ff88adf04c02dfb666378c8f11b46e68.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/characters/lowpoly_man_OMO1.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/raccoon.glb-0a02389f68f0beed89ed422954331d9f.scn[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon.glb.import[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/raccoon_v2.glb-64498c42f4a48e546f284f7434b19693.scn[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://assets/characters/raccoon_v2.glb.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/simple_girl.glb-e41a320f96b22ae4ee0468f6ded90d0d.scn[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/characters/simple_girl.glb.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/simple_girl_repack.png-7be86a5b6c8aa504ff00b64cbff3ceec.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/characters/simple_girl_repack.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/environment/props.json[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/stump.png-3c97b4af78daa2109f8776b74ba2e595.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/environment/stump.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/PatrickHand-Regular.ttf-576f5715074e983a25a9c4b60a90b5ea.fontdata[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/PatrickHand-Regular.ttf.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/donut.glb-03e7db76ee3687a90e7a55063169af78.scn[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/practice/donut.glb.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-74968aceed110a5e63ec2bf5902124eb-raccoon_model.scn[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://scripts/forest.gdc[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://scripts/game_save.gdc[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://scripts/fire_test.gdc[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://scripts/fire.gdshader[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://scripts/dog_van.gdc[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://scripts/dog_trap.gdc[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://scripts/dogs.gdc[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://scripts/dog.gdc[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://scripts/diner_patio.gdc[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://scripts/diner.gdc[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://scripts/dev_menu.gdc[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://scripts/customer.gdc[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://scripts/culvert.gdc[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://scripts/cook_wear.gdc[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://scripts/cook.gdc[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://scripts/cone_driver.gdc[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://scripts/cones_test.gdc[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://scripts/city_tasks.gdc[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://scripts/city_arrival.gdc[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://scripts/city.gdc[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://scripts/chase_lane.gdc[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://scripts/chalk.gdshader[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/keeper_box.glb-7538ecc98c4ef191ed975f7a331e8e1f.scn[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/props/keeper_box/keeper_box.glb.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/picnic_table.glb-612553b39af95adc5f030627af4e6ed9.scn[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/props/picnic_table/picnic_table.glb.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/picnic_table_fabric_pattern_07_col_1_1k.jpg-80cce1d8ac4de46ee21d918e0c37e433.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/props/picnic_table/picnic_table_fabric_pattern_07_col_1_1k.jpg.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/beanie_dropped.glb-f257652c6627662684082a39e7d48d3b.scn[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/props/beanie_dropped.glb.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/cooler.glb-68f621f88c820fa37c45012fec86b1ba.scn[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/props/cooler.glb.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/pizza_slice.glb-453a37d264a3f526cee1048b478dfd27.scn[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/props/pizza_slice.glb.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/smore.glb-c847451aeba454ddf2221c76a3ba91d4.scn[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/props/smore.glb.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/table_with_laptop.glb-5267657a3958e8e50a683eba86ee2f11.scn[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/props/table_with_laptop.glb.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tent.glb-5cfbdcae721682ff0a2e8ff39c84ab28.scn[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/props/tent.glb.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/moth_lowpoly.png-6d1ad3fd2a5a5bc34421d52d947d8a25.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/sprites/moth_lowpoly/moth_lowpoly.png.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/moth_lowpoly_generated.webp-a6bf42187f92571ffa81c6616b5f5487.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/sprites/moth_lowpoly/moth_lowpoly_generated.webp.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/blue_metal_plate_diff_1k.png-9e34914fb044229dd3607f0df739faea.s3tc.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/textures/blue_metal_plate/blue_metal_plate_diff_1k.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/blue_metal_plate_nor_gl_1k.png-badf43fea64b29cd6d239d0915198529.s3tc.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/textures/blue_metal_plate/blue_metal_plate_nor_gl_1k.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/blue_metal_plate_rough_1k.png-e55fbf2aa69135dbe2ec901c2d0a18cc.s3tc.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/textures/blue_metal_plate/blue_metal_plate_rough_1k.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/beanie_photo.png-5f90def4b99d225f142fdece00cb1e1a.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/textures/beanie_photo.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://scripts/catcher_wear.gdc[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://scripts/car_park.gdc[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-e02d69eec29afeae4ec84251f06be983-campfire_smoke.scn[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-61bc895c11ad682fb9a442a09e07f247-leaf_burst.scn[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://scripts/car_marks.gdc[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tutorial.gdc[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_trip.gdc[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_test.gdc[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-ed1c7ed04e15093e02346d6ab39d4e9a-cooler_body.res[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-e76781d48db0c5967e9efcc80d933d4e-cooler_lid.res[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tent.gdc[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tasks.gdc[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_puzzles.gdc[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_pizza.gdc[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_person.gdc[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_mallet.gdc[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_leads.gdc[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_input.gdc[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_food.gdc[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_fire.gdc[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_finale.gdc[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_dressing.gdc[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_chair.gdc[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_box.gdc[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://props/moths.gdc[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-ce2d791849851e548015413228d7f20e-moths.scn[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-4be80455e7b2e1be7b09a542321151b6-stream_flow.scn[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://scripts/bear_bag_test.gdc[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://scripts/birdbath.gdc[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://scripts/bubble_demo.gdc[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://scripts/bubble_test.gdc[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://scripts/camera_tuner.gdc[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://scripts/campfire_smoke.gdc[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://scripts/campsite.gdc[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_bear_bag.gdc[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://scripts/diner_look.gdc[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://shaders/vision_cone.gdshader[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://shaders/standard_generated.gdshader[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://shaders/particles_generated.gdshader[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://shaders/new_shader.gdshader[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://shaders/hint_experiment.gdshader[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://shaders/cooler_paint.gdshader[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://scripts/worn_beanie.gdc[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://scripts/waves_test.gdc[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://scripts/vision_cone.gdc[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://scripts/van_trap.gdc[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://scripts/tutorial_test.gdc[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_crowns.gdc[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://scripts/town_person.gdc[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://scripts/town_light.gdc[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://scripts/town_folk.gdc[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://scripts/town_fame.gdc[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://scripts/town.gdc[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://scripts/title_test.gdc[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://scripts/title_screen.gdc[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://scripts/title_menu.gdc[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://scripts/thought_bubbles.gdc[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://scripts/thought_bubble.gdc[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://scripts/tent_test.gdc[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://scripts/tasks_test.gdc[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://scripts/street_lamp.gdc[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://scripts/spotlight.gdc[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://scripts/sound_waves.gdc[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://scripts/sound_test.gdc[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://scripts/shopping_cart.gdc[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://scripts/see_through.gdshader[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://scripts/scribbles.gdc[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://scripts/scent.gdc[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://scripts/safe_config.gdc[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://scripts/roast_plate.gdc[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/road_car.gdc[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_sprite.gdc[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_model.gdc[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_grab.gdc[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_flex.gdc[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_face.gdc[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_eat.gdc[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://scripts/player.gdc[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://scripts/plan_test.gdc[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://scripts/plan_note.gdc[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://scripts/pizza_boxes.gdc[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://scripts/pause_menu.gdc[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://scripts/officer.gdc[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://scripts/occupancy_map.gdc[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://scripts/night_life.gdc[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://scripts/night.gdc[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/lowpoly.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/lot_bin.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/leaf_bursts.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/leads_view.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/lane_bins.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/keeper_box.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/interactable.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/house_windows.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/house_look.gdc[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/home_ending.gdc[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/highway.gdc[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/hide_spot.gdc[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/game_settings.gdc[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://animations/moth_flutter.tres.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://animations/stream_flow.tres.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://raccoon_model.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://main.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/forest.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/game_save.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/fire_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/dog_van.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/dog_trap.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/dogs.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/dog.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/diner_patio.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/diner.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/dev_menu.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/customer.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/culvert.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/cook_wear.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/cook.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/cone_driver.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/cones_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/city_tasks.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/city_arrival.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/city.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/chase_lane.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/catcher_wear.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/car_park.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://effects/campfire_smoke.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://effects/leaf_burst.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/car_marks.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tutorial.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_trip.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://materials/cooler_body.tres.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://materials/cooler_lid.tres.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tent.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_tasks.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_puzzles.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_pizza.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_person.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_mallet.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_leads.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_input.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_food.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_fire.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_finale.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_dressing.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_chair.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_box.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://props/moths.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://props/moths.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://props/stream_flow.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/bear_bag_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/birdbath.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/bubble_demo.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/bubble_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camera_tuner.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/campfire_smoke.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/campsite.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/camp_bear_bag.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/diner_look.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/worn_beanie.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/waves_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/vision_cone.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/van_trap.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tutorial_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_crowns.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/town_person.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/town_light.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/town_folk.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/town_fame.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/town.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/title_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/title_screen.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/title_menu.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/thought_bubbles.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/thought_bubble.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tent_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tasks_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/street_lamp.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/spotlight.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/sound_waves.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/sound_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/shopping_cart.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/scribbles.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/scent.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/safe_config.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/roast_plate.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/road_car.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_sprite.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_model.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_grab.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_flex.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_face.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/raccoon_eat.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/player.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/plan_test.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/plan_note.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/pizza_boxes.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/pause_menu.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/officer.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/occupancy_map.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/night_life.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/night.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/lowpoly.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/lot_bin.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/leaf_bursts.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/leads_view.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/lane_bins.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/keeper_box.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/interactable.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/house_windows.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/house_look.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/home_ending.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/highway.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/hide_spot.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/game_settings.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://.godot/global_script_class_cache.cfg[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://.godot/uid_cache.bin[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
