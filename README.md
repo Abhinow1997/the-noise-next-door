@@ -6,6 +6,57 @@ He sneaks down to prank the partiers, gets chased into town wearing a camper's r
 
 Made for CSYE 7270 (Fall 2026): one game, built up one part at a time.
 
+## Assignment 10: the finished game
+
+**What it is now:** two levels and an ending. Level 1, the forest and the camp: the tutorial, eight tasks, the campers' occupancy map (Assignment 9), the birthday cake and the bear bag on her head, the chase down the gully and the roll onto the road. Level 2, the city: the highway and the culvert, the town's six tasks, two dogs, the neighbours' photos, and the catcher's four-round net fight. The ending at his tree, where the beanie's given back. Then "The End?".
+
+**Starting point and credits:** begun in this repository for Assignment 2 (tag `a2`, 7 Oct 2026), built up assignment by assignment with Claude Code at my direction. Every asset, model, tool and AI contribution is credited in [SOURCES.md](SOURCES.md).
+
+**Engine and renderer:** Godot 4.7.2 stable, GDScript, Forward Plus, 1280 × 720. Built and tested on Windows 11. Export target: Windows Desktop, Forward Plus (the brief, `CHANGE-BRIEF.md` section 4).
+
+**Run it:**
+- **From source:** `godot --headless --path . --import` once on a fresh clone, then `godot --path .`. On Windows, `Play The Noise Next Door.bat` does the same.
+- **The Windows build:** `export_presets.cfg`, "Windows Desktop": `godot --headless --path . --export-release "Windows Desktop" ../tnnd-export/the-noise-next-door.exe` (needs the 4.7.2 export templates). The build isn't committed.
+- **Saves:** the level reached, at `%APPDATA%\Godot\app_userdata\The Noise Next Door\save.cfg`, and the settings beside it (`settings.cfg`). Their rules are in `CHANGE-BRIEF.md` section 3.
+
+**Controls:**
+
+| Key | Does |
+|---|---|
+| WASD or the arrows | move |
+| Shift | run |
+| Ctrl or C | sneak |
+| F | jump; wakes him in his hollow |
+| E or a click | grab, use, hold to work at something |
+| Space | chitter (his laugh) |
+| walk into his tree | climb |
+| mouse wheel | zoom |
+| Tab | the TO DO list |
+| M, N | mute the music, the effects |
+| Esc | the pause page: volumes, full screen, the keys, How to play, Quit to title |
+| Up, Down, Enter | the title's and the pause page's menus, by keyboard alone |
+
+**Tests:** every documented run, with its time mode, is in [scripts/test-list.txt](scripts/test-list.txt) (192 runs). Each runs headless through `bash scripts/run-test.sh <test> <fps|realtime> [timeout]`, with a scratch user folder, so none touches the player's own save.
+- **All of them, one at a time:** `bash scripts/run-all.sh` (a summary in `logs/whole-list.txt`).
+- **The save rules:** `bash scripts/run-test.sh test_save_rules.gd 60`.
+- **The front door:** `bash scripts/run-test.sh test_front_door.gd 60`.
+- **The occupancy map:** `bash scripts/run-test.sh test_occupancy_map.gd 60`, and `bash scripts/run-test.sh test_camp_leads.gd 60 300`.
+- **Assignment 9's teach/ checks:** `GODOT_PROJECT=teach/solution bash scripts/run-test.sh checks/exercise_1.gd 60` (and 2, 3; on `teach/starter` each fails on its teaching message).
+- **The audit:** `bash scripts/run-test.sh audit/laugh_past_edge.gd 60 600`.
+- **Known failures, reported as they are:** `test_pause_menu.gd` (9 of 26: its layout predates the How to play page), `test_home.gd` (8 of 18), `test_chair_drag.gd` (1 of 33), `test_cake_finale.gd` at 30 fps (1 of 33), and `cost_effects.gd`'s smoke check (since 22 Nov). See [HANDOFF.md](HANDOFF.md) and [TEST-REPORT.md](TEST-REPORT.md).
+
+**State claimed: export-ready.** A committed preset, an inspected pack listing (392 files, nothing from the tests, teach/, design/ or the camping pack) and a release build that starts. The evidence is in [design/a10/export/](design/a10/export/), hashes included.
+
+**The pitch ledger:** all 20 of Assignment 8's "will exist" items, each delivered, changed or dropped, in `CHANGE-BRIEF.md` section 10.
+
+**Licence:** MIT for my own work ([LICENSE](LICENSE)). Others' work keeps its own licence, as [SOURCES.md](SOURCES.md) says. The camping pack isn't in this repository.
+
+**The films:** the walkthrough and the GDD defence: links to come in [SUBMISSION.md](SUBMISSION.md).
+
+**The records:** [CHANGE-BRIEF.md](CHANGE-BRIEF.md) (this assignment's brief), [HANDOFF.md](HANDOFF.md) (each run's hand-over), [TEST-REPORT.md](TEST-REPORT.md), [PERFORMANCE.md](PERFORMANCE.md), [FRICTIONAL.md](FRICTIONAL.md), [GDD.md](GDD.md).
+
+## The earlier parts
+
 | Part | What it added | Submitted as |
 |---|---|---|
 | [The pitch film](pitch/README.md) | A short film pitching the whole game, made with Brutalist's godot-gdd route, in [pitch/](pitch/) | `pitch/`, commit `f7f52f3`, 24 Nov 2026 |
@@ -26,7 +77,7 @@ You need Godot 4.7.2. The project uses the Forward+ renderer.
 - **Windows:** double-click `Play The Noise Next Door.bat`, or `Edit in Godot.bat` to open the editor. They look for Godot in the `GODOT` environment variable, then in `%LOCALAPPDATA%\Programs\Godot`, then in your Downloads folder. The first run takes a few seconds longer while Godot imports the raccoon model.
 - **Anywhere:** run `godot --path .` from this folder. On a fresh clone, first run `godot --headless --path . --import` once (or open the project in the editor), so the raccoon model is imported.
 
-**The title screen:** Up and Down (or W and S, or the mouse) pick a line, and Enter, Space, E or a click chooses it. Continue stays faint until there are save states to continue from. Settings has the music and effects volumes (Left and Right) and full screen, and Esc goes back. The title is the game's own world at night, seen from where your title picture was taken, so New Game changes nothing but the camera: it glides in to the close-up of the raccoon asleep in his hollow, the lullaby playing on, and W, A, S or D wakes him to start. Any `--` argument other than the title's own skips the title, so the checks below still work as before.
+**The title screen:** Up and Down (or W and S, or the mouse) pick a line, and Enter, Space, E or a click chooses it. Continue stays faint till Level 1's card has saved the game; then it opens Level 2 (since 16 Dec 2026). Settings has the music and effects volumes (Left and Right) and full screen, and Esc goes back. The title is the game's own world at night, seen from where your title picture was taken, so New Game changes nothing but the camera: it glides in to the close-up of the raccoon asleep in his hollow, the lullaby playing on, and W, A, S or D wakes him to start. Any `--` argument other than the title's own skips the title, so the checks below still work as before.
 
 **Level 1's campsite** (23 Oct 2026, `scripts/campsite.gd`): the party is set up about 20 seconds' walk east of his tree, at the end of a trodden trail along the edge of the trees: a fire pit, two tents, logs, the cooler, a table with the laptop, pizza and a donut, a speaker and string lights. The camper is pegging out his tent with a mallet, and the low-poly man and the simple girl dance by the fire on the music's beat. The speaker plays a party beat; since 25 Oct 2026 you don't hear it, you see it, as its sound waves (below). The people react to him: seen (sneak to get closer), all three take fright; the girl hides behind the low-poly man and cowers, the men stand guard, and if he hangs about they chase him off, shooing him away when they catch him. Pictures are in [design/level1/campsite/](design/level1/campsite/).
 
@@ -38,7 +89,7 @@ You need Godot 4.7.2. The project uses the Forward+ renderer.
 - **Raid the cooler:** hold E to nose its lid open (a clunk; since the cooler moved by the table on 7 Nov 2026, the camper by the fire is too far off to hear it, but with the music off the low-poly man hears it where he dances), or wait for the low-poly man, who sometimes leaves it open after his drink. Take the sausages home.
 - **Caught carrying their things,** a man snatches them back and the puzzle resets: the bag zipped back in, the sausages back in the shut cooler.
 
-There's no ending yet. Pictures are in [design/level1/tasks/](design/level1/tasks/).
+There was no ending yet then (24 Oct 2026); the game's ending came later (see the top). Pictures are in [design/level1/tasks/](design/level1/tasks/).
 
 **The tutorial at the camp and the campers' cones** (26 Oct 2026, `scripts/camp_tutorial.gd`, `scripts/camp_person.gd`, `scripts/vision_cone.gd`): on the way there, the only task is to investigate the music. When he reaches the camp, the game pauses and a note at the bottom says to press Tab. THE PLAN opens with the camp's three tasks on it, under one main task, Rock the party (since 8 Nov 2026 not shown, and since 22 Nov 2026 gone: the tasks are a plain list), and the note says to sneak past them; Tab again, and the game carries on. Only then can the campers see him, and their cones show on the ground: pale yellow while they watch, shorter while he sneaks. The moment one spots him, that one's cone turns red for 2 seconds, and then all the cones go while they guard, chase and shoo as before. Once he's got away, they look about, confused, with "??" over their heads, then walk back; each one's cone comes back 5 seconds after they start back. The fades on the cones are still to come, with the cone shader.
 

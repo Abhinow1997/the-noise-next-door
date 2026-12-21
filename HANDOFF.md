@@ -213,3 +213,10 @@ Windows Desktop on Forward Plus, the brief's target. From `d54d16a` with `export
 - **`--export-release "Windows Desktop"`:** exit 0 in 4 s. `the-noise-next-door.exe` 109,268,480 bytes and `the-noise-next-door.pck` 36,120,372 bytes in `../tnnd-export/`, outside git. SHA-256s in `design/a10/export/SHA256.txt`.
 - **Run:** the exported exe, `--headless --quit-after 600`, with a scratch `APPDATA`: exit 0, no error or warning (`design/a10/export/run-headless.log`).
 - **State claimed:** export-ready, by that evidence. **Not done:** a windowed play of the exported build: the author's.
+
+## Run 3 (the audit) and run 7 (the records), 20 Dec 2026
+
+- **`audit/laugh_past_edge.gd`** (new), the author's gap: `bash scripts/run-test.sh audit/laugh_past_edge.gd 60 600`, and at 30 and 144. It measures, it doesn't judge. At all three rates: no free man at his routine is within earshot (7.5 m, 8 less a margin) of any spot 1 m past the map's edge; the nearest is 13.5 m (the lane, east, the camper), 16.1 m (the trail, west), 16.5 m (the forest, north) and 18.9 m (the forest, south). So no laugh past the edge was measured: in normal play only a man already drawn out near the edge could hear one. The run is in `../tnnd-baseline` (the game as at `d54d16a`).
+- **The records:** `PERFORMANCE.md` (new; both cost scripts against `a6` and `a9`, a quiet run and a busy one), `README.md` (an Assignment 10 section at the top, two stale lines fixed), `TEST-REPORT.md` (this assignment's, HUMAN CHECK lines left to the author), `FRICTIONAL.md` (this assignment's, drafted from the record, the author's words quoted, the five capacities left to the author), `SOURCES.md` (this assignment's tools and the labour-separation disclosure).
+- **`GDD.md` 2.0:** its labels, by a helper agent; see its own report.
+- **Unverified:** the author's playtest, the exported build in play, quit-relaunch-Continue, the five capacities' moments.

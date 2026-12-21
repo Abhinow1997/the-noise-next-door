@@ -2,7 +2,7 @@
 
 The version history of [GDD.md](GDD.md). Every change to the GDD gets an entry here, newest first.
 
-**Current version: 1.1** (12 Dec 2026): the search stage, since the occupancy map.
+**Current version: 2.0** (20 Dec 2026): every feature labelled proposed, implemented, tested or human decision pending, for Assignment 10.
 
 ## How versions work
 
@@ -30,6 +30,43 @@ Every section the brief asks for is now in the GDD. These are the known gaps to 
 - 7.5: where he ends up after being shooed away.
 - 8: the style and mood in my own words; there are no reference images for the city or the block yet.
 - What I'm taking from each inspiration.
+
+---
+
+## 2.0 — 20 Dec 2026 · every feature labelled, for Assignment 10
+
+- **Why:** Assignment 10 asks: "Update your Assignment 4 GDD so every feature is labelled proposed, implemented, tested or human decision pending. Use the reusable prompt prompts/zelda-gdd.md from public Walker." It's a major version because the GDD now records the game as built beside the design, and much of 1.1's plan changed in the building (CHANGE-BRIEF.md, sections 8 to 10).
+- **The labels follow `prompts/zelda-gdd.md`'s evidence rules** (Walker, pinned at `a596b23`, fetched with `gh api`):
+  - my design, what's built and what a test checks are kept apart: my 1.0 and 1.1 text stays as the design, and an **As built (2.0)** line under it says what the game does;
+  - **tested** names a passing test from the whole list's run on 20 Dec 2026 (the baseline `e1f8713`, HANDOFF.md run 2, `logs/whole-list.txt`; the save and front-door tests from runs 4 and 5, `d54d16a`). A feature whose only test fails is **implemented**, with the test named;
+  - no approval, playtest or judgment of mine is invented. Fun, feel, whether a lure or the ending reads, and every open question are **human decision pending**.
+- **The structure stays A4's:** the same ten sections in the same order, and my voice. The prompt's eighteen sections weren't used, for time. Some of what they ask for is here in place: the image labels in 8 (reference, in-engine capture, mock-up) and the sources of the music and sounds in 9 (generated, or made in code).
+- **Added:**
+  - at the top, "How to read this version": the four labels, where "tested" comes from, and the five tests failing at that run (`test_pause_menu.gd` 9 of 26, `test_home.gd` 8 of 18, `test_chair_drag.gd` 1 of 33, `test_cake_finale.gd` at 30 fps only, and `cost_effects.gd`'s smoke check);
+  - a label on every feature, mechanic, task, character and system row or bullet, and a status column in the tables of 2, 4, 5, 7.2, 7.4, 9 and 10;
+  - **As built (2.0)** lines in 2, 3, 5, 6, 7.1, 7.2, 7.3, 7.4, 7.5 and 9;
+  - in 4, rows for the camp's four, the cook and the customer, the moth, the downhill run, the ending's scene, the Patrick Hand font and the cards; in 7.2, rows for Jump (F) and the TO DO list (Tab); in 7.4, the tasks added since 1.0; in 9, Happy Birthday, the chase's music and the sounds made in code; in 8, three in-engine captures of Level 2 and the ending.
+- **Corrected,** from CHANGE-BRIEF.md sections 8 to 10 and CLAUDE.md:
+  - Level 2, the city, is built: the highway and the culvert, the town's six tasks (the dumpster, the pie, the donut, the dominoes, the dogs' time-out, the shopping cart), two dogs, the photos and posters, the catcher's four-round net fight, and the open gate;
+  - Level 3 was never built: the game ends in Level 2's finale;
+  - the ending at his tree exists, the beanie given back, then "The End?" and the title;
+  - save states exist: the level reached, with Continue on the title, and the settings, under Assignment 10's save rules (`test_save_rules.gd`);
+  - the animal-control officer became the camper himself, as the catcher;
+  - the title and pause menus work by the keyboard, with focus and accessible names (`test_front_door.gd`);
+  - the chase to the city is played, not a cutscene: a downhill gully, a roll to the road and a card. The highway is crossed in Level 2;
+  - the van comes once all the town's tasks are done, not at the dogs' barking;
+  - the raccoon has 21 clips, not seven; the camper is the chubby boy's rig; climbing is only his tree and the bear bag's (and the park's two in the city); the camera panel is on V and the TO DO page on Tab; the controls hint along the bottom was taken out on 24 Oct; the code is about 46,600 lines, with my shaders in `shaders/`;
+  - **dropped or changed, each said where it comes up:** the raccoon-proof bin and the birdbath are props, their tasks taken out; the big dog was removed; the marshmallow trap became the carrier at the open gate; "Spill the cocoa" and "A sock for a marshmallow" weren't built; "Music off" shoves the speaker off its stump; "Shake off the dogs" became shutting each dog in a yard; "Steal a slice" became the pie; the epilogue's new party isn't built.
+- **My words changed** (everything else of mine is as it was):
+  - 2, the at-a-glance Platform row: "controller support on PC is planned" now says "is proposed", as the labels replace "planned";
+  - 4's intro line, "Each element is marked **Made** ..., **In progress**, or **Planned**", is replaced by a pointer to the labels. That line was Claude Code's, from 1.0's drafting.
+  - Section 4's tables and 10's lists are Claude Code's drafting (1.0), and were rewritten as tables of the game as built, with 1.0's rows kept where they still name something.
+- **Not changed:** my words in 1, 2, 3, 5, 6, 7 and 8, which stay as the design; the quoted hints (5 words at most) and task names (4 to 7 words); Provenance, which gains one line for 2.0.
+- **The labels, counted** (each **[label]** in the text, on 20 Dec 2026): **tested** 154, **implemented** 34, **proposed** 21, **human decision pending** 22.
+- **Still open after 2.0** (each marked **human decision pending** where it comes up): whether Level 3 is dropped for good and why; why the bin's task was dropped; whether the fight's "losing" stays against 7.5's "no losing"; whether the camper's look is final; reference images for the city; playing the exported build; and every judgment of fun, feel and readability. The "Still open after 1.0" list above is left as it was: where the game now answers one, the GDD says so, labelled.
+- **Unsure:** the intro's bass waking him and the peek out weren't checked; whether the prototype's trash bin and cans still stand wasn't checked. Both are left unlabelled as tested.
+- **Edited by:** Claude Code, at the assignment's word, from the repo's documents and the 20 Dec test runs. No test or game was run for this edit.
+- **Commit:** not committed.
 
 ---
 

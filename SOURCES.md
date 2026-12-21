@@ -517,3 +517,24 @@ Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
   - Its corner label shows the map asleep, awake with one lead, and awake with one look after a lost chase.
   - SHA-256 `d1644e564874aa3a1903c29ec820e38bb6a7ec925420c18e48cbda3b25843803`.
 - Both are kept out of GitHub, as MP4s are, in my Northeastern OneDrive: [the AI explainer](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQARVDgJ7liCQbB_7bnL_1ZRAQ1Xzz3lzC789qmcrg3qHBk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=SaQcFI) and [my gameplay example](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBchT3DyHTOQLHw4XYiyh1rATtEoZKhltbEKyIFG3Sv5WE?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=I0yjjX).
+
+## Assignment 10: the finished game, and who did what
+
+**Tools and prompts used this assignment:**
+- **Godot 4.7.2 export templates:** the official `Godot_v4.7.2-stable_export_templates.tpz` from the 4.7.2-stable release on github.com/godotengine/godot (MIT, as Godot is), its SHA-512 checked against the release's `SHA512-SUMS.txt`. Installed locally, never committed.
+- **The GDD prompt:** `prompts/zelda-gdd.md` from github.com/nikbearbrown/walker (MIT), pinned at commit `a596b23`. Its first line says the repo's `gdd/` skill superseded it on 18 Sep 2026; the assignment names this file, so it's the one used.
+- **The films:** the course's Brutalist skills, `godot-waikthrough` and `godot-gdd` with the `walker` modifier, from github.com/nikbearbrown/brutalist.art at `3a6d397`: Liam's narration in the local Kokoro voice (`am_onyx`), rendered with Remotion. Their beat sheets, scripts, prompts and coverage records are in `youtube/`.
+
+**The labour-separation disclosure** (the syllabus's), for this assignment:
+- **Claude Code (Opus 5.5) wrote:**
+  - the gap audit and the brief's draft (`design/a10/`), and the brief in `CHANGE-BRIEF.md` from it;
+  - the test wrapper's scratch user folder and `GODOT_PROJECT`, the test list and `run-all.sh`;
+  - the save rules (`safe_config.gd`, `game_save.gd`, `game_settings.gd`) and `tests/test_save_rules.gd`;
+  - the menus' focus and accessible names, and `tests/test_front_door.gd`;
+  - `export_presets.cfg`, the export and its evidence;
+  - the audit script `audit/laugh_past_edge.gd`;
+  - the eight WAV headers' fix, `LICENSE`'s preface, and drafts of `README.md`'s Assignment 10 section, `HANDOFF.md`, `TEST-REPORT.md`, `PERFORMANCE.md`, `FRICTIONAL.md` and `GDD.md` 2.0's labels;
+  - the films, with the Brutalist skills.
+- **I decided:** every choice the brief quotes (the export target, what persists, my audit's gap, the licence, the templates), what's kept ("Keep it all", "Keep it"), each commit, and every design change in the game, in my words in its revision.
+- **I played, checked, changed or rejected:** *mine to write: my playtest, the exported build in play, quit-relaunch-Continue, and what I made of my audit's answer.*
+- **The stage I reached, and the five capacities:** *mine to write* (`FRICTIONAL.md`).
