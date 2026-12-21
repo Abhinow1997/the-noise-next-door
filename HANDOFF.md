@@ -220,3 +220,10 @@ Windows Desktop on Forward Plus, the brief's target. From `d54d16a` with `export
 - **The records:** `PERFORMANCE.md` (new; both cost scripts against `a6` and `a9`, a quiet run and a busy one), `README.md` (an Assignment 10 section at the top, two stale lines fixed), `TEST-REPORT.md` (this assignment's, HUMAN CHECK lines left to the author), `FRICTIONAL.md` (this assignment's, drafted from the record, the author's words quoted, the five capacities left to the author), `SOURCES.md` (this assignment's tools and the labour-separation disclosure).
 - **`GDD.md` 2.0:** its labels, by a helper agent; see its own report.
 - **Unverified:** the author's playtest, the exported build in play, quit-relaunch-Continue, the five capacities' moments.
+
+## The clean clone (20 Dec 2026)
+
+- **A fresh clone of `18907d2`** in `../a10-check`, no camping pack: import exit 0 in 10 s, no errors, `git status --short` empty; `--quit-after 120` exit 0.
+- **The subset run there:** `test_save_rules.gd` 26, `test_front_door.gd` 7, `test_occupancy_map.gd` 20, teach/solution 3, 9 and 8 all passing; teach/starter each failing on its teaching check, as expected. Commands and exits in TEST-REPORT.md, "Clean clone".
+- **Not run there:** the rest of the whole list (`bash scripts/run-all.sh`, about 30 minutes): the author's choice, for the deadline.
+- **The author's checks, since:** the full play-through, the exported build played in its window (sound, font, keys), and quit, relaunch, Continue: each done and working, in the author's words in TEST-REPORT.md.

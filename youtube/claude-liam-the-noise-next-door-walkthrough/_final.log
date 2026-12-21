@@ -1,0 +1,22 @@
+[typecheck] wrote C:\Users\Dotbix\Work\Gamedev\the-noise-next-door\youtube\claude-liam-the-noise-next-door-walkthrough\TYPECHECK.md
+[typecheck] §8.10 B00: SKIP
+[typecheck] §8.10 B01: SKIP
+[typecheck] §8.10 B02: SKIP
+[typecheck] §8.10 B03: SKIP
+[typecheck] §8.10 B04: SKIP
+[typecheck] §8.10 B05: SKIP
+[typecheck] §8.10 B06: SKIP
+[typecheck] §8.10 B07: SKIP
+[typecheck] §8.10 B08: SKIP
+[typecheck] §8.10 B09: SKIP
+[typecheck] §8.10 B10: SKIP
+[typecheck] §8.10 B11: SKIP
+[typecheck] §8.10 B12: 0.40
+[typecheck] §8.10 B13: SKIP
+[typecheck] §8.10 B14: SKIP
+[typecheck] GATE T: PASS
+[art] motion histogram: capture:10  graphic:5
+[art] build stamp → beat_sheet.json (15/15 filled)
+[art] wrote C:\Users\Dotbix\Work\Gamedev\the-noise-next-door\youtube\claude-liam-the-noise-next-door-walkthrough\exports\landscape\claude-liam-the-noise-next-door-walkthrough.mp4  (245.5s, audio: per-beat timeline (source audio preserved), drawtext: yes)
+[art] slots: 15/15 filled — B00:VIDEO B01:VIDEO B02:VIDEO B03:VIDEO B04:VIDEO B05:VIDEO B06:VIDEO B07:VIDEO B08:VIDEO B09:VIDEO B10:VIDEO B11:VIDEO B12:VIDEO B13:VIDEO B14:VIDEO
+exit 0

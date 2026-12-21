@@ -523,7 +523,8 @@ Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
 **Tools and prompts used this assignment:**
 - **Godot 4.7.2 export templates:** the official `Godot_v4.7.2-stable_export_templates.tpz` from the 4.7.2-stable release on github.com/godotengine/godot (MIT, as Godot is), its SHA-512 checked against the release's `SHA512-SUMS.txt`. Installed locally, never committed.
 - **The GDD prompt:** `prompts/zelda-gdd.md` from github.com/nikbearbrown/walker (MIT), pinned at commit `a596b23`. Its first line says the repo's `gdd/` skill superseded it on 18 Sep 2026; the assignment names this file, so it's the one used.
-- **The films:** the course's Brutalist skills, `godot-waikthrough` and `godot-gdd` with the `walker` modifier, from github.com/nikbearbrown/brutalist.art at `3a6d397`: Liam's narration in the local Kokoro voice (`am_onyx`), rendered with Remotion. Their beat sheets, scripts, prompts and coverage records are in `youtube/`.
+- **Film 1, the walkthrough:** the course's Brutalist skill `godot-waikthrough` with the `walker` modifier, from github.com/nikbearbrown/brutalist.art at `3a6d397`, run by Claude Code: Liam's narration in the local Kokoro voice (`am_onyx`), rendered with Remotion. The car hit is my own screen recording. Its beat sheet, prompts, fact-check and coverage records are in `youtube/claude-liam-the-noise-next-door-walkthrough/`.
+- **Film 2, the GDD defence, and an AI explainer of the whole game:** NotebookLM Video Overviews I made on 20 Dec 2026 from this repo's docs, with the prompts and source lists Claude Code drafted (`design/a10/films/FILM2-NOTEBOOKLM.md`, `GAME-NOTEBOOKLM.md`). They're NotebookLM's summaries, made by a generative model; the repo is the record.
 
 **The labour-separation disclosure** (the syllabus's), for this assignment:
 - **Claude Code (Opus 5.5) wrote:**
@@ -534,7 +535,8 @@ Added on 12 Dec 2026 (CHANGE-BRIEF.md, "teach/").
   - `export_presets.cfg`, the export and its evidence;
   - the audit script `audit/laugh_past_edge.gd`;
   - the eight WAV headers' fix, `LICENSE`'s preface, and drafts of `README.md`'s Assignment 10 section, `HANDOFF.md`, `TEST-REPORT.md`, `PERFORMANCE.md`, `FRICTIONAL.md` and `GDD.md` 2.0's labels;
-  - the films, with the Brutalist skills.
+  - Film 1, with the walkthrough skill, and the NotebookLM prompts and source lists for Film 2 and the explainer.
 - **I decided:** every choice the brief quotes (the export target, what persists, my audit's gap, the licence, the templates), what's kept ("Keep it all", "Keep it"), each commit, and every design change in the game, in my words in its revision.
-- **I played, checked, changed or rejected:** *mine to write: my playtest, the exported build in play, quit-relaunch-Continue, and what I made of my audit's answer.*
-- **The stage I reached, and the five capacities:** *mine to write* (`FRICTIONAL.md`).
+- **I played, checked, changed or rejected:** my full session from launch to the end; playing against the campers; the exported build, double-clicked, its sound, font and keys; quit, relaunch and Continue. Each is in my words in TEST-REPORT.md. What I made of my audit's answer, the reasons for the pitch ledger's drops, and my call on item 19 are in FRICTIONAL.md. I chose to make Film 2 in NotebookLM, not with the `godot-gdd` skill, for the deadline.
+- **The five capacities:** in FRICTIONAL.md, each with its moment and its commit, and in Film 2's Verdict.
+- **The stage I reached:** *mine to write.*

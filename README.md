@@ -51,7 +51,11 @@ Made for CSYE 7270 (Fall 2026): one game, built up one part at a time.
 
 **Licence:** MIT for my own work ([LICENSE](LICENSE)). Others' work keeps its own licence, as [SOURCES.md](SOURCES.md) says. The camping pack isn't in this repository.
 
-**The films:** the walkthrough and the GDD defence: links to come in [SUBMISSION.md](SUBMISSION.md).
+**The films** (filenames and SHA-256s in [SUBMISSION.md](SUBMISSION.md)):
+- [Film 1, the walkthrough](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQCliKU7T9LeSoNOiFW2T7BiAcwINUfriQ1qD6SoOLtlEKw?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=gUpeH5): real play from launch, with the course's walkthrough skill, showing the game at `d54d16a`.
+- [Film 2, the GDD defence](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQBBGwhADGTKQp5qNV2z06mPARHXsYcbZ7ricz-YSJ9d4_s?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=a9yHhk): GDD 2.0, the pitch ledger, the save rules and the export's evidence, a NotebookLM Video Overview (`As-Built_Code_Audit.mp4`).
+- [An AI explainer of the whole game](https://northeastern-my.sharepoint.com/:v:/g/personal/gangurde_a_northeastern_edu/IQAndpdpEpXbR4CZgOY2iF5oAS8D7yYygLvAJGWcc1kpfCQ?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=96JHOa), also NotebookLM's.
+- [The Windows build](https://northeastern-my.sharepoint.com/:f:/g/personal/gangurde_a_northeastern_edu/IgBP0tP32Q9IQ4WW2ZIL7oBxAUuQK3vCbJYE7IFOzbrw9l4?e=Ou61ny) (`the-noise-next-door.exe` and `the-noise-next-door.pck`, kept side by side; its SHA-256 in [design/a10/export/SHA256.txt](design/a10/export/SHA256.txt)).
 
 **The records:** [CHANGE-BRIEF.md](CHANGE-BRIEF.md) (this assignment's brief), [HANDOFF.md](HANDOFF.md) (each run's hand-over), [TEST-REPORT.md](TEST-REPORT.md), [PERFORMANCE.md](PERFORMANCE.md), [FRICTIONAL.md](FRICTIONAL.md), [GDD.md](GDD.md).
 

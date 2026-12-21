@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FILM {"dev_point":"","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"continue","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home/Godot/app_userdata/The Noise Next Door"}
+FILM {"drawn":0,"event":"title_seen","pos":[0.0,0.13],"process":105,"save_exists":true,"t_video":0.0,"tick":212}
+FILM {"down":true,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":105,"t_video":0.0,"tick":212}
+FILM {"down":false,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":107,"t_video":0.0,"tick":215}
+FILM {"drawn":0,"event":"continue_chosen","pos":[0.0,0.13],"process":108,"t_video":0.0,"tick":217}
+FILM {"drawn":0,"event":"city","in_city":true,"pos":[-0.75,0.0],"process":132,"t_video":0.0,"tick":265}
+FILM {"down":true,"drawn":0,"event":"key","key":"D","pos":[-0.75,0.0],"process":342,"t_video":0.0,"tick":685}
+FILM {"down":false,"drawn":0,"event":"key","key":"D","pos":[4.6,1.34],"process":428,"t_video":0.0,"tick":857}
+FILM {"drawn":0,"event":"across","hits":0,"pos":[4.6,1.34],"process":428,"t_video":0.0,"tick":857,"x":4.60177707672119}
+FILM {"drawn":0,"event":"finish","ok":false,"pos":[2.5,1.38],"process":518,"t_video":0.0,"tick":1037,"why":"hit 0 time(s), then across"}
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

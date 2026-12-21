@@ -1,0 +1,1088 @@
+{
+  "metadata": {
+    "title": "The Noise Next Door: The Walkthrough",
+    "slug": "claude-liam-the-noise-next-door-walkthrough",
+    "topic": "CSYE 7270 · ASSIGNMENT 10 · WALKTHROUGH",
+    "kind": "walkthrough",
+    "skill": "godot-waikthrough",
+    "mode": "walker",
+    "playlist": "The Noise Next Door",
+    "brand": "claude-liam",
+    "audience": "the course's graders and fellow students",
+    "register": "Walkthrough",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "palette": "claude",
+    "style_preset": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "contain",
+    "captions": false,
+    "folderLabel": "the-noise-next-door",
+    "greeting": "Hej, Liam",
+    "greeting_note": "hello lexicon: Hej (Swedish). Liam never takes Wagwan (ai-explainer SKILL.md).",
+    "persona": "Liam (in for Bear)",
+    "presenter": "Liam (in for Bear)",
+    "in_for_bear": true,
+    "final_height": 2160,
+    "fps": 30,
+    "game": {
+      "name": "The Noise Next Door",
+      "engine": "Godot 4.7.2 stable",
+      "revision": "PENDING"
+    },
+    "capture_note": "Every gameplay beat is a scripted-input capture (capture/drive.gd), labelled on screen; not a playtest. Developer-menu start points are named in the label. CAPTURE.md has the method, the hashes and the input logs.",
+    "build": {
+      "at": "2026-12-20T22:36:20",
+      "cut": "master",
+      "filled": 15,
+      "of": 15,
+      "slates": [],
+      "skin_warnings": []
+    }
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "ASK",
+      "role_note": "WALKER B00. The composer is a reconstruction of the ask (eyebrow says so), not a screenshot of a session.",
+      "narration_text": "Hej — this is Liam, in for Bear. The Noise Next Door is a Godot game about a raccoon whose quiet night is wrecked by a camping party next door, so he wrecks it back. It's a final project, so the ask was a walk through the build being handed in: from launch to the ending, played through the game's own keys.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 24,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.02",
+            "event": "composer card fades in on cream"
+          },
+          {
+            "at": "0.12",
+            "event": "greeting 'Hej, Liam' above the composer"
+          },
+          {
+            "at": "0.28",
+            "event": "the Walker ask types itself"
+          },
+          {
+            "at": "0.75",
+            "event": "three result lines land below the card"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "greeting": "Hej, Liam",
+            "topic": "CSYE 7270 · A10 · THE ASK, RECONSTRUCTED",
+            "segment": "The Noise Next Door",
+            "command": "Please use Walker to convert my game design document about a raccoon who wrecks the noisy camping party next door, then gets chased into the city, into a walkthrough of the build I'm handing in: launch to ending, every scripted capture labelled.",
+            "runningText": "reading GDD.md, scripts/main.gd and the submitted commit…",
+            "folderLabel": "the-noise-next-door",
+            "modelLabel": "Opus 5.5",
+            "effortLabel": "High",
+            "output": [
+              "Two levels and an ending, played from launch.",
+              "Scripted input through the game's own keys, labelled.",
+              "Feel and fun stay the author's to judge."
+            ],
+            "animateTyping": true
+          },
+          "rendered": {
+            "out": "media/B00.mp4",
+            "at": "2026-12-21T02:07:05.040461+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 16.04,
+      "audio_file": "mp3/beat-B00.mp3",
+      "render_duration_s": 16.066666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B00.mp4",
+        "filled_by": "remotion:ClaudeComposerAsk",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B01",
+      "act": "BLUF",
+      "role_note": "WALKER B01. Misconception corrected: the GDD's three levels; the build has two and an ending.",
+      "narration_text": "The design document still promises three levels. The build has two, and an ending: a camp to sabotage, a city to cross, and home to his tree. And it saves the level you reach.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "cream page; typing begins in the lead silence"
+          },
+          {
+            "at": "0.3",
+            "event": "'three' struck through, 'two' typed in"
+          },
+          {
+            "at": "0.8",
+            "event": "the corrected lines settle"
+          }
+        ],
+        "remotion": {
+          "pattern": "BrutalistHesitantWriter",
+          "props": {
+            "contextTitle": "BLUF",
+            "text": "The Noise Next Door has three levels.\nA camp to sabotage, a city to cross,\nand the ride home to his tree.",
+            "triggerWords": "three",
+            "replacementWords": "two",
+            "fontSize": 84,
+            "lineSpacing": 2.7,
+            "align": "center",
+            "seed": "7270",
+            "mistakeRate": 2,
+            "hesitateWithin": 0,
+            "hesitateBetween": 1,
+            "charMs": 8,
+            "durationSeconds": 10.892,
+            "ink": "#3D3929",
+            "accent": "#D97757",
+            "bg": "#FAF9F5"
+          },
+          "rendered": {
+            "out": "media/B01.mp4",
+            "at": "2026-12-21T02:08:15.258615+00:00"
+          }
+        }
+      },
+      "lead_silence_s": 0.8,
+      "actual_duration_s": 10.892,
+      "audio_file": "mp3/beat-B01.mp3",
+      "pad_applied_s": 10.892083,
+      "qc": {
+        "sparse_by_design": true,
+        "sparse_reason": "The hesitant-writer page is a cream sheet with two typed lines: sparse by the walker bookend's design."
+      },
+      "render_duration_s": 10.9,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B01.mp4",
+        "filled_by": "remotion:BrutalistHesitantWriter",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B02",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "Every capture here is scripted input, labelled on screen. It opens on the title, over his tree at night. There's no save yet, so New Game is the one picked, and Continue sits faint. Enter, and the camera glides down to him, asleep in the hollow.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18,
+      "features": [
+        "title",
+        "new-game"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "launch",
+          "start": "from launch",
+          "window": "capture/clips.json",
+          "shows": "the title over his tree, Continue faint, New Game chosen, the glide down to the hollow"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · from launch",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the title: Continue faint, New Game picked"
+          },
+          {
+            "at": "Enter",
+            "event": "the camera glides down to him asleep"
+          }
+        ]
+      },
+      "actual_duration_s": 13.7,
+      "audio_file": "mp3/mix-B02.mp3",
+      "narration_measured_s": 13.462,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6391,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6391,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 13.7,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B02.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B03",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "The prompt says move to wake up, and he leaps out of the hollow. On the trail, F is the jump from Assignment Seven: the rig's own jump clip. Just ahead of his nose flutters a small moth, a four-cell sprite sheet, guiding him toward the music: the piano loop from Assignment Two, playing from the camp's speaker.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22,
+      "features": [
+        "wake-leap",
+        "jump",
+        "moth-guide",
+        "music"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "launch",
+          "start": "from launch",
+          "window": "capture/clips.json",
+          "shows": "the wake prompt, the leap out of the hollow, a jump on the trail, the moth leading him to the camp"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · from launch",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the wake prompt; he wakes and leaps out"
+          },
+          {
+            "at": "On the trail",
+            "event": "F: the jump"
+          },
+          {
+            "at": "The moth",
+            "event": "the moth ahead of him down the trail"
+          }
+        ]
+      },
+      "actual_duration_s": 24.5,
+      "audio_file": "mp3/mix-B03.mp3",
+      "narration_measured_s": 16.214,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6391,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6391,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 24.5,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B03.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B04",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "Jumping ahead, and labelled: the developer menu's fire point. The campers' sight cones are Assignment Five's shader, the fire's smoke is Assignment Six's particles, and the cooler on the table is Assignment Three's Blender model. F3 shows their shared map, asleep.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19,
+      "features": [
+        "camp",
+        "f3-map",
+        "cones",
+        "smoke",
+        "cooler"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "camp",
+          "start": "F1 start point 'fire'",
+          "window": "capture/clips.json",
+          "shows": "F3 on in the camp: the cones, the fire's smoke, the cooler, the map's label"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'fire'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the camp at the fire point"
+          },
+          {
+            "at": "F3",
+            "event": "the map's label appears"
+          }
+        ]
+      },
+      "actual_duration_s": 14.766667,
+      "audio_file": "mp3/mix-B04.mp3",
+      "narration_measured_s": 14.529,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 14.8,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B04.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B05",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "He laughs beside the bush and slips in. The map wakes: heat round the laugh, a ring on the lead, and a line from the one man sent. The others only turn and look from where they stand.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18,
+      "features": [
+        "laugh",
+        "one-man-sent",
+        "others-look"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "camp",
+          "start": "F1 start point 'fire'",
+          "window": "capture/clips.json",
+          "shows": "the laugh, the map waking, one man sent with a line to the lead, the others looking"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'fire'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the laugh beside the bush"
+          },
+          {
+            "at": "The map wakes",
+            "event": "heat round the laugh, a ring on the lead"
+          },
+          {
+            "at": "One man is sent",
+            "event": "the line from the sent man"
+          }
+        ]
+      },
+      "actual_duration_s": 9.9,
+      "audio_file": "mp3/mix-B05.mp3",
+      "narration_measured_s": 9.643,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 9.9,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B05.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B06",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "He walks up and looks about. The cells he sees clear blue, the lead closes, and the map goes back to sleep.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 9,
+      "features": [
+        "map-sleeps"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "camp",
+          "start": "F1 start point 'fire'",
+          "window": "capture/clips.json",
+          "shows": "the sent man looking about, going back, the map asleep"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'fire'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the man looks about"
+          },
+          {
+            "at": "the map goes back to sleep",
+            "event": "the label reads asleep"
+          }
+        ]
+      },
+      "actual_duration_s": 6.5,
+      "audio_file": "mp3/mix-B06.mp3",
+      "narration_measured_s": 6.251,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6951,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 6.5,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B06.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B07",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "Another labelled jump: the run start, with the chase on and its own music. Down the gully, the rock slab stops him, until he sneaks through the gap underneath. From the bend he rolls, out of the player's hands, down toward the road.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 17,
+      "features": [
+        "chase",
+        "squeeze",
+        "roll"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "run",
+          "start": "F1 start point 'run'",
+          "window": "capture/clips.json",
+          "shows": "the chase down the gully, the squeeze under the slab, the roll"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'run'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "running down the gully"
+          },
+          {
+            "at": "sneaks through",
+            "event": "through the gap under the slab"
+          },
+          {
+            "at": "he rolls",
+            "event": "the roll down to the road"
+          }
+        ]
+      },
+      "actual_duration_s": 15.0,
+      "audio_file": "mp3/mix-B07.mp3",
+      "narration_measured_s": 12.203,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6953,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6953,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 15.0,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B07.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B08",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "A car's near miss, then the card: to be continued, next, the city. As the card shows, the game writes its save to the user folder. Then it's back to the title.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 12,
+      "features": [
+        "card",
+        "save-written"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "run",
+          "start": "F1 start point 'run'",
+          "window": "capture/clips.json",
+          "shows": "the road, the car's near miss, the card, back to the title"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'run'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the car's near miss"
+          },
+          {
+            "at": "the card",
+            "event": "'To be continued'"
+          }
+        ]
+      },
+      "actual_duration_s": 9.6,
+      "audio_file": "mp3/mix-B08.mp3",
+      "narration_measured_s": 9.153,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6953,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.6953,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there.",
+        "sparse_by_design": true,
+        "sparse_reason": "The game's own card, 'To be continued / Next: the city', is small white text on black: shown as the game draws it."
+      },
+      "render_duration_s": 9.6,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B08.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B09",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "Now the game is closed and launched again: a new process, the same user folder. Continue is lit this time, not faint. Enter on it opens Level Two on the highway's verge, where the roll left him.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13,
+      "features": [
+        "continue"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "continue",
+          "start": "relaunched, the same user folder",
+          "window": "capture/clips.json",
+          "shows": "a fresh launch: Continue lit and picked, Level 2's verge"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · relaunched, the same user folder",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the title: Continue lit"
+          },
+          {
+            "at": "Enter",
+            "event": "Level 2 opens on the verge"
+          }
+        ]
+      },
+      "actual_duration_s": 20.0,
+      "audio_file": "mp3/mix-B09.mp3",
+      "narration_measured_s": 10.945,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.837,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.837,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 20.0,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B09.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B10",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "This clip is human input: the author playing, at the developer menu's city point. He steps off the verge into the traffic, and a car hits him. He's thrown back, curled up, onto the verge: the failure costs a strip of road, not the level. Then he picks his gaps, crosses all four lanes, and sneaks under the town fence. The road's task is ticked.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 20,
+      "features": [
+        "car-hit",
+        "recovery",
+        "city-crossing"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "continue",
+          "start": "relaunched, the same user folder",
+          "window": "capture/clips.json",
+          "shows": "a car hits him, he's knocked back a strip, then crosses on a gap"
+        },
+        "label": "HUMAN INPUT · the author playing · F1 start point 'city'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "he steps out; the car hits him"
+          },
+          {
+            "at": "tumbled back",
+            "event": "knocked back onto the last strip"
+          },
+          {
+            "at": "On a gap",
+            "event": "across"
+          }
+        ]
+      },
+      "actual_duration_s": 29.6,
+      "audio_file": "mp3/mix-B10.mp3",
+      "narration_measured_s": 17.323,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.7198,
+              0.9074
+            ]
+          },
+          {
+            "label": "note",
+            "box": [
+              0.0958,
+              0.9083,
+              0.3768,
+              0.9556
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.7198,
+              0.9074
+            ]
+          },
+          {
+            "label": "note",
+            "box": [
+              0.0958,
+              0.9083,
+              0.3768,
+              0.9556
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 29.6,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B10.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B11",
+      "act": "BODY",
+      "design_status": "observed",
+      "narration_text": "Last labelled jump: the ending, at his tree. The van is parked, the camper sets the carrier down, and the raccoon is home. The van drives away, he's asleep in his hollow, and: The End? Then the title.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13,
+      "features": [
+        "ending"
+      ],
+      "shot": {
+        "type": "CAPTURE",
+        "capture": {
+          "take": "home",
+          "start": "F1 start point 'home'",
+          "window": "capture/clips.json",
+          "shows": "the ending at his tree, 'The End?', the title"
+        },
+        "label": "SCRIPTED INPUT · not a playtest · F1 start point 'home'",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the van at his tree"
+          },
+          {
+            "at": "The End?",
+            "event": "the end card"
+          }
+        ]
+      },
+      "actual_duration_s": 32.0,
+      "audio_file": "mp3/mix-B11.mp3",
+      "narration_measured_s": 11.009,
+      "game_audio_db": -16.0,
+      "qc": {
+        "typography_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.7177,
+              0.9074
+            ]
+          }
+        ],
+        "typography_fill": "#0b0d10",
+        "typography_reason": "The picture is the game as captured at 3840 x 2160, shown at 80 % inside the title-safe box; its HUD is the game's own text at its own size. The film's own type on this beat is the label in the matte under the picture: these are its lines, measured from the font and size tools/cut_clips.py draws them with.",
+        "contrast_regions": [
+          {
+            "label": "capture label",
+            "box": [
+              0.0958,
+              0.8602,
+              0.7177,
+              0.9074
+            ]
+          }
+        ],
+        "contrast_reason": "The picture is the game's night scene, dark by design; the text a viewer must read here is the burned-in label, white on the matte, measured there."
+      },
+      "render_duration_s": 32.0,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B11.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B12",
+      "act": "VERDICT",
+      "role_note": "WALKER VERDICT.",
+      "narration_text": "Verdict. The goal is the to-do list: each task ticked is a success, and the last one ends the level. There's no game over. Caught, he's shooed off and drops what he holds; a car costs a strip of road. The camp's map does what its brief says, and the save survives a restart. Not on screen: a camper catching him, the city's tasks and the dogcatcher's fight. And whether it's fun is the author's call.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 35,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "artifact panel fades in"
+          },
+          {
+            "at": "0.2",
+            "event": "four verdict lines land in turn"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The Noise Next Door, as handed in.",
+            "brandLabel": "The Noise Next Door",
+            "artifactLines": [
+              "Success is the to-do list, ticked to the level's end.",
+              "Caught, he's shooed and drops what he holds.",
+              "One man is sent to a laugh; the others only look.",
+              "The save outlives a restart: Continue opens the city."
+            ]
+          },
+          "rendered": {
+            "out": "media/B12.mp4",
+            "at": "2026-12-21T03:20:01.070181+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 19.31,
+      "audio_file": "mp3/beat-B12.mp3",
+      "render_duration_s": 19.333333333333332,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B12.mp4",
+        "filled_by": "remotion:ClaudeVerdictArtifact",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B13",
+      "act": "HANDOFF",
+      "role_note": "WALKER YOUR TURN. Liam reads the prompt aloud, discusses it, and signs off.",
+      "narration_text": "Your turn. Here's the prompt: read my GDD and the scene my game starts in. Play it from launch with scripted input through its own keys, label every capture, and list what the film shows and what it leaves out. The last part matters most. A walkthrough that hides what it skipped reads as complete when it isn't, so ask for the gaps by name, then check them against what you built. Liam, in for Bear.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.02",
+            "event": "composer card fades in"
+          },
+          {
+            "at": "0.12",
+            "event": "the prompt types itself"
+          },
+          {
+            "at": "0.75",
+            "event": "result lines land"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "greeting": "Your turn.",
+            "topic": "GODOT-WAIKTHROUGH · YOUR GAME",
+            "segment": "Your Godot Project",
+            "command": "Read my GDD and the scene my game starts in. Play it from launch with scripted input through its own keys, label every capture, and list what the film shows and what it leaves out.",
+            "runningText": "reading your Godot project…",
+            "folderLabel": "your-game",
+            "modelLabel": "Opus 5.5",
+            "effortLabel": "High",
+            "output": [
+              "Route played; captures labelled.",
+              "Shown and not shown, listed.",
+              "Check: does it match what you built?"
+            ],
+            "animateTyping": true
+          },
+          "rendered": {
+            "out": "media/B13.mp4",
+            "at": "2026-12-21T02:14:03.893660+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 18.82,
+      "audio_file": "mp3/beat-B13.mp3",
+      "render_duration_s": 18.833333333333332,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B13.mp4",
+        "filled_by": "remotion:ClaudeComposerAsk",
+        "at": "2026-12-20T22:36:20"
+      }
+    },
+    {
+      "beat_id": "B14",
+      "act": "OUTRO",
+      "role_note": "OUTRO-LOCK: exact title, 'At Nik Bear Brown.', 1.0 s tail hold, no jingle.",
+      "narration_text": "The Noise Next Door: The Walkthrough. At Nik Bear Brown.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 6,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "the title on cream"
+          },
+          {
+            "at": "0.3",
+            "event": "@NikBearBrown beneath"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeTitleOutro",
+          "props": {
+            "title": "The Noise Next Door: The Walkthrough",
+            "slug": "claude-liam-the-noise-next-door-walkthrough"
+          },
+          "rendered": {
+            "out": "media/B14.mp4",
+            "at": "2026-12-21T02:14:50.347961+00:00"
+          }
+        }
+      },
+      "kind": "outro_voice",
+      "tail_hold_s": 1.0,
+      "actual_duration_s": 4.777,
+      "audio_file": "mp3/beat-B14.mp3",
+      "pad_applied_s": 4.777417,
+      "render_duration_s": 4.8,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B14.mp4",
+        "filled_by": "remotion:ClaudeTitleOutro",
+        "at": "2026-12-20T22:36:20"
+      }
+    }
+  ]
+}

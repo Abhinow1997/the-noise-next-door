@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 3840×2160 @ 30 FPS...
+FILM {"dev_point":"fire","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"camp","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home-c/Godot/app_userdata/The Noise Next Door"}
+FILM {"drawn":35,"event":"window_focus","in":false,"pos":[33.5,4.8],"process":35,"t_video":1.167,"tick":70}
+FILM {"down":true,"drawn":120,"event":"key","key":"F3","pos":[33.5,4.8],"process":120,"t_video":4.0,"tick":242}
+FILM {"down":false,"drawn":122,"event":"key","key":"F3","pos":[33.5,4.8],"process":122,"t_video":4.067,"tick":245}
+FILM {"drawn":123,"event":"f3_on","pos":[33.5,4.8],"process":123,"t_video":4.1,"tick":247}
+FILM {"down":true,"drawn":213,"event":"key","key":"Ctrl","pos":[33.5,4.8],"process":213,"t_video":7.1,"tick":427}
+FILM {"down":true,"drawn":213,"event":"key","key":"D","pos":[33.5,4.8],"process":213,"t_video":7.1,"tick":427}
+FILM {"down":true,"drawn":302,"event":"key","key":"S","pos":[36.32,5.51],"process":302,"t_video":10.067,"tick":605}
+FILM {"down":false,"drawn":307,"event":"key","key":"D","pos":[36.43,5.62],"process":307,"t_video":10.233,"tick":615}
+FILM {"down":false,"drawn":307,"event":"key","key":"S","pos":[36.43,5.62],"process":307,"t_video":10.233,"tick":615}
+FILM {"down":false,"drawn":307,"event":"key","key":"Ctrl","pos":[36.43,5.62],"process":307,"t_video":10.233,"tick":615}
+FILM {"awake":false,"drawn":337,"event":"by_bush","hiding":false,"ok":true,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[36.45,5.66],"process":337,"t_video":11.233,"tick":675}
+FILM {"down":true,"drawn":337,"event":"key","key":"Space","pos":[36.45,5.66],"process":337,"t_video":11.233,"tick":675}
+FILM {"down":false,"drawn":339,"event":"key","key":"Space","pos":[36.45,5.66],"process":339,"t_video":11.3,"tick":679}
+FILM {"drawn":340,"event":"laughed","pos":[36.45,5.66],"process":340,"t_video":11.333,"tick":681}
+FILM {"down":true,"drawn":358,"event":"key","key":"Ctrl","pos":[36.45,5.66],"process":358,"t_video":11.933,"tick":717}
+FILM {"down":true,"drawn":358,"event":"key","key":"D","pos":[36.45,5.66],"process":358,"t_video":11.933,"tick":717}
+FILM {"down":false,"drawn":385,"event":"key","key":"D","pos":[37.79,6.11],"process":385,"t_video":12.833,"tick":772}
+FILM {"down":false,"drawn":385,"event":"key","key":"Ctrl","pos":[37.79,6.11],"process":385,"t_video":12.833,"tick":772}
+FILM {"drawn":385,"event":"in_bush","hiding":false,"ok":true,"pos":[37.79,6.11],"process":385,"t_video":12.833,"tick":772}
+FILM {"awake":true,"drawn":400,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,39.26,2.12],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":400,"sent":[],"t_video":13.333,"tick":802}
+FILM {"awake":true,"drawn":415,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.88,2.6],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":415,"sent":[],"t_video":13.833,"tick":832}
+FILM {"drawn":430,"event":"window_focus","in":true,"pos":[38.0,6.2],"process":430,"t_video":14.333,"tick":860}
+FILM {"awake":true,"drawn":430,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.5,3.07],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":430,"sent":[],"t_video":14.333,"tick":862}
+FILM {"drawn":435,"event":"window_focus","in":false,"pos":[38.0,6.2],"process":435,"t_video":14.5,"tick":870}
+FILM {"awake":true,"drawn":445,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.13,3.54],["simple_girl",5,42.95,1.2],["fire_keeper",5,39.4,-1.75]],"pos":[38.0,6.2],"process":445,"sent":[],"t_video":14.833,"tick":892}
+FILM {"awake":true,"drawn":460,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.75,4.02],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":460,"sent":[],"t_video":15.333,"tick":922}
+FILM {"awake":true,"drawn":475,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.39,4.47],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":475,"sent":[],"t_video":15.833,"tick":952}
+FILM {"awake":true,"drawn":490,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":490,"sent":[],"t_video":16.333,"tick":982}
+FILM {"awake":true,"drawn":505,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":505,"sent":[],"t_video":16.833,"tick":1012}
+FILM {"awake":true,"drawn":520,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":520,"sent":[],"t_video":17.333,"tick":1042}
+FILM {"awake":true,"drawn":535,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":535,"sent":[],"t_video":17.833,"tick":1072}
+FILM {"awake":true,"drawn":550,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":550,"sent":[],"t_video":18.333,"tick":1102}
+FILM {"awake":true,"drawn":565,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":565,"sent":[],"t_video":18.833,"tick":1132}
+FILM {"awake":false,"drawn":580,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",5,37.64,4.19],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":580,"sent":[],"t_video":19.333,"tick":1162}
+FILM {"drawn":700,"event":"finish","ok":true,"pos":[38.0,6.2],"process":700,"t_video":23.333,"tick":1402,"why":"walked to it: [&\"lowpoly_man\"]"}
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/Dotbix/Work/Gamedev/film-takes/final-d54d16a/camp2.avi
+701 frames at 30 FPS (movie length: 00:00:23:11), recorded in 00:05:01 (7% of real-time speed).
+CPU render time: 2.36 seconds (average: 3.37 ms/frame)
+GPU render time: 23.57 seconds (average: 33.63 ms/frame)
+Encoding time: 70.70 seconds (average: 100.86 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

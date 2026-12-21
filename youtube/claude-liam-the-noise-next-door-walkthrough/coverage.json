@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "game": {
+    "name": "The Noise Next Door",
+    "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+    "commit": "d54d16a",
+    "build_id_method": "sha256 of `git ls-tree -r d54d16a`"
+  },
+  "captures": {
+    "launch": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "scripted-input",
+      "input_log": "capture/launch-inputs.jsonl",
+      "path": "capture/launch.mp4",
+      "sha256": "cdfc2a684c8b6495a200b532a5f886f1002dcce91bcf3af073c375fbfe97ff7d"
+    },
+    "camp2": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "scripted-input",
+      "input_log": "capture/camp2-inputs.jsonl",
+      "path": "capture/camp2.mp4",
+      "sha256": "c908dde4e0b4b762c452c773121e16bab8fcc77d806e71ead2a6e46405caef57"
+    },
+    "run": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "scripted-input",
+      "input_log": "capture/run-inputs.jsonl",
+      "path": "capture/run.mp4",
+      "sha256": "947af5460523bed19bd0700ced1a2ca81771a8cad3d03d27c9c4849b46c62b14"
+    },
+    "continue2": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "scripted-input",
+      "input_log": "capture/continue2-inputs.jsonl",
+      "path": "capture/continue2.mp4",
+      "sha256": "58a5746414bbe31ff2a79e5284816b2b08ba26eaee9329daf2e342bc8ea6b03b"
+    },
+    "home": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "scripted-input",
+      "input_log": "capture/home-inputs.jsonl",
+      "path": "capture/home.mp4",
+      "sha256": "278937ec63b249053e1ae31f884e84ed712a4c4cf335bf7980ca13010d7ff5a1"
+    },
+    "city-human": {
+      "build_id": "91c0bcaf279c62470bccb706f08cd61adf19c97b2a7a22ea9b1cf6cdc7b62569",
+      "method": "human-input",
+      "input_log": "capture/city-human-inputs.md",
+      "path": "capture/city-human.mp4",
+      "sha256": "b7117ad6aa46cb1b3d1346bd4318d31593b9267e00c2dea7df9c9303bc91e898"
+    }
+  },
+  "features": [
+    {
+      "id": "title",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "launch",
+          "beat_id": "B02",
+          "start_s": 0.0,
+          "action_s": 3.6,
+          "end_s": 9.4,
+          "observation": "The title over his tree; Continue faint, New Game picked; Enter at 3.6 s.",
+          "riff": "No save yet, so New Game."
+        }
+      ]
+    },
+    {
+      "id": "wake-leap",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "launch",
+          "beat_id": "B03",
+          "start_s": 9.4,
+          "action_s": 10.5,
+          "end_s": 12.0,
+          "observation": "'Move to wake up' shows; F at 10.5 s; he's out of the hollow by 11.2 s.",
+          "riff": "Out of the hollow."
+        }
+      ]
+    },
+    {
+      "id": "jump",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "launch",
+          "beat_id": "B03",
+          "start_s": 15.0,
+          "action_s": 16.0,
+          "end_s": 17.5,
+          "observation": "F on the trail at 16.0 s: the rig's jump clip.",
+          "riff": "Assignment Seven's jump."
+        }
+      ]
+    },
+    {
+      "id": "moth-guide",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "launch",
+          "beat_id": "B03",
+          "start_s": 17.0,
+          "action_s": 18.0,
+          "end_s": 25.0,
+          "observation": "A small moth just ahead of his nose on the trail (frame at 18 s).",
+          "riff": "The moth leads."
+        }
+      ]
+    },
+    {
+      "id": "camp",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "camp2",
+          "beat_id": "B04",
+          "start_s": 0.0,
+          "action_s": 2.0,
+          "end_s": 4.1,
+          "observation": "The camp at F1's fire point: cones, the fire's smoke, the cooler on the table.",
+          "riff": "Earlier assignments in place."
+        }
+      ]
+    },
+    {
+      "id": "f3-map",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "camp2",
+          "beat_id": "B04",
+          "start_s": 3.0,
+          "action_s": 4.1,
+          "end_s": 11.0,
+          "observation": "F3 at 4.1 s: the label 'Occupancy map (F3) asleep'.",
+          "riff": "The shared map, asleep."
+        }
+      ]
+    },
+    {
+      "id": "one-man-sent",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "camp2",
+          "beat_id": "B05",
+          "start_s": 11.0,
+          "action_s": 13.3,
+          "end_s": 17.5,
+          "observation": "The laugh at 11.3 s; the map wakes with one lead; a ring and a line to the lowpoly man, who walks to it (state INVESTIGATE).",
+          "riff": "One man to the noise."
+        }
+      ]
+    },
+    {
+      "id": "others-look",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "camp2",
+          "beat_id": "B05",
+          "start_s": 11.0,
+          "action_s": 13.3,
+          "end_s": 17.5,
+          "observation": "The girl and the keeper turn with '?' where they stand, then go back to work.",
+          "riff": "The rest only look."
+        }
+      ]
+    },
+    {
+      "id": "map-sleeps",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "camp2",
+          "beat_id": "B06",
+          "start_s": 17.5,
+          "action_s": 19.3,
+          "end_s": 23.3,
+          "observation": "Cells clear blue as he looks; leads 0 and the map asleep at 19.3 s.",
+          "riff": "Back to sleep."
+        }
+      ]
+    },
+    {
+      "id": "chase-roll",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "run",
+          "beat_id": "B07",
+          "start_s": 0.0,
+          "action_s": 14.0,
+          "end_s": 15.0,
+          "observation": "'RUN!', the gully, 'Sneak under' at the slab (8.8 s), the roll at 14.0 s, out of the keys.",
+          "riff": "Down to the road."
+        }
+      ]
+    },
+    {
+      "id": "card-save",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "run",
+          "beat_id": "B08",
+          "start_s": 15.0,
+          "action_s": 20.3,
+          "end_s": 24.6,
+          "observation": "The car's near miss, the card 'To be continued / Next: the city'; save.cfg seen at 20.3 s ([meta] version=1, [game] level=2); the title, Continue lit.",
+          "riff": "The save is written."
+        }
+      ]
+    },
+    {
+      "id": "continue",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "continue2",
+          "beat_id": "B09",
+          "start_s": 0.0,
+          "action_s": 3.6,
+          "end_s": 20.0,
+          "observation": "A new process, the same user folder: Continue chosen at 3.6 s; Level 2 opens.",
+          "riff": "The save outlived a restart."
+        }
+      ]
+    },
+    {
+      "id": "car-hit",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "city-human",
+          "beat_id": "B10",
+          "start_s": 9.0,
+          "action_s": 12.0,
+          "end_s": 14.0,
+          "observation": "Human input: a car reaches him at ~12.0 s; curled and thrown back at ~12.5 s.",
+          "riff": "Hit by a car."
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "city-human",
+          "beat_id": "B10",
+          "start_s": 12.0,
+          "action_s": 12.75,
+          "end_s": 38.6,
+          "observation": "On the verge again at ~12.75 s; crosses, sneaks under the town fence, the road task ticked.",
+          "riff": "A strip of road, not the level."
+        }
+      ]
+    },
+    {
+      "id": "ending",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "home",
+          "beat_id": "B11",
+          "start_s": 0.0,
+          "action_s": 24.0,
+          "end_s": 32.0,
+          "observation": "The van at his tree, the carrier, the van away, him asleep, 'The End?', the title (28.1 s).",
+          "riff": "Home."
+        }
+      ]
+    },
+    {
+      "id": "level-3",
+      "status": "planned",
+      "reason": "The GDD 1.x third level, the block: never built (the pitch ledger's 'dropped').",
+      "evidence": []
+    }
+  ]
+}

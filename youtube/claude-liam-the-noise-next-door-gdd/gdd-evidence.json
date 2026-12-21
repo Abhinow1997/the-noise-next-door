@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "document": {
+  "path": "evidence/GDD.md",
+  "version": "2.0, 20 Dec 2026",
+  "sha256": "cadd30d74f330e9351e2ada41d503c8d67a0961ae494f1eba9a6f3653d5f271a"
+ },
+ "sections": [
+  {
+   "heading": "How to read this version: the status labels",
+   "beat_ids": [
+    "B02"
+   ]
+  },
+  {
+   "heading": "1. Name of the game",
+   "beat_ids": [
+    "B03"
+   ]
+  },
+  {
+   "heading": "2. Concept",
+   "beat_ids": [
+    "B03"
+   ]
+  },
+  {
+   "heading": "3. Game flow",
+   "beat_ids": [
+    "B04",
+    "B05",
+    "B06"
+   ]
+  },
+  {
+   "heading": "4. Game elements and assets",
+   "beat_ids": [
+    "B07"
+   ]
+  },
+  {
+   "heading": "5. Main character",
+   "beat_ids": [
+    "B08"
+   ]
+  },
+  {
+   "heading": "6. Story",
+   "beat_ids": [
+    "B08"
+   ]
+  },
+  {
+   "heading": "7. Gameplay",
+   "beat_ids": [
+    "B09",
+    "B10",
+    "B11"
+   ]
+  },
+  {
+   "heading": "8. Graphics and styling",
+   "beat_ids": [
+    "B12"
+   ]
+  },
+  {
+   "heading": "9. Music and sound effects",
+   "beat_ids": [
+    "B12"
+   ]
+  },
+  {
+   "heading": "10. Technical description",
+   "beat_ids": [
+    "B13"
+   ]
+  },
+  {
+   "heading": "Provenance",
+   "beat_ids": [
+    "B02"
+   ]
+  }
+ ],
+ "excerpts": [
+  {
+   "beat_id": "B02",
+   "start_line": 22,
+   "end_line": 22,
+   "text": "- **What \"tested\" doesn't mean:** a passing test checks the code, not the play. It says nothing about whether the game is fun, fair or readable. No playtest result is recorded in this document."
+  },
+  {
+   "beat_id": "B03",
+   "start_line": 44,
+   "end_line": 44,
+   "text": "**As built (2.0):** two levels, each free to roam within its own edges, each with its own task list. **[tested]** `test_city_ground.gd` (every area of the town reached on foot, and its edges hold him), `--camp-test`. Whether the mix of realism and slapstick lands is **[human decision pending]**."
+  },
+  {
+   "beat_id": "B04",
+   "start_line": 87,
+   "end_line": 87,
+   "text": "7. **Ending.** He's caught, the camper drives him home, and the epilogue starts the next party."
+  },
+  {
+   "beat_id": "B05",
+   "start_line": 96,
+   "end_line": 96,
+   "text": "**Saving.** The game has save states. The player can't select a stage: the levels are played in order."
+  },
+  {
+   "beat_id": "B08",
+   "start_line": 204,
+   "end_line": 204,
+   "text": "  - At the end he gives it back to the camper: **[implemented]**, as `test_home.gd` fails."
+  },
+  {
+   "beat_id": "B09",
+   "start_line": 292,
+   "end_line": 292,
+   "text": "- **One man to each noise:** every noise they hear is a lead, and one man is sent to each: the free man with the shortest walk. The others turn and look from where they stand. The girl is never sent. **[tested]**"
+  },
+  {
+   "beat_id": "B10",
+   "start_line": 315,
+   "end_line": 315,
+   "text": "**As built (2.0):** two levels and an ending. The block isn't built (**[proposed]**). The levels are separate scenes: the card and the save connect them."
+  },
+  {
+   "beat_id": "B11",
+   "start_line": 382,
+   "end_line": 382,
+   "text": "- **One exception, against my \"no losing\":** the catcher's fight can be lost. Netted three times in a round, he's shut in the carrier, and the scene starts again at that round. That's a reload. **[tested]** `test_caught.gd`, `test_fight.gd`."
+  },
+  {
+   "beat_id": "B12",
+   "start_line": 450,
+   "end_line": 450,
+   "text": "**As built (2.0):** not all piano any more. The chase's gallop has a tuba and pizzicato strings, and the city's theme has piano, bass and clarinet."
+  },
+  {
+   "beat_id": "B13",
+   "start_line": 498,
+   "end_line": 498,
+   "text": "| **Platform** | A Windows PC. The window is 1280 × 720. A Windows Desktop export preset, exported and run headless on 20 Dec 2026 (run 6) | **[implemented]**. Playing the exported build in a window: mine, **[human decision pending]** |"
+  }
+ ],
+ "evidence": []
+}

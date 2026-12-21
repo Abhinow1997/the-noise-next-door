@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 3840×2160 @ 30 FPS...
+FILM {"dev_point":"fire","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"camp","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home/Godot/app_userdata/The Noise Next Door"}
+FILM {"down":true,"drawn":45,"event":"key","key":"F3","pos":[33.5,4.8],"process":45,"t_video":1.5,"tick":92}
+FILM {"down":false,"drawn":47,"event":"key","key":"F3","pos":[33.5,4.8],"process":47,"t_video":1.567,"tick":95}
+FILM {"drawn":48,"event":"f3_on","pos":[33.5,4.8],"process":48,"t_video":1.6,"tick":97}
+FILM {"down":true,"drawn":78,"event":"key","key":"Ctrl","pos":[33.5,4.8],"process":78,"t_video":2.6,"tick":157}
+FILM {"down":true,"drawn":78,"event":"key","key":"D","pos":[33.5,4.8],"process":78,"t_video":2.6,"tick":157}
+FILM {"down":true,"drawn":167,"event":"key","key":"S","pos":[36.32,5.51],"process":167,"t_video":5.567,"tick":335}
+FILM {"down":false,"drawn":172,"event":"key","key":"D","pos":[36.43,5.62],"process":172,"t_video":5.733,"tick":345}
+FILM {"down":false,"drawn":172,"event":"key","key":"S","pos":[36.43,5.62],"process":172,"t_video":5.733,"tick":345}
+FILM {"down":false,"drawn":172,"event":"key","key":"Ctrl","pos":[36.43,5.62],"process":172,"t_video":5.733,"tick":345}
+FILM {"awake":false,"drawn":202,"event":"by_bush","hiding":false,"ok":true,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[36.45,5.66],"process":202,"t_video":6.733,"tick":405}
+FILM {"down":true,"drawn":202,"event":"key","key":"Space","pos":[36.45,5.66],"process":202,"t_video":6.733,"tick":405}
+FILM {"down":false,"drawn":204,"event":"key","key":"Space","pos":[36.45,5.66],"process":204,"t_video":6.8,"tick":409}
+FILM {"drawn":205,"event":"laughed","pos":[36.45,5.66],"process":205,"t_video":6.833,"tick":411}
+FILM {"down":true,"drawn":223,"event":"key","key":"Ctrl","pos":[36.45,5.66],"process":223,"t_video":7.433,"tick":447}
+FILM {"down":true,"drawn":223,"event":"key","key":"D","pos":[36.45,5.66],"process":223,"t_video":7.433,"tick":447}
+FILM {"down":false,"drawn":250,"event":"key","key":"D","pos":[37.79,6.11],"process":250,"t_video":8.333,"tick":502}
+FILM {"down":false,"drawn":250,"event":"key","key":"Ctrl","pos":[37.79,6.11],"process":250,"t_video":8.333,"tick":502}
+FILM {"drawn":250,"event":"in_bush","hiding":false,"ok":true,"pos":[37.79,6.11],"process":250,"t_video":8.333,"tick":502}
+FILM {"awake":true,"drawn":265,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,39.26,2.12],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":265,"sent":[],"t_video":8.833,"tick":532}
+FILM {"awake":true,"drawn":280,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.88,2.6],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":280,"sent":[],"t_video":9.333,"tick":562}
+FILM {"awake":true,"drawn":295,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.5,3.07],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":295,"sent":[],"t_video":9.833,"tick":592}
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/Dotbix/Work/Gamedev/film-takes/pilot-camp.avi
+300 frames at 30 FPS (movie length: 00:00:10:00), recorded in 00:01:24 (11% of real-time speed).
+CPU render time: 0.55 seconds (average: 1.84 ms/frame)
+GPU render time: 13.98 seconds (average: 46.61 ms/frame)
+Encoding time: 14.97 seconds (average: 49.89 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

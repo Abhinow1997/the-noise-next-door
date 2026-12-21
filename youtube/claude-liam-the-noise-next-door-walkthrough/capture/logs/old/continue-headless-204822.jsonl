@@ -1,0 +1,10 @@
+{"dev_point":"","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"continue","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home/Godot/app_userdata/The Noise Next Door"}
+{"drawn":0,"event":"title_seen","pos":[0.0,0.13],"process":105,"save_exists":false,"t_video":0.0,"tick":212}
+{"down":true,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":105,"t_video":0.0,"tick":212}
+{"down":false,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":107,"t_video":0.0,"tick":215}
+{"drawn":0,"event":"continue_chosen","pos":[0.0,0.13],"process":108,"t_video":0.0,"tick":217}
+{"drawn":0,"event":"city","in_city":false,"pos":[0.0,0.13],"process":408,"t_video":0.0,"tick":817}
+{"down":true,"drawn":0,"event":"key","key":"D","pos":[0.0,0.13],"process":618,"t_video":0.0,"tick":1237}
+{"down":false,"drawn":0,"event":"key","key":"D","pos":[4.63,3.78],"process":740,"t_video":0.0,"tick":1481}
+{"drawn":0,"event":"across","hits":0,"pos":[4.63,3.78],"process":740,"t_video":0.0,"tick":1481,"x":4.62966251373291}
+{"drawn":0,"event":"finish","ok":false,"pos":[4.78,3.82],"process":830,"t_video":0.0,"tick":1661,"why":"hit 0 time(s), then across"}

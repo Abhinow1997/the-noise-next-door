@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FILM {"dev_point":"","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"launch","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home-dry/Godot/app_userdata/The Noise Next Door"}
+FILM {"drawn":0,"event":"title_seen","pos":[0.0,0.13],"process":105,"t_video":0.0,"tick":212}
+FILM {"down":true,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":105,"t_video":0.0,"tick":212}
+FILM {"down":false,"drawn":0,"event":"key","key":"Enter","pos":[0.0,0.13],"process":107,"t_video":0.0,"tick":215}
+FILM {"drawn":0,"event":"new_game_chosen","pos":[0.0,0.13],"process":108,"t_video":0.0,"tick":217}
+FILM {"drawn":0,"event":"wake_prompt","pos":[0.0,0.13],"process":282,"t_video":0.0,"tick":565,"up":true}
+FILM {"down":true,"drawn":0,"event":"key","key":"F","pos":[0.0,0.13],"process":312,"t_video":0.0,"tick":625}
+FILM {"down":false,"drawn":0,"event":"key","key":"F","pos":[0.0,0.14],"process":314,"t_video":0.0,"tick":629}
+FILM {"drawn":0,"event":"jump_pressed","pos":[0.0,0.16],"process":315,"t_video":0.0,"tick":631}
+FILM {"down":true,"drawn":0,"event":"key","key":"D","pos":[0.0,2.56],"process":390,"t_video":0.0,"tick":781}
+FILM {"drawn":0,"event":"ground_jump","pos":[5.6,4.02],"process":480,"t_video":0.0,"tick":962}
+FILM {"down":true,"drawn":0,"event":"key","key":"F","pos":[5.6,4.02],"process":480,"t_video":0.0,"tick":962}
+FILM {"down":false,"drawn":0,"event":"key","key":"F","pos":[5.73,4.06],"process":482,"t_video":0.0,"tick":966}
+FILM {"down":true,"drawn":0,"event":"key","key":"Shift","pos":[7.35,4.46],"process":507,"t_video":0.0,"tick":1016}
+FILM {"down":true,"drawn":0,"event":"key","key":"S","pos":[9.17,4.91],"process":523,"t_video":0.0,"tick":1047}
+FILM {"down":false,"drawn":0,"event":"key","key":"S","pos":[10.08,6.15],"process":535,"t_video":0.0,"tick":1071}
+FILM {"down":true,"drawn":0,"event":"key","key":"W","pos":[14.75,7.46],"process":572,"t_video":0.0,"tick":1145}
+FILM {"down":false,"drawn":0,"event":"key","key":"W","pos":[17.1,6.22],"process":592,"t_video":0.0,"tick":1186}
+FILM {"down":true,"drawn":0,"event":"key","key":"W","pos":[20.75,7.03],"process":621,"t_video":0.0,"tick":1243}
+FILM {"down":false,"drawn":0,"event":"key","key":"W","pos":[22.58,6.09],"process":637,"t_video":0.0,"tick":1275}
+FILM {"down":true,"drawn":0,"event":"key","key":"W","pos":[25.9,6.78],"process":663,"t_video":0.0,"tick":1327}
+FILM {"down":false,"drawn":0,"event":"key","key":"W","pos":[28.14,5.6],"process":682,"t_video":0.0,"tick":1366}
+FILM {"down":true,"drawn":0,"event":"key","key":"W","pos":[29.52,5.85],"process":693,"t_video":0.0,"tick":1388}
+FILM {"down":false,"drawn":0,"event":"key","key":"W","pos":[32.09,4.42],"process":716,"t_video":0.0,"tick":1433}
+FILM {"down":true,"drawn":0,"event":"key","key":"W","pos":[33.47,4.62],"process":727,"t_video":0.0,"tick":1455}
+FILM {"down":false,"drawn":0,"event":"key","key":"D","pos":[36.04,3.84],"process":748,"t_video":0.0,"tick":1498}
+FILM {"down":false,"drawn":0,"event":"key","key":"W","pos":[36.04,3.84],"process":748,"t_video":0.0,"tick":1498}
+FILM {"down":false,"drawn":0,"event":"key","key":"Shift","pos":[36.04,3.84],"process":748,"t_video":0.0,"tick":1498}
+FILM {"drawn":0,"event":"finish","ok":true,"pos":[36.57,3.84],"process":1018,"t_video":0.0,"tick":2038,"why":"trail followed to the camp's edge"}
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

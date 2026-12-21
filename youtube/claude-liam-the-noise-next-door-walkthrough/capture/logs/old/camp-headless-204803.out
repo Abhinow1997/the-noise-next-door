@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FILM {"dev_point":"fire","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"camp","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home/Godot/app_userdata/The Noise Next Door"}
+FILM {"down":true,"drawn":0,"event":"key","key":"F3","pos":[33.5,4.8],"process":45,"t_video":0.0,"tick":92}
+FILM {"down":false,"drawn":0,"event":"key","key":"F3","pos":[33.5,4.8],"process":47,"t_video":0.0,"tick":95}
+FILM {"drawn":0,"event":"f3_on","pos":[33.5,4.8],"process":48,"t_video":0.0,"tick":97}
+FILM {"down":true,"drawn":0,"event":"key","key":"Ctrl","pos":[33.5,4.8],"process":78,"t_video":0.0,"tick":157}
+FILM {"down":true,"drawn":0,"event":"key","key":"D","pos":[33.5,4.8],"process":78,"t_video":0.0,"tick":157}
+FILM {"down":false,"drawn":0,"event":"key","key":"D","pos":[37.8,6.09],"process":198,"t_video":0.0,"tick":397}
+FILM {"down":false,"drawn":0,"event":"key","key":"Ctrl","pos":[37.8,6.09],"process":198,"t_video":0.0,"tick":397}
+FILM {"drawn":0,"event":"at_bush","hiding":true,"ok":true,"pos":[38.0,6.2],"process":207,"t_video":0.0,"tick":415}
+FILM {"awake":false,"drawn":0,"event":"before_laugh","leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":267,"t_video":0.0,"tick":535}
+FILM {"down":true,"drawn":0,"event":"key","key":"Space","pos":[38.0,6.2],"process":267,"t_video":0.0,"tick":535}
+FILM {"down":false,"drawn":0,"event":"key","key":"Space","pos":[38.0,6.2],"process":269,"t_video":0.0,"tick":539}
+FILM {"drawn":0,"event":"laughed","pos":[38.0,6.2],"process":270,"t_video":0.0,"tick":541}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":285,"sent":[],"t_video":0.0,"tick":571}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":300,"sent":[],"t_video":0.0,"tick":601}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":315,"sent":[],"t_video":0.0,"tick":631}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":330,"sent":[],"t_video":0.0,"tick":661}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":345,"sent":[],"t_video":0.0,"tick":691}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":360,"sent":[],"t_video":0.0,"tick":721}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":375,"sent":[],"t_video":0.0,"tick":751}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":390,"sent":[],"t_video":0.0,"tick":781}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":405,"sent":[],"t_video":0.0,"tick":811}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":420,"sent":[],"t_video":0.0,"tick":841}
+FILM {"drawn":0,"event":"finish","ok":false,"pos":[38.0,6.2],"process":480,"t_video":0.0,"tick":961,"why":"nobody sent"}
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

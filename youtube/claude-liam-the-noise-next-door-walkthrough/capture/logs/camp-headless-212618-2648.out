@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FILM {"dev_point":"fire","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"camp","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home-dry/Godot/app_userdata/The Noise Next Door"}
+FILM {"down":true,"drawn":0,"event":"key","key":"F3","pos":[33.5,4.8],"process":45,"t_video":0.0,"tick":92}
+FILM {"down":false,"drawn":0,"event":"key","key":"F3","pos":[33.5,4.8],"process":47,"t_video":0.0,"tick":95}
+FILM {"drawn":0,"event":"f3_on","pos":[33.5,4.8],"process":48,"t_video":0.0,"tick":97}
+FILM {"down":true,"drawn":0,"event":"key","key":"Ctrl","pos":[33.5,4.8],"process":78,"t_video":0.0,"tick":157}
+FILM {"down":true,"drawn":0,"event":"key","key":"D","pos":[33.5,4.8],"process":78,"t_video":0.0,"tick":157}
+FILM {"down":true,"drawn":0,"event":"key","key":"S","pos":[36.32,5.51],"process":167,"t_video":0.0,"tick":335}
+FILM {"down":false,"drawn":0,"event":"key","key":"D","pos":[36.43,5.62],"process":172,"t_video":0.0,"tick":345}
+FILM {"down":false,"drawn":0,"event":"key","key":"S","pos":[36.43,5.62],"process":172,"t_video":0.0,"tick":345}
+FILM {"down":false,"drawn":0,"event":"key","key":"Ctrl","pos":[36.43,5.62],"process":172,"t_video":0.0,"tick":345}
+FILM {"awake":false,"drawn":0,"event":"by_bush","hiding":false,"ok":true,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",0,40.35,0.75],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[36.45,5.66],"process":202,"t_video":0.0,"tick":405}
+FILM {"down":true,"drawn":0,"event":"key","key":"Space","pos":[36.45,5.66],"process":202,"t_video":0.0,"tick":405}
+FILM {"down":false,"drawn":0,"event":"key","key":"Space","pos":[36.45,5.66],"process":204,"t_video":0.0,"tick":409}
+FILM {"drawn":0,"event":"laughed","pos":[36.45,5.66],"process":205,"t_video":0.0,"tick":411}
+FILM {"down":true,"drawn":0,"event":"key","key":"Ctrl","pos":[36.45,5.66],"process":223,"t_video":0.0,"tick":447}
+FILM {"down":true,"drawn":0,"event":"key","key":"D","pos":[36.45,5.66],"process":223,"t_video":0.0,"tick":447}
+FILM {"down":false,"drawn":0,"event":"key","key":"D","pos":[37.79,6.11],"process":250,"t_video":0.0,"tick":502}
+FILM {"down":false,"drawn":0,"event":"key","key":"Ctrl","pos":[37.79,6.11],"process":250,"t_video":0.0,"tick":502}
+FILM {"drawn":0,"event":"in_bush","hiding":false,"ok":true,"pos":[37.79,6.11],"process":250,"t_video":0.0,"tick":502}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,39.26,2.12],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":265,"sent":[],"t_video":0.0,"tick":532}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.88,2.6],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":280,"sent":[],"t_video":0.0,"tick":562}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.5,3.07],["simple_girl",8,42.95,1.2],["fire_keeper",8,39.4,-1.75]],"pos":[38.0,6.2],"process":295,"sent":[],"t_video":0.0,"tick":592}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,38.13,3.54],["simple_girl",5,42.95,1.2],["fire_keeper",5,39.4,-1.75]],"pos":[38.0,6.2],"process":310,"sent":[],"t_video":0.0,"tick":622}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.75,4.02],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":325,"sent":[],"t_video":0.0,"tick":652}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.39,4.47],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":340,"sent":[],"t_video":0.0,"tick":682}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":355,"sent":[],"t_video":0.0,"tick":712}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":370,"sent":[],"t_video":0.0,"tick":742}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":385,"sent":[],"t_video":0.0,"tick":772}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":400,"sent":[],"t_video":0.0,"tick":802}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":415,"sent":[],"t_video":0.0,"tick":832}
+FILM {"awake":true,"drawn":0,"event":"watch","hiding":true,"leads":1,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",8,37.37,4.49],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":430,"sent":[],"t_video":0.0,"tick":862}
+FILM {"awake":false,"drawn":0,"event":"watch","hiding":true,"leads":0,"people":[["chubby_boy",0,50.28,4.85],["lowpoly_man",5,37.64,4.19],["simple_girl",0,42.95,1.2],["fire_keeper",0,39.4,-1.75]],"pos":[38.0,6.2],"process":445,"sent":[],"t_video":0.0,"tick":892}
+FILM {"drawn":0,"event":"finish","ok":true,"pos":[38.0,6.2],"process":505,"t_video":0.0,"tick":1012,"why":"walked to it: [&\"lowpoly_man\"]"}

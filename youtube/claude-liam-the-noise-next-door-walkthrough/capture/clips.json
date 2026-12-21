@@ -1,0 +1,19 @@
+{"label": "SCRIPTED INPUT · not a playtest", "revision": "d54d16a", "game_db": -16,
+ "takes": {"launch": {"start": "from launch"},
+           "camp2": {"start": "F1 start point 'fire'"},
+           "run": {"start": "F1 start point 'run'"},
+           "continue2": {"start": "relaunched, the same user folder"},
+           "city-human": {"start": "F1 start point 'city'", "label": "HUMAN INPUT · the author playing"},
+           "home": {"start": "F1 start point 'home'"}},
+ "segments": [
+  {"beat": "B02", "take": "launch", "start": 0.0, "end": 9.4},
+  {"beat": "B03", "take": "launch", "start": 9.4, "end": 33.9},
+  {"beat": "B04", "take": "camp2", "start": 0.0, "end": 11.0},
+  {"beat": "B05", "take": "camp2", "start": 11.0, "end": 17.5},
+  {"beat": "B06", "take": "camp2", "start": 17.5, "end": 23.3},
+  {"beat": "B07", "take": "run", "start": 0.0, "end": 15.0},
+  {"beat": "B08", "take": "run", "start": 15.0, "end": 24.6},
+  {"beat": "B09", "take": "continue2", "start": 0.0, "end": 20.0},
+  {"beat": "B10", "take": "city-human", "start": 9.0, "end": 38.6, "note": "upscaled 3x from 1280 x 720"},
+  {"beat": "B11", "take": "home", "start": 0.0, "end": 32.0}
+ ]}

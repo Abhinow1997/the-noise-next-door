@@ -1,0 +1,1324 @@
+{
+  "metadata": {
+    "title": "The Noise Next Door: The GDD Against the Build",
+    "slug": "claude-liam-the-noise-next-door-gdd",
+    "topic": "CSYE 7270 · ASSIGNMENT 10 · THE GDD",
+    "kind": "gdd",
+    "skill": "godot-gdd",
+    "mode": "walker",
+    "playlist": "The Noise Next Door",
+    "brand": "claude-liam",
+    "audience": "the course's graders and fellow students",
+    "register": "Design review",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "palette": "claude",
+    "style_preset": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "contain",
+    "captions": false,
+    "folderLabel": "the-noise-next-door",
+    "greeting": "Merhaba, Liam",
+    "greeting_note": "hello lexicon: Merhaba (Turkish). Liam never takes Wagwan (ai-explainer SKILL.md).",
+    "persona": "Liam (in for Bear)",
+    "presenter": "Liam (in for Bear)",
+    "in_for_bear": true,
+    "final_height": 2160,
+    "fps": 30,
+    "gdd": {
+      "path": "evidence/GDD.md",
+      "version": "2.0, 20 Dec 2026",
+      "sha256": "cadd30d74f330e9351e2ada41d503c8d67a0961ae494f1eba9a6f3653d5f271a"
+    },
+    "game": {
+      "name": "The Noise Next Door",
+      "revision": "d54d16a"
+    }
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "ASK",
+      "narration_text": "Merhaba — this is Liam, in for Bear. The Noise Next Door has a design document, and a build that outgrew it. The ask was to walk that document, section by section, against the build being handed in, and keep four things apart: what it proposed, what got built, what's tested, and what's still the author's call.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.02",
+            "event": "composer card on cream"
+          },
+          {
+            "at": "0.28",
+            "event": "the Walker ask types"
+          },
+          {
+            "at": "0.75",
+            "event": "three result lines"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "greeting": "Merhaba, Liam",
+            "topic": "CSYE 7270 · A10 · THE ASK, RECONSTRUCTED",
+            "segment": "The Noise Next Door",
+            "command": "Please use Walker to convert my game design document about a raccoon who wrecks the noisy camping party next door into a check against the build I'm handing in: what it proposed, what's built, what's tested, and what's still my call.",
+            "runningText": "reading GDD.md 2.0, CHANGE-BRIEF.md and the test logs…",
+            "folderLabel": "the-noise-next-door",
+            "modelLabel": "Opus 5.5",
+            "effortLabel": "High",
+            "output": [
+              "Every GDD section, with its label.",
+              "Built claims shown, with their tests.",
+              "Open calls left to the author."
+            ],
+            "animateTyping": true
+          },
+          "rendered": {
+            "out": "media/B00.mp4",
+            "at": "2026-12-21T02:24:43.844552+00:00"
+          }
+        }
+      },
+      "role_note": "WALKER B00. The composer is a reconstruction of the ask (eyebrow says so).",
+      "actual_duration_s": 15.89,
+      "audio_file": "mp3/beat-B00.mp3"
+    },
+    {
+      "beat_id": "B01",
+      "act": "BLUF",
+      "narration_text": "It's tempting to read a design document as a test report. Version two point oh isn't one. It labels every claim: proposed, implemented, tested, or a decision still pending, and it keeps them apart.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "typing begins in the lead silence"
+          },
+          {
+            "at": "0.3",
+            "event": "'tested' struck, 'labelled' typed"
+          }
+        ],
+        "remotion": {
+          "pattern": "BrutalistHesitantWriter",
+          "props": {
+            "contextTitle": "BLUF",
+            "text": "Every claim in the GDD is tested.\nFour labels, and the evidence for each,\nkept apart.",
+            "triggerWords": "tested",
+            "replacementWords": "labelled",
+            "fontSize": 84,
+            "lineSpacing": 2.7,
+            "align": "center",
+            "seed": "2026",
+            "mistakeRate": 2,
+            "hesitateWithin": 0,
+            "hesitateBetween": 1,
+            "charMs": 8,
+            "durationSeconds": 12.577,
+            "ink": "#3D3929",
+            "accent": "#D97757",
+            "bg": "#FAF9F5"
+          },
+          "rendered": {
+            "out": "media/B01.mp4",
+            "at": "2026-12-21T02:26:04.956610+00:00"
+          }
+        }
+      },
+      "role_note": "WALKER B01. Misconception: a GDD as a test report.",
+      "lead_silence_s": 0.8,
+      "actual_duration_s": 12.577,
+      "audio_file": "mp3/beat-B01.mp3",
+      "pad_applied_s": 12.577417
+    },
+    {
+      "beat_id": "B02",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "How to read this version: the status labels",
+        "Provenance"
+      ],
+      "narration_text": "The labels come first. Proposed means designed, not built. Implemented means it's in the code with no passing test. Tested means a named test passes. Pending is the author's call. And the document says it itself: a passing test checks the code, not the play. Its provenance says who wrote what: the design is the author's; sections four and ten, and these labels, were drafted by Claude Code.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 26,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the four labels light in turn"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "Four labels",
+            "section": "How to read this version · and Provenance",
+            "excerpt": "- **What \"tested\" doesn't mean:** a passing test checks the code, not the play. It says nothing about whether the game is fun, fair or readable. No playtest result is recorded in this document.",
+            "source": "GDD.md 2.0, its opening section, line 22 · v2.0, sha256 cadd30d74f33",
+            "status": "HOW THE DOCUMENT SORTS ITS CLAIMS",
+            "visualLabel": "The four labels, as GDD 2.0 defines them",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "proposed",
+                "text": "Designed, not built"
+              },
+              {
+                "label": "implemented",
+                "text": "In the code, with no passing test"
+              },
+              {
+                "label": "tested",
+                "text": "A named automated test passes"
+              },
+              {
+                "label": "human decision pending",
+                "text": "The author's call: fun, feel, what reads in play"
+              }
+            ],
+            "cues": [
+              {
+                "at": 3.0,
+                "card": 0
+              },
+              {
+                "at": 7.0,
+                "card": 1
+              },
+              {
+                "at": 10.99,
+                "card": 2
+              },
+              {
+                "at": 14.99,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 19.99,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B02.mp4",
+            "at": "2026-12-21T02:38:42.064349+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        22,
+        22
+      ],
+      "actual_duration_s": 19.99,
+      "audio_file": "mp3/beat-B02.mp3"
+    },
+    {
+      "beat_id": "B03",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "1. Name of the game",
+        "2. Concept"
+      ],
+      "narration_text": "Sections one and two: the name, and the concept. As built, there are two levels, each free to roam within its own edges, and a test walks them. It isn't the one connected world the design asked for: Level Two is built in Level One's place, and the save is the way between them. Genre, tone and the target player are pending, because no player has checked them. The controller is still proposed.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the four cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "What the game is",
+            "section": "2. Concept",
+            "excerpt": "**As built (2.0):** two levels, each free to roam within its own edges, each with its own task list. **[tested]** `test_city_ground.gd` (every area of the town reached on foot, and its edges hold him), `--camp-test`. Whether the mix of realism and slapstick lands is **[human decision pending]**.",
+            "source": "GDD.md 2.0, section 2, line 44 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: two levels · IMPLEMENTED: not one world · PROPOSED: a controller · PENDING: genre, tone, player",
+            "visualLabel": "The concept, as built",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "tested · test_city_ground.gd",
+                "text": "Two levels, each roamed on foot within its edges"
+              },
+              {
+                "label": "implemented · main.gd",
+                "text": "Not one connected world: Level 2 is built in Level 1's place"
+              },
+              {
+                "label": "proposed",
+                "text": "Controller support"
+              },
+              {
+                "label": "human decision pending",
+                "text": "Genre, tone, target player: no player has checked them"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.95,
+                "card": 0
+              },
+              {
+                "at": 6.88,
+                "card": 1
+              },
+              {
+                "at": 10.82,
+                "card": 2
+              },
+              {
+                "at": 14.75,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 19.67,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B03.mp4",
+            "at": "2026-12-21T02:40:34.919903+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        44,
+        44
+      ],
+      "actual_duration_s": 19.67,
+      "audio_file": "mp3/beat-B03.mp3"
+    },
+    {
+      "beat_id": "B04",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "3. Game flow"
+      ],
+      "narration_text": "Section three walks the flow. The title, the intro, the camp, the chase and the city are all labelled tested, each with named tests, and Film One plays through them. The chase isn't the cutscene the design wanted: it's playable, down to a roll that takes the controls away. Level Three, the block, is proposed: never built. The ending is only implemented, because its own test fails eight of eighteen checks. What you saw of it in Film One is footage, not a pass.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 32,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the flow's four steps light in order"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "The game's flow",
+            "section": "3. Game flow",
+            "excerpt": "7. **Ending.** He's caught, the camper drives him home, and the epilogue starts the next party.",
+            "source": "GDD.md 2.0, section 3, line 87 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: steps 1 to 5 · PROPOSED: Level 3 · IMPLEMENTED: the ending (its test fails 8 of 18)",
+            "visualLabel": "The seven steps, as built",
+            "layout": "flow",
+            "cards": [
+              {
+                "label": "1–2 · tested",
+                "text": "The title, the glide to his hollow, the tutorial"
+              },
+              {
+                "label": "3–4 · tested",
+                "text": "The camp, the chase, the roll, the card"
+              },
+              {
+                "label": "5 · tested",
+                "text": "The city: the highway, the town, the dogcatcher's fight"
+              },
+              {
+                "label": "6–7",
+                "text": "Level 3: proposed · the ending: implemented"
+              }
+            ],
+            "cues": [
+              {
+                "at": 3.29,
+                "card": 0
+              },
+              {
+                "at": 7.68,
+                "card": 1
+              },
+              {
+                "at": 12.07,
+                "card": 2
+              },
+              {
+                "at": 16.46,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 21.95,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B04.mp4",
+            "at": "2026-12-21T02:42:37.751122+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        87,
+        87
+      ],
+      "actual_duration_s": 21.95,
+      "audio_file": "mp3/beat-B04.mp3"
+    },
+    {
+      "beat_id": "B05",
+      "act": "BODY",
+      "design_status": "observed",
+      "gdd_sections": [
+        "3. Game flow"
+      ],
+      "narration_text": "Saving is one line in the design. As built, it's one save, the level he's reached, written as Level One's card shows, and the volumes and full screen in a file of their own. Film One shows it surviving a restart: the card, a fresh launch of the game, and Continue opens the city.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 21,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "Saving",
+            "section": "3. Game flow · Saving",
+            "excerpt": "**Saving.** The game has save states. The player can't select a stage: the levels are played in order.",
+            "source": "GDD.md 2.0, section 3, line 96 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: test_save_rules.gd, 26 checks · OBSERVED: Film 1, a save surviving a relaunch",
+            "visualLabel": "One line of design, and what's under it",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "tested · test_save_rules.gd",
+                "text": "Missing, corrupt, newer, unwritable, and the version read first"
+              },
+              {
+                "label": "tested · test_city_ground.gd",
+                "text": "Continue, with and without a save"
+              },
+              {
+                "label": "observed · Film 1",
+                "text": "Saved as Level 1's card shows; relaunched, Continue opens the city"
+              },
+              {
+                "label": "implemented",
+                "text": "No stage select; after the ending the save stays at Level 2"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.35,
+                "card": 0
+              },
+              {
+                "at": 5.49,
+                "card": 1
+              },
+              {
+                "at": 8.62,
+                "card": 2
+              },
+              {
+                "at": 11.76,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 15.68,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B05.mp4",
+            "at": "2026-12-21T02:44:46.386713+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        96,
+        96
+      ],
+      "actual_duration_s": 15.68,
+      "audio_file": "mp3/beat-B05.mp3"
+    },
+    {
+      "beat_id": "B06",
+      "act": "BODY",
+      "narration_text": "Under that line sit rules written before any code. A missing file is a first run. A corrupt one warns and plays on, and it's renamed, not lost, at the next save. A newer one is never written over. Every write goes to a temporary file, then a rename. The version is read first, so a newer file full of nonsense still counts as newer. The settings follow the same rules, and twenty-six checks cover both.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the table's four rows land in turn"
+          }
+        ],
+        "remotion": {
+          "pattern": "LectureEvidenceTable",
+          "props": {
+            "title": "The save rules, written before any code",
+            "headers": [
+              "If the file is",
+              "the game",
+              "and the file"
+            ],
+            "rows": [
+              [
+                "missing",
+                "starts at Level 1, no warning",
+                "is written at the card"
+              ],
+              [
+                "corrupt",
+                "warns: Save couldn't be read.",
+                "is renamed .bad at the next save"
+              ],
+              [
+                "newer",
+                "warns: Save from a newer version.",
+                "is never written over"
+              ],
+              [
+                "unwritable",
+                "warns: Couldn't save your progress.",
+                "stays as it was"
+              ]
+            ],
+            "note": "Read the version first; check the whole file before anything changes; write to a temp file, then rename. The settings follow the same rules. CHANGE-BRIEF.md §3 · safe_config.gd · test_save_rules.gd, 26 of 26 (HANDOFF.md)",
+            "durationSeconds": 20.61
+          },
+          "rendered": {
+            "out": "media/B06.mp4",
+            "at": "2026-12-21T02:34:52.614588+00:00"
+          }
+        }
+      },
+      "design_status": "implemented",
+      "gdd_sections": [
+        "3. Game flow"
+      ],
+      "actual_duration_s": 20.61,
+      "audio_file": "mp3/beat-B06.mp3"
+    },
+    {
+      "beat_id": "B07",
+      "act": "BODY",
+      "narration_text": "Section four, the asset list, is mostly tested now: the raccoon's rig with twenty-one clips, the four campers, two town dogs built in Blender, and the props of both levels' tasks. The big dog was cut, and its rig is still checked but never used. What's proposed is what was never made: the block's barbecue, and the thermos and the sock of two dropped camp tasks.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 25,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "a frame from Film 1's capture; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignFigure",
+          "props": {
+            "title": "Elements and assets",
+            "status": "MOSTLY TESTED · the block's props PROPOSED",
+            "image": "",
+            "imageLabel": "",
+            "source": "GDD.md 2.0, section 4",
+            "cards": [
+              {
+                "label": "tested · test_raccoon_rig.gd",
+                "text": "His rig: 21 clips, 111 checks"
+              },
+              {
+                "label": "tested · test_dog_rigs.gd",
+                "text": "Two town dogs, built in Blender; the big dog cut"
+              },
+              {
+                "label": "implemented",
+                "text": "The ending at his tree: test_home.gd fails"
+              },
+              {
+                "label": "proposed",
+                "text": "The block's barbecue; the thermos and the sock"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.85,
+                "card": 0
+              },
+              {
+                "at": 6.65,
+                "card": 1
+              },
+              {
+                "at": 10.44,
+                "card": 2
+              },
+              {
+                "at": 14.24,
+                "card": 3
+              }
+            ],
+            "durationSeconds": 18.99
+          }
+        }
+      },
+      "design_status": "comparison",
+      "gdd_sections": [
+        "4. Game elements and assets"
+      ],
+      "actual_duration_s": 18.99,
+      "audio_file": "mp3/beat-B07.mp3"
+    },
+    {
+      "beat_id": "B08",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "5. Main character",
+        "6. Story"
+      ],
+      "narration_text": "Sections five and six: the raccoon, and his story. The red beanie is the thread, and it's tested from the cake to the city. The design had him keep it at the end; the build has him give it back, labelled implemented, because the ending's test fails. The epilogue's new party is proposed. And whether his personality comes across, or the photo on the camper's phone reads without words, is pending.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 27,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "The raccoon and his story",
+            "section": "5. Main character · 6. Story",
+            "excerpt": "  - At the end he gives it back to the camper: **[implemented]**, as `test_home.gd` fails.",
+            "source": "GDD.md 2.0, section 5, line 204 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: the beanie, cake to city · IMPLEMENTED: given back · PROPOSED: the new party · PENDING: does it read",
+            "visualLabel": "The beanie, the story's thread",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "tested · test_cake_finale.gd",
+                "text": "It flies off at the cake; he wears it through Level 2"
+              },
+              {
+                "label": "implemented",
+                "text": "He gives it back at the end"
+              },
+              {
+                "label": "proposed",
+                "text": "The epilogue's new party, and the paw rub"
+              },
+              {
+                "label": "human decision pending",
+                "text": "His personality; the photo on the phone, without words"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.96,
+                "card": 0
+              },
+              {
+                "at": 6.92,
+                "card": 1
+              },
+              {
+                "at": 10.87,
+                "card": 2
+              },
+              {
+                "at": 14.82,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 19.76,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B08.mp4",
+            "at": "2026-12-21T02:46:42.339716+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        204,
+        204
+      ],
+      "actual_duration_s": 19.76,
+      "audio_file": "mp3/beat-B08.mp3"
+    },
+    {
+      "beat_id": "B09",
+      "act": "BODY",
+      "design_status": "observed",
+      "gdd_sections": [
+        "7. Gameplay"
+      ],
+      "narration_text": "Section seven's search stage is the occupancy map, still at work in the finished camp. One man is sent to each noise, the free man with the shortest walk, and the others look from where they stand. Film One shows exactly that, with the map on screen. It runs only in the camp, not in the tutorial, the city or the ending, and while the party's music plays, a dull noise carries six tenths as far. One case was never specified: a laugh just past the map's edge. What the man should do there is the author's call.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 38,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "The search stage",
+            "section": "7.2 Game mechanics · the occupancy map",
+            "excerpt": "- **One man to each noise:** every noise they hear is a lead, and one man is sent to each: the free man with the shortest walk. The others turn and look from where they stand. The girl is never sent. **[tested]**",
+            "source": "GDD.md 2.0, section 7.2, line 292 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: test_camp_leads.gd, 105 checks · OBSERVED: Film 1 · PENDING: a laugh past the map's edge",
+            "visualLabel": "Assignment 9's element, in the finished camp",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "tested · test_camp_leads.gd",
+                "text": "105 checks on a clean checkout; 106 with the camping pack"
+              },
+              {
+                "label": "observed · Film 1",
+                "text": "One laugh by the bush: one man walked up, the others looked"
+              },
+              {
+                "label": "not running",
+                "text": "In the tutorial, the city and the ending"
+              },
+              {
+                "label": "human decision pending",
+                "text": "A laugh just past the map's edge: what should he do?"
+              }
+            ],
+            "cues": [
+              {
+                "at": 4.19,
+                "card": 0
+              },
+              {
+                "at": 9.78,
+                "card": 1
+              },
+              {
+                "at": 15.37,
+                "card": 2
+              },
+              {
+                "at": 20.96,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 27.94,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B09.mp4",
+            "at": "2026-12-21T02:49:29.138575+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        292,
+        292
+      ],
+      "actual_duration_s": 27.94,
+      "audio_file": "mp3/beat-B09.mp3"
+    },
+    {
+      "beat_id": "B10",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "7. Gameplay"
+      ],
+      "narration_text": "Section seven point four: three levels designed, two built. Level One has eight tasks, four of the design's six and four new, each with a passing test. Spill the cocoa and the sock swap are proposed, never built. Level Two opens by crossing the road, has six town tasks in any order, and ends with the dogcatcher. Whether his fight is fair, too long or too hard is pending: no test can say.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "Levels and tasks",
+            "section": "7.4 Levels and challenges",
+            "excerpt": "**As built (2.0):** two levels and an ending. The block isn't built (**[proposed]**). The levels are separate scenes: the card and the save connect them.",
+            "source": "GDD.md 2.0, section 7.4, line 315 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: every built task · PROPOSED: Level 3, two camp tasks · PENDING: the dogcatcher's fight",
+            "visualLabel": "Three levels designed, two built",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Level 1 · tested",
+                "text": "Eight tasks: four of 1.0's six, and four new"
+              },
+              {
+                "label": "proposed",
+                "text": "Spill the cocoa; a sock for a marshmallow"
+              },
+              {
+                "label": "Level 2 · tested",
+                "text": "Cross the road, then six town tasks, then the dogcatcher"
+              },
+              {
+                "label": "human decision pending",
+                "text": "Is the dogcatcher's fight fair, too long, too hard?"
+              }
+            ],
+            "cues": [
+              {
+                "at": 3.05,
+                "card": 0
+              },
+              {
+                "at": 7.12,
+                "card": 1
+              },
+              {
+                "at": 11.18,
+                "card": 2
+              },
+              {
+                "at": 15.25,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 20.33,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B10.mp4",
+            "at": "2026-12-21T02:51:43.045657+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        315,
+        315
+      ],
+      "actual_duration_s": 20.33,
+      "audio_file": "mp3/beat-B10.mp3"
+    },
+    {
+      "beat_id": "B11",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "7. Gameplay"
+      ],
+      "narration_text": "Section seven point five said there's no losing. Mostly that holds: caught by a person, he's shooed and keeps the beanie, and what he carried is taken back. Film One shows a car's hit costing him a strip of road, not the level. The exception is the dogcatcher's fight: netted three times, he's put in the carrier and the round starts again. That's a reload, and whether it stays is the author's call.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "Losing",
+            "section": "7.5 Losing or restarting",
+            "excerpt": "- **One exception, against my \"no losing\":** the catcher's fight can be lost. Netted three times in a round, he's shut in the carrier, and the scene starts again at that round. That's a reload. **[tested]** `test_caught.gd`, `test_fight.gd`.",
+            "source": "GDD.md 2.0, section 7.5, line 382 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: shooed, items back, the fight's reload · OBSERVED: a car's hit · PENDING: keep the reload?",
+            "visualLabel": "No losing, with one exception",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "tested · --camp-test",
+                "text": "Caught by a person: shooed, never losing the beanie"
+              },
+              {
+                "label": "tested · test_caught.gd",
+                "text": "Netted three times: the carrier, and that round again"
+              },
+              {
+                "label": "observed · Film 1",
+                "text": "A car's hit: tumbled back a strip, not the level"
+              },
+              {
+                "label": "human decision pending",
+                "text": "Keep the reload, against 7.5's no losing?"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.96,
+                "card": 0
+              },
+              {
+                "at": 6.91,
+                "card": 1
+              },
+              {
+                "at": 10.85,
+                "card": 2
+              },
+              {
+                "at": 14.8,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 19.73,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B11.mp4",
+            "at": "2026-12-21T02:54:19.761296+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        382,
+        382
+      ],
+      "actual_duration_s": 19.73,
+      "audio_file": "mp3/beat-B11.mp3"
+    },
+    {
+      "beat_id": "B12",
+      "act": "BODY",
+      "design_status": "comparison",
+      "gdd_sections": [
+        "8. Graphics and styling",
+        "9. Music and sound effects"
+      ],
+      "narration_text": "Sections eight and nine, the look and the sound. The low-poly look and the fixed three-quarter camera are implemented, as designed. The music is tested, and you heard it under Film One: no longer all piano, with a gallop for the chase and a town theme with bass and clarinet. The dogs' chase music and their barks are proposed. Whether the look holds across both levels is pending.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 26,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "The look and the sound",
+            "section": "8. Graphics · 9. Music and sound effects",
+            "excerpt": "**As built (2.0):** not all piano any more. The chase's gallop has a tuba and pizzicato strings, and the city's theme has piano, bass and clarinet.",
+            "source": "GDD.md 2.0, section 9, line 450 · v2.0, sha256 cadd30d74f33",
+            "status": "TESTED: the music and effects · IMPLEMENTED: the look, the camera · PROPOSED: the dogs' music and barks",
+            "visualLabel": "What Film 1 lets you hear",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "implemented",
+                "text": "Low-poly and flat-shaded; the camera 27° down, turned 14°"
+              },
+              {
+                "label": "tested · --sound-test",
+                "text": "The forest loop, the chase's gallop, City Unknown"
+              },
+              {
+                "label": "proposed",
+                "text": "The dogs' chase music, their barks, the zipper"
+              },
+              {
+                "label": "human decision pending",
+                "text": "Does the look hold across both levels?"
+              }
+            ],
+            "cues": [
+              {
+                "at": 2.82,
+                "card": 0
+              },
+              {
+                "at": 6.57,
+                "card": 1
+              },
+              {
+                "at": 10.32,
+                "card": 2
+              },
+              {
+                "at": 14.08,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 18.77,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B12.mp4",
+            "at": "2026-12-21T02:58:02.410476+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        450,
+        450
+      ],
+      "actual_duration_s": 18.77,
+      "audio_file": "mp3/beat-B12.mp3"
+    },
+    {
+      "beat_id": "B13",
+      "act": "BODY",
+      "design_status": "pending",
+      "gdd_sections": [
+        "10. Technical description"
+      ],
+      "narration_text": "Section ten, the technical side. The target is Windows Desktop on the renderer the game was built on. The export is implemented: exported, and run headless. Playing that exported build in a window is still the author's to do. The camping pack's models, licensed for local use, are kept out of it, as are the tests. And the whole test list is a hundred and ninety runs, with the failing ones named in the document instead of hidden.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the excerpt; the cards light"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "title": "Platform and export",
+            "section": "10. Technical description",
+            "excerpt": "| **Platform** | A Windows PC. The window is 1280 × 720. A Windows Desktop export preset, exported and run headless on 20 Dec 2026 (run 6) | **[implemented]**. Playing the exported build in a window: mine, **[human decision pending]** |",
+            "source": "GDD.md 2.0, section 10, line 498 · v2.0, sha256 cadd30d74f33",
+            "status": "IMPLEMENTED: the Windows export · TESTED: 190 runs · PENDING: a windowed play of the export",
+            "visualLabel": "The target, and what's checked",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "implemented · run 6",
+                "text": "Windows Desktop, Forward Plus, exported and run headless"
+              },
+              {
+                "label": "excluded from the export",
+                "text": "The camping pack, the tests, teach/ and design/"
+              },
+              {
+                "label": "tested · scripts/test-list.txt",
+                "text": "190 runs at the baseline; the failing ones named"
+              },
+              {
+                "label": "human decision pending",
+                "text": "Playing the exported build in a window"
+              }
+            ],
+            "cues": [
+              {
+                "at": 3.15,
+                "card": 0
+              },
+              {
+                "at": 7.35,
+                "card": 1
+              },
+              {
+                "at": 11.56,
+                "card": 2
+              },
+              {
+                "at": 15.76,
+                "card": 3
+              }
+            ],
+            "image": "",
+            "durationSeconds": 21.01,
+            "handle": "The Noise Next Door · GDD 2.0"
+          },
+          "rendered": {
+            "out": "media/B13.mp4",
+            "at": "2026-12-21T03:02:07.026755+00:00"
+          }
+        }
+      },
+      "gdd_excerpt_lines": [
+        498,
+        498
+      ],
+      "actual_duration_s": 21.01,
+      "audio_file": "mp3/beat-B13.mp3"
+    },
+    {
+      "beat_id": "B14",
+      "act": "BODY",
+      "narration_text": "Then the pitch. On the twenty-fourth of November it promised twenty things. As predicted in the brief: seven delivered, like crossing the road and the neighbours' photos. Eight changed: three dogs became two, the animal-control officer became the camper, and the marshmallow trap became a surprise at an open gate. Three dropped, Level Three among them. Two were the author's: the export templates, and with them the Windows build. Each change and drop still needs the author's reason, in their words.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 31,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": 0.0,
+            "event": "the ledger's four rows land"
+          }
+        ],
+        "remotion": {
+          "pattern": "LectureEvidenceTable",
+          "props": {
+            "title": "The pitch's twenty promises, from 24 Nov",
+            "headers": [
+              "",
+              "Items",
+              "For example"
+            ],
+            "rows": [
+              [
+                "Delivered",
+                "7",
+                "Cross the road · the dumpster · the photos · the end screen"
+              ],
+              [
+                "Changed",
+                "8",
+                "three dogs → two · the officer → the camper · the trap → a surprise"
+              ],
+              [
+                "Dropped",
+                "3",
+                "Level 3 · the raccoon-proof bin · a macOS build"
+              ],
+              [
+                "The author's",
+                "2",
+                "the export templates · the Windows build"
+              ]
+            ],
+            "note": "CHANGE-BRIEF.md §10, the pitch ledger, as predicted on 20 Dec 2026; each 'changed' and 'dropped' needs the author's reason",
+            "durationSeconds": 26.36
+          },
+          "rendered": {
+            "out": "media/B14.mp4",
+            "at": "2026-12-21T02:36:47.091662+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 26.36,
+      "audio_file": "mp3/beat-B14.mp3"
+    },
+    {
+      "beat_id": "B15",
+      "act": "VERDICT",
+      "narration_text": "Verdict, as five supervisory moments, each picked by the author from the history. Plausibility auditing: hearing that the jump's push-off was wrong, that the camp test leaned on a pack a clean clone lacks, and that the jump's edges broke its brief. Problem formulation: turning the map from a hunt to distraction, and choosing this assignment's save, target and audit before any run. Tool orchestration: the city, split across sessions, each piece kept before the next. Interpretive judgment: calling the teaching kit predicted without a tryout, and turning down a trap that worked, for surprise. Executive integration: keep it all, the whole game frozen as the baseline before anything touched it.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 43,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "artifact panel"
+          },
+          {
+            "at": "0.15",
+            "event": "the five lines land in turn"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "artifactTitle": "Verdict",
+            "artifactHeading": "Five supervisory moments, the author's picks.",
+            "brandLabel": "The Noise Next Door",
+            "artifactLines": [
+              "Plausibility auditing: the jump's push-off, the pack-bound test, the jump's edges (437e482, 3f827c8, 9e214ec).",
+              "Problem formulation: distraction over the hunt; the A10 choices before any run (38ea701, 0debb23).",
+              "Tool orchestration: the city split across sessions, each piece kept before the next (cf1daf7).",
+              "Interpretive judgment: 'predicted' without a tryout; surprise over a working trap (16ed4ab, cf1daf7).",
+              "Executive integration: 'Keep it all', the game frozen before any A10 run (e1f8713)."
+            ],
+            "durationSeconds": 35.9
+          },
+          "rendered": {
+            "out": "media/B15.mp4",
+            "at": "2026-12-21T02:29:50.150975+00:00"
+          }
+        }
+      },
+      "role_note": "WALKER VERDICT. The five capacities and their commits are the author's picks (design/a10/films/CAPACITIES.md).",
+      "actual_duration_s": 35.9,
+      "audio_file": "mp3/beat-B15.mp3"
+    },
+    {
+      "beat_id": "B16",
+      "act": "HANDOFF",
+      "narration_text": "Your turn. Here's the prompt: read my GDD section by section against my build. Label each claim proposed, implemented, tested, or my call, and name the test, the commit or the footage behind it. The label without the evidence is the trap: implemented with no test is only a claim, and a passing test still says nothing about fun. Keep the calls that are yours as yours. Liam, in for Bear.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 27,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.02",
+            "event": "composer card"
+          },
+          {
+            "at": "0.12",
+            "event": "the prompt types"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "greeting": "Your turn.",
+            "topic": "GODOT-GDD · YOUR DOCUMENT",
+            "segment": "Your Design Document",
+            "command": "Read my GDD section by section against my build. Label each claim proposed, implemented, tested, or my call, and name the test, the commit or the footage behind it.",
+            "runningText": "reading your GDD and your tests…",
+            "folderLabel": "your-game",
+            "modelLabel": "Opus 5.5",
+            "effortLabel": "High",
+            "output": [
+              "Every section labelled.",
+              "Evidence named for each.",
+              "Check: which calls are yours?"
+            ],
+            "animateTyping": true
+          },
+          "rendered": {
+            "out": "media/B16.mp4",
+            "at": "2026-12-21T02:32:29.469280+00:00"
+          }
+        }
+      },
+      "role_note": "WALKER YOUR TURN.",
+      "actual_duration_s": 19.93,
+      "audio_file": "mp3/beat-B16.mp3"
+    },
+    {
+      "beat_id": "B17",
+      "act": "OUTRO",
+      "narration_text": "The Noise Next Door: The GDD Against the Build. At Nik Bear Brown.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 6,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "show": [
+          {
+            "at": "0.0",
+            "event": "the title on cream"
+          },
+          {
+            "at": "0.3",
+            "event": "@NikBearBrown beneath"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeTitleOutro",
+          "props": {
+            "title": "The Noise Next Door: The GDD Against the Build",
+            "slug": "claude-liam-the-noise-next-door-gdd"
+          },
+          "rendered": {
+            "out": "media/B17.mp4",
+            "at": "2026-12-21T02:33:19.403781+00:00"
+          }
+        }
+      },
+      "role_note": "OUTRO-LOCK: exact title, 'At Nik Bear Brown.', 1.0 s tail hold, no jingle.",
+      "kind": "outro_voice",
+      "tail_hold_s": 1.0,
+      "actual_duration_s": 5.695,
+      "audio_file": "mp3/beat-B17.mp3",
+      "pad_applied_s": 5.69475
+    }
+  ]
+}

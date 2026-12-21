@@ -46,13 +46,13 @@ No test was weakened or deleted. The one test whose measurement changed (`test_c
 
 - **Its tests in the finished game,** each at 30, 60 and 144 fps: `test_occupancy_map.gd` 20 of 20; `test_camp_leads.gd` 105 of 105 (the 106th, the decisions, needs the camping pack: skipped, as the brief says).
 - **My audit** (`audit/laugh_past_edge.gd`, the gap I chose: a laugh just past the map's edge): at 30, 60 and 144 fps alike, no free man at his routine is within earshot (8 m) of any spot 1 m past the edge. The nearest is 13.5 m (the lane, east), 16.1 m (the trail, west), 16.5 m (the forest, north) and 18.9 m (the forest, south). So in normal play the gap is out of reach: only a man already drawn out near the edge could hear such a laugh. Whether that's enough, or worth probing with a man lured out first, is mine to judge.
-- **HUMAN CHECK, play against it:** stand at the edge of a cone, hide behind cover, reappear while a man searches. *Not yet written.*
+- **HUMAN CHECK, play against it** (mine, 20 Dec 2026): "The campers are the npcs variants for the sneek gameplay and work as intented with a schedule to study and triking them to by distractions and completing the required tasks".
 
 ## Persistence
 
 - **Round trip, missing, corrupt, newer-version and unwritable,** for the save and the settings, and the version read first: `tests/test_save_rules.gd`, 26 of 26.
 - **The real save folder untouched by tests,** on Windows: `%APPDATA%\Godot\app_userdata\The Noise Next Door` listed and hashed before and after the whole list. `settings.cfg` and `save_headless.cfg` unchanged; the tests' files went to `../scratch-home` (run-test.sh sets `APPDATA` to it, checked with `OS.get_user_data_dir()`). What changed there came from windowed play, not a test (HANDOFF.md, "The scratch user folder, checked").
-- **HUMAN CHECK, quit, relaunch, confirm:** *not yet written.*
+- **HUMAN CHECK, quit, relaunch, confirm** (mine, 20 Dec 2026): I quit after Level 1's card, started the game again, and Continue opened Level 2: "did both and yes both are working as expected". The walkthrough film's Continue take shows the same, from scripted input, labelled as such.
 
 ## The menu
 
@@ -63,7 +63,7 @@ No test was weakened or deleted. The one test whose measurement changed (`test_c
 
 - **The pack listing:** 392 files; nothing from tests/, teach/, design/, previews/, logs/, tools/ or the camping pack; the scenes, scripts, font and all 27 sounds in it (`design/a10/export/pack-listing.txt`).
 - **The release export:** exit 0; `the-noise-next-door.exe` and `.pck`, their SHA-256 in `design/a10/export/SHA256.txt`; run headless for 600 frames, exit 0, no errors.
-- **HUMAN CHECK, playing the exported build:** *not yet written.*
+- **HUMAN CHECK, playing the exported build** (mine, 20 Dec 2026): `the-noise-next-door.exe`, double-clicked on Windows 11 (no server: a desktop build), its sound, font and keys checked: "did both and yes both are working as expected".
 
 ## The frame budget
 
@@ -71,9 +71,25 @@ No test was weakened or deleted. The one test whose measurement changed (`test_c
 
 ## Clean clone
 
-*To come: a clone of tag `a10`, imported, `git status --short`, every test, teach/ both ways, and `--quit-after 120`.*
+A fresh `git clone` of `18907d2` (20 Dec 2026) into an empty folder, with no camping pack, as a stranger gets it:
+
+- **Import:** `godot --headless --path . --import`, exit 0 in 10 s, no `ERROR` line. `git status --short` after it: nothing. A fresh import creates no file that isn't committed.
+- **Launch:** `godot --headless --path . --quit-after 120`, exit 0, no `ERROR` line.
+- **Godot's version string:** `4.7.2.stable.official.ed1daf0bf`.
+- **A subset of the list,** chosen for the deadline (29 s in all):
+
+| Command | Exit | Result |
+|---|---|---|
+| `bash scripts/run-test.sh test_save_rules.gd 60` | 0 | 26 checks passed |
+| `bash scripts/run-test.sh test_front_door.gd 60` | 0 | 7 checks passed, then Enter on Quit quits |
+| `bash scripts/run-test.sh test_occupancy_map.gd 60` | 0 | 20 checks passed |
+| `GODOT_PROJECT=teach/solution bash scripts/run-test.sh checks/exercise_N.gd 60`, N = 1, 2, 3 | 0, 0, 0 | 3, 9 and 8 checks passed |
+| `GODOT_PROJECT=teach/starter bash scripts/run-test.sh checks/exercise_N.gd 60`, N = 1, 2, 3 | 1, 1, 1 | each fails on its first teaching check, as it should |
+
+**Not run in the clone:** the rest of the whole list. It ran in full on the baseline's own checkout, also without the camping pack (above); `bash scripts/run-all.sh` runs it here too, in about 30 minutes.
 
 ## The whole game, and my playtest
 
-- **HUMAN CHECK, one full session from launch to the end,** every earlier assignment's piece seen working or its removal explained: *not yet written.*
+- **HUMAN CHECK, one full session from launch to the end** (mine, 20 Dec 2026): "Played the full session the transition and the story element still feel really clunky and the transitions could have been better the working and the tasks work decently and for most of the cases decently". Each earlier assignment's piece, and each removal's reason: `CHANGE-BRIEF.md` sections 8 and 9.
+- **Inspect and revise, from an observation:** playing the downhill run's phase 1, I found the rope across the camper's way in the crowd "really cluncky" (15 Dec). The revision that day moved the rope back among the eight tasks and made the bear bag on her head the finale, with a cutscene into the run; it was built in steps and kept (`CHANGE-BRIEF.md` at `e1f8713`, "Revised 15 Dec 2026: the bear bag on her head is the finale, and a cutscene into the run"; `tests/test_cake_finale.gd`, `tests/test_trip_line.gd`).
 - **Other players:** only in their own words. *None yet.*

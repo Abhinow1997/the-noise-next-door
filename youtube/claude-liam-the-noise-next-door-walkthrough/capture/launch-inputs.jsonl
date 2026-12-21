@@ -1,0 +1,30 @@
+{"dev_point":"","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"launch","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home-a/Godot/app_userdata/The Noise Next Door"}
+{"drawn":41,"event":"window_focus","in":false,"pos":[0.0,0.13],"process":41,"t_video":1.367,"tick":82}
+{"drawn":105,"event":"title_seen","pos":[0.0,0.13],"process":105,"t_video":3.5,"tick":212}
+{"down":true,"drawn":105,"event":"key","key":"Enter","pos":[0.0,0.13],"process":105,"t_video":3.5,"tick":212}
+{"down":false,"drawn":107,"event":"key","key":"Enter","pos":[0.0,0.13],"process":107,"t_video":3.567,"tick":215}
+{"drawn":108,"event":"new_game_chosen","pos":[0.0,0.13],"process":108,"t_video":3.6,"tick":217}
+{"drawn":282,"event":"wake_prompt","pos":[0.0,0.13],"process":282,"t_video":9.4,"tick":565,"up":true}
+{"down":true,"drawn":312,"event":"key","key":"F","pos":[0.0,0.13],"process":312,"t_video":10.4,"tick":625}
+{"down":false,"drawn":314,"event":"key","key":"F","pos":[0.0,0.14],"process":314,"t_video":10.467,"tick":629}
+{"drawn":315,"event":"jump_pressed","pos":[0.0,0.16],"process":315,"t_video":10.5,"tick":631}
+{"down":true,"drawn":390,"event":"key","key":"D","pos":[0.0,2.56],"process":390,"t_video":13.0,"tick":781}
+{"drawn":480,"event":"ground_jump","pos":[5.6,4.02],"process":480,"t_video":16.0,"tick":962}
+{"down":true,"drawn":480,"event":"key","key":"F","pos":[5.6,4.02],"process":480,"t_video":16.0,"tick":962}
+{"down":false,"drawn":482,"event":"key","key":"F","pos":[5.73,4.06],"process":482,"t_video":16.067,"tick":966}
+{"down":true,"drawn":507,"event":"key","key":"Shift","pos":[7.35,4.46],"process":507,"t_video":16.9,"tick":1016}
+{"down":true,"drawn":523,"event":"key","key":"S","pos":[9.17,4.91],"process":523,"t_video":17.433,"tick":1047}
+{"down":false,"drawn":535,"event":"key","key":"S","pos":[10.08,6.15],"process":535,"t_video":17.833,"tick":1071}
+{"down":true,"drawn":572,"event":"key","key":"W","pos":[14.75,7.46],"process":572,"t_video":19.067,"tick":1145}
+{"down":false,"drawn":592,"event":"key","key":"W","pos":[17.1,6.22],"process":592,"t_video":19.733,"tick":1186}
+{"down":true,"drawn":621,"event":"key","key":"W","pos":[20.75,7.03],"process":621,"t_video":20.7,"tick":1243}
+{"down":false,"drawn":637,"event":"key","key":"W","pos":[22.58,6.09],"process":637,"t_video":21.233,"tick":1275}
+{"down":true,"drawn":663,"event":"key","key":"W","pos":[25.9,6.78],"process":663,"t_video":22.1,"tick":1327}
+{"down":false,"drawn":682,"event":"key","key":"W","pos":[28.14,5.6],"process":682,"t_video":22.733,"tick":1366}
+{"down":true,"drawn":693,"event":"key","key":"W","pos":[29.52,5.85],"process":693,"t_video":23.1,"tick":1388}
+{"down":false,"drawn":716,"event":"key","key":"W","pos":[32.09,4.42],"process":716,"t_video":23.867,"tick":1433}
+{"down":true,"drawn":727,"event":"key","key":"W","pos":[33.47,4.62],"process":727,"t_video":24.233,"tick":1455}
+{"down":false,"drawn":748,"event":"key","key":"D","pos":[36.04,3.84],"process":748,"t_video":24.933,"tick":1498}
+{"down":false,"drawn":748,"event":"key","key":"W","pos":[36.04,3.84],"process":748,"t_video":24.933,"tick":1498}
+{"down":false,"drawn":748,"event":"key","key":"Shift","pos":[36.04,3.84],"process":748,"t_video":24.933,"tick":1498}
+{"drawn":1018,"event":"finish","ok":true,"pos":[36.57,3.84],"process":1018,"t_video":33.933,"tick":2038,"why":"trail followed to the camp's edge"}

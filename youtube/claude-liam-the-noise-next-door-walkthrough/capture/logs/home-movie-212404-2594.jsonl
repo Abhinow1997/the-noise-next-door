@@ -1,0 +1,6 @@
+{"dev_point":"home","drawn":0,"event":"start","physics_ticks":60,"process":0,"route":"home","t_video":0.0,"tick":0,"user_data":"C:/Users/Dotbix/Work/Gamedev/film-home-a/Godot/app_userdata/The Noise Next Door"}
+{"drawn":0,"event":"window_focus","in":false,"pos":[3.0,1.1],"process":0,"t_video":0.0,"tick":0}
+{"drawn":394,"event":"window_focus","in":true,"pos":[0.0,0.13],"process":394,"t_video":13.133,"tick":788}
+{"drawn":427,"event":"window_focus","in":false,"pos":[0.0,0.13],"process":427,"t_video":14.233,"tick":854}
+{"drawn":842,"event":"scene_changed","process":842,"t_video":28.067,"tick":1685,"to_title":true}
+{"drawn":962,"event":"finish","ok":true,"pos":[0.0,0.13],"process":962,"t_video":32.067,"tick":1925,"why":"the ending played to the title"}
