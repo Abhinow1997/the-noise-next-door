@@ -4,7 +4,7 @@ Level 2's car park, the shopping cart: the real game, 60 physics ticks a second
 PASS  the car park: four cars parked nose north in its bays, solid on layer 1; the trolley bay at its east end, its rails and nested carts solid; the cart at its start, on the props' layer  (got cars at (36.5, 5.3) (42.5, 5.3) (44.5, 5.3) (48.5, 5.3) ; cart at (34.2, 0.0, 10.6), layer 2048)
 PASS  the town's walkways go round the parked cars and the trolley bay  (got nearest to a car's middle 1.20 m, to the nested carts' 1.10 m)
 PASS  walking into the cart, he's stopped, and it stays put  (got his middle 0.79 m from its middle; it moved 0.000 m)
-PASS  its E at its back, the one shown; none from its side  (got PushBack:<Node3D#96636766175>; from its side <null>)
+PASS  its E at its back, the one shown; none from its side  (got PushBack:<Node3D#98364819425>; from its side <null>)
 PASS  E held at its back: he takes hold, up on his hind legs (cart_push), at its end  (got holding true, clip cart_push, 0.000 m from where he pushes it)
 PASS  pushing the keys' way (east), it gathers speed at PUSH_ACCEL, no faster than PUSH_TOP, and he stays at its end  (got 1.35 m/s after 1 s, 3.20 at most, 0.0 deg off the keys, at most 0.000 m off his place)
 PASS  pushing, his hind legs run as fast as it goes (cart_push at its speed over the clip's own), his front paws on its end wall  (got clip cart_push at 2.78x (2.78x for 3.20 m/s); wrists at (-0.059892, 0.496893, 0.429878) and (0.059896, 0.496924, 0.429771) from its middle (the wall at z 0.43))

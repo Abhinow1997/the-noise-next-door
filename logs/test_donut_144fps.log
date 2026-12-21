@@ -12,7 +12,7 @@ PASS  his chitter 4.4 m off, out of his sight: he turns to it on his bucket, sti
 PASS  a noise 10.6 m off (heard 20 m, as the big dog's bark): further than LURE_FAR (10 m), he only turns to it  (got turned 0.88 rad (0.88 to face it), lures 0)
 PASS  his chitter 5.8 m off, in front of him but out of his reach: he sets the donut down, from his hand (0.12 m off it) onto the napkin on the crate at his side over SET_TIME (0.3 s), and gets up to look  (got lures 1, set down in 0.28 s, lying 0.000 m from the napkin's middle, LURED)
 PASS  it lies there as a thing of its own: one of the diner's food, the cook's ("town_loot"), still, his to take, sparkling, and not on the bucket  (got 0.53 m from the bucket's top)
-PASS  left there, he comes back and takes it up off the napkin (0.032 m from it as he does) into his hand over GRIP_TIME (0.3 s), and sits again, the napkin bare  (got in his grip 0.28 s on, seated true, the napkin bare)
+PASS  left there, he comes back and takes it up off the napkin (0.034 m from it as he does) into his hand over GRIP_TIME (0.3 s), and sits again, the napkin bare  (got in his grip 0.28 s on, seated true, the napkin bare)
 PASS  task 3: E by the crate, and he leans to the donut (his reach 1.00) and it comes up off the napkin into his jaws, as anything he takes  (got holding it true, 0.016 m from his mouth)
 PASS  as it's his, "Swipe the cook's coffee-break donut" ticks: the donut in his jaws, his to eat  (got done true on tick 0 of the grab, in his jaws true)
 PASS  he walks to LURE_STOP (1.3 m) of it, within 0.3 m of that, and looks about there for LURE_LOOK (8 s)  (got 1.50 m from it, looked 8.02 s)

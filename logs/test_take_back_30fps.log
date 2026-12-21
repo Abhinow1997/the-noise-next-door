@@ -6,12 +6,12 @@ PASS  the cook: he walks straight to where he picks it up from and, facing it, p
 PASS  the cook: it comes up from there into his grip over 0.15 s, never more than 0.20 m in a thirtieth of a second: no jump  (got at most 0.139 m in a thirtieth of a second, in his grip true)
 PASS  the cook: then, as before, he carries it in  (got came true, carried true, gone true)
 PASS  the catcher: on the tick he's caught, the catcher goes straight to what he dropped, and never stamps at him  (got caught true, straight true, stamped false)
-PASS  the catcher: he walks straight to where he picks it up from and, facing it, picks it up in his `pick_up` within 3.5 s, his hand's grip on it within 0.12 m of where it lay  (got 1.85 s, strayed 0.000 m, in pick_up, 20.2° off facing it, his hand 0.106 m from it)
+PASS  the catcher: he walks straight to where he picks it up from and, facing it, picks it up in his `pick_up` within 3.5 s, his hand's grip on it within 0.12 m of where it lay  (got 1.83 s, strayed 0.000 m, in pick_up, 20.9° off facing it, his hand 0.079 m from it)
 PASS  the catcher: it comes up from there into his grip over 0.15 s, never more than 0.20 m in a thirtieth of a second: no jump  (got at most 0.134 m in a thirtieth of a second, in his grip true)
 PASS  the catcher: his net, in his right hand while his left picks it up, never into the ground  (got its foot at least 0.071 m up)
 PASS  the catcher: then, as before, it goes in the van and he walks back to his post  (got freed true, returning true, state 0)
 9/9 checks passed
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 4 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

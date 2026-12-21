@@ -47,13 +47,18 @@ const MOVES := ["move_left", "move_right", "move_forward", "move_back"]
 var level: Node
 var city: Node3D
 var player: Node3D
+## The test's own save (in the run's user folder, run-test.sh's scratch).
+const SAVE := "user://test_city_ground_save.cfg"
 var _checks := 0
 var _failed := 0
 
 
 func _initialize() -> void:
 	print("Level 2's way in: the real game, %d physics ticks a second" % Engine.physics_ticks_per_second)
-	GameSave.set_aside()
+	# Since 20 Dec 2026 a save of its own, none there to start with (a headless run reads and writes none unless a
+	# test sets its path); till then it set this run's aside and put it back.
+	GameSave.path_override = SAVE
+	_remove_save()
 	Highway.held_off = true
 	# Since 19 Dec 2026 any noise wakes the dogs, and one that catches him snaps and he leaps away (CHANGE-BRIEF.md,
 	# "task 7, two dogs shut in the yards" and "a dog that catches him snaps, he bolts, and the chase goes on"): its walks
@@ -552,6 +557,13 @@ func _run() -> void:
 func _finish() -> void:
 	_move(Vector2.ZERO)
 	Input.action_release("sneak")
-	GameSave.put_back()
+	_remove_save()
+	GameSave.path_override = ""
 	print("RESULT: %s (%d checks)" % ["all checks passed" if _failed == 0 else "%d of %d checks FAILED" % [_failed, _checks], _checks])
 	quit(1 if _failed > 0 else 0)
+
+
+func _remove_save() -> void:
+	for p in [SAVE, SAVE + ".tmp", SAVE + ".bad"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)

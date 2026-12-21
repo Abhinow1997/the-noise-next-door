@@ -242,6 +242,9 @@
   `res://tests/<file>` with `--script`. Headless; `<fps>` adds `--fixed-fps <fps>`, `realtime` omits it (audio, the
   clock); timeout 120 s; log `logs/<name>_<fps>fps.log` or `_realtime.log`; exit 1 on `SHADER ERROR`, `SCRIPT ERROR`
   or `Failed loading resource`, 124 on timeout. `tests/track_check.gd` is a shared helper, not run on its own.
+- Since 20 Dec 2026 (Assignment 10) every run gets a scratch user folder: `APPDATA` (and `HOME`) set to `../scratch-home`
+  (`TEST_APPDATA` to choose another), so `user://` and Godot's own logs never reach the player's real folder. Checked on
+  Windows 11: `OS.get_user_data_dir()` moves with `APPDATA`. `GODOT_PROJECT` runs another project (`teach/solution`).
 - `logs/` keeps each test's latest run and the preview tools' frame logs. Earlier runs kept as evidence are consolidated
   in `logs/CONSOLIDATED.md` (14 Dec 2026), each log's result line; the raw logs are at the tag it names.
 ```
@@ -273,7 +276,14 @@ bash scripts/run-test.sh test_city_ground.gd 60   # Level 2, each also at 30 and
   # test_tree_crowns.gd 8, test_windows.gd 16, test_fame.gd 11, test_light.gd 11, test_dogs.gd 29,
   # test_dog_trap.gd 12, test_dog_rigs.gd 37, test_dog_clips.gd 55, test_van.gd 28, test_net_swing.gd 10,
   # test_take_back.gd 9, test_lot_bin.gd 4 (the two props), test_human_officer.gd 15 (a rig the game no longer
-  # plays); test_cart.gd, being built (20 Dec 2026)
+  # plays), test_cart.gd 20; the city's finale and the ending, each also at 30 and 144 with 300: test_hunt.gd,
+  # test_caught.gd, test_trap.gd, test_fight.gd, test_home.gd (their counts: HANDOFF.md)
+bash scripts/run-test.sh test_save_rules.gd 60   # Assignment 10's save rules, the save and the settings, 26 checks;
+  # test_front_door.gd 7: start, play, pause and quit by the keyboard alone, focus and accessible names
+bash scripts/run-all.sh                          # the whole list (scripts/test-list.txt), one at a time; each run's
+  # exit, time and result line in logs/whole-list.txt; with a pattern, only the lines that match it
+GODOT_PROJECT=teach/solution bash scripts/run-test.sh checks/exercise_1.gd 60  # and 2, 3: Assignment 9's checks,
+  # each passing; with GODOT_PROJECT=teach/starter each fails on its teaching message (logs/teach-<project>_...)
 ```
 - **Baseline** (22 Nov, `logs/a7-baseline-final/` at tag `a7`, `160c0eb`): earlier tests at 11 Nov counts but waves 15, `cost_effects`
   3/4 (fire out; open). The animation's: rig 51, pins 26, states 89, edges 239/238/238, moth 22, moths 15, guide 9, balloons 35, 71.

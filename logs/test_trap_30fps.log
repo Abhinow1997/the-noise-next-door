@@ -13,5 +13,5 @@ PASS  0.8 s later he's tipped into the carrier, out of the catcher's hands as he
 PASS  the beanie's knocked up off his head and lands back on it  (got up 0.300, back true)
 PASS  the town's music stops dead, the slam, the trombone 0.35 s on, and the catcher laughing  (got music playing false, trombone 22 ticks after, laughing true)
 PASS  shut in, the keys held: he stays in  (got moved 0.00 m)
-PASS  2.5 s on the screen fades to black, then on to the ending at his tree, the save left at Level 2  (got fade 151 ticks after, black true, back Main:<Node3D#924273609471>, ending HomeEnding:<Node3D#1013494847764>, save 2 (2 before))
+PASS  2.5 s on the screen fades to black, then on to the ending at his tree, the save left at Level 2  (got fade 151 ticks after, black true, back Main:<Node3D#926102326040>, ending HomeEnding:<Node3D#1015373895967>, save 2 (2 before))
 13 checks, 0 failed

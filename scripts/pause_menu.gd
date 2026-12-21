@@ -121,6 +121,13 @@ func set_open(on: bool) -> void:
 		pick = 0
 		confirming = false
 		GameSettings.load_settings()
+		# Since 20 Dec 2026 (Assignment 10's front door): it takes the keyboard's focus as it opens, and gives it back as
+		# it closes. Its keys are read in `_unhandled_input()`, focused or not.
+		focus_mode = Control.FOCUS_ALL
+		grab_focus.call_deferred()
+	elif has_focus():
+		release_focus()
+	_name_for_readers()
 
 
 ## True while it's on the keys' page (main.gd: Esc turns back from there rather than carrying on).
@@ -140,7 +147,22 @@ func up() -> float:
 	return _up
 
 
+## Since 20 Dec 2026 (Assignment 10's front door): what a screen reader announces for the page, as its words are drawn
+## in code (draw_string carries no name): the page, the line marked, and any warning about the settings.
+func _name_for_readers() -> void:
+	var title := TITLE if page == "main" else (GUIDE_TITLE if page == GUIDE_PAGE else KEYS_TITLE)
+	var line := ""
+	for piece in layout():
+		if piece.line == marked() and piece.line != -1:
+			line = piece.text
+			break
+	accessibility_name = "%s: %s" % [title.capitalize(), line] if line != "" else title.capitalize()
+	accessibility_description = GameSettings.warning
+
+
 func _process(delta: float) -> void:
+	if open:
+		_name_for_readers()
 	# On real time, whatever speed the game runs at.
 	if Engine.time_scale > 0.0:
 		delta /= Engine.time_scale
@@ -213,6 +235,11 @@ func layout() -> Array[Dictionary]:
 			if (i == MUSIC or i == EFFECTS) and _muted(i):
 				var after := base.x + TICKS_AT + GameSettings.STEPS * TICK_GAP + MUTED_GAP
 				out.append(_piece(MUTED, Vector2(after, base.y), ITEM_SIZE, -1))
+		# Since 20 Dec 2026 (Assignment 10's save rules): a setting that couldn't be read or saved, on the line under
+		# the last (game_settings.gd `warning`).
+		if GameSettings.warning != "":
+			var under := MENU_FIRST_RULE + 6 * MENU_RULE_GAP
+			out.append(_piece(GameSettings.warning, Vector2(_left(under), under - PlanNote.ABOVE_RULE), KEY_SIZE, -1))
 		return out
 	if page == GUIDE_PAGE:
 		out.append(_piece("Walk into a bush to hide.", Vector2(440, 247), KEY_SIZE, -1))

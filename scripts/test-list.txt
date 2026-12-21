@@ -1,0 +1,208 @@
+# scripts/test-list.txt: every documented test run, one a line, for scripts/run-all.sh (Assignment 10, 20 Dec 2026).
+# <test> <fps|realtime> [timeout-seconds]; a line may start with NAME=value settings for that run alone.
+# From CLAUDE.md's list, plus the city finale's five tests it didn't list yet (hunt, caught, trap, fight, home),
+# and Assignment 9's teach/ checks through GODOT_PROJECT. Run one at a time: the camp's timing checks fail under load.
+#
+# Level 1, at 60 fps
+a3_asset_check.gd 60
+normal_map_calibration.gd 60
+test_materials.gd 60
+test_raccoon_rig.gd 60
+test_leaf_burst_config.gd 60
+test_campfire_smoke_config.gd 60
+jump_pins.gd 60
+test_jump_states.gd 60
+test_moth_flutter.gd 60
+test_moths_state.gd 60
+test_moth_guide.gd 60
+--sound-test 60
+--bubble-test 60
+--camp-test 60
+--tasks-test 60
+--plan-test 60
+--tutorial-test 60
+--fire-test 60
+--leaf-burst-test 60
+--smoke-test 60
+--smoke-load-test 60
+test_pizza_task.gd 60
+test_camper_huh.gd 60
+# Level 1, at 30, 60 and 144 fps
+test_cake_finale.gd 30
+test_cake_finale.gd 60
+test_cake_finale.gd 144
+test_cooler_table.gd 30
+test_cooler_table.gd 60
+test_cooler_table.gd 144
+test_trip_line.gd 30
+test_trip_line.gd 60
+test_trip_line.gd 144
+test_mallet_stream.gd 30
+test_mallet_stream.gd 60
+test_mallet_stream.gd 144
+test_keeper_logs.gd 30
+test_keeper_logs.gd 60
+test_keeper_logs.gd 144
+test_solid_props.gd 30
+test_solid_props.gd 60
+test_solid_props.gd 144
+test_chase_anger.gd 30
+test_chase_anger.gd 60
+test_chase_anger.gd 144
+test_speaker_stump.gd 30
+test_speaker_stump.gd 60
+test_speaker_stump.gd 144
+test_chase_lane.gd 30
+test_chase_lane.gd 60
+test_chase_lane.gd 144
+test_camp_food.gd 30
+test_camp_food.gd 60
+test_camp_food.gd 144
+# With 300 s
+cost_effects.gd 60 300
+--tent-test 60 300
+--bearbag-test 30 300
+--bearbag-test 60 300
+--bearbag-test 144 300
+test_box_scare.gd 30 300
+test_box_scare.gd 60 300
+test_box_scare.gd 144 300
+# The cones and the jump's edges, at 30, 60 and 144 fps
+--cones-test 30
+--cones-test 60
+--cones-test 144
+--cone-shader-test 30
+--cone-shader-test 60
+--cone-shader-test 144
+test_jump_edges.gd 30
+test_jump_edges.gd 60
+test_jump_edges.gd 144
+# On the clock: under --fixed-fps each fails one check, as expected
+--waves-test realtime
+--title-test realtime
+# Assignment 9: the occupancy map, the camp's map, teach/
+test_occupancy_map.gd 30
+test_occupancy_map.gd 60
+test_occupancy_map.gd 144
+test_camp_leads.gd 30 300
+test_camp_leads.gd 60 300
+test_camp_leads.gd 144 300
+test_teach.gd 60 300
+# The play fixes, the pause page, the font, the highway, at 30, 60 and 144 fps
+test_chair_drag.gd 30
+test_chair_drag.gd 60
+test_chair_drag.gd 144
+test_climb_trees.gd 30
+test_climb_trees.gd 60
+test_climb_trees.gd 144
+test_pause_menu.gd 30
+test_pause_menu.gd 60
+test_pause_menu.gd 144
+test_fonts.gd 30
+test_fonts.gd 60
+test_fonts.gd 144
+test_highway.gd 30
+test_highway.gd 60
+test_highway.gd 144
+# Level 2, the city, at 30, 60 and 144 fps
+test_city_ground.gd 30
+test_city_ground.gd 60
+test_city_ground.gd 144
+test_culvert.gd 30
+test_culvert.gd 60
+test_culvert.gd 144
+test_arrival.gd 30
+test_arrival.gd 60
+test_arrival.gd 144
+test_city_moth.gd 30
+test_city_moth.gd 60
+test_city_moth.gd 144
+test_city_music.gd 30
+test_city_music.gd 60
+test_city_music.gd 144
+test_dumpster.gd 30
+test_dumpster.gd 60
+test_dumpster.gd 144
+test_pie.gd 30
+test_pie.gd 60
+test_pie.gd 144
+test_donut.gd 30
+test_donut.gd 60
+test_donut.gd 144
+test_dominoes.gd 30
+test_dominoes.gd 60
+test_dominoes.gd 144
+test_diner_look.gd 30
+test_diner_look.gd 60
+test_diner_look.gd 144
+test_house_look.gd 30
+test_house_look.gd 60
+test_house_look.gd 144
+test_tree_crowns.gd 30
+test_tree_crowns.gd 60
+test_tree_crowns.gd 144
+test_windows.gd 30
+test_windows.gd 60
+test_windows.gd 144
+test_fame.gd 30
+test_fame.gd 60
+test_fame.gd 144
+test_light.gd 30
+test_light.gd 60
+test_light.gd 144
+test_dogs.gd 30
+test_dogs.gd 60
+test_dogs.gd 144
+test_dog_trap.gd 30
+test_dog_trap.gd 60
+test_dog_trap.gd 144
+test_dog_rigs.gd 30
+test_dog_rigs.gd 60
+test_dog_rigs.gd 144
+test_dog_clips.gd 30
+test_dog_clips.gd 60
+test_dog_clips.gd 144
+test_van.gd 30
+test_van.gd 60
+test_van.gd 144
+test_net_swing.gd 30
+test_net_swing.gd 60
+test_net_swing.gd 144
+test_take_back.gd 30
+test_take_back.gd 60
+test_take_back.gd 144
+test_lot_bin.gd 30
+test_lot_bin.gd 60
+test_lot_bin.gd 144
+test_human_officer.gd 30
+test_human_officer.gd 60
+test_human_officer.gd 144
+test_cart.gd 30
+test_cart.gd 60
+test_cart.gd 144
+# The city's finale and the ending, at 30, 60 and 144 fps, with 300 s
+test_hunt.gd 30 300
+test_hunt.gd 60 300
+test_hunt.gd 144 300
+test_caught.gd 30 300
+test_caught.gd 60 300
+test_caught.gd 144 300
+test_trap.gd 30 300
+test_trap.gd 60 300
+test_trap.gd 144 300
+test_fight.gd 30 300
+test_fight.gd 60 300
+test_fight.gd 144 300
+test_home.gd 30 300
+test_home.gd 60 300
+test_home.gd 144 300
+# Assignment 10: the save rules, and the front door by the keyboard alone
+test_save_rules.gd 60
+test_front_door.gd 60
+# Assignment 9's teach/ checks: each passes on the solution, and fails on its teaching message on the starter
+GODOT_PROJECT=teach/solution checks/exercise_1.gd 60
+GODOT_PROJECT=teach/solution checks/exercise_2.gd 60
+GODOT_PROJECT=teach/solution checks/exercise_3.gd 60
+GODOT_PROJECT=teach/starter checks/exercise_1.gd 60
+GODOT_PROJECT=teach/starter checks/exercise_2.gd 60
+GODOT_PROJECT=teach/starter checks/exercise_3.gd 60

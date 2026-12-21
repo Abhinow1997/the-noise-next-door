@@ -17,7 +17,7 @@ PASS  out, he walks on  (got x 24.91)
 PASS  the beanie still on his head, part of him, not what he holds  (got )
 PASS  one way: sneaking at the kerb drain from the kerb strip, he doesn't go in  (got x 22.89, in 1 times)
 RESULT: all checks passed (15 checks)
-WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 3 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

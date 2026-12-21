@@ -2042,7 +2042,7 @@ PASS  called, 1.0 s later the van comes, and 4.0 s after that it's parked across
 PASS  parked, it's solid: under it on layer 1 (since 20 Dec 2026; on the gap's layer till then), its wheels on layer 1, its bulk on the torch's layer only  (got [1, 1, 524288])
 PASS  task 8 at the bottom of the screen, the key task, not on the page  (got Tire out the huffing dogcatcher)
 PASS  0.6 s after it's parked the gate's unlocked, and 1.5 s later it's open, left lying along the lane's north side, solid to nothing  (got far end (88.3, 0.0, -4.199997), layer 0)
-PASS  the gate open, the catcher's out through the gateway: the camper in his khaki uniform and cap, his beanie hidden, his torch in his left hand and his net in his right  (got at (93.9, 0.0, -1.2), dressed true (uniform true, beanie hidden true), cap Cap:<MeshInstance3D#146985191642>, hands true)
+PASS  the gate open, the catcher's out through the gateway: the camper in his khaki uniform and cap, his beanie hidden, his torch in his left hand and his net in his right  (got at (93.9, 0.0, -1.2), dressed true (uniform true, beanie hidden true), cap Cap:<MeshInstance3D#147220072666>, hands true)
 ERROR: Invalid polygon data, triangulation failed.
    at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
    GDScript backtrace (most recent call first):

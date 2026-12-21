@@ -13,7 +13,3 @@ PASS  three more there: a second poster on the same post, the next slot down, at
 PASS  three from lot 4's window: a poster on the lamppost nearest lot 4  (got post 4 (the nearest, 4))
 PASS  nothing in it is solid but the four posts  (got 4 bodies)
 fame: 11 of 11 checks passed
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

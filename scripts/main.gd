@@ -288,6 +288,8 @@ const CITY_MUSIC_PATH := "res://assets/audio/music/city-loop.wav"
 const CITY_MUSIC_DB := MUSIC_DB + 1.0
 ## How quickly the song from the speaker stops as the chase's music starts, on its first beat.
 const SONG_OUT := 0.25
+## Happy Birthday eases over the forest loop once the camp's last task is done.
+const BIRTHDAY_CROSSFADE := 2.5
 const SLEEP_MUSIC_DB := MUSIC_DB
 const SLEEP_FADE := 3.0
 const WAKE_FADE := 1.5
@@ -382,7 +384,8 @@ var bin: RigidBody3D
 var lid: RigidBody3D
 var gnome: RigidBody3D
 var cans: Array[RigidBody3D] = []
-var zoom := 1.0
+## The game opens at the widest camera view; the mouse wheel can zoom in from there.
+var zoom := ZOOM_MAX
 ## The camera's settings, starting from the constants above. V in the game opens a
 ## panel (camera_tuner.gd) that changes them live (it was Tab until THE PLAN took Tab).
 var camera_pitch := CAMERA_PITCH
@@ -433,11 +436,14 @@ var _shot_frame := 45
 var _see_collision := false
 var _shot_path := ""
 var _frames := 0
-var _zoom_now := 1.0
+var _zoom_now := ZOOM_MAX
 ## Where the camera thinks the raccoon is; it trails him slightly for smoothness.
 var _anchor := Vector3.ZERO
 var _music: AudioStreamPlayer3D
 var _music_tween: Tween
+## The forest loop underneath Happy Birthday while it crossfades in from the speaker.
+var _birthday_fade_source: AudioStreamPlayer3D
+var _birthday_tween: Tween
 var _sleep_music: AudioStreamPlayer
 ## The chase's music (CHASE_MUSIC_PATH, null till it's in), and its player once the chase has started (`chase_music`).
 var chase_stream: AudioStream
@@ -818,6 +824,7 @@ func _ready() -> void:
 		finale.camp = campsite
 		finale.tasks = tasks
 		finale.player = player
+		finale.plan = _plan
 		finale.moths = moths
 		add_child(finale)
 		if dev_point == "cake":
@@ -969,6 +976,8 @@ func _process(delta: float) -> void:
 		# Right by the speaker, no more than MUSIC_CLOSE_DB over the music's level, whatever
 		# that is just now (faded for a nap, dipped under the task's chime).
 		_music.max_db = _music.volume_db + MUSIC_CLOSE_DB
+		if _birthday_fade_source:
+			_birthday_fade_source.max_db = _birthday_fade_source.volume_db + MUSIC_CLOSE_DB
 	_update_see_through()
 	_check_tasks(delta)
 
@@ -1003,7 +1012,7 @@ func _process(delta: float) -> void:
 			Input.action_release("jump")
 		if _frames == _shot_frame - 15:
 			# Stopped well before the quit, so the audio thread has let go of them.
-			for music in [_music, _sleep_music, _city_music]:
+			for music in [_music, _birthday_fade_source, _sleep_music, _city_music]:
 				if music:
 					music.stop()
 			if campsite and campsite.party:
@@ -1013,18 +1022,61 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 
 
-## Since 9 Dec 2026: Happy Birthday in place of the forest loop, from the speaker, from its start, looping. Paused if
-## the speaker's down just now (camp_puzzles.gd `_music_off`): it comes on with it, as the forest loop would.
+## Since 9 Dec 2026: Happy Birthday eases in from the speaker over the forest loop once the camp's last task is done.
+## The outgoing track keeps its place and the handover waits for the last task's chime; if the speaker's down, both
+## tracks stay paused together (camp_puzzles.gd `_music_off`).
 func birthday_music() -> void:
 	if _music == null or _chase_music or not ResourceLoader.exists(BIRTHDAY_MUSIC_PATH):
 		return
 	var song: AudioStream = load(BIRTHDAY_MUSIC_PATH)
-	if _music.stream == song:
+	if _music.stream == song or _birthday_fade_source:
 		return
 	var paused := _music.stream_paused
+	_birthday_fade_source = _music.duplicate() as AudioStreamPlayer3D
+	_birthday_fade_source.name = "ForestMusicFade"
+	_birthday_fade_source.volume_db = _music.volume_db
+	add_child(_birthday_fade_source)
+	_birthday_fade_source.play(_music.get_playback_position())
+	_birthday_fade_source.stream_paused = paused
 	_music.stream = song
-	_music.play()
+	_music.volume_db = -60.0
 	_music.stream_paused = paused
+	_restart_music_tween()
+	_restart_birthday_tween()
+	# The last task's chime gets a moment to finish before the two tracks start their crossfade.
+	if _ticked > 0 and not player.resting and _task_sound.stream:
+		_birthday_tween.tween_interval(_task_sound.stream.get_length() + 0.5)
+		_birthday_tween.tween_callback(_start_birthday_track)
+	else:
+		_start_birthday_track()
+	var level_db := -60.0 if _napping else MUSIC_DB
+	_crossfade(_birthday_tween, _birthday_fade_source, -60.0, BIRTHDAY_CROSSFADE)
+	_crossfade(_birthday_tween, _music, level_db, BIRTHDAY_CROSSFADE)
+	_birthday_tween.tween_callback(_finish_birthday_crossfade.bind(_birthday_fade_source))
+
+
+func _start_birthday_track() -> void:
+	if _music == null or _music.playing:
+		return
+	var paused := _music.stream_paused
+	_music.play(0.0)
+	_music.stream_paused = paused
+
+
+func _restart_birthday_tween() -> void:
+	if _birthday_tween:
+		_birthday_tween.kill()
+	_birthday_tween = create_tween()
+	_birthday_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+
+
+func _finish_birthday_crossfade(source: AudioStreamPlayer3D) -> void:
+	if source == null:
+		return
+	source.stop()
+	source.queue_free()
+	if _birthday_fade_source == source:
+		_birthday_fade_source = null
 
 
 ## Since 16 Dec 2026, from his drop off the bear bag's limb after it's landed on her head (camp_finale.gd `_fallen`, as
@@ -1041,10 +1093,16 @@ func chase_music() -> void:
 	_chase_music.bus = "Music"
 	_chase_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_chase_music)
+	if _birthday_tween:
+		_birthday_tween.kill()
 	if _music:
 		_restart_music_tween()
 		_music_tween.tween_property(_music, "volume_db", -60.0, SONG_OUT)
 		_music_tween.tween_callback(_music.stop)
+		if _birthday_fade_source:
+			var fading := _birthday_fade_source
+			_music_tween.parallel().tween_property(fading, "volume_db", -60.0, SONG_OUT)
+			_music_tween.tween_callback(_finish_birthday_crossfade.bind(fading))
 	if chase_stream:
 		_chase_music.volume_db = CHASE_MUSIC_DB
 		_chase_music.play()
@@ -1166,7 +1224,13 @@ func _start_music() -> void:
 ## as he wakes, it's the other way round.
 func _nap_music(napping: bool) -> void:
 	var time := SLEEP_FADE if napping else WAKE_FADE
-	if _music:
+	if _birthday_fade_source and _birthday_tween:
+		_start_birthday_track()
+		_restart_birthday_tween()
+		_crossfade(_birthday_tween, _birthday_fade_source, -60.0, time)
+		_crossfade(_birthday_tween, _music, -60.0 if napping else MUSIC_DB, time)
+		_birthday_tween.tween_callback(_finish_birthday_crossfade.bind(_birthday_fade_source))
+	elif _music:
 		_restart_music_tween()
 		_crossfade(_music_tween, _music, -60.0 if napping else MUSIC_DB, time)
 	if _sleep_music == null:
@@ -1270,9 +1334,10 @@ func _play_task_sound() -> void:
 	if _music == null or _chase_music:
 		return
 	_restart_music_tween()
-	_music_tween.tween_property(_music, "volume_db", MUSIC_DB - DUCK_DB, 0.1)
+	var music := _birthday_fade_source if _birthday_fade_source else _music
+	_music_tween.tween_property(music, "volume_db", MUSIC_DB - DUCK_DB, 0.1)
 	_music_tween.tween_interval(_task_sound.stream.get_length())
-	_music_tween.tween_property(_music, "volume_db", MUSIC_DB, 0.4)
+	_music_tween.tween_property(music, "volume_db", MUSIC_DB, 0.4)
 
 
 func _restart_music_tween() -> void:

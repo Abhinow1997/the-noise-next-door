@@ -1,8 +1,8 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 The girl's chair dragged the way the keys point: the real level at the developer menu's "free" point, 60 physics ticks a second
-PASS  an open spot in the camp for it, clear 2.0 m round and nobody within 3.5 m  (got (45.26254, 0.0, -1.574566))
-camera yaw -14.0 deg; the chair set down at (45.26254, 0.0, -1.574566)
+PASS  an open spot in the camp for it, clear 2.0 m round and nobody within 3.5 m  (got (45.69091, 0.0, 3.42678))
+camera yaw -14.0 deg; the chair set down at (45.69091, 0.0, 3.42678)
 PASS  turned 0 deg, by its back, move_forward held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 1 at most)
 PASS  turned 0 deg, by its back, move_back held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 0 deg, by its back, move_left held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 0 at most)
@@ -20,7 +20,7 @@ PASS  turned 0 deg, by its left side, move_back held 0.75 s: it goes the key's w
 PASS  turned 0 deg, by its left side, move_left held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 0 deg, by its left side, move_right held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its back, move_forward held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 1 at most)
-PASS  turned 25 deg, by its back, move_back held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
+FAIL  turned 25 deg, by its back, move_back held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.76 m for his 0.76 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its back, move_left held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its back, move_right held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its front, move_forward held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
@@ -35,4 +35,4 @@ PASS  turned 25 deg, by its left side, move_forward held 0.75 s: it goes the key
 PASS  turned 25 deg, by its left side, move_back held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its left side, move_left held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 1 times  (got gripped true, 1 at most)
 PASS  turned 25 deg, by its left side, move_right held 0.75 s: it goes the key's way (0.0 deg off), as far as he goes (0.96 m for his 0.96 m), keeps its turn (0.00 deg), he keeps facing it (0.00 deg), his steps turn round 0 times  (got gripped true, 1 at most)
-RESULT: all checks passed (33 checks)
+RESULT: 1 of 33 checks FAILED (33 checks)

@@ -2,7 +2,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Level 2's diner yard: the real game, 60 physics ticks a second
 PASS  the yard: the dumpster (rim 1.2 m) and its two crates (0.5 m) hop-ups, its screen solid  (got rim 1.20, crates 0.50)
-PASS  the town's walkways go round the dumpster and its screen: from the yard's west end to the cook's spot  (got 7 points, through false, end (40.05, -8.7))
+PASS  the town's walkways go round the dumpster and its screen: from the yard's west end to the cook's spot  (got 9 points, through false, end (40.05, -8.7))
 PASS  the cook: the low-poly man in an apron and paper hat, inside at the back door, one of the town's people  (got dressed true (apron true, cap true, whites true), inside true at (41.0, -9.8))
 PASS  caught in the city, his leap lands on the flat, not on Level 1's slope (x 70 is the run's slope there)  (got lands at (71.60, 0.00), y now 0.00)
 PASS  inside, his laugh by the back door is in the cook's earshot, and he hears nothing  (got JOB)
@@ -12,7 +12,7 @@ PASS  the next run RUN_EVERY after this one started (50 to 70 s)  (got 52.22 s)
 PASS  out at his spot outside the screen, the lid already up: no propping, he tosses the bag in  (got 1.37 s on, at (40.15316, -8.819438))
 PASS  the first bag in, then back in through the back door for the next  (got bag 1.00 s, in 1.52 s on)
 PASS  F onto the crate (0.61 m), F onto the rim (1.25 m): in, the lid up, out of sight, his eyes over the front rim  (got in true, hidden true, eyes true)
-PASS  in it, E's to dig: its E over the rim  (got DumpsterDig:<Node3D#91049953014>)
+PASS  in it, E's to dig: its E over the rim  (got DumpsterDig:<Node3D#93298099961>)
 PASS  task 1: E held DIG (3 s) in it ticks "Order off the dumpster's secret menu"  (got 3.033 s)
 PASS  he comes up over the front with the half-eaten cheeseburger in his jaws, his to eat  (got burger in his jaws true, at (38.5, -6.8))
 PASS  hidden in it and away, the cook never saw him (never off his run): his next bag in, the lid left up, back in  (got chased false, bags 2, lid up true)
@@ -20,7 +20,11 @@ PASS  his run with no slam: out, two bags, back in (13.78 s), the lid up all thr
 PASS  his laugh 4 m off the cook out on his run turns him to it, looking about where he stands  (got state LOOK, moved 0.00 m)
 PASS  in it, a move key (left) hops him out over the front, not the key's way  (got (38.5, -6.8))
 PASS  in it as the next bag lands: thrown out over the front, and the cook's after him on that tick  (got thrown 5.20 s, state CHASE)
-PASS  standing there, caught: he drops the burger, and keeps the beanie on his head  (got caught 0.78 s, held <null>, beanie true)
-PASS  the cook goes straight to the burger, picks it up (pick_up; since 19 Dec 2026, no stamp first) and carries it in through the back door  (got in hand 0.80 s, gone 4.95 s on)
+PASS  standing there, caught: he drops the burger, and keeps the beanie on his head  (got caught 0.75 s, held <null>, beanie true)
+PASS  the cook goes straight to the burger, picks it up (pick_up; since 19 Dec 2026, no stamp first) and carries it in through the back door  (got in hand 0.80 s, gone 4.97 s on)
 PASS  then he goes back in, the lid left up: never shut from Level 2's start (81 s) to now  (got in 0.03 s, 0 ticks not up)
 Level 2's diner yard: 22 checks, 0 failed
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

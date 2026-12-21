@@ -1,0 +1,9 @@
+# Whole list, 2026-12-20 20:41 EST, at 0debb23 with uncommitted changes
+# exit | seconds | run | result line | other ERROR: lines
+1 | 16 | test_cake_finale.gd 30 | RESULT: FAILED (33 checks, 1 failed) | 0
+0 | 6 | test_cart.gd 60 | Level 2's car park: 20 checks, 0 failed | 0
+0 | 6 | test_caught.gd 60 300 | 10 checks, 0 failed | 1
+0 | 12 | test_trap.gd 60 300 | 13 checks, 0 failed | 0
+0 | 11 | test_fight.gd 60 300 | 17 checks, 0 failed | 1
+1 | 4 | test_home.gd 60 300 | 18 checks, 8 failed | 0
+# 6 runs, 2 not exiting 0

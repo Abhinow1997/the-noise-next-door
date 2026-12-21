@@ -214,6 +214,7 @@ var level: Node
 var camp
 var tasks
 var player
+var plan
 var moths: Node
 
 var phase := Phase.WAIT
@@ -616,7 +617,10 @@ func _out(wait := 0.0) -> void:
 	phase = Phase.OUT
 	_t = 0.0
 	_party_at = wait
+	var first_time: bool = not tasks.list.any(func(task: Dictionary) -> bool: return task.id == BAG_TASK.id)
 	tasks.add_finale(BAG_TASK)
+	if first_time and plan:
+		plan.note("Climb the tree; stay hidden.")
 
 
 ## Since 15 Dec 2026 (CHANGE-BRIEF.md, "the bear bag on her head is the finale", F6 and F7): the bear bag's burst on
@@ -627,6 +631,8 @@ func _out(wait := 0.0) -> void:
 func _on_bag(person: Node3D) -> void:
 	if not singing() or person.role != "girl":
 		return
+	if plan:
+		plan.note("")
 	player.keys_held = true
 	var from_her := _camper.global_position - _chair_middle()
 	from_her.y = 0.0

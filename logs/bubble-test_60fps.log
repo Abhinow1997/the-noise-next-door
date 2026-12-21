@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 
-Thought-icon check, 2026-12-17T16:14:21
+Thought-icon check, 2026-12-20T20:11:04
   pass  Nothing near: nothing over his head                            expected none             got none
   pass  Nothing near: no sparkles                                      expected 0                got 0
   pass  Shiny: the pile of coins, keys and foil glints once            expected true             got true
@@ -36,7 +36,7 @@ Thought-icon check, 2026-12-17T16:14:21
   pass  Alert: seen again                                              expected alert            got alert
   pass  Alert: stays up a moment after he's out of sight               expected alert            got alert
   pass  Alert: then it goes                                            expected none             got none
-  pass  Hose: in his mouth                                             expected @RigidBody3D@3353:<RigidBody3D#164970371403> got @RigidBody3D@3353:<RigidBody3D#164970371403>
+  pass  Hose: in his mouth                                             expected @RigidBody3D@3357:<RigidBody3D#181663701388> got @RigidBody3D@3357:<RigidBody3D#181663701388>
   pass  Idea: the hose, near the bucket                                expected idea             got idea
   pass  Idea: the bulb                                                 expected bulb             got bulb
   pass  Bucket: filled by the hose                                     expected true             got true
@@ -46,15 +46,15 @@ Thought-icon check, 2026-12-17T16:14:21
   pass  Frustrated: the angry scribble                                 expected scribble         got scribble
   pass  Shed: still shut                                               expected false            got false
   pass  Shed: E went to the door, not to picking anything up           expected <null>           got <null>
-  pass  Keys: in his mouth                                             expected @RigidBody3D@3347:<RigidBody3D#164752267585> got @RigidBody3D@3347:<RigidBody3D#164752267585>
+  pass  Keys: in his mouth                                             expected @RigidBody3D@3351:<RigidBody3D#181445597570> got @RigidBody3D@3351:<RigidBody3D#181445597570>
   pass  Idea: the keys, near the shed                                  expected idea             got idea
   pass  Shed: the keys open it                                         expected true             got true
-  pass  Shed: the keys are in the lock                                 expected @Node3D@3367:<Node3D#165507242340> got @Node3D@3367:<Node3D#165507242340>
+  pass  Shed: the keys are in the lock                                 expected @Node3D@3371:<Node3D#182200572325> got @Node3D@3371:<Node3D#182200572325>
   pass  Shed: opened, an idea and not frustrated                       expected idea             got idea
   pass  Frustrated: stuck pushing against the shed                     expected frustrated       got frustrated
   pass  Stuck: once a push, not again while he keeps pushing           expected none             got none
   pass  Walking in the open: not frustrated                            expected none             got none
-  pass  Coins: in his mouth                                            expected @RigidBody3D@3342:<RigidBody3D#164500609336> got @RigidBody3D@3342:<RigidBody3D#164500609336>
+  pass  Coins: in his mouth                                            expected @RigidBody3D@3346:<RigidBody3D#181193939321> got @RigidBody3D@3346:<RigidBody3D#181193939321>
   pass  Camper: took the coins back                                    expected <null>           got <null>
   pass  Coins: back where they were                                    expected true             got true
   pass  Frustrated: an NPC took his loot (over the alert)              expected frustrated       got frustrated

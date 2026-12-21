@@ -361,6 +361,9 @@ func _run() -> void:
 			level.tasks.camp_done(), level.tasks.camp_count(), finale.phase, finale.cake.visible,
 			_music_is("forest-loop.wav")])
 	level.tasks.done("scare")
+	# Since 20 Dec 2026 Happy Birthday eases in over the forest loop after the task's chime (main.gd
+	# BIRTHDAY_CROSSFADE), so it's read once it's started, up to 4 s on; its expected values are as they were.
+	await _until(func() -> bool: return _music_is("happy-birthday.wav") and level._music.playing, _secs(4.0))
 	await _wait(_secs(0.2))
 	_check("the eighth: Happy Birthday takes over the camp's music, from the speaker, from its start",
 		_music_is("happy-birthday.wav") and level._music.playing and not level._music.stream_paused

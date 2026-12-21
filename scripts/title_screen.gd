@@ -85,6 +85,14 @@ func _ready() -> void:
 			settings_shot = true
 		elif arg == "--title-test":
 			test = true
+	# The title's check measures with a save and settings of its own, none there to start with (title_test.gd
+	# `_finish` removes them): since 20 Dec 2026 a headless run reads and writes neither unless a test sets its path.
+	if test:
+		GameSave.path_override = "user://title_test_save.cfg"
+		GameSettings.path_override = "user://title_test_settings.cfg"
+		for p in [GameSave.path_override, GameSettings.path_override]:
+			if FileAccess.file_exists(p):
+				DirAccess.remove_absolute(p)
 	GameSettings.load_settings()
 	GameSettings.apply()
 
@@ -98,9 +106,6 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 2
 	add_child(layer)
-	# The title's check starts with no save: this run's is set aside till it's done (title_test.gd `_finish`).
-	if test:
-		GameSave.set_aside()
 	menu = TitleMenu.new()
 	# Since 16 Dec 2026 (CHANGE-BRIEF.md, "Level 2, the city"): with Level 2 reached, Continue opens it.
 	menu.can_continue = GameSave.level() >= 2

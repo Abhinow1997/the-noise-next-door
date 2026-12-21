@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  every cell a guard can see goes to 0 (237 cells)
+PASS  the rest is scaled back up: it all adds up to 1
+PASS  every cell nobody can see keeps its share of what's left
+PASS  with every cell that held any chance wiped, all of it goes off the map
+PASS  after an update, the chance has moved one cell, along all eight ways
+PASS  the chance spreads round tent A, never through it (12 updates)
+PASS  nothing squeezes diagonally between tents B and C, where they touch
+PASS  a whole update leaves every cell a guard can see at 0, and it all adds up to 1
+      The whole update took 0.198 ms on this 36 x 24 grid.
+RESULT: all checks passed (8 checks)

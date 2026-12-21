@@ -14,3 +14,7 @@ PASS  2.5 s after it landed he's free, and walks back to his post  (got free 150
 PASS  half a second on, his net upright again in his hand (11° off upright, as he carries it)  (got 11.4° off upright)
   swing log: [[740, "swing"], [782, "netted"], [1190, "swing"], [1232, "missed"], [1382, "free"]]
 10 checks, 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

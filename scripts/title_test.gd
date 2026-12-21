@@ -41,8 +41,6 @@ var _frame := 0
 var _steps := {}
 var _results: Array[Array] = []
 var _failed := false
-var _saved_settings := ""
-var _had_settings := false
 ## Seconds since New Game while the camera glides in, or -1; seconds since it's in, or -1.
 var _gliding := -1.0
 var _playing := -1.0
@@ -61,9 +59,8 @@ func _ready() -> void:
 		if arg.begins_with("--title-shots="):
 			_shots = arg.get_slice("=", 1)
 	_glide_shots = GLIDE_SHOTS.duplicate()
-	_had_settings = FileAccess.file_exists(GameSettings.PATH)
-	if _had_settings:
-		_saved_settings = FileAccess.get_file_as_string(GameSettings.PATH)
+	# Since 20 Dec 2026 the save and the settings are this check's own files (title_screen.gd sets them as the title
+	# starts, none there), removed at the end: a headless run reads and writes neither unless a test sets its path.
 	# Start from full volumes in a window, whatever the player had.
 	GameSettings.music = GameSettings.STEPS
 	GameSettings.effects = GameSettings.STEPS
@@ -271,7 +268,7 @@ func _amp_db(bus_name: String) -> float:
 
 func _saved(section: String, key: String) -> Variant:
 	var cfg := ConfigFile.new()
-	cfg.load(GameSettings.PATH)
+	cfg.load(GameSettings.path())
 	return cfg.get_value(section, key)
 
 
@@ -284,16 +281,14 @@ func _check(name: String, expected, actual) -> void:
 func _finish() -> void:
 	_gliding = -1.0
 	_playing = -1.0
-	# Put the player's own settings back.
-	if _had_settings:
-		var file := FileAccess.open(GameSettings.PATH, FileAccess.WRITE)
-		file.store_string(_saved_settings)
-		file.close()
-	else:
-		DirAccess.remove_absolute(GameSettings.PATH)
-	# And the save, set aside as the title started (title_screen.gd; since 16 Dec 2026, CHANGE-BRIEF.md "Level 2, the
-	# city": measured with no save, its expected values the same).
-	GameSave.put_back()
+	# Its own save and settings files gone (title_screen.gd set them as the title started; till 20 Dec 2026 it set the
+	# player's own aside and put them back, measured with none, its expected values the same).
+	for p in [GameSave.path_override, GameSettings.path_override]:
+		for f in [p, p + ".tmp", p + ".bad"]:
+			if p != "" and FileAccess.file_exists(f):
+				DirAccess.remove_absolute(f)
+	GameSave.path_override = ""
+	GameSettings.path_override = ""
 	print("")
 	print("Title screen check, %s" % Time.get_datetime_string_from_system())
 	for r in _results:

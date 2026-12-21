@@ -105,7 +105,7 @@ func _copy() -> void:
 
 
 func _reset() -> void:
-	main.zoom = 1.0
+	main.zoom = main.ZOOM_MAX
 	for key: String in _sliders:
 		_sliders[key].value = _defaults[key]
 	_note.text = ""

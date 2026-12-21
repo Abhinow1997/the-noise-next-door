@@ -3,7 +3,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 Level 2's dogs: the real game, 60 physics ticks a second
 PASS  the pack: two dogs, the tiny dog and the sausage dog, each its own rig and AnimationPlayer, solid to nothing  (got ["tiny dog_tiny.glb", "sausage dog_sausage.glb"])
 PASS  where the canvas has them: the tiny dog sitting in lot 3's yard, the sausage dog asleep in lot 4's  (got (71.8, -8.5) (86.0, -8.0))
-PASS  they hear the town's noises, as its people do  (got 5)
+PASS  they hear the town's noises, as its people do  (got 4)
 PASS  the puddle in the pocket park, where the canvas has it, drawn only  (got (73.5, 6.8))
 PASS  the walkways: a small dog's way into lots 3 and 4 is through their squeezes, its own; the walkways alone don't get there  (got small in at x 78.70; the walkways' alone ends 4.91 m short)
 PASS  C7: no dog's way through the town fence's gap  (got its way ends at x 21.40)
@@ -26,7 +26,7 @@ PASS  it stands barking at him SNAP_BARK (1.5 s), his head start, then it's afte
 PASS  their patch: the houses' lane to the east wall, the yards and the park; not the car park, the diner's yard, the lane past the houses' west end or the grass round the park  (got in [(56.0, -1.0), (75.0, -8.0), (61.5, 9.0), (93.0, -1.0)], out [(40.0, 8.0), (45.0, -6.0), (49.0, -1.0), (52.5, 8.0), (92.0, 8.0), (70.0, 18.0)])
 PASS  off their patch, the pack's at its edge; back on, they're after him again  (got off at x 50.48, back 0.77 s later)
 PASS  off for good, neither goes past their patch's edge, and each barks after him there EDGE_BARK (3 s), heard 10 m  (got furthest west x 51.74 and 51.23, barked 3.02 and 3.02 s, 11 barks)
-PASS  then each goes home to its own yard and lies down where it lay, and they're asleep again  (got asleep 32.7 s after he left; ["tiny at (71.96, -8.41), sit", "sausage at (85.93, -7.83), sleep"])
+PASS  then each goes home to its own yard and lies down where it lay, and they're asleep again  (got asleep 32.7 s after he left; ["tiny at (71.97, -8.4), sit", "sausage at (85.93, -7.83), sleep"])
 PASS  asleep again, his laugh by lot 3 wakes them  (got woken 0.000 s on)
   at the edge: ["off their patch at +43", "going home at +444", "asleep again at +1963", "woken by a noise at +1970", "loose at +1970"]
 PASS  up the oak, out of reach: the tiny dog barks up its trunk (`bark_up`), its front paws on the bark  (got 0.055 m off where they'd be on it)

@@ -1,8 +1,8 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-log times: [12.8666666666669, 21.8166666666667, 30.7666666666662, 40.099999999999]
+log times: [12.8666666666669, 21.8166666666667, 30.7666666666662, 40.1166666666657]
 
-Campfire check, 2026-12-17T14:51:04
+Campfire check, 2026-12-20T20:12:11
   pass  Start: the cycle on, the fire out                            expected true 0.00      got true 0.00
   pass  Start: no flames, no light                                   expected false 0.00     got false 0.00
   pass  Start: the bucket doesn't twinkle with the fire out          expected true           got true
@@ -29,7 +29,3 @@ Campfire check, 2026-12-17T14:51:04
   pass  The keeper sets the bucket back up                           expected false TEND     got false TEND
   pass  And lights it again                                          expected 2              got 2
 RESULT: all checks passed (25 checks)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

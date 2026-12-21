@@ -1,0 +1,193 @@
+# Whole list, 2026-12-20 20:10 EST, at 0debb23 with uncommitted changes
+# exit | seconds | run | result line | other ERROR: lines
+0 | 1 | a3_asset_check.gd 60 | PASS: 0 check(s) failed | 0
+0 | 1 | normal_map_calibration.gd 60 |  | 0
+0 | 3 | test_materials.gd 60 | PASS: 0 check(s) failed | 0
+0 | 2 | test_raccoon_rig.gd 60 |  | 0
+0 | 3 | test_leaf_burst_config.gd 60 | PASS: 0 check(s) failed | 0
+0 | 2 | test_campfire_smoke_config.gd 60 | PASS: 0 check(s) failed | 0
+0 | 7 | jump_pins.gd 60 | RESULT: all checks passed (26 checks) | 0
+0 | 8 | test_jump_states.gd 60 | RESULT: all checks passed (89 checks, 0 failed) | 0
+0 | 1 | test_moth_flutter.gd 60 |  | 0
+0 | 6 | test_moths_state.gd 60 | RESULT: all checks passed (15 checks, 0 failed) | 0
+0 | 7 | test_moth_guide.gd 60 | RESULT: all checks passed (11 checks, 0 failed) | 0
+0 | 5 | --sound-test 60 | RESULT: all checks passed | 0
+0 | 5 | --bubble-test 60 | RESULT: all checks passed (87 checks) | 0
+0 | 13 | --camp-test 60 | RESULT: all checks passed (31 checks) | 0
+0 | 17 | --tasks-test 60 | RESULT: all checks passed (48 checks) | 0
+0 | 6 | --plan-test 60 | RESULT: all checks passed (22 checks) | 0
+0 | 14 | --tutorial-test 60 | RESULT: all checks passed (41 checks) | 0
+0 | 14 | --fire-test 60 | RESULT: all checks passed (25 checks) | 0
+0 | 5 | --leaf-burst-test 60 | RESULT: all checks passed (37 checks) | 0
+0 | 11 | --smoke-test 60 | RESULT: all checks passed (20 checks) | 0
+0 | 3 | --smoke-load-test 60 | RESULT: all checks passed (8 checks) | 0
+0 | 6 | test_pizza_task.gd 60 | RESULT: all checks passed (21 checks, 0 failed) | 0
+0 | 6 | test_camper_huh.gd 60 | RESULT: all checks passed (6 checks, 0 failed) | 0
+1 | 22 | test_cake_finale.gd 30 | RESULT: FAILED (33 checks, 1 failed) | 0
+0 | 29 | test_cake_finale.gd 60 | RESULT: all checks passed (33 checks, 0 failed) | 0
+0 | 44 | test_cake_finale.gd 144 | RESULT: all checks passed (33 checks, 0 failed) | 0
+0 | 7 | test_cooler_table.gd 30 | RESULT: all checks passed (18 checks, 0 failed) | 0
+0 | 6 | test_cooler_table.gd 60 | RESULT: all checks passed (18 checks, 0 failed) | 0
+0 | 9 | test_cooler_table.gd 144 | RESULT: all checks passed (18 checks, 0 failed) | 0
+0 | 7 | test_trip_line.gd 30 | RESULT: all checks passed (21 checks) | 0
+0 | 8 | test_trip_line.gd 60 | RESULT: all checks passed (21 checks) | 0
+0 | 10 | test_trip_line.gd 144 | RESULT: all checks passed (21 checks) | 0
+0 | 12 | test_mallet_stream.gd 30 | RESULT: all checks passed (21 checks) | 0
+0 | 17 | test_mallet_stream.gd 60 | RESULT: all checks passed (21 checks) | 0
+0 | 28 | test_mallet_stream.gd 144 | RESULT: all checks passed (21 checks) | 0
+0 | 8 | test_keeper_logs.gd 30 | RESULT: all checks passed (11 checks) | 0
+0 | 9 | test_keeper_logs.gd 60 | RESULT: all checks passed (11 checks) | 0
+0 | 12 | test_keeper_logs.gd 144 | RESULT: all checks passed (11 checks) | 0
+0 | 4 | test_solid_props.gd 30 | RESULT: all checks passed (4 checks) | 0
+0 | 4 | test_solid_props.gd 60 | RESULT: all checks passed (4 checks) | 0
+0 | 4 | test_solid_props.gd 144 | RESULT: all checks passed (4 checks) | 0
+0 | 5 | test_chase_anger.gd 30 | RESULT: all checks passed (6 checks) | 0
+0 | 5 | test_chase_anger.gd 60 | RESULT: all checks passed (6 checks) | 0
+0 | 7 | test_chase_anger.gd 144 | RESULT: all checks passed (6 checks) | 0
+0 | 4 | test_speaker_stump.gd 30 | RESULT: all checks passed (13 checks, 0 failed) | 0
+0 | 6 | test_speaker_stump.gd 60 | RESULT: all checks passed (13 checks, 0 failed) | 0
+0 | 7 | test_speaker_stump.gd 144 | RESULT: all checks passed (13 checks, 0 failed) | 0
+0 | 10 | test_chase_lane.gd 30 | RESULT: all checks passed (26 checks, 0 failed) | 1
+0 | 10 | test_chase_lane.gd 60 | RESULT: all checks passed (26 checks, 0 failed) | 3
+0 | 14 | test_chase_lane.gd 144 | RESULT: all checks passed (26 checks, 0 failed) | 8
+0 | 5 | test_camp_food.gd 30 | RESULT: all checks passed (13 checks) | 4
+0 | 6 | test_camp_food.gd 60 | RESULT: all checks passed (13 checks) | 4
+0 | 8 | test_camp_food.gd 144 | RESULT: all checks passed (13 checks) | 4
+1 | 28 | cost_effects.gd 60 300 | Done: FAILED | 0
+0 | 14 | --tent-test 60 300 | RESULT: all checks passed (23 checks) | 0
+0 | 8 | --bearbag-test 30 300 | RESULT: all checks passed (38 checks) | 0
+0 | 10 | --bearbag-test 60 300 | RESULT: all checks passed (38 checks) | 0
+0 | 13 | --bearbag-test 144 300 | RESULT: all checks passed (38 checks) | 0
+0 | 8 | test_box_scare.gd 30 300 | RESULT: all checks passed (30 checks, 0 failed) | 0
+0 | 11 | test_box_scare.gd 60 300 | RESULT: all checks passed (30 checks, 0 failed) | 0
+0 | 17 | test_box_scare.gd 144 300 | RESULT: all checks passed (30 checks, 0 failed) | 0
+0 | 8 | --cones-test 30 | RESULT: all checks passed (43 checks) | 0
+0 | 9 | --cones-test 60 | RESULT: all checks passed (43 checks) | 0
+0 | 12 | --cones-test 144 | RESULT: all checks passed (43 checks) | 0
+0 | 9 | --cone-shader-test 30 | RESULT: all checks passed (93 of 93 checks passed) | 0
+0 | 13 | --cone-shader-test 60 | RESULT: all checks passed (93 of 93 checks passed) | 0
+0 | 19 | --cone-shader-test 144 | RESULT: all checks passed (93 of 93 checks passed) | 0
+0 | 11 | test_jump_edges.gd 30 | RESULT: all checks passed (239 checks, 0 failed) | 0
+0 | 11 | test_jump_edges.gd 60 | RESULT: all checks passed (238 checks, 0 failed) | 0
+0 | 14 | test_jump_edges.gd 144 | RESULT: all checks passed (238 checks, 0 failed) | 0
+0 | 22 | --waves-test realtime | RESULT: all checks passed (15 checks) | 0
+0 | 14 | --title-test realtime | RESULT: all checks passed | 0
+0 | 1 | test_occupancy_map.gd 30 | RESULT: all checks passed (20 checks, 0 failed) | 0
+0 | 1 | test_occupancy_map.gd 60 | RESULT: all checks passed (20 checks, 0 failed) | 0
+0 | 1 | test_occupancy_map.gd 144 | RESULT: all checks passed (20 checks, 0 failed) | 0
+0 | 38 | test_camp_leads.gd 30 300 | RESULT: all checks passed (105 checks, 0 failed) | 16
+0 | 49 | test_camp_leads.gd 60 300 | RESULT: all checks passed (105 checks, 0 failed) | 58
+0 | 69 | test_camp_leads.gd 144 300 | RESULT: all checks passed (105 checks, 0 failed) | 130
+0 | 5 | test_teach.gd 60 300 | RESULT: all checks passed (14 checks, 0 failed) | 0
+1 | 8 | test_chair_drag.gd 30 | RESULT: 1 of 33 checks FAILED (33 checks) | 0
+1 | 9 | test_chair_drag.gd 60 | RESULT: 1 of 33 checks FAILED (33 checks) | 0
+1 | 15 | test_chair_drag.gd 144 | RESULT: 1 of 33 checks FAILED (33 checks) | 0
+0 | 4 | test_climb_trees.gd 30 | RESULT: all checks passed (8 checks) | 0
+0 | 4 | test_climb_trees.gd 60 | RESULT: all checks passed (8 checks) | 0
+0 | 5 | test_climb_trees.gd 144 | RESULT: all checks passed (8 checks) | 0
+1 | 8 | test_pause_menu.gd 30 | RESULT: 10 of 26 checks FAILED (26 checks) | 0
+1 | 7 | test_pause_menu.gd 60 | RESULT: 9 of 26 checks FAILED (26 checks) | 0
+1 | 7 | test_pause_menu.gd 144 | RESULT: 9 of 26 checks FAILED (26 checks) | 0
+0 | 4 | test_fonts.gd 30 | RESULT: PASS | 0
+0 | 5 | test_fonts.gd 60 | RESULT: PASS | 0
+0 | 4 | test_fonts.gd 144 | RESULT: PASS | 0
+0 | 16 | test_highway.gd 30 | RESULT: all checks passed (30 checks) | 0
+0 | 22 | test_highway.gd 60 | RESULT: all checks passed (30 checks) | 0
+0 | 36 | test_highway.gd 144 | RESULT: all checks passed (30 checks) | 0
+0 | 13 | test_city_ground.gd 30 | RESULT: all checks passed (51 checks) | 0
+0 | 15 | test_city_ground.gd 60 | RESULT: all checks passed (51 checks) | 0
+0 | 22 | test_city_ground.gd 144 | RESULT: all checks passed (51 checks) | 0
+0 | 4 | test_culvert.gd 30 | RESULT: all checks passed (15 checks) | 0
+0 | 4 | test_culvert.gd 60 | RESULT: all checks passed (15 checks) | 0
+0 | 6 | test_culvert.gd 144 | RESULT: all checks passed (15 checks) | 0
+0 | 5 | test_arrival.gd 30 | RESULT: all checks passed (16 checks) | 0
+0 | 5 | test_arrival.gd 60 | RESULT: all checks passed (16 checks) | 0
+0 | 6 | test_arrival.gd 144 | RESULT: all checks passed (16 checks) | 0
+0 | 6 | test_city_moth.gd 30 | RESULT: all checks passed (8 checks) | 0
+0 | 6 | test_city_moth.gd 60 | RESULT: all checks passed (8 checks) | 0
+0 | 8 | test_city_moth.gd 144 | RESULT: all checks passed (8 checks) | 0
+0 | 4 | test_city_music.gd 30 | RESULT: all checks passed (7 checks) | 0
+0 | 4 | test_city_music.gd 60 | RESULT: all checks passed (7 checks) | 0
+0 | 5 | test_city_music.gd 144 | RESULT: all checks passed (7 checks) | 0
+0 | 7 | test_dumpster.gd 30 | Level 2's diner yard: 22 checks, 0 failed | 0
+0 | 10 | test_dumpster.gd 60 | Level 2's diner yard: 22 checks, 0 failed | 0
+0 | 15 | test_dumpster.gd 144 | Level 2's diner yard: 22 checks, 0 failed | 0
+0 | 12 | test_pie.gd 30 | Level 2's diner patio: 27 checks, 0 failed | 0
+0 | 17 | test_pie.gd 60 | Level 2's diner patio: 27 checks, 0 failed | 0
+0 | 29 | test_pie.gd 144 | Level 2's diner patio: 27 checks, 0 failed | 0
+0 | 13 | test_donut.gd 30 | Level 2's cook's coffee break: 19 checks, 0 failed | 0
+0 | 18 | test_donut.gd 60 | Level 2's cook's coffee break: 19 checks, 0 failed | 0
+0 | 29 | test_donut.gd 144 | Level 2's cook's coffee break: 19 checks, 0 failed | 0
+0 | 4 | test_dominoes.gd 30 | RESULT: all checks passed (13 checks) | 0
+0 | 4 | test_dominoes.gd 60 | RESULT: all checks passed (13 checks) | 0
+0 | 5 | test_dominoes.gd 144 | RESULT: all checks passed (13 checks) | 0
+0 | 4 | test_diner_look.gd 30 | Level 2's diner, its look: 4 checks, 0 failed | 0
+0 | 3 | test_diner_look.gd 60 | Level 2's diner, its look: 4 checks, 0 failed | 0
+0 | 3 | test_diner_look.gd 144 | Level 2's diner, its look: 4 checks, 0 failed | 0
+0 | 3 | test_house_look.gd 30 | Level 2's houses, their look: 4 checks, 0 failed | 0
+0 | 4 | test_house_look.gd 60 | Level 2's houses, their look: 4 checks, 0 failed | 0
+0 | 3 | test_house_look.gd 144 | Level 2's houses, their look: 4 checks, 0 failed | 0
+0 | 3 | test_tree_crowns.gd 30 | 8 of 8 checks passed | 0
+0 | 4 | test_tree_crowns.gd 60 | 8 of 8 checks passed | 0
+0 | 6 | test_tree_crowns.gd 144 | 8 of 8 checks passed | 0
+0 | 6 | test_windows.gd 30 | windows: 16 of 16 checks passed | 0
+0 | 8 | test_windows.gd 60 | windows: 16 of 16 checks passed | 0
+0 | 12 | test_windows.gd 144 | windows: 16 of 16 checks passed | 0
+0 | 6 | test_fame.gd 30 | fame: 11 of 11 checks passed | 0
+0 | 7 | test_fame.gd 60 | fame: 11 of 11 checks passed | 0
+0 | 10 | test_fame.gd 144 | fame: 11 of 11 checks passed | 0
+0 | 3 | test_light.gd 30 | 11 of 11 checks passed | 0
+0 | 4 | test_light.gd 60 | 11 of 11 checks passed | 0
+0 | 4 | test_light.gd 144 | 11 of 11 checks passed | 0
+0 | 9 | test_dogs.gd 30 | 29 checks, 0 failed | 0
+0 | 12 | test_dogs.gd 60 | 29 checks, 0 failed | 0
+0 | 16 | test_dogs.gd 144 | 29 checks, 0 failed | 0
+0 | 5 | test_dog_trap.gd 30 | 12 checks, 0 failed | 0
+0 | 6 | test_dog_trap.gd 60 | 12 checks, 0 failed | 0
+0 | 8 | test_dog_trap.gd 144 | 12 checks, 0 failed | 0
+0 | 1 | test_dog_rigs.gd 30 | 37 of 37 checks passed | 0
+0 | 1 | test_dog_rigs.gd 60 | 37 of 37 checks passed | 0
+0 | 2 | test_dog_rigs.gd 144 | 37 of 37 checks passed | 0
+0 | 2 | test_dog_clips.gd 30 | 55 of 55 checks passed | 0
+0 | 2 | test_dog_clips.gd 60 | 55 of 55 checks passed | 0
+0 | 3 | test_dog_clips.gd 144 | 55 of 55 checks passed | 0
+0 | 12 | test_van.gd 30 | 25 checks, 0 failed | 235
+0 | 18 | test_van.gd 60 | 25 checks, 0 failed | 476
+0 | 32 | test_van.gd 144 | 25 checks, 0 failed | 1121
+0 | 5 | test_net_swing.gd 30 | 10 checks, 0 failed | 0
+0 | 6 | test_net_swing.gd 60 | 10 checks, 0 failed | 0
+0 | 6 | test_net_swing.gd 144 | 10 checks, 0 failed | 0
+0 | 5 | test_take_back.gd 30 | 9/9 checks passed | 0
+0 | 6 | test_take_back.gd 60 | 9/9 checks passed | 0
+0 | 8 | test_take_back.gd 144 | 9/9 checks passed | 0
+0 | 4 | test_lot_bin.gd 30 | 4 checks, 0 failed | 0
+0 | 4 | test_lot_bin.gd 60 | 4 checks, 0 failed | 0
+0 | 4 | test_lot_bin.gd 144 | 4 checks, 0 failed | 0
+0 | 2 | test_human_officer.gd 30 | 15 checks, 0 failed | 0
+0 | 2 | test_human_officer.gd 60 | 15 checks, 0 failed | 0
+0 | 2 | test_human_officer.gd 144 | 15 checks, 0 failed | 0
+0 | 6 | test_cart.gd 30 | Level 2's car park: 20 checks, 0 failed | 0
+0 | 7 | test_cart.gd 60 | Level 2's car park: 20 checks, 0 failed | 0
+0 | 9 | test_cart.gd 144 | Level 2's car park: 20 checks, 0 failed | 0
+0 | 9 | test_hunt.gd 30 300 | 9 checks, 0 failed | 60
+0 | 10 | test_hunt.gd 60 300 | 9 checks, 0 failed | 121
+0 | 16 | test_hunt.gd 144 300 | 9 checks, 0 failed | 270
+0 | 5 | test_caught.gd 30 300 | 10 checks, 0 failed | 1
+0 | 6 | test_caught.gd 60 300 | 10 checks, 0 failed | 1
+0 | 8 | test_caught.gd 144 300 | 10 checks, 0 failed | 1
+0 | 9 | test_trap.gd 30 300 | 13 checks, 0 failed | 0
+0 | 12 | test_trap.gd 60 300 | 13 checks, 0 failed | 0
+0 | 18 | test_trap.gd 144 300 | 13 checks, 0 failed | 0
+0 | 9 | test_fight.gd 30 300 | 17 checks, 0 failed | 1
+0 | 11 | test_fight.gd 60 300 | 17 checks, 0 failed | 1
+0 | 15 | test_fight.gd 144 300 | 17 checks, 0 failed | 1
+1 | 4 | test_home.gd 30 300 | 18 checks, 8 failed | 0
+1 | 4 | test_home.gd 60 300 | 18 checks, 8 failed | 0
+1 | 4 | test_home.gd 144 300 | 18 checks, 8 failed | 0
+0 | 1 | GODOT_PROJECT=teach/solution checks/exercise_1.gd 60 | RESULT: all checks passed (3 checks) | 0
+0 | 1 | GODOT_PROJECT=teach/solution checks/exercise_2.gd 60 | RESULT: all checks passed (9 checks) | 0
+0 | 1 | GODOT_PROJECT=teach/solution checks/exercise_3.gd 60 | RESULT: all checks passed (8 checks) | 0
+1 | 1 | GODOT_PROJECT=teach/starter checks/exercise_1.gd 60 | RESULT: a check failed (0 passed before it) | 0
+1 | 1 | GODOT_PROJECT=teach/starter checks/exercise_2.gd 60 | RESULT: a check failed (1 passed before it) | 0
+1 | 1 | GODOT_PROJECT=teach/starter checks/exercise_3.gd 60 | RESULT: a check failed (0 passed before it) | 0
+# 190 runs, 14 not exiting 0

@@ -31,14 +31,15 @@ var player: Node3D
 var pause: PauseMenu
 var _checks := 0
 var _failed := 0
-var _had_settings := false
-var _saved_settings := ""
+## The test's own settings file (in the run's user folder, run-test.sh's scratch).
+const SETTINGS := "user://test_pause_menu_settings.cfg"
 
 
 func _initialize() -> void:
-	_had_settings = FileAccess.file_exists(GameSettings.PATH)
-	if _had_settings:
-		_saved_settings = FileAccess.get_file_as_string(GameSettings.PATH)
+	# Since 20 Dec 2026 (Assignment 10's save rules) a settings file of its own, none to start with: a headless run
+	# reads and writes none unless a test sets its path. Till then it set the player's own aside and put it back.
+	GameSettings.path_override = SETTINGS
+	_remove_settings()
 	GameSettings.music = GameSettings.STEPS
 	GameSettings.effects = GameSettings.STEPS
 	GameSettings.fullscreen = false
@@ -113,7 +114,7 @@ func _amp_db(bus_name: String) -> float:
 
 func _saved(section: String, key: String) -> Variant:
 	var cfg := ConfigFile.new()
-	cfg.load(GameSettings.PATH)
+	cfg.load(GameSettings.path())
 	return cfg.get_value(section, key)
 
 
@@ -364,11 +365,13 @@ func _keys_agree() -> Array:
 
 
 func _finish() -> void:
-	if _had_settings:
-		var file := FileAccess.open(GameSettings.PATH, FileAccess.WRITE)
-		file.store_string(_saved_settings)
-		file.close()
-	else:
-		DirAccess.remove_absolute(GameSettings.PATH)
+	_remove_settings()
+	GameSettings.path_override = ""
 	print("RESULT: %s (%d checks)" % ["all checks passed" if _failed == 0 else "%d of %d checks FAILED" % [_failed, _checks], _checks])
 	quit(1 if _failed > 0 else 0)
+
+
+func _remove_settings() -> void:
+	for p in [SETTINGS, SETTINGS + ".tmp", SETTINGS + ".bad"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)

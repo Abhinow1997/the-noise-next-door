@@ -36,7 +36,7 @@ def write(path, samples, loop=False):
         smpl = struct.pack("<9I", 0, 0, round(1e9 / RATE), 60, 0, 0, 0, 1, 0)
         smpl += struct.pack("<6I", 0, 0, 0, len(samples), 0, 0)
         body += b"smpl" + struct.pack("<I", len(smpl)) + smpl
-    path.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(body)) + body)
+    path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)  # body starts with "WAVE": RIFF counts from it
     print(path, path.stat().st_size, "bytes,", len(samples), "samples")
 
 

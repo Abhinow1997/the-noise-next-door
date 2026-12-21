@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  a noise from cell (27, 19), which the map had crossed off, puts HEARD (0.8) of the chance on it and the cells round it
+PASS  the rest shrinks to make room: it all still adds up to 1
+PASS  with all of the chance off the map, a noise still puts HEARD on its cells, and 0.2 stays off the map
+RESULT: all checks passed (3 checks)

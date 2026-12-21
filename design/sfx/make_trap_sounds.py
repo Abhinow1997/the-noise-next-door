@@ -29,7 +29,7 @@ def write(path, samples):
     data = b"".join(struct.pack("<h", max(-32767, min(32767, int(v * 32767)))) for v in samples)
     body = b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, RATE, RATE * 2, 2, 16)
     body += b"data" + struct.pack("<I", len(data)) + data
-    path.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(body)) + body)
+    path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)  # body starts with "WAVE": RIFF counts from it
     print(path, path.stat().st_size, "bytes,", len(samples), "samples")
 
 

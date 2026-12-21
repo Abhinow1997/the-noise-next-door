@@ -49,7 +49,7 @@ PASS exercise 2's check fails on the starter, on its teaching message
      PASS  the chance spreads round tent A, never through it (12 updates)
      PASS  nothing squeezes diagonally between tents B and C, where they touch
      PASS  a whole update leaves every cell a guard can see at 0, and it all adds up to 1
-           The whole update took 0.190 ms on this 36 x 24 grid.
+           The whole update took 0.191 ms on this 36 x 24 grid.
      RESULT: all checks passed (8 checks)
 PASS exercise 3's check passes on the solution
   -- exercise 3 in res://teach/starter (exit 1):

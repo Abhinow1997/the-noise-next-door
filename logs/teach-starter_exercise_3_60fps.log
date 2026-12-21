@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL  every cell a guard can see goes to 0
+      Guard 1 can see cell (4, 3), but after clear() it still holds 0.0014.
+      clear() should set the chance of every cell in `seen` to 0: a guard's looking right at it, so the target isn't there.
+RESULT: a check failed (0 passed before it)

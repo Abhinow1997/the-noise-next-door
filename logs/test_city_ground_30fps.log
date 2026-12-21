@@ -49,7 +49,7 @@ PASS  C5: walking north from lot 1's yard between the houses, he's stopped at th
 PASS  up the off-ramp from the highway (cars only), he's stopped at the fence's gate across it  (got at (20.65584, -18.58871), the gate z -20.00 to -12.10)
 PASS  the town's walkways: a way from the kerb strip to each of its areas  (got the lane 0.00 m; the service yard 0.00 m; the patio 0.00 m; lot 1 0.00 m; lot 2 0.00 m; the park 0.00 m; the oak 0.00 m; the maple 0.00 m; the car park 0.00 m; the east gate 0.00 m; )
 PASS  C7: the walkways cover lots 3 and 4, but no way reaches them: the people never get through the squeezes  (got walkways 0.00 m off, a way to 4.70 m; walkways 0.00 m off, a way to 4.72 m; )
-PASS  C5: the walkways stay in the town: ways toward the verge, Main Street, past the hedge and the gate end inside  (got to (19.5, 0.0), ends (21.4, 0.0); to (40.0, -27.0), ends (34.2, -19.8); to (60.0, 28.0), ends (60.0, 24.4); to (98.0, -1.2), ends (93.9, -1.2); baked in 70 ms)
+PASS  C5: the walkways stay in the town: ways toward the verge, Main Street, past the hedge and the gate end inside  (got to (19.5, 0.0), ends (21.4, 0.0); to (40.0, -27.0), ends (34.2, -19.8); to (60.0, 28.0), ends (60.0, 24.4); to (98.0, -1.2), ends (93.9, -1.2); baked in 59 ms)
 PASS  the beanie still on his head after the walk through the town, the squeezes and the climbs  (got )
 PASS  Quit to title from Level 2: the title, over Level 1  (got )
 RESULT: all checks passed (51 checks)

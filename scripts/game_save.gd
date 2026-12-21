@@ -5,52 +5,81 @@ extends RefCounted
 ##   - Written as Level 1's card shows (camp_finale.gd `_end_card()`): `reached(2)`.
 ##   - Read by the title (title_screen.gd): with Level 2 reached, Continue can be picked, and opens it.
 ##   - Till Level 3 is built, nothing writes past Level 2.
-## A headless run (every test, scripts/run-test.sh) keeps its own file, HEADLESS_PATH, so a test that plays Level 1 to
-## its card never gives the player a Continue; a test that reads the title sets aside whichever file its run uses
-## (`set_aside()`, `put_back()`). Kept in a ConfigFile, as game_settings.gd keeps the settings.
+## Since 20 Dec 2026, Assignment 10's save rules (CHANGE-BRIEF.md section 3, through safe_config.gd):
+##   - The file: user://save.cfg, a ConfigFile, [meta] version=1 and [game] level. A file with no version but a good
+##     level is version 0, the save as written from 16 to 20 Dec 2026.
+##   - Read whole before anything uses it: the version first; a newer file means no save, never written over; a corrupt
+##     one means no save, renamed save.cfg.bad at the next save. Each warns (`warning`, shown under the title's menu).
+##   - Written to save.cfg.tmp, then renamed over it. Unwritable, it warns and the game plays on.
+##   - The path is injectable (`path_override`): a headless run (every test) with none set reads and writes nothing.
+
+const SafeConfig := preload("res://scripts/safe_config.gd")
 
 const PATH := "user://save.cfg"
-const HEADLESS_PATH := "user://save_headless.cfg"
+const VERSION := 1
 ## The last level there is.
 const LAST := 2
+const CORRUPT := "Save couldn't be read."
+const NEWER := "Save from a newer version."
+const UNWRITABLE := "Couldn't save your progress."
+
+## A test sets this to a file of its own (and back to "" after): the file every read and write uses.
+static var path_override := ""
+## The last problem with the save, as the player's told it (under the title's menu), or "".
+static var warning := ""
 
 
-## The file this run reads and writes.
+## The file this run reads and writes: the test's own, or user://save.cfg; none in a headless run with none set.
 static func path() -> String:
-	return HEADLESS_PATH if DisplayServer.get_name() == "headless" else PATH
+	if path_override != "":
+		return path_override
+	return "" if DisplayServer.get_name() == "headless" else PATH
 
 
-## The level he's reached: 1 with no save.
+## Reads the save, the whole file checked first: {"state": SafeConfig.State, "level": int}. A missing, corrupt or
+## newer save is level 1; corrupt and newer warn.
+static func read() -> Dictionary:
+	var r := SafeConfig.read(path(), VERSION)
+	if r.state == SafeConfig.State.MISSING:
+		return {"state": r.state, "level": 1}
+	if r.state == SafeConfig.State.NEWER:
+		_warn(NEWER)
+		return {"state": r.state, "level": 1}
+	if r.state == SafeConfig.State.READ:
+		var cfg: ConfigFile = r.cfg
+		var level: Variant = cfg.get_value("game", "level") if cfg.has_section_key("game", "level") else null
+		if typeof(level) == TYPE_INT and int(level) >= 1 and int(level) <= LAST:
+			return {"state": r.state, "level": int(level)}
+	_warn(CORRUPT)
+	return {"state": SafeConfig.State.CORRUPT, "level": 1}
+
+
+## The level he's reached: 1 with no save, or a save that can't be used.
 static func level() -> int:
-	var cfg := ConfigFile.new()
-	if cfg.load(path()) != OK:
-		return 1
-	return clampi(int(cfg.get_value("game", "level", 1)), 1, LAST)
+	return read().level
 
 
-## He's reached level `n`: saved, unless he'd reached it already.
-static func reached(n: int) -> void:
+## He's reached level `n`: saved, unless he'd reached it already. A newer save is never written over: it warns again.
+## Returns OK, or why nothing was saved.
+static func reached(n: int) -> Error:
 	n = clampi(n, 1, LAST)
-	if n <= level():
-		return
+	var r := read()
+	if r.state == SafeConfig.State.NEWER:
+		return ERR_ALREADY_EXISTS
+	if r.state == SafeConfig.State.READ and n <= r.level:
+		return OK
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "version", VERSION)
 	cfg.set_value("game", "level", n)
-	cfg.save(path())
+	var err := SafeConfig.write(path(), cfg, VERSION, r.state == SafeConfig.State.CORRUPT)
+	if err == ERR_UNCONFIGURED:
+		return OK
+	if err != OK:
+		_warn(UNWRITABLE)
+	return err
 
 
-## For a test that reads the title: this run's save moved out of the way till `put_back()`, so it starts with none. A
-## save already set aside (a run stopped before it put one back) stays as it is, and what's there now goes.
-static func set_aside() -> void:
-	var aside := path() + ".aside"
-	if FileAccess.file_exists(aside):
-		DirAccess.remove_absolute(path())
-	elif FileAccess.file_exists(path()):
-		DirAccess.rename_absolute(path(), aside)
-
-
-## The save set aside put back as it was, and any written meanwhile gone.
-static func put_back() -> void:
-	var aside := path() + ".aside"
-	DirAccess.remove_absolute(path())
-	if FileAccess.file_exists(aside):
-		DirAccess.rename_absolute(aside, path())
+static func _warn(text: String) -> void:
+	if warning != text:
+		push_warning("%s (%s)" % [text, path()])
+	warning = text

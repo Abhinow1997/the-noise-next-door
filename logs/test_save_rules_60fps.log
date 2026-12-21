@@ -1,0 +1,158 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The save rules: the save and the settings, on files of this test's own (C:/Users/Dotbix/Work/Gamedev/scratch-home/Godot/app_userdata/The Noise Next Door)
+PASS  a headless run with no path set: no path, nothing written (the save reaching Level 2, a setting changed), and the save reads as none
+PASS  the save, round trip: Level 2 reached, written whole, [meta] version 1 and [game] level 2, read back as 2, no temp file left
+PASS  the save: reaching Level 1 again leaves it at Level 2
+PASS  the save, missing: Level 1, no warning (a first run)
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:77)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt (a level that isn't one): Level 1, warned "Save couldn't be read.", the file untouched as it's read
+PASS  the save, corrupt: at the next save it's renamed save.cfg.bad, as it was, and the new save's good
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:88)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt "this isn't [a config file": Level 1, warned
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:88)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt "[meta]\nversion=\"one\"\n[game]\n": Level 1, warned
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:88)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt "[meta]\nversion=-1\n[game]\nlev": Level 1, warned
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:88)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt "[game]\nlevel=\"two\"\n": Level 1, warned
+WARNING: Save couldn't be read. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:53)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:88)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, corrupt "[meta]\nversion=1\n": Level 1, warned
+PASS  the save, version 0 (no [meta], as written 16 to 20 Dec 2026, its level good): read as Level 2, no warning
+WARNING: Save from a newer version. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:46)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:98)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, newer (version 2): Level 1, warned "Save from a newer version.", and reaching Level 2 writes nothing over it
+WARNING: Save from a newer version. (user://save_rules_test/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] read (res://scripts/game_save.gd:46)
+       [2] level (res://scripts/game_save.gd:59)
+       [3] _save (res://tests/test_save_rules.gd:107)
+       [4] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, the version read first: version 9 with nonsense in it is newer, not corrupt, and never written over
+WARNING: Couldn't save your progress. (user://save_rules_test/no_such_folder/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_save.gd:84)
+       [1] reached (res://scripts/game_save.gd:78)
+       [2] _save (res://tests/test_save_rules.gd:115)
+       [3] _initialize (res://tests/test_save_rules.gd:27)
+PASS  the save, unwritable (a folder that doesn't exist): warned "Couldn't save your progress.", nothing left behind, and the game plays on (Level 1)
+PASS  the settings, round trip: music 3, effects 7, full screen, written with [meta] version 1, read back the same, no temp file left
+PASS  the settings, missing: the defaults (full volumes, windowed), no warning
+WARNING: Settings couldn't be read. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:153)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, corrupt (effects 99, music 3): the whole file checked first, so nothing of it is used: the defaults, warned "Settings couldn't be read.", the file untouched
+PASS  the settings, corrupt: at the next save it's renamed settings.cfg.bad, as it was, and the new file's good
+ERROR: ConfigFile parse error at user://save_rules_test/settings.cfg:0: Unexpected EOF while parsing simple tag.
+   at: _parse (core/io/config_file.cpp:293)
+   GDScript backtrace (most recent call first):
+       [0] read (res://scripts/safe_config.gd:26)
+       [1] read (res://scripts/game_settings.gd:46)
+       [2] load_settings (res://scripts/game_settings.gd:61)
+       [3] _settings (res://tests/test_save_rules.gd:168)
+       [4] _initialize (res://tests/test_save_rules.gd:28)
+WARNING: Settings couldn't be read. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:168)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, corrupt "[audio\nmusic=": the defaults, warned
+WARNING: Settings couldn't be read. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:168)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, corrupt "[meta]\nversion=1\n[audio]\nmus": the defaults, warned
+WARNING: Settings couldn't be read. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:168)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, corrupt "[meta]\nversion=1\n[audio]\nmus": the defaults, warned
+PASS  the settings, version 0 (no [meta], as written since the title's Settings page, all good): read as they are
+WARNING: Settings from a newer version. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:181)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, newer (version 2): the defaults, warned "Settings from a newer version."; a change still works for this run, and nothing's written over the file
+WARNING: Settings from a newer version. (user://save_rules_test/settings.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] load_settings (res://scripts/game_settings.gd:70)
+       [2] _settings (res://tests/test_save_rules.gd:192)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, the version read first: version 5 with nonsense in it is newer, not corrupt, never written over
+WARNING: Couldn't save your settings. (user://save_rules_test/no_such_folder/save.cfg)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://scripts/game_settings.gd:117)
+       [1] save_settings (res://scripts/game_settings.gd:88)
+       [2] _settings (res://tests/test_save_rules.gd:201)
+       [3] _initialize (res://tests/test_save_rules.gd:28)
+PASS  the settings, unwritable (a folder that doesn't exist): warned "Couldn't save your settings." once a run, nothing left behind, and the change stays for this run
+RESULT: all checks passed (26 checks)

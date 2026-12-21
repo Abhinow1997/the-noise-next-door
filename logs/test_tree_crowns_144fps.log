@@ -10,7 +10,3 @@ PASS  walking out from behind it, its crown's back to 0.55 within FADE_TIME (0.2
 PASS  up the oak, his middle in its crown, the oak's crown fades to 0.15  (got climbing true, 2.30 m up, in it true, alpha 0.150 (0.550 at its foot))
 PASS  down again and away, the oak's crown is back to 0.55  (got climbing false, back after 0.000 s more)
 8 of 8 checks passed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

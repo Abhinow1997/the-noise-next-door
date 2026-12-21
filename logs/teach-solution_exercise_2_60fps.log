@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  Space (the `noise` action) makes a noise from the bush
+PASS  a guard sets off to search on the tick the noise is heard
+PASS  only one guard goes: the others look from where they stand
+PASS  it searches the cell the noise came from, (31, 18), the bush's
+PASS  it's the free guard with the shortest walk there, guard 3
+PASS  it gets there and looks about
+PASS  it comes right up to the bush, within PEEK (1.25 m), and can see into it
+PASS  it looks about for LOOK_TIME (3 s)
+PASS  after 3.02 s of looking, it goes back to its post
+RESULT: all checks passed (9 checks)

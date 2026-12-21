@@ -10,6 +10,7 @@ extends Control
 signal chosen(item: String)
 
 const GameSettings := preload("res://scripts/game_settings.gd")
+const GameSave := preload("res://scripts/game_save.gd")
 const FONT := preload("res://assets/fonts/PatrickHand-Regular.ttf")
 const DESIGN := Vector2(1280, 720)
 ## Measured in the picture and scaled to 1280 × 720: the font sizes, the tops of the
@@ -41,6 +42,12 @@ const ROCK_STEPS := 4.0
 const TICK := Vector2(4.0, 20.0)
 const TICK_GAP := 11.0
 const TICK_FAINT := 0.25
+## Since 20 Dec 2026 (Assignment 10's save rules): a save or settings file that couldn't be read or saved is said
+## under the menu, this size, from this cap down, a line each, this faint.
+const NOTE_SIZE := 28
+const NOTE_CAP := 330.0
+const NOTE_GAP := 34.0
+const NOTE_FAINT := 0.85
 
 ## Every word the game puts on the screen is in this one hand, Patrick Hand (16 Dec 2026). A panel of labels
 ## and buttons gets it as its theme's default font (hand_theme()); bold, where a rich text label has it, is
@@ -66,6 +73,11 @@ func _ready() -> void:
 		_pick = 0
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	# Since 20 Dec 2026 (Assignment 10's front door): the keyboard's focus is the menu's as the title starts. Its keys
+	# are read in `_unhandled_input()`, focused or not; a screen reader gets its name (`_name_for_readers()`).
+	focus_mode = Control.FOCUS_ALL
+	grab_focus.call_deferred()
+	_name_for_readers()
 
 
 ## A material that makes writing look like chalk (chalk.gdshader), for the title and for
@@ -114,7 +126,20 @@ func _fit() -> void:
 
 func _process(delta: float) -> void:
 	_since += delta
+	_name_for_readers()
 	queue_redraw()
+
+
+## What a screen reader announces for the menu, as its words are drawn in code (draw_string carries no name): the
+## page, the line picked, and any warning about the save or the settings.
+func _name_for_readers() -> void:
+	var line: String = _page[_pick]
+	if _page == SETTINGS_ITEMS and _pick < 2:
+		line += " %d of %d" % [GameSettings.music if _pick == 0 else GameSettings.effects, GameSettings.STEPS]
+	elif line == "Full screen":
+		line += " on" if GameSettings.fullscreen else " off"
+	accessibility_name = "%s menu: %s" % ["Settings" if _page == SETTINGS_ITEMS else "Main", line]
+	accessibility_description = ". ".join(notes())
 
 
 func _draw() -> void:
@@ -134,6 +159,21 @@ func _draw() -> void:
 			right = _text(line, ITEM_SIZE, cap, color)
 		if i == _pick:
 			_paw(Vector2(right + PAW_GAP + PAW_SIZE * 0.5, cap + ITEM_SIZE * CAP_HEIGHT * 0.5))
+	var note := Color(CHALK, NOTE_FAINT)
+	var k := 0
+	for warning: String in notes():
+		_text(warning, NOTE_SIZE, NOTE_CAP + k * NOTE_GAP, note)
+		k += 1
+
+
+## What's wrong with the save or the settings, as the player's told it under the menu (game_save.gd,
+## game_settings.gd `warning`): none, one or both.
+static func notes() -> Array[String]:
+	var out: Array[String] = []
+	for warning: String in [GameSave.warning, GameSettings.warning]:
+		if warning != "":
+			out.append(warning)
+	return out
 
 
 ## Writes `line` centred across the screen with the tops of its capitals at `cap`, and

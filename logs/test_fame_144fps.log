@@ -2,7 +2,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Level 2's photos and posters: the real game, 60 physics ticks a second
 PASS  the town's lampposts: town.gd's streetlight and the canvas's four others, each post solid on layer 1; the beanie photo loaded; no photos, no posters  (got (28.75, -15.2) (43.5, 2.3) (55.7, 2.3) (73.5, 2.3) )
-PASS  the town's walkways go round the posts  (got the walkways' nearest to a post's middle 0.35 m)
+PASS  the town's walkways go round the posts  (got the walkways' nearest to a post's middle 0.32 m)
 PASS  walking into a lamppost, he's stopped at it  (got stopped at (55.7, 2.658138))
 PASS  eating, she sees him: a photo, hers, and her phone's flash  (got [[903, "the customer", (32.6, 0.02, -11.6)]], the flash 0.08 m from her phone)
 PASS  the cook out after him, catching him, snaps none  (got photos the customer)

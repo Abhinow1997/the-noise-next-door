@@ -10,7 +10,7 @@ PASS  it flies to the streetlight and circles under its lamp (there 1.79 s on; a
 PASS  it stays: he walks off down the back lane (7.2 m from it), and 10 s on it's still circling under the lamp (at most 0.050 m off its circle), shown  (got )
 PASS  through the culvert: it keeps within LEASH of him as he crawls (at most 4.58 m), and leaves him MOTH_AT into his arrival out of the kerb drain (1.983 s)  (got )
 RESULT: all checks passed (8 checks)
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

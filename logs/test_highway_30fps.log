@@ -39,7 +39,7 @@ PASS  each mark where its car comes in, at the screen's edge or a tunnel's mouth
     measured: a car's front on screen 9.7 m before it reaches him, 0.97 s at 10.0 m/s (southbound's slow lane, from the top, him on the verge)
     measured: a car's front on screen 6.8 m before it reaches him, 0.72 s at 9.5 m/s (northbound's fast lane, from the bottom, him on the median)
 RESULT: all checks passed (30 checks)
-WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 3 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

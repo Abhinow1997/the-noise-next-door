@@ -7,7 +7,7 @@ PASS  the town's walkways go round the chairs  (got 0.52, 0.55 m off their middl
 PASS  the side door: in the diner's back wall at its patio corner, its window lit, drawn only; the cook's spot out of it on the walkways  (got 0.33 m from the door's middle, 0 solid in it, 0.00 m off the walkways, 3.22 m from the empty chair)
 PASS  the customer: the girl's rig, in table B's west chair facing east; her clips scroll and look_round, looping  (got loops true, 0.000 m off, facing (1.0, 0.0, -0.0))
 PASS  her phone between her hands  (got (31.5341, 0.60643, -12.69983))
-PASS  she hears nothing and isn't one of those the town's noises reach; she never leaves her chair  (got 5)
+PASS  she hears nothing and isn't one of those the town's noises reach; she never leaves her chair  (got 4)
 PASS  her loop: eat 6 s, scroll 6 s, look round 3 s, over and over; every third scroll a ding, 8 s  (got EAT 6.02, SCROLL 6.02, LOOK_ROUND 3.02, EAT 6.02, SCROLL 6.02, LOOK_ROUND 3.02, EAT 6.02, DING 8.02, LOOK_ROUND 3.02)
 PASS  each ding: the phone's ding plays  (got 1)
 PASS  her clips: eating sit, scrolling and the ding scroll, looking round look_round  (got { "EAT": &"sit", "SCROLL": &"scroll", "LOOK_ROUND": &"look_round", "DING": &"scroll" })

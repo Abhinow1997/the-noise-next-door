@@ -9,7 +9,7 @@ PASS  M mutes it, the music's bus; M again, it's back  (got muted true, then fal
 PASS  as the road's task ticks, it dips DUCK_DB under the chime (to -15.00 dB), then back to CITY_MUSIC_DB (-11.00 dB)  (got chime true, 1.19 s)
 PASS  Level 1 as it was: at F1's "free" point, the forest loop, and no city music  (got res://assets/audio/music/forest-loop.wav, city <null>)
 RESULT: all checks passed (7 checks)
-WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

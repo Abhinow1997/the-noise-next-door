@@ -3,7 +3,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 Level 2's dogs: the real game, 60 physics ticks a second
 PASS  the pack: two dogs, the tiny dog and the sausage dog, each its own rig and AnimationPlayer, solid to nothing  (got ["tiny dog_tiny.glb", "sausage dog_sausage.glb"])
 PASS  where the canvas has them: the tiny dog sitting in lot 3's yard, the sausage dog asleep in lot 4's  (got (71.8, -8.5) (86.0, -8.0))
-PASS  they hear the town's noises, as its people do  (got 5)
+PASS  they hear the town's noises, as its people do  (got 4)
 PASS  the puddle in the pocket park, where the canvas has it, drawn only  (got (73.5, 6.8))
 PASS  the walkways: a small dog's way into lots 3 and 4 is through their squeezes, its own; the walkways alone don't get there  (got small in at x 78.70; the walkways' alone ends 4.91 m short)
 PASS  C7: no dog's way through the town fence's gap  (got its way ends at x 21.40)
@@ -33,7 +33,7 @@ PASS  up the oak, out of reach: the tiny dog barks up its trunk (`bark_up`), its
 PASS  the sausage dog comes to the bay and barks up it too; neither corners him  (got 0.052 m off where its paws would be on it)
 The pack's decisions: ["woken by a noise at 1", "loose at 1", "caught by tiny at 1845", "off their patch at 2009", "back on their patch at 2057", "off their patch at 2107", "going home at 2508", "asleep again at 4027", "woken by a noise at 4035", "loose at 4035"]
 29 checks, 0 failed
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

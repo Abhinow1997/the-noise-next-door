@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+The front door, by the keyboard alone: 60 physics ticks a second
+PASS  as the game starts, the title's menu has the keyboard's focus, named "Main menu: New Game"
+PASS  Down and Up move the menu's mark, its accessible name with it
+PASS  Enter on New Game: the title's gone and the game's on, past the camera's glide to his hollow
+PASS  Esc: the game paused, the pause page up with the keyboard's focus, named "Paused: Resume", then "Paused: Music" one line down
+PASS  Esc again: the game carries on, the page away, the focus given back
+PASS  Quit to title by its keys (Esc, Up, Enter, Enter): the title again, its menu focused
+PASS  Up (past Continue, faint with no save) to Quit, named "Main menu: Quit"
+RESULT: all checks passed (7 checks); then Enter on Quit, which quits the game (a hang here is a Quit that didn't)

@@ -6,7 +6,3 @@ PASS  the birdbath in lot 2's yard where it stood, solid on layer 1, its water i
 PASS  the town's tasks: six, the cart's among them, none of them the bin's or the birdbath's  (got ["dumpster", "pie", "donut", "dominoes", "dogs", "cart"])
 PASS  walking at it from the yard, he's stopped at it (0.29 m short of its front); E there takes nothing and ticks nothing  (got held <null>, ticked [])
 4 checks, 0 failed
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

@@ -18,3 +18,7 @@ PASS  his laugh in lot 1's yard lights it; 6.6 m from its windows, he isn't seen
 PASS  walking into its west window's sight: a photo, the town told, and in 4 s nobody comes out, the beanie on his head  (got photo at tick 2123, someone after him false)
 PASS  the dogs shut in lots 1 and 2, barking at their gates (heard 10 m), light those two houses, not 3 or 4  (got [true, true, false, false], [[3964, "house 2 lit"]])
 windows: 16 of 16 checks passed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

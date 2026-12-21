@@ -21,7 +21,3 @@ PASS  he comes back too soon: sees him with it, catches him; the donut dropped, 
 PASS  he takes it back and carries it in by the back door, the break over, his mug away; the task stays done  (got gone 5.2 s on, in 0.0 s later, breaks 3, done true)
 PASS  breaks held off (for the tests that measure his runs as they were): his odd run 3, two bags and back in, no break  (got breaks 3, INSIDE)
 Level 2's cook's coffee break: 19 checks, 0 failed
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

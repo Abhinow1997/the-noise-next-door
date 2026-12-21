@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  Space (the `noise` action) makes a noise from the bush
+FAIL  a guard sets off to search on the tick the noise is heard
+      Nobody went to search: on the tick the noise was heard, every guard was still at its post.
+      send_guard() should send one guard to search where the noise came from: of the guards who heard it
+      (level.guards_who_heard()) and are free (guard.is_free()), the one with the shortest walk (guard.walk_length()).
+      guard.search() sends it.
+RESULT: a check failed (1 passed before it)

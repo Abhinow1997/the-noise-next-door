@@ -21,5 +21,5 @@ PASS off the grid, cell_at() is -1
 PASS a tie in likeliest_within() goes to the lower cell number
 PASS a noise from a solid spot goes to the nearest open cell, a tie going to the lower cell number
 PASS a noise from off the grid: its share goes off the map
-  measured, not checked: on a 74 x 74 grid of open cells, all holding chance, a spread takes 2.42 ms and a normalise 0.47 ms
+  measured, not checked: on a 74 x 74 grid of open cells, all holding chance, a spread takes 0.89 ms and a normalise 0.18 ms
 RESULT: all checks passed (20 checks, 0 failed)
