@@ -308,19 +308,15 @@ bash scripts/run-test.sh test_city_ground.gd 60   # Level 2, each also at 30 and
   ticks after what caused them, not by the physics frame.
 ## Current change
 @CHANGE-BRIEF.md
-Since 14 Dec 2026 its revision "the cake's chase runs downhill to the road's lights" (with the trunk's after it) is the
-one being built, phase by phase as its "How it's built" has them. The two after those, the chair's drag and the trees he
-can climb, are built and kept, and so are "Esc brings up a pause page, as the TO DO list's", "every word on the screen
-in the game's own hand" and "the chase gets music of its own" (16 Dec 2026). "The party starts once the cake's out" is
-built, not yet kept. Since 15 Dec 2026 its last revision, "the bear bag on her head is the finale, and a cutscene into
-the run", is being built too, step by step as its "How it's built" has them; it keeps that party's coming on its own,
-and takes the rope out of it. Since 16 Dec 2026 its revision "the men climb the stone, and he rolls down to the road" is
-being built, step by step: its step 1, the stone, is kept, with the two after it, "what step 1 builds" and "the men sit
-and swing over the stone, in a clip of their own", and so is its step 3, "what step 3 of the roll's revision builds, the
-road, the car and the card" (17 Dec 2026). Since 16 Dec 2026 its revision "Level 2, the city, from where the roll leaves
-him" is kept; its build, which waited on the roll's step 3, goes phase by phase as its "How it's built" has them. By
-20 Dec 2026 its phases 1 to 6 are built, a few of their revisions not yet kept, with parts of phase 7's look ahead of
-it; on 20 Dec 2026 its tasks 4 and 5 and lot 1's owner were taken out, and the car park's cart is being built.
+Assignment 10's brief, "From Brief to Export", kept 20 Dec 2026 ("Keep it"). The game it starts from is kept whole as
+it stood that day ("Keep it all"), committed as the baseline `e1f8713`. Assignment 9's brief, and every revision this
+file quotes ("`CHANGE-BRIEF.md`'s revision ...", "the brief's ..."), are at that baseline: read them with
+`git show e1f8713:CHANGE-BRIEF.md` (as handed in, `git show a9:CHANGE-BRIEF.md`).
+- **The runs** go in the order of `design/a10/AUDIT.md`, "Proposed order of runs", one at a time, each kept before the
+  next. None starts before this brief is committed.
+- **HANDOFF.md,** once run 2 writes it, holds the last run's hand-over: files changed, the exact test commands and their
+  real results, what the next run may rely on, and what's unverified. Each run reads it first and reruns every test it
+  lists.
 
 ## Ownership
 - Every file in `shaders/` is hand-written by the human and is never edited by an agent: not created, rewritten,
@@ -385,6 +381,11 @@ Godot 4 only. Never Godot 3's: `Animation.loop` (a bool), `playback_speed`, `pla
   `AnimationLibrary`; `Sprite3D.hframes`/`vframes`/`frame`; `TEXTURE_FILTER_NEAREST`.
 
 ## Out of scope
+- **Assignment 10's named changes** (`CHANGE-BRIEF.md`, 20 Dec 2026) are in scope, on top of those below: the save
+  and the settings under its save rules (`game_save.gd`, `game_settings.gd`, their callers and their tests, the tests
+  kept off the player's real `user://`); the test wrapper's `GODOT_PROJECT` and a scratch `APPDATA`; keyboard focus and
+  accessible names on the title and the pause page; `export_presets.cfg` for Windows Desktop; the audit in `audit/`;
+  and the records (README, GDD, HANDOFF, TEST-REPORT, PERFORMANCE, FRICTIONAL, SOURCES, LICENSE).
 - **The downhill run's named changes** (`CHANGE-BRIEF.md`, 14 Dec 2026, its "Named changes") are in scope, on top of the
   occupancy map's below: the forest's ground east of the footbridge and the run's walls, trunk, lip and verge; the fences'
   look and their going on past the footbridge; the paddock, the board and the farm gate out; his collision at the lip's
