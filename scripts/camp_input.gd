@@ -49,6 +49,8 @@ const SQUEEZE_NEAR := 2.2
 const SQUEEZE_UP := 0.75
 const SQUEEZE_KEY := "Ctrl"
 const SQUEEZE_TEXT := "Sneak under"
+## Since 20 Dec 2026 (the catcher's fight, piece 4): the key his swing asks for, this far over the raccoon.
+const FIGHT_UP := 1.75
 
 ## Set before it's added.
 var camp: Node
@@ -134,6 +136,15 @@ func _draw_on(canvas: Control) -> void:
 	# and the two backyards' squeezes (city.gd, town.gd).
 	_draw_squeeze(canvas, camera, unit)
 	if camp == null:
+		# Since 20 Dec 2026, the catcher's fight (piece 4): the first swing of each kind shows its key over him
+		# (officer.gd `fight_prompt`).
+		for person in get_tree().get_nodes_in_group("town_people"):
+			if not person.has_method("fight_prompt"):
+				continue
+			var ask: Array = person.fight_prompt()
+			var over: Vector3 = player.global_position + Vector3.UP * FIGHT_UP
+			if not ask.is_empty() and not camera.is_position_behind(over):
+				_draw_key(canvas, camera.unproject_position(over), ask[0], ask[1], unit)
 		# Since 18 Dec 2026, Level 2's: a "!" over each of the town's people who's after him, or who's just seen him and
 		# called the cook (town_person.gd `alert_mark()`), as over the campers. CHANGE-BRIEF.md, "the customer's start,
 		# and the cook out of the side door".
@@ -228,21 +239,26 @@ func _draw_squeeze(canvas: Control, camera: Camera3D, unit: float) -> void:
 		var at := spot.global_position + Vector3.UP * SQUEEZE_UP
 		if camera.is_position_behind(at):
 			continue
-		var text: String = spot.get_meta("prompt", SQUEEZE_TEXT)
-		var r := unit * RING
-		var word_size := int(r * 1.4 * BOX_KEY_WORDS)
-		var key_size := int(r * 1.4)
-		var key := FONT.get_string_size(SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
-		if key.x > r * 1.6:
-			key_size = int(key_size * r * 1.6 / key.x)
-			key = FONT.get_string_size(SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
-		var words := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size)
-		var p := camera.unproject_position(at) + Vector2(-(r * 2.6 + words.x) * 0.5 + r, 0.0)
-		canvas.draw_circle(p, r * 1.15, Scribbles.SHADOW)
-		canvas.draw_circle(p, r, Color(Scribbles.DARK, 0.75))
-		canvas.draw_string(FONT, p + Vector2(-key.x * 0.5, key_size * 0.33), SQUEEZE_KEY, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			key_size, Scribbles.WHITE)
-		var word_at := p + Vector2(r * 1.6, word_size * 0.33)
-		canvas.draw_string_outline(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
-			int(word_size * 0.18), Scribbles.DARK)
-		canvas.draw_string(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Scribbles.WHITE)
+		_draw_key(canvas, camera.unproject_position(at), SQUEEZE_KEY, spot.get_meta("prompt", SQUEEZE_TEXT), unit)
+
+
+## A key in its ring, its letters sized to fit, and what it does beside it, the two centred on `centre` (since 20 Dec 2026
+## shared by the squeezes and the catcher's fight).
+func _draw_key(canvas: Control, centre: Vector2, key_text: String, text: String, unit: float) -> void:
+	var r := unit * RING
+	var word_size := int(r * 1.4 * BOX_KEY_WORDS)
+	var key_size := int(r * 1.4)
+	var key := FONT.get_string_size(key_text, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
+	if key.x > r * 1.6:
+		key_size = int(key_size * r * 1.6 / key.x)
+		key = FONT.get_string_size(key_text, HORIZONTAL_ALIGNMENT_CENTER, -1, key_size)
+	var words := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size)
+	var p := centre + Vector2(-(r * 2.6 + words.x) * 0.5 + r, 0.0)
+	canvas.draw_circle(p, r * 1.15, Scribbles.SHADOW)
+	canvas.draw_circle(p, r, Color(Scribbles.DARK, 0.75))
+	canvas.draw_string(FONT, p + Vector2(-key.x * 0.5, key_size * 0.33), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		key_size, Scribbles.WHITE)
+	var word_at := p + Vector2(r * 1.6, word_size * 0.33)
+	canvas.draw_string_outline(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size,
+		int(word_size * 0.18), Scribbles.DARK)
+	canvas.draw_string(FONT, word_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, word_size, Scribbles.WHITE)

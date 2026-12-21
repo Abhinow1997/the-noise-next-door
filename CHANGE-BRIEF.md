@@ -6867,3 +6867,401 @@ So not dodging lost nothing. Caught at the open gate is the story's end, not a l
 - losing a round and starting it again: too harsh, or too easy?
 
 (Drafted by Claude Code on 20 Dec 2026 from the plan I kept in chat, "Keep it, write it up", and my answers that day. The rules, the numbers and the pieces are Claude Code's. Not yet kept.)
+
+---
+
+### Revised 20 Dec 2026: what piece 1 of the catcher's fight builds, the rounds and the slam
+
+"Start piece 1". This is piece 1 of "the catcher's fight, read his swings": the rounds, the slam's off balance, the huffing, the nets counted in each round, and the round again in place of the fight again from his arrival. The low swing and the lunge are pieces 2 and 3. The original text stays above, as this file's rule is.
+
+**As built** (`scripts/officer.gd`):
+- **The rounds** (`ROUNDS`): two slams, two low swings, two lunges, then a slam, a low swing and a lunge, in that order (`fight_round`, `round_answers`).
+- **Till pieces 2 and 3,** a kind not yet built (not in `BUILT`) is swung as a slam. So the fight can be played through now, nine slams in four rounds.
+- **A right answer** (the slam: out of its ring as it lands, Shift held since it froze, as built):
+  - counts one to the round;
+  - puts him off balance for `OFF_BALANCE` (1.5 s), tugging his net free, blind, as built. While hunting it's 1.5 s, where it was `STUCK` (2.5 s); with the hunt held off (the tests of his post and swing) `STUCK` as before;
+  - then he's after him again at once, with no `REST`. Netted, `REST` (2 s) as before.
+- **The round's last right answer** wins it. Off balance, then he huffs, hands on knees (`bend`), for `HUFF` (2.5 s), after nobody. Then the next round starts, its nets back at 0.
+- **Round 4's wind-ups** are `QUICK` (0.8) as long: the slam's 0.56 s, its ring following for 0.28 s. His `swing` plays as much faster.
+- **Round 4 won:** he's given up, and task 8 ticks on that tick (dog_van.gd, as before). Then the head-scratch, the van and the open gate, as built.
+- **Caught for real** (the third net in a round, as the revision before this has it): after the fade, the round he lost in again (`main.gd` `finale_retry(round)`, `dog_van.gd` `fight_now`):
+  - no arrival: the van parked across the gate, the gate open, the catcher at his post;
+  - him `FACE_OFF` (6 m) west of the catcher, the catcher facing him;
+  - the keys held `READY` (1 s), then his, and the catcher hunting;
+  - the round's answers and nets at 0, the rounds before it won.
+- **Gone:** `DODGES`, three dodges giving up. `dodges` still counts every right answer.
+
+| Name | Value | What it is |
+|---|---|---|
+| `ROUNDS`, `BUILT` | as above; the slam | the rounds' swings; the kinds built so far |
+| `OFF_BALANCE` | 1.5 s | after a right answer, tugging his net free, blind |
+| `HUFF` | 2.5 s | between rounds |
+| `QUICK` | 0.8 | round 4's wind-ups, as a share of their own |
+| `FACE_OFF`, `READY` | 6 m; 1 s | the round again: how far apart; the keys his after |
+
+**What the revision didn't say** (Claude Code's):
+- **The low swing and the lunge are slams till their pieces,** so the rounds can be played and tested now.
+- **Huffing,** he's after nobody: in front of him in his torch, he doesn't chase.
+- **The round again places them** at his post and 6 m west of it, along the lane, wherever he was caught.
+- **The key prompts and "puffing harder"** are piece 4's.
+
+**Measured** (20 Dec 2026), the new test at 30, 60 and 144 fps:
+- netted in round 1, one net in the round;
+- a right answer, off balance 90 ticks (1.5 s), then after him again with no rest;
+- the round's second won it, then he huffed 151 ticks, bent over, not after him though he was 2 m in front of him in his torch; round 2, its nets at 0;
+- caught in round 2, round 2 again, no arrival;
+- round 4's net down 34 ticks after the swing (0.56 s);
+- round 4 won, task 8 ticked on the tick of its last answer, once.
+
+**The tests:**
+- **`tests/test_fight.gd`** (new, 8 checks): the rounds; netted in round 1; a right answer and off balance; round 1 won and the huff; caught in round 2 and round 2 again; rounds 2 and 3 won; round 4's wind-up; round 4 won and task 8. 8 of 8 at 30, 60 and 144 fps.
+- **Broken on purpose,** at 60 fps, each put back byte for byte after:
+  - no huff: 1 of 8 fails, the huff's;
+  - a rest after a right answer: 1 of 8 fails, the right answer's;
+  - caught, the fight again from round 1: 4 of 8 fail, the first "round 2 again" ("round 0").
+- **`tests/test_caught.gd`:** 10 checks, as before. Its last two now expect round 1 again, with no arrival, him 6 m west of the catcher, the keys his 1 s on, where they expected the arrival again.
+- **`tests/test_hunt.gd`** and **`tests/test_trap.gd`:** where they dodged three times for task 8, they answer every round's swings: nine. Their counts are as before.
+- **The others,** each with no script error: `tests/test_caught.gd` 10, `tests/test_hunt.gd` 9, `tests/test_trap.gd` 13 and `tests/test_net_swing.gd` 10, at 30, 60 and 144 fps; at 60 fps `tests/test_van.gd` 25, `tests/test_take_back.gd` 9, `tests/test_home.gd` 17, `tests/test_arrival.gd` 16 and `tests/test_dog_trap.gd` 12.
+- **No stills:** a headless run draws nothing, and nothing new is drawn but his `bend` as he huffs, a clip he has.
+
+**What it touches:** `scripts/officer.gd`, `scripts/van_trap.gd`, `scripts/dog_van.gd` (`fight_now`), `scripts/main.gd` (`finale_retry(round)`); `tests/test_fight.gd` (new), `tests/test_caught.gd`, `tests/test_hunt.gd`, `tests/test_trap.gd`, SOURCES.md. **Not touched:** the clips; the town; Level 1; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate":
+- a right answer, him off balance, and after him again;
+- the huff between rounds, and whether 2.5 s is too long a breather;
+- nine slams to win: too long, till pieces 2 and 3 make them different;
+- caught: the round again, 6 m apart, and the second it takes before the keys are yours.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "Start piece 1". Its choices above are Claude Code's. Kept by me the same day: "Keep, start piece 2".)
+
+---
+
+### Revised 20 Dec 2026: what piece 2 of the catcher's fight builds, the low swing
+
+"Keep, start piece 2". This is piece 2 of "the catcher's fight, read his swings": the low swing, his new `low_swing`, its band on the ground, the jump, and round 2. The original text stays above, as this file's rule is.
+
+**As built** (`scripts/officer.gd`):
+- **His round's next swing a low swing,** seeing him within `LOW_FROM` (2 m): he crouches, the net held low behind him at his right (his `low_swing`), for `LOW_WIND` (0.7 s). He doesn't step.
+- **Its mark:** a band on the ground round his front, from `LOW_IN` (0.3 m) to `LOW_REACH` (2.4 m) out and `LOW_ARC` (160°) wide, with chevrons along its middle from his right to his left, the way the net will go. In the slam's ring's colour, drawn in code as the ring is. He and the band turn with the raccoon for `LOW_FOLLOW` (0.35 s), then freeze.
+- **The sweep:** the net goes round the band, low, from his right to his left, over `LOW_PASS` (0.4 s). As it passes where the raccoon is, in the band:
+  - his feet more than `LOW_HIGH` (0.3 m) up, jumping (F), is the right answer;
+  - any other way, he's netted, as the slam's net (shooed west, counted in the round; the third in a round, caught for real).
+- **Out of the band all the way round,** a whiff: nothing counted, and he's after him again.
+- **Answered:** spun round on the spot by his own swing for `SPIN` (0.5 s), then his head-scratch (`confused`), blind, his torch down, `OFF_BALANCE` (1.5 s) in all. Then after him again.
+- **Round 2** is two low swings, and round 4's second is one, its wind-up and sweep `QUICK` as long. `BUILT` has the slam and the low swing; the lunge is still swung as a slam till piece 3.
+- **His `low_swing`** (`tools/blender/animate_chubby.py` `low_swing_clip()`), on the camper's rig, 36 frames at 25 fps (1.44 s), once: he crouches, his right hand low behind him at his right, wound up at frame 17, swept low round in front of him to his left by frame 27, and held. It keys only his body; the game turns the net, as for the slam. It doesn't loop, so `chubby_boy.glb.import` doesn't change.
+- **Tests of other parts** of the fight (the hunt, being caught, the gate) set `slams_only`, so every swing is a slam for them, as `held_off` does elsewhere.
+
+| Name | Value | What it is |
+|---|---|---|
+| `LOW_FROM`, `LOW_WIND`, `LOW_FOLLOW` | 2.0 m; 0.7 s; 0.35 s | how near; the wind-up; how long the band follows him |
+| `LOW_IN`, `LOW_REACH`, `LOW_ARC` | 0.3 m; 2.4 m; 160° | the band |
+| `LOW_PASS`, `LOW_HIGH` | 0.4 s; 0.3 m | the net round the band; how high his feet must be as it passes |
+| `SPIN` | 0.5 s | answered, spun round, before the head-scratch |
+
+**Fixed in the revision, measured:** its "The jump's timing" has his feet over 0.3 m for 0.32 s. Measured at 30, 60 and 144 fps, with F held, they're over 0.3 m from 0.10 s to 0.37 s after it's pressed, 0.28 s, and he's 0.45 s in the air, 0.51 m at the top. The net passes him in the middle of its 0.4 s, so pressing F as he crouches lower, about 0.2 s before, clears it.
+
+**What the revision didn't say** (Claude Code's):
+- **"As the net passes him"** is the moment its angle round the band crosses his bearing in it; straight in front of the catcher, 0.2 s into the sweep.
+- **He doesn't step** during the low swing, as he does for the slam: he crouches where he is.
+- **The band's inner edge,** 0.3 m: nearer him than that is his own feet.
+
+**Measured** (20 Dec 2026), the fight's test at 30, 60 and 144 fps:
+- round 2's swing the low swing, crouched in his `low_swing`, the band round his front, no ring;
+- out of the band as the net went round, a whiff: nothing counted;
+- standing in it, netted, one net in round 2;
+- jumping it, F pressed 0.2 s before the net came round: answered, spun round, then his head-scratch, blind, off balance 90 ticks (1.5 s);
+- caught in round 2, round 2 again; rounds 2 and 3 won; round 4 won and task 8 ticked on the tick of its last answer;
+- **in Blender,** the clip's limbs reached their targets (0.0 mm short), and exported, the camper's rig gained only `low_swing`: every other clip, his mesh, skin, nodes and materials the same.
+
+**The tests:**
+- **`tests/test_fight.gd`:** 11 checks (8 before), 11 of 11 at 30, 60 and 144 fps.
+  - **New (3):** the low swing, its band and a whiff; standing in it, netted; jumping it, answered, spun round and the head-scratch.
+  - **Changed (1):** the rounds' check expects the low swing built.
+  - It answers each swing as a player would: the slam running out of its ring, Shift held; the low swing jumping, F held.
+- **Broken on purpose,** at 60 fps, `officer.gd` put back byte for byte after:
+  - the jump never high enough (`LOW_HIGH` 9 m): 1 of 11 fails, the jump's;
+  - no whiff, the whole band's reach out to anywhere: 2 of 11 fail, the whiff's and the netted's (three nets: caught);
+  - no spin: 1 of 11 fails, the jump's ("spinning false").
+- **`tests/test_hunt.gd`, `tests/test_caught.gd` and `tests/test_trap.gd`** set `slams_only`: their counts and values are as they were. Each passes at 30, 60 and 144 fps, as does `tests/test_net_swing.gd`.
+- **The others,** at 60 fps, each as before, with no script error in any: `tests/test_van.gd` 25, `tests/test_take_back.gd` 9, `tests/test_home.gd` 17, `tests/test_arrival.gd` 16 and `tests/test_dog_trap.gd` 12; and Level 1's that load the camper's rig, `tests/test_chase_lane.gd` 26, `tests/test_cake_finale.gd` 33, `--camp-test` 31, `tests/test_trip_line.gd` 21 and `tests/test_box_scare.gd` 30.
+
+**What it touches:** `scripts/officer.gd`; `tools/blender/animate_chubby.py`, `assets/characters/chubby_boy.blend` and `.glb`; `tests/test_fight.gd`, `tests/test_hunt.gd`, `tests/test_caught.gd`, `tests/test_trap.gd`; SOURCES.md; the stills in `design/level2/finale/` (`low_*.png`). **Not touched:** the raccoon's clips (he jumps as ever); Level 1's code; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" (round 2 comes after two slams), or the stills `design/level2/finale/low_sheet.png`:
+- whether the band and its arrows read as "it's coming low, this way" in time;
+- the jump's timing: pressing F as he crouches lower, the net passing under him;
+- him spun round, then scratching his head.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "Keep, start piece 2". Its choices above are Claude Code's. Kept by me the same day: "Keep, start piece 3".)
+
+---
+
+### Revised 20 Dec 2026: what piece 3 of the catcher's fight builds, the lunge
+
+"Keep, start piece 3". This is piece 3 of "the catcher's fight, read his swings": the lunge, his new `lunge`, its lane on the ground, the duck, and round 3. With it, all three kinds of swing are built. The original text stays above, as this file's rule is.
+
+**As built** (`scripts/officer.gd`):
+- **His round's next swing a lunge,** seeing him within `LUNGE_FROM` (2.6 m): he draws the net back to his shoulder, aimed (his `lunge`), for `LUNGE_WIND` (0.6 s). He doesn't step.
+- **Its mark:** a lane on the ground from him toward the raccoon, from `LANE_IN` (0.3 m) to 2.7 m out (`LANE_LONG`, 2.4 m) and `LANE_WIDE` (0.9 m) across, outlined, with chevrons down its middle pointing out, the way the jab goes. In the ring's colour, drawn in code as the ring and the band are. He and the lane turn with the raccoon for `LANE_FOLLOW` (0.3 s), then freeze.
+- **The jab:** he lunges `LUNGE_STEP` (0.6 m) forward and jabs the net down the lane over `JAB` (0.2 s), its hoop's underside `JAB_HIGH` (0.6 m) over the ground. As it reaches the raccoon in the lane:
+  - sneaking (Ctrl), not in the air, is the right answer: under it;
+  - any other way, he's netted, as the slam's net (shooed west, counted in the round; the third in a round, caught for real).
+- **Out of the lane all the way down it,** a whiff: nothing counted, and he's after him again.
+- **Answered:** overreached, flat on his face (the camper's `stumble`, over `STUMBLE_DOWN`, 0.6 s) and up again (`stumble_up`, over the rest), blind, his torch down, `OFF_BALANCE` (1.5 s) in all. Then after him again.
+- **Round 3** is two lunges, and round 4's third is one, its wind-up and jab `QUICK` as long. `BUILT` has all three kinds.
+- **His `lunge`** (`tools/blender/animate_chubby.py` `lunge_clip()`), on the camper's rig, 32 frames at 25 fps (1.28 s), once: his left foot forward, the net drawn back to his right shoulder, aimed, by frame 15; jabbed out ahead of him head-high, leaning in, by frame 20; held, overreached. It keys only his body; the game turns the net and carries him on the lunge's step. It doesn't loop, so `chubby_boy.glb.import` doesn't change.
+
+| Name | Value | What it is |
+|---|---|---|
+| `LUNGE_FROM`, `LUNGE_WIND`, `LANE_FOLLOW` | 2.6 m; 0.6 s; 0.3 s | how near; the wind-up; how long the lane follows him |
+| `LANE_IN`, `LANE_LONG`, `LANE_WIDE` | 0.3 m; 2.4 m; 0.9 m | the lane |
+| `JAB`, `JAB_HIGH`, `LUNGE_STEP` | 0.2 s; 0.6 m; 0.6 m | the jab down the lane; the hoop's underside over the ground; his step forward with it |
+| `STUMBLE_DOWN` | 0.6 s | answered, flat on his face, before he gets up |
+
+**What the revision didn't say, or what's built otherwise** (Claude Code's):
+- **The lane's length and his reach.** The revision has `LANE` 3.2 m long and `LUNGE_FROM` 3.0 m. His net reaches about 1.3 m from his fist, and his fist half a metre ahead of him, so the hoop can't reach 3.2 m. So he lunges 0.6 m forward with the jab, and the lane ends 2.7 m out, about as far as the hoop gets; `LUNGE_FROM` is 2.6 m, inside it.
+- **The duck is sneaking, not how low he's drawn,** as the revision has it: the beanie's top 0.57 m sneaking, under the hoop's 0.6 m. Jumping, he's in the air, and netted.
+- **Flat on his face** is the camper's `stumble` and `stumble_up`, played faster to fit the 1.5 s: 2.0 and 2.4 times. No clip is new but the `lunge`.
+- **While he's down** his net is carried upright, as he carries it walking.
+
+**Measured** (20 Dec 2026), the fight's test at 30, 60 and 144 fps, the same at each:
+- round 3's swing the lunge, drawn back in his `lunge`, the lane out ahead of him, no ring or band;
+- out of the lane, to its side, as the jab went down it, a whiff: nothing counted;
+- standing in it, netted, one net in round 3;
+- ducking it, Ctrl pressed as the lane froze: answered; he'd lunged 0.60 m; flat on his face in `stumble`, then up in `stumble_up`, blind, off balance 90 ticks (1.5 s);
+- rounds 2 and 3 won, round 4's lunge ducked at its quick wind-up, and round 4 won, task 8 ticked on the tick of its last answer;
+- **in Blender,** the clip's limbs reached their targets (0.0 mm short), and exported, the camper's rig gained only `lunge`: every other clip, his mesh, skin, nodes and materials the same.
+
+**The tests:**
+- **`tests/test_fight.gd`:** 14 checks (11 before), 14 of 14 at 30, 60 and 144 fps.
+  - **New (3):** the lunge, its lane and a whiff; standing in it, netted; ducking it, answered, flat on his face and up again.
+  - **Changed (2):** the rounds' check expects all three kinds built; "rounds 2 and 3 won" now answers each swing as its kind asks.
+  - It answers the lunge as a player would: Ctrl pressed as the lane freezes, held till the jab's past.
+- **Broken on purpose,** at 60 fps, `officer.gd` put back byte for byte after:
+  - ducking never counted: the duck's check fails, and with every lunge landing he's caught for real, so the run doesn't finish;
+  - no lane width, so nothing's a whiff: 2 of 14 fail, the whiff's and the netted's (two nets);
+  - no stumble, straight up: 1 of 14 fails, the duck's ("flat false").
+- **The others,** at 60 fps, each as before, with no script error in any: `tests/test_caught.gd` 10, `tests/test_hunt.gd` 9, `tests/test_trap.gd` 13 and `tests/test_net_swing.gd` 10 (the first three slams only, as piece 2 set them), `tests/test_van.gd` 25, `tests/test_take_back.gd` 9, `tests/test_home.gd` 17, `tests/test_arrival.gd` 16 and `tests/test_dog_trap.gd` 12; and Level 1's that load the camper's rig, `tests/test_chase_lane.gd` 26, `tests/test_cake_finale.gd` 33, `--camp-test` 31, `tests/test_trip_line.gd` 21 and `tests/test_box_scare.gd` 30.
+
+**What it touches:** `scripts/officer.gd`; `tools/blender/animate_chubby.py`, `assets/characters/chubby_boy.blend` and `.glb`; `tests/test_fight.gd`; SOURCES.md; the stills in `design/level2/finale/` (`lunge_*.png`). **Not touched:** the raccoon's clips (he sneaks as ever); Level 1's code; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "The van: at the gate" (round 3 comes after two slams and two low swings), or the stills `design/level2/finale/lunge_sheet.png`:
+- whether the lane and its arrows read as "it's coming straight at you, head-high" in time;
+- ducking as the lane freezes, and the jab over him;
+- him flat on his face, and whether 2.0 and 2.4 times as fast looks too hurried;
+- the whole fight now: two slams, two low swings, two lunges, then one of each.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "Keep, start piece 3". Its choices above are Claude Code's. Kept by me the same day: "Keep, start piece 4".)
+
+---
+
+### Revised 20 Dec 2026: what piece 4 of the catcher's fight builds, the key prompts and the sounds
+
+"Keep, start piece 4". This is the last piece of "the catcher's fight, read his swings": round 4 checked whole, the key prompts, and the sounds. The original text stays above, as this file's rule is.
+
+**As built:**
+- **Round 4** is a slam, a low swing and a lunge, each with its wind-up `QUICK` (0.8) as long: 0.56, 0.56 and 0.48 s. Pieces 1 to 3 built it; this piece checks all three.
+- **The key prompts** (B8; `officer.gd` `fight_prompt()`, drawn by `camp_input.gd` `_draw_key()`):
+  - the first swing of each kind in the fight shows its key over him, 1.75 m up (`FIGHT_UP`), as the squeezes' Ctrl is drawn: the key in its ring, and what to do beside it;
+  - **the slam:** Shift, "Run out of the ring";
+  - **the low swing:** F, "Jump over it!";
+  - **the lunge:** Ctrl, "Duck under it!";
+  - it shows while that swing winds up and strikes, then it's gone. Later swings of the same kind show none.
+  - Caught for real, in the round again the kinds of the rounds already won don't show again; the lost round's kind does (`fight_now()`).
+  - The squeezes' Ctrl is now drawn by the same `_draw_key()`, as before.
+- **The sounds** (`design/sfx/make_fight_sounds.py`, new), made by Claude Code from plain synthesised noise and tones, as the cart's and the carrier's are, the same every time they're made:
+  - `assets/audio/sfx/net-whoosh.wav`, 0.45 s: noise through a band-pass sweeping up from 400 to 2200 Hz and back, swelling and dying away, a faint flutter of the mesh;
+  - `assets/audio/sfx/net-thwack.wav`, 0.35 s: a soft low thump, a crack of noise and the mesh's rattle dying away.
+  - **A whoosh as each swing strikes:** the slam on its way down (from his raise's end), the low swing's sweep, the lunge's jab.
+  - **A thwack as a net lands:** on him, of any kind, or the slam stuck in the ground. A net that whiffs, or passes over a jump or a duck, doesn't thwack.
+  - Both from his hands, on the effects' bus (`WHOOSH_DB` −3 dB, `THWACK_DB` −2 dB), so N mutes them.
+
+| Name | Value | What it is |
+|---|---|---|
+| `PROMPTS` | Shift, "Run out of the ring"; F, "Jump over it!"; Ctrl, "Duck under it!" | each kind's key and what to do, 5 words at most |
+| `FIGHT_UP` | 1.75 m | how far over him the prompt is drawn, clear of the "!" over his head |
+| `WHOOSH_DB`, `THWACK_DB` | −3 dB; −2 dB | how loud |
+
+**What the revision didn't say** (Claude Code's):
+- **Over him, not over the catcher:** it's what he has to do.
+- **1.75 m up:** at 1.0 m, the revision's first try, the prompt sat on the "!" over his head; at 1.45 m the "!" still touched it.
+- **Again in the round again,** for the lost round's kind: losing is when the reminder helps.
+- **The slam's whoosh comes on its way down,** not as it's raised.
+- **Not built: "puffing harder".** Piece 1's note left it to this piece; he has no breath or sweat to show it with. Mine to decide whether it's wanted.
+
+**Measured** (20 Dec 2026), the fight's test at 30, 60 and 144 fps, the same at each:
+- round 4's slam down 34 ticks after the swing (0.56 s); its low swing's sweep 34 ticks after (0.56 s); its lunge's jab 29 ticks after (0.48 s);
+- the prompts shown: Shift on round 1's first slam, F on round 2's first low swing, and after the retry in round 2, F again and Ctrl on round 3's first lunge; no other swing of the 17 the test offered had one;
+- 20 whooshes and 10 thwacks over the fight: every swing whooshed before it was decided, and every net that landed on him thwacked on its tick; both sounds loaded, on the effects' bus;
+- in stills at the game camera (`design/level2/finale/prompt_*.png`), each prompt over him, above the "!", with the ring, the band and the lane.
+
+**The tests:**
+- **`tests/test_fight.gd`:** 17 checks (14 before), 17 of 17 at 30, 60 and 144 fps.
+  - **New (3):** round 4's low swing and lunge quick too; the key prompts; the sounds.
+  - It reads the prompts the catcher showed (`prompted`), as well as what `fight_prompt()` gives on the first swing it offers him: the catcher can swing before the test has offered him one.
+- **Broken on purpose,** at 60 fps, `officer.gd` put back byte for byte after:
+  - a prompt on every swing: 1 of 17 fails, the prompts';
+  - no whoosh on the jab: 1 of 17 fails, the sounds' (14 whooshes, a swing without one);
+  - round 4 not quick: 2 of 17 fail, both round 4's (42, 42 and 36 ticks).
+- **The others,** at 60 fps, each as before, with no script error in any: `tests/test_caught.gd` 10, `tests/test_hunt.gd` 9, `tests/test_trap.gd` 13, `tests/test_net_swing.gd` 10, `tests/test_van.gd` 25, `tests/test_take_back.gd` 9, `tests/test_home.gd` 17, `tests/test_arrival.gd` 16 and `tests/test_dog_trap.gd` 12; and those that draw the key prompts, `tests/test_culvert.gd` 15, `tests/test_city_ground.gd` 51, `tests/test_chase_lane.gd` 26, `--camp-test` 31, `tests/test_box_scare.gd` 30 and `tests/test_fonts.gd` 13.
+
+**What it touches:** `scripts/officer.gd`, `scripts/camp_input.gd` (`_draw_key()`, its city branch); `design/sfx/make_fight_sounds.py`, `assets/audio/sfx/net-whoosh.wav` and `net-thwack.wav` (and their imports); `tests/test_fight.gd`; SOURCES.md; the stills in `design/level2/finale/` (`prompt_*.png`). **Not touched:** the clips; Level 1's code but the shared key drawing; `shaders/`; `project.godot`.
+
+**For my eyes and ears,** in a windowed run, F1's "The van: at the gate":
+- each prompt over him: whether it's readable in time, and its words;
+- the whoosh and the thwack: how they sound, and how loud against the town's music;
+- the whole fight, start to end: whether it's too long, too hard or too easy.
+
+(Drafted by Claude Code on 20 Dec 2026 from the piece's build and its runs, at my word: "Keep, start piece 4". Its choices above are Claude Code's. Kept by me the same day: "Keep both, build it".)
+
+---
+
+### Revised 20 Dec 2026: the beanie given back at his tree, and then "The End?"
+
+"before just directly running away into the hello, the raccoon should come towards the fat guy or our chubby guy. So we should have a moment in which he gives him his beanie back, and the guy waves him goodbye when he goes up and takes the box as well with him. And then from there, again, we start the music or give the option of new game". This changes step 4 of the city's finale, "home at his tree" (built, not yet kept), and settles step 5. The original text stays above, as this file's rule is.
+
+**My choices,** from Claude Code's options on 20 Dec 2026:
+- the beanie: "Puts it back on". The other was holding it, waving it;
+- the end: "\"The End?\", then the title". The other was straight to the title, with no card;
+- the clips: "Yes, new clips". The other was reusing what's there.
+
+**What changes in play,** from the raccoon out of the carrier:
+
+| As step 4 built it | With this revision |
+|---|---|
+| He straightens the beanie and scurries round them, up into his hollow | He straightens it, then turns and comes to the camper, kneeling by the carrier |
+| The camper shows his phone, gets up and goes to the van | The raccoon lifts the beanie off his head and holds it up to him; the camper takes it, swaps his cap for it, and is the camper again |
+| — | The raccoon scurries up the trunk into his hollow; the camper waves him goodbye |
+| The camper gets in the van, empty-handed | He picks the carrier up, carries it to the van, and drives off |
+| The camera eases in on him asleep, the fade, the title | Panel 15: the camera on him in his hollow, a party's bass thumping below again, he sits up, grins and rubs his paws, an iris-out, "The End?", then the title, its music and waves as ever |
+
+**What my words didn't say** (Claude Code's):
+- **The phone stays,** as panel 14 has it, before the beanie: he looks at the photo, then the raccoon comes to him.
+- **The camper's cap** goes away as the beanie goes on (`catcher_wear.gd`'s cap hidden, his own beanie shown): he's the camper again, as he'll be in Level 1.
+- **The raccoon's beanie** comes off his head into his paws (`worn_beanie.gd`, its one writer), and from his paws into the camper's hand (`home_ending.gd`), then onto the camper's head as his own.
+- **The new clips,** keyed in Blender as the others are, none looping:
+  - the raccoon's `give`: up on his haunches, both front paws to the beanie, lifting it off and holding it up, then down;
+  - the camper's `take_wave`: from his kneel, his hand up to take it, the beanie onto his head, up on his feet, and a wave.
+- **The carrier** is carried in front of him, as he carried it at the gate (`van_trap.gd`), and goes in the van with him.
+- **Panel 15's bass** is made in code, a short thumping loop, as the other sounds are; a faint warm light below. No new party is built.
+- **"The End?"** in the game's hand, as Level 1's card is written, held 3 s; then the title.
+- **The save** stays at Level 2, as the finale's revision has it.
+
+**How it's built,** a step at a time, each kept by me before the next:
+1. **The beanie given back** (step 4 changed): the two clips, the beanie's way from his head to the camper's, the wave, the carrier carried off.
+2. **Panel 15** (step 5): the hollow, the bass, the grin, the iris-out, "The End?", the title.
+
+(Drafted by Claude Code on 20 Dec 2026 from my words and answers that day. Its choices above are Claude Code's. Kept by me the same day: "Keep both, build it".)
+
+---
+
+### Revised 20 Dec 2026: what step 1 of the beanie given back builds
+
+"Keep both, build it". This is step 1 of "the beanie given back at his tree, and then \"The End?\"": the beanie given back, the wave, and the carrier carried off. Panel 15 is step 2. The original text stays above, as this file's rule is.
+
+**As built** (`scripts/home_ending.gd`), from the beanie straightened:
+- **To the camper:** the raccoon runs to `give_spot()`, `GIVE_OFF` (0.615 m) in front of the camper, and turns to face him. The camper, up from his kneel, waits for him in `idle`.
+- **The give,** both at once, on the physics tick's clock:
+  - the raccoon's `give` (a `gesture`): up on his haunches, paws to the brim, then lifted up high and out to the camper, held, and down, 2 s;
+  - the camper's `take_wave`: he leans down to the beanie held up to him, takes it in his right hand, brings it up onto his head, and waves three times with his right hand up high, 4 s;
+  - at `LIFT_AT` (0.44 s) the beanie's lifted off the raccoon's head and carried between his two front paws (`worn_beanie.gd` `hold_between()`, over `LIFT_TIME`, 0.36 s);
+  - at `TAKE_AT_T` (0.8 s) it's in the camper's right hand (`hand_to()`, over 0.15 s);
+  - at `ON_HEAD_T` (1.76 s) it's on his head: the raccoon's beanie gone, the camper's own shown and his cap hidden (`catcher_wear.gd` `beanie_back()`). He's the camper again.
+- **Then** the raccoon scurries up his tree into his hollow, as before, and the camper waves him goodbye as he goes.
+- **The carrier:** the take_wave over, the camper bends for it (`bend`, `BEND_FOR` 0.8 s). It's carried in front of him, across him, not solid (`van_trap.gd` `carry_by()`), as he walks to the van in `carry`, and goes in the van with him (`stow()`).
+- **Then as before:** the door, the van away, the camera on him asleep, the fade, the title. Panel 15 comes in step 2.
+- **His two new clips,** keyed in Blender as their others are, neither looping:
+  - the raccoon's `give` (`design/character/raccoon_v2/anim.py` `give()`, built alone by `anim_give.py`), 48 frames at 24 fps;
+  - the camper's `take_wave` (`tools/blender/animate_chubby.py` `take_wave_clip()`), 100 frames at 25 fps.
+
+| Name | Value | What it is |
+|---|---|---|
+| `GIVE_OFF`, `GIVE_NEAR` | 0.615 m; 0.12 m | where he stands, in front of the camper; how near he must come |
+| `LIFT_AT`, `LIFT_TIME` | 0.44 s; 0.36 s | into his give, the beanie lifted off between his paws, and over how long |
+| `TAKE_AT_T`, `ON_HEAD_T` | 0.8 s; 1.76 s | into the camper's take_wave, the beanie in his hand, then on his head |
+| `TAKE_AT` | (−0.08, −0.39, 0.88) | his right hand taking it, in his rig's space (ahead is −y); his reach |
+| `BEND_FOR` | 0.8 s | his bend for the carrier |
+
+**What the revision didn't say** (Claude Code's):
+- **The camper takes it standing,** up from his kneel, not kneeling: kneeling, he'd have to reach up for it, and his phone's in that kneel.
+- **Where the raccoon stands** is set by the camper's reach: first keyed 0.52 m out, his hand fell 117 mm short of it.
+- **The carrier's door stays open** as he carries it; its wire's shadow, cast by the moon, shows on the ground under it.
+
+**Measured** (20 Dec 2026), the ending's test at 30, 60 and 144 fps:
+- he came to the camper, the give and the take_wave together; the beanie lifted between his paws 0.44 s in, in the camper's hand 0.8 s in, on his head 1.76 s in, each on its tick; the camper's beanie shown and his cap hidden, the raccoon's gone;
+- the camper waving as the raccoon went up; the raccoon never nearer the camper than 0.5 m on his way, nor the carrier;
+- the take_wave over and his bend, the carrier carried 0.7 m in front of him in `carry`, and in the van with him, hidden;
+- **in Blender:** the give's first and last keys on his stance, his paws held up 0.80 m over his feet; the take_wave's limbs on their targets (0.0 mm short); exported, each rig gained only its clip.
+
+**The tests:**
+- **`tests/test_home.gd`:** 18 checks (17 before), 18 of 18 at 30, 60 and 144 fps.
+  - **New (1):** the beanie given back: to the camper, give and take_wave, lifted, in his hand, on his head in place of his cap, the raccoon's gone, the camper waving as he goes up.
+  - **Changed (2):** the straighten's "on his head" is read as it's straightened; the camper's walk to the van is now with the carrier carried in front of him, in `carry`, after his take_wave and his bend, and the carrier in the van with him.
+- **Broken on purpose,** at 60 fps, `home_ending.gd` put back byte for byte after: never handed over, 1 of 18 fails; his cap left on, 1 of 18; the carrier left behind, 1 of 18.
+- **`tests/test_raccoon_rig.gd`:** 111 checks (106 before): all twenty-one clips, `give` among his gestures, its length 48/24 s, and starting and ending on his stance.
+- **The others,** at 60 fps, each as before, with no script error in any: `tests/test_trap.gd` 13 (the catch at the gate on to the ending), `tests/test_caught.gd` 10, `jump_pins.gd` 26, `test_jump_states.gd` 89, `tests/test_arrival.gd` 16, `tests/test_cart.gd` 20, `tests/test_van.gd` 25, `tests/test_fight.gd` 17; and Level 1's that load the camper's rig, `tests/test_chase_lane.gd` 26, `tests/test_cake_finale.gd` 33, `--camp-test` 31 and `tests/test_box_scare.gd` 30.
+
+**What it touches:** `scripts/home_ending.gd`, `worn_beanie.gd` (`hold_between()`, `hand_to()`), `catcher_wear.gd` (`beanie_back()`), `van_trap.gd` (`carry_by()`, `stow()`), `raccoon_model.gd` (`give`); `design/character/raccoon_v2/anim.py`, `anim_give.py` (new), `assets/characters/raccoon_v2.blend` and `.glb`; `tools/blender/animate_chubby.py`, `assets/characters/chubby_boy.blend` and `.glb`; `tests/test_home.gd`, `tests/test_raccoon_rig.gd`; SOURCES.md; the stills in `design/level2/finale/` (`give_*.png`). **Not touched:** Level 1's code; `shaders/`; `project.godot`.
+
+**For my eyes,** in a windowed run, F1's "Home: at his tree", or the stills `design/level2/finale/give_sheet.png`:
+- him coming to the camper and holding the beanie up;
+- the camper taking it and putting it on, and whether he reads as the camper again;
+- the wave as he goes up, and the carrier carried to the van.
+
+(Drafted by Claude Code on 20 Dec 2026 from the step's build and its runs, at my word: "Keep both, build it". Its choices above are Claude Code's. Not yet kept.)
+
+### Kept 20 Dec 2026: step 1, the beanie given back
+
+The beanie given back at his tree, its wave, and the carrier carried away are kept. The implementation and checks above are the kept result. Panel 15 is now step 2.
+
+---
+
+### Revised 20 Dec 2026: what step 2 of the beanie given back builds
+
+Build panel 15, “Here we go again,” after the camper has carried the carrier away and the raccoon has fallen asleep in his hollow. The beanie stays with the camper: returning it completes the story's cycle, so the raccoon is bareheaded in this panel.
+
+**Current build** (`scripts/home_ending.gd`, `scripts/main.gd`): after the quiet hold, the sleeping raccoon stays in place as the camera eases over 2 s from the sleep close-up to the title's wide framing of the home tree. The title soundtrack, `assets/audio/music/lullaby-loop.wav`, restarts from the start, fades up over 2.5 s to `SLEEP_MUSIC_DB`, and keeps its forward loop. “The End?” fades in over 0.75 s in the game's `TitleMenu.FONT`, holds 3 s, then fades away as the scene fades to the main title over 0.8 s.
+
+There is no party bass, added light, new raccoon pose, iris or fade to the card. The beanie stays with the camper, who has driven away.
+
+**For my eyes:** the sleeping raccoon in the title framing, “The End?” alone, the title music restarting, and the return to the title. (This step is built and awaits review; it has not been kept.)
+
+---
+
+### Kept 20 Dec 2026: the game as it stands
+
+"Keep it all": my answer on 20 Dec 2026 to the Assignment 10 session's question, "Keep the game as it stands, every built revision included?" The game is complete, and I'm fixing small bugs on the side.
+
+Every revision above that's still marked "Not yet kept" or "awaits review", and is live in the game, is kept as built and measured there:
+- 14 Dec: "the party starts once the cake's out", its party on its own as the finale's revision keeps it;
+- 15 Dec: "what step 2 of the finale builds, and what it changes in the tests";
+- 16 Dec:
+  - "the gully's banks, one cut and one low, and the squeeze in rock";
+  - "F1's restart while paused, the music as it was";
+  - "what step 2 of the roll's revision builds, the roll";
+  - "caught, he keeps the beanie, and never leaps through a wall";
+  - "the roll starts at the gully's bend";
+  - "the roll gets a ball of his own";
+- 17 Dec:
+  - "what phase 1 of the city builds, its second piece, the town in grey";
+  - "what phase 4 of the city builds, its first piece, the domino bins";
+- 19 Dec:
+  - "the donut on a crate at his side, taken with his own grab";
+  - "the pie on the table, taken with his own grab, turned to it";
+  - "the town's people pick up what he drops";
+- 20 Dec:
+  - "what step 4 of the city's finale builds, home at his tree";
+  - "the catcher's fight can be lost: netted three times, caught, and the fight again", with the round again in place of the fight again, as "read his swings" changed it;
+  - "the catcher's fight, read his swings" (its four pieces were each kept as built);
+  - "what step 2 of the beanie given back builds", panel 15, "The End?".
+
+Four more marked "Not yet kept" stay replaced by later revisions that are kept:
+- "a car about to hit him startles him back one lane": replaced by "the hit back in his roll ball, still one lane back";
+- "what phase 4 of the city builds, its second piece, the birdbath": by "task 5 taken out, the birdbath left as a prop";
+- "what phase 6 of the city builds, the van, the officer and the level's end": by the city's finale's steps 1 to 3;
+- "what step 3 of the city's finale builds, the trap": by "the city's finale's step 3 again, the open gate, a surprise in place of the trap".
+
+This keep covers what's built as of 20 Dec 2026, 19:58. Anything built after it is kept on its own.
+
+(Written by Claude Code on 20 Dec 2026, at my word: "Keep it all".)

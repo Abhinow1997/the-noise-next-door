@@ -4,7 +4,7 @@ extends Control
 ## it Continue, New Game, Settings and Quit, with a chalk paw print beside the line that's
 ## picked. Up and Down (or W and S, or the mouse) move it; Enter, Space, E or a click
 ## choose. Settings opens a page of its own in the same place: the music and effects
-## volumes (Left and Right change them), full screen, and Back (or Esc). Laid out at
+## volumes (Left and Right change them, or click a tick), full screen, and Back (or Esc). Laid out at
 ## 1280 × 720 and scaled to fit the window.
 
 signal chosen(item: String)
@@ -146,14 +146,16 @@ func _text(line: String, font_size: int, cap: float, color: Color) -> float:
 	return left + width
 
 
-## A volume line: its name and a row of chalk ticks, as many bright as the volume, the
-## two together centred. Returns where it ends on the right.
+## A volume line: its name and percentage, then a row of chalk ticks, as many bright as
+## the volume, the two together centred. Returns where it ends on the right.
 func _volume_line(line: String, volume: int, cap: float) -> float:
 	var steps := GameSettings.STEPS
-	var name_width := FONT.get_string_size(line + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, ITEM_SIZE).x
+	var percent := roundi(float(volume) / steps * 100.0)
+	var label := "%s  %d%%   " % [line, percent]
+	var name_width := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ITEM_SIZE).x
 	var ticks := steps * TICK_GAP
 	var left := (DESIGN.x - name_width - ticks) * 0.5
-	draw_string(FONT, Vector2(left, cap + ITEM_SIZE * CAP_HEIGHT), line, HORIZONTAL_ALIGNMENT_LEFT, -1,
+	draw_string(FONT, Vector2(left, cap + ITEM_SIZE * CAP_HEIGHT), label, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		ITEM_SIZE, CHALK)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(line)
@@ -166,6 +168,17 @@ func _volume_line(line: String, volume: int, cap: float) -> float:
 		var lean := rng.randf_range(-1.5, 1.5)
 		draw_line(Vector2(x - lean, bottom), Vector2(x + lean, bottom - TICK.y), color, TICK.x, true)
 	return left + name_width + ticks
+
+
+## The first tick's left edge for a Settings volume row, including its live percentage label.
+func _volume_ticks_left(i: int) -> float:
+	var line: String = SETTINGS_ITEMS[i]
+	var volume := GameSettings.music if i == 0 else GameSettings.effects
+	var percent := roundi(float(volume) / GameSettings.STEPS * 100.0)
+	var label := "%s  %d%%   " % [line, percent]
+	var label_width := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ITEM_SIZE).x
+	var ticks := GameSettings.STEPS * TICK_GAP
+	return (DESIGN.x - label_width - ticks) * 0.5 + label_width
 
 
 ## The paw print, centred on `at`: a pad and four toes in an arc above it.
@@ -250,15 +263,38 @@ func _adjust(by: int) -> void:
 		return
 	match _pick:
 		0:
-			GameSettings.music = clampi(GameSettings.music + by, 0, GameSettings.STEPS)
+			_set_volume(0, GameSettings.music + by)
+			return
 		1:
-			GameSettings.effects = clampi(GameSettings.effects + by, 0, GameSettings.STEPS)
+			_set_volume(1, GameSettings.effects + by)
+			return
 		2:
 			GameSettings.fullscreen = not GameSettings.fullscreen
 		_:
 			return
 	GameSettings.apply()
 	GameSettings.save_settings()
+
+
+## Sets one of the two Settings volume lines, applies it to the buses and saves it for the next run.
+func _set_volume(i: int, step: int) -> void:
+	if i == 0:
+		GameSettings.music = clampi(step, 0, GameSettings.STEPS)
+	else:
+		GameSettings.effects = clampi(step, 0, GameSettings.STEPS)
+	GameSettings.apply()
+	GameSettings.save_settings()
+	queue_redraw()
+
+
+## Click on a volume tick or just to its left to mute; the label itself only selects the line.
+func _volume_from_x(i: int, x: float) -> int:
+	var first := _volume_ticks_left(i)
+	if x < first - TICK_GAP:
+		return -1
+	if x < first:
+		return 0
+	return clampi(floori((x - first) / TICK_GAP) + 1, 0, GameSettings.STEPS)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -286,7 +322,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		_set_pick(line)
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_choose()
+			if _page == SETTINGS_ITEMS and line < 2:
+				var volume := _volume_from_x(line, get_global_transform_with_canvas().affine_inverse() * event.position)
+				if volume >= 0:
+					_set_volume(line, volume)
+			else:
+				_choose()
 
 
 ## The menu line under `p` (in the 1280 × 720 layout), or -1.

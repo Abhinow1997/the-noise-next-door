@@ -41,3 +41,13 @@ static func dress(model: Node) -> void:
 		mi.transform = at
 		mi.skeleton = NodePath("..")
 	wear.free()
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the beanie given back at his tree"): his beanie back on his head, his cap gone:
+## the camper again, as in Level 1.
+static func beanie_back(model: Node) -> void:
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if "Beanie" in String(mi.name):
+			mi.visible = true
+		elif "Cap" in String(mi.name):
+			mi.visible = false

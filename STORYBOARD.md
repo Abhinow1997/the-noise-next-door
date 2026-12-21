@@ -258,12 +258,12 @@ The whole story in 15 panels: from the night a party wakes the raccoon to the ni
 
 ## Panel 15 — Here we go again
 ![Panel 15](design/storyboard/15-here-we-go-again.svg)
-- **Shot:** wide · high angle over his shoulder from the hole · design view (ending; mirrors panel 2)
-- **Player action:** none. A new party starts thumping below. He pulls on the red beanie, turns to grin at us and rubs his paws together as the picture irises out on him.
-- **See:** the same framing as panel 2, with a new group, an orange van and a new roaster on the log; the raccoon in the beanie with half-closed, scheming eyes; the iris closing in.
-- **Hear:** the bass thump and chatter return. *Music:* the playful piano kicks back in and ends on a flourish.
-- **Assets:** CHAR-GRIN-BEANIE, ENV-CAMPSITE, PROP-VAN, NPC-PARTIER-DANCE, SFX-BASS-THUMP, MUS-PIANO-LOOP, SFX-FLOURISH
-- **Design reason (pillar 1, and the story's loop):** the first shot comes back with the beanie on, so the ending promises more mischief without a single word.
+- **Shot:** the title's wide view of his hollow, the same framing as panel 2.
+- **Player action:** none. As he sleeps, “The End?” appears over the title view, then the title returns.
+- **See:** the sleeping, bareheaded raccoon in his hollow; only “The End?” over the view before the title menu.
+- **Hear:** the original title music starts again.
+- **Assets:** the home pine, the sleeping raccoon, MUS-THEME-SLOW, CARD-THE-END
+- **Design reason (pillar 1, and the story's loop):** returning the beanie completes the story; the title view and question mark finish the loop.
 
 ---
 

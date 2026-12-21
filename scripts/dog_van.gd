@@ -108,6 +108,10 @@ const ENGINE_FAR := 45.0
 const SWELL_DB := 4.0
 const SWELL_IN := 1.5
 const OUT_PAST := 0.4
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight, read his swings"): caught for real, the round again: the van
+## parked and the catcher at his post, him FACE_OFF west of the catcher, the keys his READY later.
+const FACE_OFF := 6.0
+const READY := 1.0
 ## Since 20 Dec 2026, home at his tree: its engine idling, and how much it rises in pitch as it pulls away.
 const IDLE_DB := -14.0
 const IDLE_PITCH := 0.8
@@ -169,6 +173,7 @@ var _page_left := -1.0
 ## Since 20 Dec 2026: the ending's van (home_ending.gd), set before it's added; where it's parked by his tree.
 var home := false
 var _home_at := Transform3D()
+var _ready_left := -1.0
 
 
 func _ready() -> void:
@@ -262,6 +267,14 @@ func _physics_process(delta: float) -> void:
 			and not tasks.is_done(CityTasks.FINALE[0].id):
 		tasks.done(CityTasks.FINALE[0].id)
 		events.append([tick, "dodged three"])
+	if _ready_left >= 0.0:
+		_ready_left -= delta
+		if _ready_left < 0.0:
+			if player:
+				player.set("keys_held", false)
+			if officer and officer.has_method("hunt"):
+				officer.hunt()
+			events.append([tick, "the round again"])
 	_view_tick()
 	_blink()
 
@@ -319,6 +332,28 @@ func drive_home_off() -> void:
 	if _engine:
 		_engine.volume_db = ENGINE_DB
 	_to(Phase.HOME_OFF, "the van drives off")
+
+
+## Since 20 Dec 2026: caught for real in the fight, the round he lost in again (main.gd): no arrival; the van parked across
+## the gate, open, the catcher at his post facing him, him FACE_OFF west of him; the keys held READY, then his, and the
+## catcher hunting.
+func fight_now(round: int) -> void:
+	park_now()
+	view = View.DONE
+	var at := OFFICER_IN
+	if officer:
+		# His post (officer.gd POST; officer.gd preloads this script, so it's read off his).
+		at = (officer.get_script() as Script).get_script_constant_map().get("POST", OFFICER_IN)
+		officer.global_position = at
+	var him := at - Vector3(FACE_OFF, 0.0, 0.0)
+	if player:
+		player.place(Vector3(him.x, 0.02, him.z))
+		player.rotation.y = deg_to_rad(-90.0)
+		player.set("keys_held", true)
+	if officer and officer.has_method("fight_now"):
+		officer.fight_now(round, him)
+	_ready_left = READY
+	events.append([tick, "the round %d again" % (round + 1)])
 
 
 ## His middle out past the wall's line by OUT_PAST, in the gateway.

@@ -1131,6 +1131,59 @@ def straighten(u, pose):
         turned += stood + (braced - stood) * r
 
 
+# --- give: the beanie given back under his tree (since 20 Dec 2026, a one-shot) -----------------------------------------
+# CHANGE-BRIEF.md, "the beanie given back at his tree, and then \"The End?\"" (the author: "he gives him his beanie back";
+# "Yes, new clips"). give, 48 frames (2 s): up onto his haunches as straighten, both front paws up to the beanie's brim,
+# then lifted up high and out ahead of him, holding it up to the camper (GIVE_LIFT), held while he takes it, his head up
+# to him, then his paws down and down again onto all fours. The game carries the beanie between his paws and into the
+# camper's hand (scripts/worn_beanie.gd, scripts/home_ending.gd).
+P_GIVE = globals().get("P_GIVE", {})
+GIVE_UP = (0.0, 0.15, 0.82, 1.0)       # rearing up, sitting, and coming back down
+GIVE_BRIM = (0.06, 0.18, 0.22, 0.36)   # paws to the brim: from, there, leaving, gone
+GIVE_LIFT = (0.22, 0.40, 0.66, 0.8)    # paws up high, holding it out: from, there, leaving, down
+GIVE_HANDS = (0.0, -0.28, 0.95)        # where his paws hold it up, at rest (ahead is -y)
+
+
+def give(u, pose):
+    g = P_GIVE.get
+    stance(pose)
+    r = ease(u / GIVE_UP[1]) * (1.0 - ease((u - GIVE_UP[2]) / (GIVE_UP[3] - GIVE_UP[2])))
+    b0, b1, b2, b3 = GIVE_BRIM
+    w = ease((u - b0) / (b1 - b0)) * (1.0 - ease((u - b2) / (b3 - b2)))
+    l0, l1, l2, l3 = GIVE_LIFT
+    lift = ease((u - l0) / (l1 - l0)) * (1.0 - ease((u - l2) / (l3 - l2)))
+    rear = g("rear", 1.1) * r
+    pose.turn("pelvis", X, -rear)                      # up on his haunches
+    pose.pelvis = Vector(g("seat", (0.0, -0.02, -0.17))) * r
+    pose.turn("spine", X, g("spine", -0.06) * r)
+    pose.turn("chest", X, g("chest", -0.04) * r)
+    pose.turn("neck", X, g("neck", 0.5) * r + g("bow", 0.3) * w - g("look", 0.45) * lift)   # bowed, then up to him
+    pose.turn("head", X, g("chin", 0.25) * r - g("look_up", 0.2) * lift)
+    for e in ("ear.L", "ear.R"):
+        pose.turn(e, X, g("ears", -0.3) * w + g("ears_up", 0.15) * lift)
+    hands = Vector(g("hands", (0.0, -0.13, 0.6)))
+    up = Vector(GIVE_HANDS)
+    for k, sx in (("hand_ik.L", 1.0), ("hand_ik.R", -1.0)):
+        at = hands.lerp(up, lift) + Vector((sx * g("apart", 0.07), 0.0, 0.0))
+        pose.paw[k] = (at - PAW[k]) * r
+        pose.paw_pitch[k] = g("palms", -1.3) * r
+        brim = Vector((sx * BRIM[0], BRIM[1], BRIM[2]))
+        pose.carry[k] = ("head", brim, w * r)
+    foot = Vector(g("feet", (0.0, -0.04, 0.0)))
+    for k in ("foot_ik.L", "foot_ik.R"):
+        pose.paw[k] = foot * r
+        pose.paw_pitch[k] = g("toes", -0.15) * r
+    eyes(pose, 1.0 - 0.2 * r)
+    droop = g("droop", 0.85)
+    want = [-droop, -0.25, 0.0, 0.08]
+    turned = -rear
+    for i, bone in enumerate(["tail1", "tail2", "tail3", "tail4"]):
+        braced = want[i] - (TAIL_REST[i] + turned)
+        stood = 1.25 * [0.45, 0.25, 0.18, 0.12][i] + 0.35 * i / 3
+        pose.turn(bone, X, (braced - stood) * r)
+        turned += stood + (braced - stood) * r
+
+
 # --- ride and cart_push: the car park's shopping cart, Level 2 (since 20 Dec 2026, loops) ---------------------------------
 # CHANGE-BRIEF.md's revision "what the city builds, the car park's shopping cart", piece 2 (the author: "New ride clip").
 # Both reared up as push is, in place: the cart and the game carry him (scripts/shopping_cart.gd, scripts/player.gd).
@@ -1250,6 +1303,9 @@ make_once("rub_paws", 30, rub_paws)
 # Since 20 Dec 2026: straighten, 36 frames (1.5 s), the beanie put right under his tree, a one-shot; rebuilt alone by
 # anim_straighten.py.
 make_once("straighten", 36, straighten)
+# Since 20 Dec 2026: give, 48 frames (2 s), the beanie given back under his tree, a one-shot; rebuilt alone by
+# anim_give.py.
+make_once("give", 48, give)
 # Since 20 Dec 2026: cart_push, 12 frames (0.5 s), and ride, 24 frames (1 s), the car park's shopping cart; rebuilt alone
 # by anim_cart.py.
 make("cart_push", 12, cart_push)

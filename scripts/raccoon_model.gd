@@ -54,11 +54,13 @@ const ONE_SHOTS := ["jump", "jump_land"]
 ## and `ride` since 20 Dec 2026 (anim_cart.py; CHANGE-BRIEF.md, "what the city builds, the car park's shopping cart"):
 ## pushing the shopping cart (paced as a gait: GAITS), and riding it. `straighten` since 20 Dec 2026 (anim_straighten.py;
 ## CHANGE-BRIEF.md, "the city's finale", step 4, the author's "Paws to the beanie, a clip"): sat up, both front paws to
-## the beanie, tugging it straight with a nod, a one-shot from his stance back to it, played as a `gesture`.
+## the beanie, tugging it straight with a nod, a one-shot from his stance back to it, played as a `gesture`. `give` since
+## 20 Dec 2026 (anim_give.py; CHANGE-BRIEF.md, "the beanie given back at his tree"): sat up, the beanie lifted off and
+## held up high, a one-shot played as a `gesture`.
 const CLIPS := ["idle", "walk", "run", "sneak", "bored", "sleep", "climb", "drag", "drag_walk", "push", "rummage",
-	"roll", "sniff", "rub_paws", "cart_push", "ride", "straighten", "jump", "jump_land"]
-## Since 17 Dec 2026, the clips a `gesture` plays (`straighten` since 20 Dec 2026).
-const GESTURES := ["sniff", "rub_paws", "straighten"]
+	"roll", "sniff", "rub_paws", "cart_push", "ride", "straighten", "give", "jump", "jump_land"]
+## Since 17 Dec 2026, the clips a `gesture` plays (`straighten` and `give` since 20 Dec 2026).
+const GESTURES := ["sniff", "rub_paws", "straighten", "give"]
 ## Since 27 Nov 2026: `drag_walk`, backing up with something dragged in his jaws, paced like a gait
 ## (GAITS), forward when he backs off with it, backward when he pushes it ahead (`drag_way`). Its stride
 ## (m at model scale 1), the share of the cycle a paw is down, the cycle (s), and the fastest playback:

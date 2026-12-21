@@ -11,7 +11,7 @@ PASS  the catcher: it comes up from there into his grip over 0.15 s, never more 
 PASS  the catcher: his net, in his right hand while his left picks it up, never into the ground  (got its foot at least 0.070 m up)
 PASS  the catcher: then, as before, it goes in the van and he walks back to his post  (got freed true, returning true, state 0)
 9/9 checks passed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

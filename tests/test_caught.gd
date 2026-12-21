@@ -13,9 +13,10 @@ extends SceneTree
 ##     catcher slammed shut within SLAM and solid, the carrier's hop;
 ##   - the beanie knocked up and back on; the town's music stopped dead, the slam, the trombone TROMBONE_AFTER on; the
 ##     catcher laughing; the move keys don't move him;
-##   - CAUGHT_HOLD on the fade, black, then the fight again: the city at the catcher's arrival, the town's tasks done and
-##     task 8 not, the keys held while the camera's at the van, the new catcher with no nets landed and no dodges; the
-##     arrival over, he's hunting, the keys his, the town off hold; the save as it was.
+##   - CAUGHT_HOLD on the fade, black, then the round he lost in again (since "the catcher's fight, read his swings"; till
+##     then the fight again from the catcher's arrival): no arrival, the van parked, the town's tasks done and task 8
+##     not, him FACE_OFF west of the catcher at his post, the keys held, the round 1 again with no nets landed and no
+##     answers; READY later the keys his, he's hunting, the town off hold; the save as it was.
 ## Run it from the project folder:
 ##   bash scripts/run-test.sh test_caught.gd 60 300
 ## (also at 30 and 144). It prints PASS or FAIL per check and quits with exit code 1 if any check fails.
@@ -163,6 +164,9 @@ func _pick_up(the_level: Node) -> void:
 func _run() -> void:
 	var save_before := GameSave.level()
 	Highway.held_off = true
+	# Since 20 Dec 2026 ("the catcher's fight, read his swings", piece 2): it measures the fight's other parts, so
+	# every swing a slam (officer.gd `slams_only`); test_fight.gd checks the kinds.
+	Officer.slams_only = true
 	CityArrival.held_off = true
 	DevMenu._next = "van"
 	var first := (load("res://main.tscn") as PackedScene).instantiate()
@@ -257,19 +261,25 @@ func _run() -> void:
 		_pick_up(back)
 	var town_done: bool = again and tasks.list.filter(func(t: Dictionary) -> bool: return t.get("town", false)) \
 		.all(func(t: Dictionary) -> bool: return t.done)
-	_check("%.1f s on the fade, black, then the fight again: the city at the catcher's arrival, the town's tasks done and "
-		% VanTrap.CAUGHT_HOLD + "task 8 not, the keys held while the camera's at the van, a new catcher with no nets landed",
-		absi(fade_tick - shut_tick - _secs(VanTrap.CAUGHT_HOLD)) <= 2 and black and again and town_done
-		and not tasks.is_done("van") and van.arriving() and player.keys_held and off.nettings == 0 and off.dodges == 0
-		and not off.caught_him and not is_instance_valid(old), "fade %d ticks after, black %s, again %s, town done %s, "
-		% [fade_tick - shut_tick, black, again, town_done] + "arriving %s, keys %s, nettings %d"
-		% [van.arriving() if again else false, player.keys_held if again else false, off.nettings if again else -1])
-	var over: bool = again and await _until(func(): return not van.arriving() and van.view == DogVan.View.DONE, 20.0)
+	var apart := _v2(off.global_position).distance_to(_v2(player.global_position)) if again else -1.0
+	_check("%.1f s on the fade, black, then round 1 again: no arrival, the van parked, the town's tasks done and task 8 "
+		% VanTrap.CAUGHT_HOLD + "not, him %.0f m west of the catcher at his post, the keys held, no nets landed or answers"
+		% DogVan.FACE_OFF, absi(fade_tick - shut_tick - _secs(VanTrap.CAUGHT_HOLD)) <= 2 and black and again
+		and town_done and not tasks.is_done("van") and not van.arriving() and van.phase == DogVan.Phase.OPEN
+		and van.van.visible and absf(apart - DogVan.FACE_OFF) < 0.1 and player.global_position.x < off.global_position.x
+		and _v2(off.global_position).distance_to(_v2(Officer.POST)) < 0.05 and player.keys_held and off.fight_round == 0
+		and off.nettings == 0 and off.round_answers == 0 and not off.caught_him and not is_instance_valid(old),
+		"fade %d ticks after, black %s, again %s, town done %s, " % [fade_tick - shut_tick, black, again, town_done]
+		+ "arriving %s, apart %.2f m, keys %s, round %d, nettings %d" % [van.arriving() if again else true, apart,
+		player.keys_held if again else false, off.fight_round if again else -1, off.nettings if again else -1])
+	var start_tick: int = van.tick if again else 0
+	var ready: bool = again and await _until(func(): return not player.keys_held, DogVan.READY + 1.0)
+	var ready_ticks: int = van.tick - start_tick if again else -1
 	await _wait(1)
-	_check("the arrival over, he's hunting again, the keys his, the town off hold, the save as it was", over and off.hunting
-		and not player.keys_held and not TownPerson.on_hold and GameSave.level() == save_before,
-		"over %s, hunting %s, keys %s, on hold %s, save %d (%d before)" % [over, off.hunting if again else false,
-		player.keys_held if again else true, TownPerson.on_hold, GameSave.level(), save_before])
+	_check("%.0f s later the keys his, he's hunting, the town off hold, the save as it was" % DogVan.READY, ready
+		and absi(ready_ticks - _secs(DogVan.READY)) <= 4 and off.hunting and not TownPerson.on_hold
+		and GameSave.level() == save_before, "keys his %d ticks on, hunting %s, on hold %s, save %d (%d before)"
+		% [ready_ticks, off.hunting if again else false, TownPerson.on_hold, GameSave.level(), save_before])
 	_finish()
 
 

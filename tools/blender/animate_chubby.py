@@ -2053,6 +2053,116 @@ EXTRA_CLIPS["tug"] = tug_clip
 CLIPS += [("swing", SWING_FRAMES, False), ("tug", TUG_FRAMES, True)]
 
 
+# --- low_swing: the catcher's net swept low along the ground (20 Dec 2026) -----------------------------------------------
+# CHANGE-BRIEF.md, "the catcher's fight, read his swings", piece 2. He crouches with the net held low behind him at his
+# right (LOW_SET, the game's LOW_WIND, 0.7 s), then sweeps it round in front of him, low, from his right to his left
+# (LOW_SET to LOW_DONE, the game's LOW_PASS, 0.4 s), following through, and holds. The game turns the net (officer.gd):
+# these key only his body; in place, as the rest.
+LOW_FRAMES = 36
+LOW_SET = 17
+LOW_DONE = 27
+LOW = dict(back=Vector((-0.42, 0.22, 0.75)), front=Vector((-0.05, -0.40, 0.72)), through=Vector((0.22, -0.28, 0.78)))
+
+
+def low_swing_clip(body):
+    """low_swing (see above), as Keys."""
+    hand = lambda at, fingers: ("world", at, (fingers, Vector((1.0, 0.0, 0.0))))
+    crouch = dict(pel=Vector((0.0, 0.03, -0.18)), hips_p=10.0, tum_p=16.0, chest_p=4.0, head_p=14.0, knee_out=12.0)
+    torch = dict(l_sw=-30.0, l_el=50.0, l_out=8.0)
+    return Keys(REST, [
+        (0, dict(torch, chest_y=0.0)),
+        (8, dict(crouch, r_ik=1.0, r_pole_w=0.5, r_at=hand(LOW["back"], Vector((-0.4, 0.4, -0.8))))),   # down, net back
+        (LOW_SET, dict(crouch, tum_y=-18.0, chest_y=-6.0, r_at=hand(LOW["back"] + Vector((-0.03, 0.04, 0.0)),
+                                                                  Vector((-0.5, 0.5, -0.7))))),           # wound up
+        ((LOW_SET + LOW_DONE) // 2, dict(crouch, tum_y=0.0, chest_y=0.0, r_at=hand(LOW["front"], Vector((0.0, -0.6, -0.8))))),
+        (LOW_DONE, dict(crouch, tum_y=20.0, chest_y=8.0, r_at=hand(LOW["through"], Vector((0.6, -0.3, -0.75))))),  # through
+        (LOW_FRAMES, dict(crouch, tum_y=16.0, chest_y=6.0, r_at=hand(LOW["through"], Vector((0.6, -0.3, -0.75))))),
+    ])
+
+
+EXTRA_CLIPS["low_swing"] = low_swing_clip
+CLIPS += [("low_swing", LOW_FRAMES, False)]
+
+
+# --- lunge: the catcher's net jabbed out head-high (20 Dec 2026) ---------------------------------------------------------
+# CHANGE-BRIEF.md, "the catcher's fight, read his swings", piece 3. He draws the net back to his shoulder, aimed, his
+# left foot forward (LUNGE_SET, the game's LUNGE_WIND, 0.6 s), then lunges, jabbing it out ahead of him head-high
+# (LUNGE_SET to LUNGE_DONE, the game's JAB, 0.2 s), overreaching, and holds. The game turns the net and carries him on
+# the lunge's step (officer.gd): these key only his body; in place, as the rest.
+LUNGE_FRAMES = 32
+LUNGE_SET = 15
+LUNGE_DONE = 20
+LUNGE = dict(back=Vector((-0.30, 0.22, 1.12)), out=Vector((-0.12, -0.52, 1.04)))
+
+
+def lunge_clip(body):
+    """lunge (see above), as Keys."""
+    hand = lambda at, fingers: ("world", at, (fingers, Vector((1.0, 0.0, 0.0))))
+    torch = dict(l_sw=-30.0, l_el=50.0, l_out=8.0)
+    drawn = dict(pel=Vector((0.0, 0.04, -0.04)), hips_p=-2.0, tum_p=-6.0, tum_y=-16.0, chest_y=-8.0, head_p=2.0,
+                 head_y=12.0, l_fy=-0.16, r_fy=0.08)
+    lunged = dict(pel=Vector((0.0, -0.10, -0.10)), hips_p=8.0, tum_p=16.0, tum_y=10.0, chest_y=4.0, head_p=-6.0,
+                  head_y=0.0, l_fy=-0.32, r_fy=0.18, knee_out=4.0)
+    return Keys(REST, [
+        (0, dict(torch, tum_y=0.0, chest_y=0.0, head_y=0.0)),
+        (8, dict(drawn, r_ik=1.0, r_pole_w=0.5, r_at=hand(LUNGE["back"], Vector((0.0, -0.45, -0.89))))),  # drawn back
+        (LUNGE_SET, dict(drawn, tum_y=-20.0, r_at=hand(LUNGE["back"] + Vector((-0.02, 0.04, 0.0)),
+                                                      Vector((0.0, -0.4, -0.92))))),                     # aimed
+        (LUNGE_DONE, dict(lunged, r_at=hand(LUNGE["out"], Vector((0.0, -0.6, -0.8))))),                  # jabbed out
+        (LUNGE_FRAMES, dict(lunged, tum_p=20.0, r_at=hand(LUNGE["out"] + Vector((0.0, -0.02, -0.03)),
+                                                          Vector((0.0, -0.6, -0.8))))),                  # overreached
+    ])
+
+
+EXTRA_CLIPS["lunge"] = lunge_clip
+CLIPS += [("lunge", LUNGE_FRAMES, False)]
+
+
+# --- take_wave: home at last, the beanie taken back (20 Dec 2026) ---------------------------------------------------------
+# CHANGE-BRIEF.md, "the beanie given back at his tree, and then \"The End?\"" (the author: "he gives him his beanie back,
+# and the guy waves him goodbye"; "Yes, new clips"). Standing, up from his kneel, he leans down and takes the beanie the
+# raccoon holds up to him in his right hand (TAKE_FRAME, at TAKE_AT), brings it up and onto his head (ON_HEAD_FRAME, his
+# hand on his crown, carried by his head bone), and waves the raccoon goodbye up his tree, his right hand up high
+# (WAVE_FROM to WAVE_TILL, three waves), then stands. The game moves the beanie from the raccoon's paws into his hand,
+# then swaps his cap for his own beanie on his head (scripts/home_ending.gd, catcher_wear.gd). In place, as the rest.
+TAKE_FRAMES = 100
+TAKE_FRAME = 20
+ON_HEAD_FRAME = 44
+WAVE_FROM = 56
+WAVE_TILL = 90
+TAKE_AT = Vector((-0.08, -0.39, 0.88))
+
+
+def take_wave_clip(body):
+    """take_wave (see above), as Keys."""
+    V = Vector
+    hand = lambda at, fingers: ("world", at, (fingers, V((1.0, 0.0, 0.0))))
+    top = body.tail("testa")
+    crown = ("testa", V((top.x - 0.06, top.y - 0.08, top.z - 0.04)), (V((0.2, -0.3, -0.93)), V((1.0, 0.0, 0.0))))
+    lean = dict(pel=V((0.0, -0.03, -0.07)), hips_p=16.0, tum_p=20.0, chest_p=4.0, head_p=24.0)
+    up = V((-0.36, -0.12, 1.66))
+    keys = [
+        (0, dict(tum_p=0.0, chest_p=0.0, head_p=0.0, head_y=0.0)),
+        (12, dict(lean, r_ik=1.0, r_pole_w=0.5, r_at=hand(TAKE_AT + V((0.0, 0.0, 0.06)), V((0.0, -0.6, 0.8))))),
+        (TAKE_FRAME, dict(lean, r_at=hand(TAKE_AT, V((0.0, -0.5, 0.86))))),                     # takes it
+        (32, dict(pel=V(), hips_p=2.0, tum_p=2.0, chest_p=0.0, head_p=6.0,
+                  r_at=hand(V((-0.14, -0.30, 1.30)), V((0.0, -0.3, 0.95))))),                    # bringing it up
+        (ON_HEAD_FRAME, dict(head_p=-4.0, r_at=crown)),                                         # onto his head
+        (50, dict(head_p=0.0, r_at=hand(V((-0.30, -0.12, 1.35)), V((0.0, 0.0, 1.0))))),
+    ]
+    waves = 3
+    for i in range(waves * 2 + 1):
+        f = WAVE_FROM + round((WAVE_TILL - WAVE_FROM) * i / (waves * 2))
+        side = 0.10 if i % 2 else -0.06
+        keys.append((f, dict(head_p=-8.0, head_y=-10.0, r_at=hand(up + V((side, 0.0, 0.0)), V((0.0, 0.1, 1.0))))))
+    keys.append((TAKE_FRAMES, dict(head_p=0.0, head_y=0.0, r_ik=0.0, r_pole_w=0.0, r_at=("fk",))))
+    return Keys(REST, keys)
+
+
+EXTRA_CLIPS["take_wave"] = take_wave_clip
+CLIPS += [("take_wave", TAKE_FRAMES, False)]
+
+
 # --- kneel: home at last, the carrier opened under the raccoon's tree (20 Dec 2026) -----------------------------------
 # CHANGE-BRIEF.md, "the city's finale", step 4 (STORYBOARD.md panel 14: "kneels under the raccoon's tree and opens the
 # animal-control carrier, with the bandit's beanie photo on his phone"); the author, of Claude Code's options, "A kneel

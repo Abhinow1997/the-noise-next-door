@@ -75,6 +75,55 @@ func straighten(time: float) -> void:
 	tween.tween_property(self, "rotation", TURN, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the beanie given back at his tree"): lifted off his head over `time` and held
+## between his two paws `a` and `b` (bone attachments), HOLD_UP over their middle, upright; this script still its one
+## writer.
+const HOLD_UP := 0.05
+var _between: Array = []
+var _lift_from := Transform3D()
+var _lift_t := 0.0
+var _lift_time := 0.0
+
+
+func hold_between(a: Node3D, b: Node3D, time: float) -> void:
+	_lift_from = global_transform
+	top_level = true
+	global_transform = _lift_from
+	_between = [a, b]
+	_lift_t = 0.0
+	_lift_time = maxf(time, 0.001)
+
+
+## Then into the camper's hand: under `parent`, eased to `at` (its own place there) over `time`, as big as it was.
+func hand_to(parent: Node3D, at: Vector3, time: float) -> void:
+	_between = []
+	var g := global_transform
+	top_level = false
+	reparent(parent, false)
+	global_transform = g
+	var tween := create_tween()
+	tween.tween_property(self, "position", at, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _process(delta: float) -> void:
+	if _between.is_empty():
+		return
+	var a: Node3D = _between[0]
+	var b: Node3D = _between[1]
+	if not is_instance_valid(a) or not is_instance_valid(b):
+		return
+	_lift_t += delta
+	var k := smoothstep(0.0, 1.0, clampf(_lift_t / _lift_time, 0.0, 1.0))
+	var mid := (a.global_position + b.global_position) * 0.5 + Vector3.UP * HOLD_UP
+	var flat := Vector3(_lift_from.basis.z.x, 0.0, _lift_from.basis.z.z)
+	var yaw := atan2(flat.x, flat.z) if flat.length() > 0.01 else 0.0
+	var size := _lift_from.basis.get_scale()
+	var upright := Basis(Vector3.UP, yaw).scaled(size)
+	var from_q := _lift_from.basis.get_rotation_quaternion()
+	var basis_now := Basis(from_q.slerp(upright.get_rotation_quaternion(), k)).scaled(size)
+	global_transform = Transform3D(basis_now, _lift_from.origin.lerp(mid, k))
+
+
 ## The beanie's mesh, off the camper's rig.
 static func _mesh() -> Mesh:
 	if not ResourceLoader.exists(CAMPER):

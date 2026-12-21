@@ -365,8 +365,11 @@ var _pull_w := 0.0
 ## menu's point is. Taken as the level starts, so the title after it is over Level 1 again.
 static var _chosen_level := 1
 ## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight can be lost"): caught in the catcher's fight, the scene starts
-## again at the fight, as F1's "The van: at the gate" starts it (`finale_retry`).
+## again at the fight, as F1's "The van: at the gate" starts it (`finale_retry`). Since "the catcher's fight, read his
+## swings", at the round he lost in (`_retry_round`, from 0), with no arrival (dog_van.gd `fight_now`).
 static var _retry_fight := false
+static var _retry_round := 0
+var _fight_round := -1
 ## Effect B's driver (campfire_smoke.gd), or null without the campsite.
 var campfire_smoke: CampfireSmokeDriver
 ## The moths round the campfire (props/moths.tscn), or null without the campsite.
@@ -614,6 +617,7 @@ func _ready() -> void:
 	if _retry_fight:
 		_retry_fight = false
 		dev_point = "van"
+		_fight_round = _retry_round
 	# The fire's check starts as the open world does, the fire cold.
 	if fire_test:
 		dev_point = "free"
@@ -1177,6 +1181,24 @@ func _nap_music(napping: bool) -> void:
 		_sleep_tween.tween_callback(_sleep_music.stop)
 
 
+## The ending's last card returns to the title's music: the same looping lullaby used under the title, restarted at its
+## proper level so an ending scene that began outside title mode cannot leave it playing silently at -60 dB.
+func start_title_music() -> void:
+	if _sleep_music == null:
+		if not ResourceLoader.exists(SLEEP_MUSIC_PATH):
+			push_warning("The title music isn't imported yet: %s" % SLEEP_MUSIC_PATH)
+			return
+		_sleep_music = AudioStreamPlayer.new()
+		_sleep_music.stream = load(SLEEP_MUSIC_PATH)
+		_sleep_music.bus = "Music"
+		_sleep_music.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_sleep_music)
+	_restart_sleep_tween()
+	_sleep_music.volume_db = -60.0
+	_sleep_music.play(0.0)
+	_sleep_tween.tween_property(_sleep_music, "volume_db", SLEEP_MUSIC_DB, LULLABY_FADE_IN)
+
+
 ## Fades `music` to `to_db` evenly in power rather than in decibels, so while one
 ## track fades out and the other in they stay as loud together, with no dip between.
 ## `music` is either player: the forest loop (3D) or the lullaby.
@@ -1504,8 +1526,9 @@ func finale_over() -> void:
 
 ## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight can be lost: netted three times, caught, and the fight
 ## again"): caught in the fight (van_trap.gd), the scene starts again at the fight, from the catcher's arrival.
-func finale_retry() -> void:
+func finale_retry(round := 0) -> void:
 	_retry_fight = true
+	_retry_round = round
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
 
@@ -1815,6 +1838,10 @@ func _ready_city() -> void:
 			dogs.wake()
 		else:
 			dog_trap.trap_now()
+		# Since 20 Dec 2026 ("the catcher's fight, read his swings"): caught for real, the round he lost in again, the van
+		# parked, no arrival (dog_van.gd `fight_now`).
+		if _fight_round >= 0:
+			van.fight_now(_fight_round)
 		# Since 20 Dec 2026, F1's "The gate: open" (CHANGE-BRIEF.md, "the city's finale's step 3 again, the open gate"):
 		# the same, with the catcher given up and round the corner, the van gone and the gate open, at once (dog_van.gd
 		# `gate_now`). Till then F1's "The trap: laid", the marshmallow trap's.

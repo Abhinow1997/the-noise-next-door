@@ -613,9 +613,9 @@ PASS  standing still, netted: shooed west, the beanie still on his head, and no 
 PASS  after it he stands 2 s where he is, not back to his post, then he's after him again  (got rested 2.02 s, moved 0.00 m, from his post 8.8 m to 8.8 m, again true)
 PASS  a dodge: out of the ring as it shows, the net sticks, and that's one dodged  (got missed true, dodges 1)
 PASS  netted after it: that doesn't take one off  (got netted true, dodges 1)
-PASS  the third dodged: task 8 ticks on that tick, once, with its chime, and he's given up  (got dodges 3, gave up true, missed at 2295, ticked at 2295, chimes 1)
+PASS  the last round's last right answer: task 8 ticks on that tick, once, with its chime, and he's given up  (got dodges 9, gave up true, missed at 3418, ticked at 3418, chimes 1)
 PASS  tugged free, he stamps, scratches his head and walks off to the gateway; in his torch on his way, he's after nobody and swings at nobody  (got stamped true, his head-scratch true (true), to the gateway true (step 2), seen true, after him false, swings 0 more)
-  his log: [[1011, "swing"], [1053, "netted"], [1266, "swing"], [1308, "missed"], [1458, "free"], [1623, "swing"], [1665, "netted"], [1896, "swing"], [1938, "missed"], [2088, "free"], [2253, "swing"], [2295, "missed"], [2295, "gave up"], [2445, "free"]]
+  his log: [[1011, "swing"], [1053, "netted"], [1266, "swing"], [1308, "missed"], [1308, "answered"], [1398, "free"], [1442, "swing"], [1484, "netted"], [1715, "swing"], [1757, "missed"], [1757, "answered"], [1757, "round won"], [1847, "free"], [1847, "huff"], [2042, "swing"], [2084, "missed"], [2084, "answered"], [2174, "free"], [2218, "swing"], [2260, "missed"], [2260, "answered"], [2260, "round won"], [2350, "free"], [2350, "huff"], [2545, "swing"], [2587, "missed"], [2587, "answered"], [2677, "free"], [2721, "swing"], [2763, "missed"], [2763, "answered"], [2763, "round won"], [2853, "free"], [2853, "huff"], [3048, "swing"], [3082, "missed"], [3082, "answered"], [3172, "free"], [3216, "swing"], [3250, "missed"], [3250, "answered"], [3340, "free"], [3384, "swing"], [3418, "missed"], [3418, "answered"], [3418, "gave up"], [3508, "free"]]
 9 checks, 0 failed
 WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)

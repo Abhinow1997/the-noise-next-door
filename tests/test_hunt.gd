@@ -11,7 +11,8 @@ extends SceneTree
 ##   - after it he stands REST where he is, not back to his post, then he's after him again;
 ##   - a dodge: running out of the ring as it shows, Shift held (since 20 Dec 2026 it follows his feet for RING_FOLLOW,
 ##     then freezes), the net sticks, one dodged; a net that lands then doesn't take one off;
-##   - the third dodged: task 8 ticks on that tick, once, with its chime; he's given up;
+##   - every round won (since 20 Dec 2026, "the catcher's fight, read his swings"; till then the third dodged): task 8 ticks
+##     on that tick, once, with its chime; he's given up;
 ##   - tugged free, he stamps, scratches his head (`confused`) for SLUMP, and walks off to the gateway, for the van (since
 ##     step 3 again, the open gate; till then back to his post, then off to set the marshmallow trap); in his torch on
 ##     his way, he's after nobody and swings at nobody.
@@ -137,6 +138,9 @@ func _key(action: String, down: bool) -> void:
 
 func _run() -> void:
 	Highway.held_off = true
+	# Since 20 Dec 2026 ("the catcher's fight, read his swings", piece 2): it measures the fight's other parts, so
+	# every swing a slam (officer.gd `slams_only`); test_fight.gd checks the kinds.
+	Officer.slams_only = true
 	CityArrival.held_off = true
 	DevMenu._next = "van"
 	level = (load("res://main.tscn") as PackedScene).instantiate()
@@ -231,18 +235,30 @@ func _run() -> void:
 		Officer.WIND + 0.5)
 	_check("netted after it: that doesn't take one off", i >= 0 and _logged("netted", i) >= 0 and off.dodges == 1,
 		"netted %s, dodges %d" % [i >= 0 and _logged("netted", i) >= 0, off.dodges])
-	var second := await _dodge()
+	# Since 20 Dec 2026 ("the catcher's fight, read his swings"): every round's right answers, where it was a third dodge.
 	var chimes_before: int = level.sound_counts.get("SFX-TASK-DONE", 0)
-	var third := await _dodge()
-	var miss_tick: int = off.swing_log[_logged("missed", off.swing_log.size() - 2)][0] if third else -1
+	var answers := 0
+	for r: Array in Officer.ROUNDS:
+		answers += r.size()
+	var second := true
+	var third := true
+	for d in answers + 4:
+		if off.gave_up:
+			break
+		third = await _dodge()
+	var miss_tick := -1
+	for k in range(off.swing_log.size() - 1, -1, -1):
+		if String(off.swing_log[k][1]) == "missed":
+			miss_tick = int(off.swing_log[k][0])
+			break
 	await _wait(3)
 	var task_tick := -1
 	for e: Array in van.events:
 		if String(e[1]) == "dodged three":
 			task_tick = int(e[0])
 	var chimed: int = level.sound_counts.get("SFX-TASK-DONE", 0) - chimes_before
-	_check("the third dodged: task 8 ticks on that tick, once, with its chime, and he's given up", second and third
-		and off.dodges == Officer.DODGES and off.gave_up and not off.hunting and tasks.is_done("van")
+	_check("the last round's last right answer: task 8 ticks on that tick, once, with its chime, and he's given up",
+		second and third and off.dodges == answers and off.gave_up and not off.hunting and tasks.is_done("van")
 		and ticked.filter(func(t: Array) -> bool: return t[0] == "van").size() == 1 and absi(task_tick - miss_tick) <= 1
 		and chimed == 1, "dodges %d, gave up %s, missed at %d, ticked at %d, chimes %d" % [off.dodges, off.gave_up,
 		miss_tick, task_tick, chimed])

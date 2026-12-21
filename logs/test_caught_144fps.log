@@ -12,11 +12,11 @@ PASS  shut in, the keys held: the move keys don't move him  (got moved 0.000 m)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
    GDScript backtrace (most recent call first):
-       [0] _until (res://tests/test_caught.gd:75)
-PASS  2.5 s on the fade, black, then the fight again: the city at the catcher's arrival, the town's tasks done and task 8 not, the keys held while the camera's at the van, a new catcher with no nets landed  (got fade 151 ticks after, black true, again true, town done true, arriving true, keys true, nettings 0)
-PASS  the arrival over, he's hunting again, the keys his, the town off hold, the save as it was  (got over true, hunting true, keys false, on hold false, save 2 (2 before))
+       [0] _until (res://tests/test_caught.gd:76)
+PASS  2.5 s on the fade, black, then round 1 again: no arrival, the van parked, the town's tasks done and task 8 not, him 6 m west of the catcher at his post, the keys held, no nets landed or answers  (got fade 151 ticks after, black true, again true, town done true, arriving false, apart 5.98 m, keys true, round 0, nettings 0)
+PASS  1 s later the keys his, he's hunting, the town off hold, the save as it was  (got keys his 57 ticks on, hunting true, on hold false, save 2 (2 before))
 10 checks, 0 failed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

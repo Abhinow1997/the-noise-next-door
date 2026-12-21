@@ -73,7 +73,7 @@ const PAW := Color("2f5d7c")
 
 ## In the van; caught (the net on its way down); netted; the carrier on its way down; shut in. Since 20 Dec 2026, home at
 ## his tree: shut by it, its door being lifted, open.
-enum Stage { IN_VAN, CAUGHT, NETTED, SET, SHUT, HOME, OPENING, OPENED }
+enum Stage { IN_VAN, CAUGHT, NETTED, SET, SHUT, HOME, OPENING, OPENED, CARRIED }
 
 ## Set before it's added (dog_van.gd).
 var player: CharacterBody3D
@@ -196,6 +196,13 @@ func _physics_process(delta: float) -> void:
 			_shut()
 	if stage == Stage.SHUT:
 		_shut_tick()
+	if stage == Stage.CARRIED and is_instance_valid(_holder):
+		# Since 20 Dec 2026, home at his tree: carried in front of the camper, across him, as at the gate.
+		var ahead := _holder.global_basis.z
+		ahead.y = 0.0
+		ahead = ahead.normalized() if ahead.length() > 0.01 else Vector3.FORWARD
+		carrier.global_transform = Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)),
+			_holder.global_position + ahead * CARRY_AHEAD + Vector3.UP * CARRY_UP)
 	if stage == Stage.OPENING:
 		var k := clampf((clock - _open_at) / DOOR_LIFT, 0.0, 1.0)
 		door.rotation.z = -DOOR_OPEN * smoothstep(0.0, 1.0, k)
@@ -224,6 +231,26 @@ func open_door() -> void:
 	_open_at = clock
 	door_body.collision_layer = 0
 	events.append([tick, "the door opening"])
+
+
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the beanie given back at his tree"): picked up by `holder` and carried in front
+## of him, not solid; then stowed in the van with him (`stow`).
+var _holder: Node3D
+
+
+func carry_by(holder: Node3D) -> void:
+	_holder = holder
+	_solid(false)
+	door_body.collision_layer = 0
+	stage = Stage.CARRIED
+	events.append([tick, "picked up"])
+
+
+func stow() -> void:
+	_holder = null
+	carrier.visible = false
+	stage = Stage.IN_VAN
+	events.append([tick, "in the van"])
 
 
 ## The way out of it, out of its door (the way in's back).
@@ -293,7 +320,8 @@ func _shut_tick() -> void:
 func _end() -> void:
 	events.append([tick, "the end"])
 	if retry and level and level.has_method("finale_retry"):
-		level.finale_retry()
+		# Since 20 Dec 2026 ("the catcher's fight, read his swings"): the round he lost in again.
+		level.finale_retry(int(officer.get("fight_round")) if officer else 0)
 	elif level and level.has_method("home_ending"):
 		level.home_ending()
 	elif level and level.has_method("finale_over"):

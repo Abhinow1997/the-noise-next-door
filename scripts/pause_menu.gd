@@ -12,7 +12,8 @@ extends Control
 ##   - Up and Down (W and S, or the mouse) mark a line as the TO DO list marks a task, with a chalk arrow in front and
 ##     a wavy line under it. Left and Right (A and D, or a click on the ticks) change a volume. Enter, Space, E or a
 ##     click choose: on a volume, it mutes it or brings it back, as M and N do; changing a muted one brings it back.
-##   - Controls turns to a page of the game's keys, two to a ruled line. Back, or Esc (main.gd `escape()`), turns back.
+##   - Controls and How to play each open their own page. The field guide pairs three sketches with their tips. Back
+##     or Esc returns to the pause menu (main.gd `escape()`).
 ##   - Quit to title asks once more ("Sure? Press again"), as nothing's saved. Moving off it, it doesn't.
 ##   - It runs while the game's paused, on real time. It decides nothing in the game: what's chosen goes to main.gd
 ##     (`chosen`), and the volumes and full screen to the player's settings, as the title's Settings page does.
@@ -27,16 +28,21 @@ const GameSettings := preload("res://scripts/game_settings.gd")
 
 const TITLE := "PAUSED"
 const KEYS_TITLE := "CONTROLS"
-const ITEMS := ["Resume", "Music", "Effects", "Full screen", "Controls", "Quit to title"]
+const GUIDE_TITLE := "HOW TO PLAY"
+const GUIDE_PAGE := "guide"
+const ITEMS := ["Resume", "Music", "Effects", "Full screen", "Controls", "How to play", "Quit to title"]
 const MUSIC := 1
 const EFFECTS := 2
 const FULL_SCREEN := 3
-const QUIT := 5
+const CONTROLS := 4
+const HOW_TO_PLAY := 5
+const QUIT := 6
 const CONFIRM := "Sure? Press again"
 const MUTED := "muted"
 const BACK := "Back"
+const BACK_TO_MENU := "Back to menu"
 ## The game's keys (main.gd INPUTS, and its own Tab, M and N) in two columns, a ruled line each: what it does, and its
-## keys. Back takes the last line of the second column.
+## keys. Back takes its last line.
 const KEYS_LEFT := [["Move", "WASD or arrows"], ["Run", "Shift"], ["Sneak", "Ctrl or C"], ["Jump", "F"],
 	["Grab", "E or click"], ["Chitter", "Space"]]
 const KEYS_RIGHT := [["Climb", "walk into tree"], ["Zoom", "mouse wheel"], ["TO DO list", "Tab"],
@@ -55,6 +61,10 @@ const MUTED_GAP := 16.0
 const KEY_SIZE := 25
 const RIGHT_COLUMN := 548.0
 const KEY_GAP := 16.0
+const KEY_FIRST_RULE := 185.0
+const KEY_RULE_GAP := 43.0
+const MENU_FIRST_RULE := 194.0
+const MENU_RULE_GAP := 56.8
 ## Its own paper (the TO DO page's facets fall by 11), and the raccoon's dirty paw prints on it.
 const PAPER_SEED := 23
 const SMUDGES := [Vector3(772, 120, 24), Vector3(215, 318, 30)]
@@ -115,12 +125,14 @@ func set_open(on: bool) -> void:
 
 ## True while it's on the keys' page (main.gd: Esc turns back from there rather than carrying on).
 func on_keys() -> bool:
-	return open and page == "keys"
+	return open and page != "main"
 
 
-## Back from the keys' page to the first, Controls still marked.
+## Back one page: the guide returns to Controls, and Controls to the pause menu.
 func back() -> void:
+	var came_from := page
 	page = "main"
+	pick = HOW_TO_PLAY if came_from == GUIDE_PAGE else CONTROLS
 
 
 ## How far (0..1) it's up (for the tests).
@@ -170,7 +182,7 @@ func _draw() -> void:
 
 ## The height of ruled line `i`, and where writing on it starts, right of the margin (as the TO DO page's tasks).
 static func _rule(i: int) -> float:
-	return PlanNote.RULE_Y + i * PlanNote.RULE_GAP
+	return MENU_FIRST_RULE + mini(i, 5) * MENU_RULE_GAP
 
 
 static func _left(rule: float) -> float:
@@ -195,36 +207,48 @@ func layout() -> Array[Dictionary]:
 	if page == "main":
 		for i in ITEMS.size():
 			var rule := _rule(i)
-			var base := Vector2(_left(rule), rule - PlanNote.ABOVE_RULE)
+			var x := 260.0 if i == HOW_TO_PLAY else (RIGHT_COLUMN if i == QUIT else _left(rule))
+			var base := Vector2(x, rule - PlanNote.ABOVE_RULE)
 			out.append(_piece(CONFIRM if i == QUIT and confirming else ITEMS[i], base, ITEM_SIZE, i))
 			if (i == MUSIC or i == EFFECTS) and _muted(i):
 				var after := base.x + TICKS_AT + GameSettings.STEPS * TICK_GAP + MUTED_GAP
 				out.append(_piece(MUTED, Vector2(after, base.y), ITEM_SIZE, -1))
+		return out
+	if page == GUIDE_PAGE:
+		out.append(_piece("Walk into a bush to hide.", Vector2(440, 247), KEY_SIZE, -1))
+		out.append(_piece("Wait out their search.", Vector2(440, 304), KEY_SIZE, -1))
+		out.append(_piece("Chitter draws one camper.", Vector2(440, 361), KEY_SIZE, -1))
+		out.append(_piece("Call elsewhere to split them.", Vector2(440, 418), KEY_SIZE, -1))
+		out.append(_piece("Ctrl sneaks; Shift runs.", Vector2(440, 475), KEY_SIZE, -1))
+		var nav_y := 500.0
+		out.append(_piece(BACK_TO_MENU, Vector2(715, nav_y), KEY_SIZE, 0))
 		return out
 	for column: Array in [KEYS_LEFT, KEYS_RIGHT]:
 		var widest := 0.0
 		for key: Array in column:
 			widest = maxf(widest, _width(key[0], KEY_SIZE))
 		for r in column.size():
-			var rule := _rule(r)
+			var rule := KEY_FIRST_RULE + r * KEY_RULE_GAP
 			var x := _left(rule) if column == KEYS_LEFT else RIGHT_COLUMN
 			out.append(_piece(column[r][0], Vector2(x, rule - PlanNote.ABOVE_RULE), KEY_SIZE, -1))
 			out.append(_piece(column[r][1], Vector2(x + widest + KEY_GAP, rule - PlanNote.ABOVE_RULE), KEY_SIZE, -1))
-	out.append(_piece(BACK, Vector2(RIGHT_COLUMN, _rule(KEYS_LEFT.size() - 1) - PlanNote.ABOVE_RULE), ITEM_SIZE, 0))
+	var nav_y := 500.0
+	out.append(_piece(BACK, Vector2(244, nav_y), ITEM_SIZE, 0))
 	return out
 
 
 ## The words of each piece on the page now, its title first (for the tests).
 func words() -> Array[String]:
-	var out: Array[String] = [TITLE if page == "main" else KEYS_TITLE]
+	var title := TITLE if page == "main" else (GUIDE_TITLE if page == GUIDE_PAGE else KEYS_TITLE)
+	var out: Array[String] = [title]
 	for piece in layout():
 		out.append(piece.text)
 	return out
 
 
-## The line marked now: on the first page `pick`, on the keys' page Back (0).
+## The line marked now: on the pause page `pick`, or on either guide page its bottom link.
 func marked() -> int:
-	return pick if page == "main" else 0
+	return pick if page == "main" or page == "keys" or page == GUIDE_PAGE else 0
 
 
 ## True while volume line `i`'s bus is muted (M or N, main.gd).
@@ -241,7 +265,7 @@ static func _ticks_left(i: int) -> float:
 func _paint_chalk(item: CanvasItem) -> void:
 	for print: Vector3 in SMUDGES:
 		PlanNote.smudge(item, Vector2(print.x, print.y), print.z, 0.3 - print.x * 0.001)
-	var title := TITLE if page == "main" else KEYS_TITLE
+	var title := TITLE if page == "main" else (GUIDE_TITLE if page == GUIDE_PAGE else KEYS_TITLE)
 	var title_width := _title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, PlanNote.TITLE_SIZE).x
 	var title_at := Vector2(PlanNote.TITLE_X - title_width * 0.5,
 		PlanNote.TITLE_CAP + PlanNote.TITLE_SIZE * PlanNote.CAP_HEIGHT)
@@ -254,6 +278,8 @@ func _paint_chalk(item: CanvasItem) -> void:
 		Vector2(PlanNote.TITLE_X + half, 129.0)], PlanNote.STROKE, PlanNote.CHALK, 1.0, 3)
 
 	var mark := marked()
+	if page == GUIDE_PAGE:
+		_paint_guide(item)
 	for piece in layout():
 		item.draw_string(_hand, piece.at, piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, piece.font_size, PlanNote.CHALK)
 		if piece.line == mark and piece.line != -1:
@@ -267,6 +293,47 @@ func _paint_chalk(item: CanvasItem) -> void:
 		PlanNote.stamp(item, box, PlanNote.STAMP, _clock - _stamped)
 	else:
 		PlanNote.empty_box(item, box, FULL_SCREEN, hash(ITEMS[FULL_SCREEN]))
+
+
+## Three little field sketches, chalked on the same notebook page as its words.
+func _paint_guide(item: CanvasItem) -> void:
+	var chalk := PlanNote.CHALK
+	# Hide: one compact bush, with eyes peeking between its leaves.
+	for leaf: Vector2 in [Vector2(257, 281), Vector2(287, 262), Vector2(317, 277), Vector2(347, 261), Vector2(378, 279)]:
+		item.draw_arc(leaf, 31.0, PI, TAU, 14, chalk, 2.8, true)
+		PlanNote.stroke(item, [leaf + Vector2(-21, 14), leaf + Vector2(0, 1), leaf + Vector2(21, 14)],
+			2.2, chalk, 1.0, int(leaf.x))
+	item.draw_arc(Vector2(319, 286), 20.0, PI, TAU, 16, chalk, 2.8, true)
+	item.draw_circle(Vector2(312, 278), 2.6, chalk)
+	item.draw_circle(Vector2(326, 278), 2.6, chalk)
+	PlanNote.stroke(item, [Vector2(236, 310), Vector2(301, 313), Vector2(365, 310), Vector2(407, 312)], 2.1, chalk, 1.0, 21)
+
+	# Distract: the raccoon's chitter reaches a camper, who turns to look.
+	var raccoon := Vector2(244, 391)
+	item.draw_arc(raccoon, 16.0, 0.0, TAU, 18, chalk, 2.8, true)
+	item.draw_circle(raccoon + Vector2(-5, -2), 2.2, chalk)
+	item.draw_circle(raccoon + Vector2(5, -2), 2.2, chalk)
+	PlanNote.stroke(item, [Vector2(234, 408), Vector2(244, 420), Vector2(256, 408)], 2.8, chalk, 1.0, 24)
+	for radius: float in [22.0, 34.0, 46.0]:
+		item.draw_arc(raccoon + Vector2(12, -4), radius, -0.72, 0.72, 12, chalk, 2.3, true)
+	PlanNote.stroke(item, [Vector2(288, 420), Vector2(328, 423), Vector2(365, 419)], 2.2, chalk, 1.0, 28)
+	PlanNote.stroke(item, [Vector2(352, 411), Vector2(366, 419), Vector2(352, 427)], 2.2, chalk, 1.0, 29)
+	item.draw_arc(Vector2(385, 384), 14.0, 0.0, TAU, 18, chalk, 2.8, true)
+	item.draw_line(Vector2(385, 399), Vector2(385, 424), chalk, 2.8, true)
+	PlanNote.stroke(item, [Vector2(371, 407), Vector2(385, 412), Vector2(400, 406)], 2.2, chalk, 1.0, 30)
+
+	# Sneak or run: three light paw marks, the raccoon crouched beside a bush.
+	for foot: Vector2 in [Vector2(219, 479), Vector2(245, 469), Vector2(271, 479)]:
+		item.draw_arc(foot + Vector2(4, 0), 4.0, 0.0, TAU, 12, chalk, 2.0, true)
+		item.draw_circle(foot + Vector2(1, -5), 1.8, chalk)
+		item.draw_circle(foot + Vector2(6, -5), 1.8, chalk)
+	var crouch := Vector2(311, 468)
+	item.draw_arc(crouch + Vector2(21, -8), 14.0, 0.0, TAU, 18, chalk, 2.8, true)
+	item.draw_circle(crouch + Vector2(17, -10), 2.0, chalk)
+	PlanNote.stroke(item, [crouch + Vector2(-27, 19), crouch + Vector2(-8, 4), crouch + Vector2(10, 12),
+		crouch + Vector2(29, 17)], 3.2, chalk, 1.0, 31)
+	for leaf: Vector2 in [Vector2(359, 474), Vector2(380, 460), Vector2(400, 476)]:
+		item.draw_arc(leaf, 24.0, PI, TAU, 12, chalk, 2.4, true)
 
 
 ## A volume's chalk ticks on its line: as many bright as the volume, the rest faint; all faint while it's muted.
@@ -325,8 +392,8 @@ func tick_point(i: int, k: int) -> Vector2:
 	return screen_point(Vector2(_ticks_left(i) + k * TICK_GAP + TICK_GAP * 0.5, _rule(i) - PlanNote.ABOVE_RULE - 10.0))
 
 
-## The line that can be marked under `screen`, or -1: on the first page any of its lines, as the TO DO page's tasks
-## are found under the mouse; on the keys' page Back (0).
+## The line that can be marked under `screen`, or -1: on the first page any of its lines; on either guide page, a
+## bottom link.
 func line_at(screen: Vector2) -> int:
 	var local := page_point(screen)
 	if page == "main":
@@ -334,12 +401,16 @@ func line_at(screen: Vector2) -> int:
 			var rule := _rule(i)
 			if local.y > rule - PlanNote.HOVER_ABOVE and local.y < rule + PlanNote.HOVER_BELOW \
 					and local.x > PlanNote.MARGIN[0].x - 20.0 and local.x < PlanNote.BOX_X + PlanNote.SQUARE:
-				return i
+				if i < HOW_TO_PLAY:
+					return i
+				for piece: Dictionary in layout():
+					if piece.line == i and local.x >= piece.at.x - 40.0 and local.x <= piece.right + 60.0:
+						return i
 		return -1
 	for piece in layout():
-		if piece.line == 0 and Rect2(piece.at.x - 40.0, piece.at.y - PlanNote.HOVER_ABOVE + PlanNote.ABOVE_RULE,
+		if piece.line >= 0 and Rect2(piece.at.x - 40.0, piece.at.y - PlanNote.HOVER_ABOVE + PlanNote.ABOVE_RULE,
 				piece.right - piece.at.x + 60.0, PlanNote.HOVER_ABOVE + PlanNote.HOVER_BELOW).has_point(local):
-			return 0
+			return piece.line
 	return -1
 
 
@@ -370,7 +441,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var line := line_at(event.position)
 		if line == -1:
 			return
-		if page == "main":
+		if page != "main":
 			_set_pick(line)
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_click(page_point(event.position))
@@ -411,8 +482,13 @@ func _click(local: Vector2) -> void:
 
 
 func _choose() -> void:
+	if page == GUIDE_PAGE:
+		page = "main"
+		pick = HOW_TO_PLAY
+		return
 	if page == "keys":
-		back()
+		page = "main"
+		pick = CONTROLS
 		return
 	match pick:
 		0:
@@ -425,6 +501,10 @@ func _choose() -> void:
 			_toggle_full_screen()
 		4:
 			page = "keys"
+			pick = 0
+		HOW_TO_PLAY:
+			page = GUIDE_PAGE
+			pick = 0
 		QUIT:
 			if confirming:
 				chosen.emit("title")

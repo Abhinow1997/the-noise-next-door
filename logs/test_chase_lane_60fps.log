@@ -31,20 +31,16 @@ ERROR: Invalid polygon data, triangulation failed.
    at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
    GDScript backtrace (most recent call first):
        [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:180)
-       [2] _draw (res://scripts/camp_input.gd:65)
+       [1] _draw_on (res://scripts/camp_input.gd:191)
+       [2] _draw (res://scripts/camp_input.gd:67)
 ERROR: Invalid polygon data, triangulation failed.
    at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
    GDScript backtrace (most recent call first):
        [0] draw (res://scripts/scribbles.gd:230)
-       [1] _draw_on (res://scripts/camp_input.gd:180)
-       [2] _draw (res://scripts/camp_input.gd:65)
+       [1] _draw_on (res://scripts/camp_input.gd:191)
+       [2] _draw (res://scripts/camp_input.gd:67)
 PASS  in the chase, left at the lip (0.3 m short of it), the beanie stays up: it never went down, and 4 s on it's at the top  (got (77.978, -2.885111, -36.80103))
 PASS  in the chase without it, walking at the lip's edge for 2 s, he's stopped at the top (0.41 m short of it)  (got (77.79208, -2.972071, -35.9))
 PASS  with it on his head, running on down the run, past the gully's bend he loses his footing and rolls on his own, the keys held (rolling from 39.04 m along the run; the bend at 39.04 m, 9.14 m before the lip)  (got had it true, keys held then true)
 PASS  rolling, he follows the run down the gully from its bend, over the lip and down the bank onto the verge (there 2.38 s on, still rolling), never outside its walls, and nobody catches him (the nearest man 13.8 m off)  (got still rolling true, 0 ticks outside its walls, kept it true, at (82.10455, -4.760615, -36.80001))
 RESULT: all checks passed (26 checks, 0 failed)
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

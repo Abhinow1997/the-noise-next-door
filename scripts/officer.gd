@@ -70,8 +70,64 @@ const REST := 2.0
 ## west, and the catcher's after him again REST later, from where he is. Each net that sticks is one dodged; at DODGES
 ## he gives up (`gave_up`, task 8, ticked by dog_van.gd): tugged free, he stamps, goes back to his post and stands
 ## guard, after nobody. Within HUNT_NEAR of him without seeing him (him hidden), he stands and looks about.
-const DODGES := 3
+## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight, read his swings", piece 1) DODGES is gone: the fight is in
+## ROUNDS, each a list of the swings to be answered right in it. A right answer (the slam: out of its ring, Shift held)
+## counts one to the round and puts him off balance, OFF_BALANCE, tugging his net free, then he's after him again with no
+## rest; the round's last, and he huffs, hands on knees (`bend`), HUFF, after nobody, and the next round starts, its nets
+## back to 0. Round 4's wind-ups are QUICK as long. The fourth won, he's given up (task 8, dog_van.gd). Till pieces 2 and
+## 3 build the low swing and the lunge, a swing of a kind not yet built (not in BUILT) is swung as a slam.
 const HUNT_NEAR := 1.2
+enum Kind { SLAM, LOW, LUNGE }
+const ROUNDS := [[Kind.SLAM, Kind.SLAM], [Kind.LOW, Kind.LOW], [Kind.LUNGE, Kind.LUNGE], [Kind.SLAM, Kind.LOW, Kind.LUNGE]]
+const BUILT := [Kind.SLAM, Kind.LOW, Kind.LUNGE]
+const QUICK := 0.8
+const OFF_BALANCE := 1.5
+const HUFF := 2.5
+## Since 20 Dec 2026 (piece 2): a test that measures something else of the fight (the hunt, being caught, the gate) sets
+## it, and every swing is a slam, as before the low swing and the lunge.
+static var slams_only := false
+## The low swing (piece 2): seeing him within LOW_FROM, he crouches, the net held low behind him (his `low_swing`), for
+## LOW_WIND; a band on the ground round the front of him, LOW_IN to LOW_REACH out and LOW_ARC wide, an arrow along it
+## from his right to his left, the way the net will go; band and he turning with the raccoon for LOW_FOLLOW, then
+## frozen. Then the net sweeps round the band over LOW_PASS. As it passes where the raccoon is, in the band: his feet
+## over LOW_HIGH (a jump, F) is the right answer; any other way, he's netted. Out of the band as it goes round, a whiff:
+## nothing counted, and he's after him again. Answered, he's spun round by his own swing (SPIN), then scratches his head
+## (`confused`), off balance, blind, OFF_BALANCE in all.
+const LOW_FROM := 2.0
+const LOW_WIND := 0.7
+const LOW_FOLLOW := 0.35
+const LOW_ARC := 2.7925
+const LOW_IN := 0.3
+const LOW_REACH := 2.4
+const LOW_PASS := 0.4
+const LOW_HIGH := 0.3
+const SPIN := 0.5
+## The lunge (piece 3): seeing him within LUNGE_FROM, he draws the net back to his shoulder, aimed (his `lunge`), for
+## LUNGE_WIND; a lane on the ground from him toward the raccoon, LANE_IN to LANE_IN + LANE_LONG out and LANE_WIDE across,
+## an arrow along it, the way the jab goes; lane and he turning with the raccoon for LANE_FOLLOW, then frozen. Then he
+## lunges a LUNGE_STEP forward and jabs the net down the lane over JAB, its hoop's underside JAB_HIGH over the ground.
+## As it reaches him in the lane: sneaking (Ctrl), under it, is the right answer; any other way, he's netted. Out of the
+## lane as it goes, a whiff. Answered, he's overreached, flat on his face (`stumble`, STUMBLE_DOWN) and up again
+## (`stumble_up`), off balance, blind, OFF_BALANCE in all.
+const LUNGE_FROM := 2.6
+const LUNGE_WIND := 0.6
+const LANE_FOLLOW := 0.3
+const LANE_IN := 0.3
+const LANE_LONG := 2.4
+const LANE_WIDE := 0.9
+const JAB := 0.2
+const JAB_HIGH := 0.6
+const LUNGE_STEP := 0.6
+const STUMBLE_DOWN := 0.6
+## Piece 4: the first swing of each kind in the fight shows its key over him, at the key prompts (camp_input.gd `_draw_key`),
+## 5 words at most; and the fight's sounds (design/sfx/make_fight_sounds.py): a whoosh as each swing strikes (the slam on
+## its way down, the low swing's sweep, the lunge's jab), a thwack as a net lands, on him or stuck in the ground.
+const PROMPTS := {Kind.SLAM: ["Shift", "Run out of the ring"], Kind.LOW: ["F", "Jump over it!"],
+	Kind.LUNGE: ["Ctrl", "Duck under it!"]}
+const WHOOSH_SOUND := "res://assets/audio/sfx/net-whoosh.wav"
+const THWACK_SOUND := "res://assets/audio/sfx/net-thwack.wav"
+const WHOOSH_DB := -3.0
+const THWACK_DB := -2.0
 ## Since 20 Dec 2026 (CHANGE-BRIEF.md, "the catcher's fight can be lost: netted three times, caught, and the fight again";
 ## the author, "what if the user doesnt dooge ?", and of Claude Code's options, "Caught: retry the fight"): hunting, the
 ## nets that land on him are counted (`nettings`); at CAUGHT_AFTER he's caught for real (`caught_him`): no leap away, the
@@ -151,10 +207,40 @@ var torch: SpotLight3D
 ## are over.
 var returning := false
 var rest_left := 0.0
-## Since 20 Dec 2026: hunting him (`hunt()`), the swings he's had stick while hunting, and given up after DODGES.
+## Since 20 Dec 2026: hunting him (`hunt()`), the right answers in all (`dodges`), and given up after the last round.
 var hunting := false
 var dodges := 0
 var gave_up := false
+## Since 20 Dec 2026 (the rounds): which round (from 0), its right answers so far, huffing between rounds; this swing's
+## kind and wind-up; how long he tugs his net free.
+var fight_round := 0
+var round_answers := 0
+var huff_left := 0.0
+var swing_kind := Kind.SLAM
+var _wind := WIND
+var _stuck_for := STUCK
+var _round_won := false
+## The low swing's band on the ground (piece 2), where it's frozen, and where the net is round it (radians from his
+## front, + to his left), and the raccoon's last bearing in it.
+var band: MeshInstance3D
+var band_at := Transform3D()
+var sweep_a := 0.0
+var _him_a := 0.0
+var _decided := false
+## The lunge's lane on the ground (piece 3), where it's frozen, and how far down it the jab's got.
+var lane: MeshInstance3D
+var lane_at := Transform3D()
+var jab_d := 0.0
+## Piece 4: the kinds he's swung in this fight, and the one whose prompt shows (-1 none); what he's played, for the
+## tests: [physics tick, "whoosh" / "thwack"].
+var _seen_kinds: Array = []
+var prompt_kind := -1
+var sound_log: Array = []
+## Each prompt shown, for the tests: [physics tick, round, kind].
+var prompted: Array = []
+var _whoosh: AudioStreamPlayer3D
+var _thwack: AudioStreamPlayer3D
+var _whooshed := false
 ## Since 20 Dec 2026, the nets that landed on him while hunting, and caught for real at CAUGHT_AFTER.
 var nettings := 0
 var caught_him := false
@@ -168,7 +254,7 @@ var _gate_t := 0.0
 var in_van := false
 ## His net's swing (since 20 Dec 2026): winding up and slamming it down, or tugging it free; how long it's been; where
 ## it lands; and what happened, for the tests: [physics tick, "swing" / "netted" / "missed" / "free"].
-enum Swing { NONE, WIND, STUCK }
+enum Swing { NONE, WIND, STUCK, PASS }
 var swing := Swing.NONE
 var swing_t := 0.0
 var ring_at := Vector3.ZERO
@@ -232,17 +318,29 @@ func _chase(delta: float) -> void:
 		_swinging(delta)
 		return
 	var him := player.global_position
-	if _flat(him - global_position).length() < SWING_FROM and not player.is_hopping() and not player.resting \
+	var kind := next_kind()
+	var from := LOW_FROM if kind == Kind.LOW else (LUNGE_FROM if kind == Kind.LUNGE else SWING_FROM)
+	if _flat(him - global_position).length() < from and not player.is_hopping() and not player.resting \
 			and not player.climbing and not VisionCone.hidden(player):
+		var quick := QUICK if hunting and fight_round == ROUNDS.size() - 1 else 1.0
+		if kind == Kind.LOW:
+			_start_low(quick)
+			return
+		if kind == Kind.LUNGE:
+			_start_lunge(quick)
+			return
 		swing = Swing.WIND
 		swing_t = 0.0
+		swing_kind = kind
+		_began(kind)
+		_wind = WIND * quick
 		ring_at = Vector3(him.x, 0.0, him.z)
 		_slam_ran = false
 		swing_log.append([tick, "swing"])
 		ring.global_position = ring_at + Vector3(0.0, 0.03, 0.0)
 		ring.scale = Vector3.ONE * RING_FROM
 		ring.visible = true
-		_play("swing", 1.0, 0.1, true)
+		_play("swing", WIND / _wind, 0.1, true)
 		_swinging(0.0)
 		return
 	super._chase(delta)
@@ -250,10 +348,16 @@ func _chase(delta: float) -> void:
 
 func _swinging(delta: float) -> void:
 	swing_t += delta
+	if swing_kind == Kind.LOW and swing in [Swing.WIND, Swing.PASS]:
+		_low_tick(delta)
+		return
+	if swing_kind == Kind.LUNGE and swing in [Swing.WIND, Swing.PASS]:
+		_lunge_tick(delta)
+		return
 	if swing == Swing.WIND:
 		# The first half of the warning tracks his feet; the second half fixes the target and gives him
 		# time to run clear. Only the Shift answer is accepted when the net lands.
-		if swing_t < RING_FOLLOW:
+		if swing_t < RING_FOLLOW * _wind / WIND:
 			var target := player.global_position
 			ring_at = Vector3(target.x, 0.0, target.z)
 			ring.global_position = ring_at + Vector3(0.0, 0.03, 0.0)
@@ -266,22 +370,54 @@ func _swinging(delta: float) -> void:
 			var step := _flat(ring_at - d.normalized() * stand_off() - global_position)
 			if delta > 0.0:
 				velocity = step / delta if step.length() / delta <= SWING_STEP else step.normalized() * SWING_STEP
-		_play("swing")
-		var k := clampf(swing_t / WIND, 0.0, 1.0)
+		_play("swing", WIND / _wind)
+		if not _whooshed and swing_t >= RAISE * _wind / WIND:
+			_whooshed = true
+			_sound(_whoosh, "whoosh")
+		var k := clampf(swing_t / _wind, 0.0, 1.0)
 		var ring_size := lerpf(RING_FROM, 1.0, 1.0 - (1.0 - k) * (1.0 - k))
-		if swing_t >= RING_FOLLOW:
-			ring_size *= 1.0 + 0.045 * sin((swing_t - RING_FOLLOW) * 34.0)
+		var follow := RING_FOLLOW * _wind / WIND
+		if swing_t >= follow:
+			ring_size *= 1.0 + 0.045 * sin((swing_t - follow) * 34.0)
 		ring.scale = Vector3.ONE * ring_size
-		if swing_t >= WIND - 0.0001:
+		if swing_t >= _wind - 0.0001:
 			_land()
 	elif swing == Swing.STUCK:
-		_play("tug", 1.0, 0.15)
-		if swing_t >= STUCK - 0.0001:
+		if swing_kind == Kind.LOW:
+			# Spun round on the spot by his own swing, then a head-scratch.
+			if swing_t < SPIN:
+				rotation.y += TAU / SPIN * delta
+				velocity = Vector3.ZERO
+			else:
+				_play("confused", 1.0, 0.15)
+		elif swing_kind == Kind.LUNGE:
+			# Overreached, flat on his face, then up again.
+			velocity = Vector3.ZERO
+			var down := STUMBLE_DOWN * _stuck_for / OFF_BALANCE
+			if swing_t < down:
+				_play("stumble", _clip_length("stumble") / down, 0.1)
+			else:
+				_play("stumble_up", _clip_length("stumble_up") / (_stuck_for - down), 0.1)
+		else:
+			_play("tug", 1.0, 0.15)
+		if swing_t >= _stuck_for - 0.0001:
 			swing_log.append([tick, "free"])
 			swing = Swing.NONE
 			if gave_up:
-				# Since 20 Dec 2026: the last of his dodges, he stamps at it and gives up.
+				# Since 20 Dec 2026: the last round won, he stamps at it and gives up.
 				_to(State.STAMP)
+			elif hunting:
+				# Off balance over: after him again at once, or (the round won) huffing first, then the next round.
+				returning = false
+				rest_left = 0.0
+				if _round_won:
+					_round_won = false
+					fight_round += 1
+					round_answers = 0
+					nettings = 0
+					huff_left = HUFF
+					swing_log.append([tick, "huff"])
+				_to(State.JOB)
 			else:
 				returning = true
 				_to(State.JOB)
@@ -290,35 +426,263 @@ func _swinging(delta: float) -> void:
 ## The net lands: on him, he's netted and shooed west, as a catch was; off him, it sticks, and he tugs at it.
 func _land() -> void:
 	ring.visible = false
+	_sound(_thwack, "thwack")
 	var him := player.global_position
 	if (not _slam_ran or _flat(him - ring_at).length() <= NET_R) and not player.is_hopping() and not player.resting \
 			and not VisionCone.hidden(player):
-		swing_log.append([tick, "netted"])
-		if hunting:
-			nettings += 1
-			if nettings >= CAUGHT_AFTER:
-				_catch_for_real(him)
-				return
-		var item: Node3D = player.held
-		if item and player.keeps_held():
-			item = null
-		catches += 1
-		_held_down = HIT_HOLD
-		player.startle(him + Vector3(1.0, 0.0, 0.0))
-		take_item = item if item and item.has_meta("town_loot") else null
-		swing = Swing.NONE
-		_to(State.TAKE if take_item else State.STAMP)
+		_net_him(him)
 		return
+	_answered()
+
+
+## Netted: shooed west, as a catch was (the third in a round, caught for real).
+func _net_him(him: Vector3) -> void:
+	ring.visible = false
+	if swing_kind != Kind.SLAM or not _thwacked():
+		_sound(_thwack, "thwack")
+	if band:
+		band.visible = false
+	if lane:
+		lane.visible = false
+	swing_log.append([tick, "netted"])
+	if hunting:
+		nettings += 1
+		if nettings >= CAUGHT_AFTER:
+			_catch_for_real(him)
+			return
+	var item: Node3D = player.held
+	if item and player.keeps_held():
+		item = null
+	catches += 1
+	_held_down = HIT_HOLD
+	player.startle(him + Vector3(1.0, 0.0, 0.0))
+	take_item = item if item and item.has_meta("town_loot") else null
+	swing = Swing.NONE
+	_to(State.TAKE if take_item else State.STAMP)
+
+
+## A right answer: off balance; counted to the round.
+func _answered() -> void:
+	if band:
+		band.visible = false
+	if lane:
+		lane.visible = false
 	swing_log.append([tick, "missed"])
 	swing = Swing.STUCK
 	swing_t = 0.0
-	_play("tug", 1.0, 0.15)
+	_stuck_for = OFF_BALANCE if hunting else STUCK
+	if swing_kind == Kind.SLAM:
+		_play("tug", 1.0, 0.15)
 	if hunting:
+		# A right answer: one to the round; its last, the round won; the last round's, he's given up.
 		dodges += 1
-		if dodges >= DODGES:
-			gave_up = true
-			hunting = false
-			swing_log.append([tick, "gave up"])
+		round_answers += 1
+		swing_log.append([tick, "answered"])
+		if round_answers >= (ROUNDS[fight_round] as Array).size():
+			if fight_round >= ROUNDS.size() - 1:
+				gave_up = true
+				hunting = false
+				swing_log.append([tick, "gave up"])
+			else:
+				_round_won = true
+				swing_log.append([tick, "round won"])
+
+
+## Since 20 Dec 2026 (piece 2): the low swing wound up: crouched, the net low behind him, the band round his front.
+func _start_low(quick: float) -> void:
+	swing = Swing.WIND
+	swing_t = 0.0
+	swing_kind = Kind.LOW
+	_began(Kind.LOW)
+	_wind = LOW_WIND * quick
+	_decided = false
+	velocity = Vector3.ZERO
+	swing_log.append([tick, "swing"])
+	swing_log.append([tick, "low"])
+	_face_him()
+	band.visible = true
+	_place_band()
+	_play("low_swing", LOW_WIND / _wind, 0.1, true)
+
+
+## Turned to face him, his band with him.
+func _face_him() -> void:
+	var d := _flat(player.global_position - global_position)
+	if d.length() > 0.05:
+		rotation.y = atan2(d.x, d.z)
+
+
+func _place_band() -> void:
+	band_at = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(global_position.x, global_position.y + 0.03,
+		global_position.z))
+	band.global_transform = band_at
+
+
+## Where he is in the band: how far out, and his bearing (radians from its front, + to its left).
+func _in_band() -> Vector2:
+	var local := band_at.affine_inverse() * player.global_position
+	return Vector2(Vector2(local.x, local.z).length(), atan2(local.x, local.z))
+
+
+## The low swing, wound up then swept round: as the net passes his bearing in the band, his feet over LOW_HIGH is the
+## right answer, otherwise he's netted; out of the band all the way round, a whiff.
+func _low_tick(_delta: float) -> void:
+	velocity = Vector3.ZERO
+	if swing == Swing.WIND:
+		if swing_t < LOW_FOLLOW * _wind / LOW_WIND:
+			_face_him()
+			_place_band()
+		sweep_a = -LOW_ARC * 0.5
+		_him_a = _in_band().y
+		if swing_t >= _wind - 0.0001:
+			swing = Swing.PASS
+			swing_t = 0.0
+			swing_log.append([tick, "sweep"])
+			_sound(_whoosh, "whoosh")
+		return
+	var quick := _wind / LOW_WIND
+	var pass_time := LOW_PASS * quick
+	var was := sweep_a
+	sweep_a = -LOW_ARC * 0.5 + LOW_ARC * clampf(swing_t / pass_time, 0.0, 1.0)
+	var at := _in_band()
+	if not _decided and at.x <= LOW_REACH and absf(at.y) <= LOW_ARC * 0.5 + 0.0001 \
+			and (was - _him_a) * (sweep_a - at.y) <= 0.0 and not VisionCone.hidden(player) and not player.resting:
+		_decided = true
+		var feet: float = player.global_position.y - (band_at.origin.y - 0.03)
+		if feet > LOW_HIGH:
+			swing_log.append([tick, "jumped"])
+			_answered()
+		else:
+			ring_at = Vector3(player.global_position.x, 0.0, player.global_position.z)
+			_net_him(player.global_position)
+		return
+	_him_a = at.y
+	if swing_t >= pass_time - 0.0001:
+		band.visible = false
+		swing_log.append([tick, "whiff"])
+		swing = Swing.NONE
+		_to(State.JOB)
+
+
+## Since 20 Dec 2026 (piece 3): the lunge wound up: the net drawn back to his shoulder, aimed, the lane out ahead.
+func _start_lunge(quick: float) -> void:
+	swing = Swing.WIND
+	swing_t = 0.0
+	swing_kind = Kind.LUNGE
+	_began(Kind.LUNGE)
+	_wind = LUNGE_WIND * quick
+	_decided = false
+	jab_d = LANE_IN
+	velocity = Vector3.ZERO
+	swing_log.append([tick, "swing"])
+	swing_log.append([tick, "lunge"])
+	_face_him()
+	lane.visible = true
+	_place_lane()
+	_play("lunge", LUNGE_WIND / _wind, 0.1, true)
+
+
+func _place_lane() -> void:
+	lane_at = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(global_position.x, global_position.y + 0.03,
+		global_position.z))
+	lane.global_transform = lane_at
+
+
+## Where he is in the lane: across it (+ to its left), and how far along it.
+func _in_lane() -> Vector2:
+	var local := lane_at.affine_inverse() * player.global_position
+	return Vector2(local.x, local.z)
+
+
+## The lunge, wound up then jabbed: as the hoop reaches him in the lane, sneaking is the right answer, otherwise he's
+## netted; out of the lane all the way down it, a whiff.
+func _lunge_tick(delta: float) -> void:
+	velocity = Vector3.ZERO
+	if swing == Swing.WIND:
+		if swing_t < LANE_FOLLOW * _wind / LUNGE_WIND:
+			_face_him()
+			_place_lane()
+		jab_d = LANE_IN
+		if swing_t >= _wind - 0.0001:
+			swing = Swing.PASS
+			swing_t = 0.0
+			swing_log.append([tick, "jab"])
+			_sound(_whoosh, "whoosh")
+		return
+	var quick := _wind / LUNGE_WIND
+	var jab_time := JAB * quick
+	jab_d = LANE_IN + LANE_LONG * clampf(swing_t / jab_time, 0.0, 1.0)
+	if delta > 0.0 and swing_t <= jab_time:
+		velocity = lane_at.basis.z * (LUNGE_STEP / jab_time)
+	var at := _in_lane()
+	if not _decided and absf(at.x) <= LANE_WIDE * 0.5 and at.y >= 0.0 and at.y <= jab_d \
+			and not VisionCone.hidden(player) and not player.resting:
+		_decided = true
+		if player.sneaking and not player.is_hopping():
+			swing_log.append([tick, "ducked"])
+			_answered()
+		else:
+			ring_at = Vector3(player.global_position.x, 0.0, player.global_position.z)
+			_net_him(player.global_position)
+		return
+	if swing_t >= jab_time - 0.0001:
+		lane.visible = false
+		swing_log.append([tick, "whiff"])
+		swing = Swing.NONE
+		_to(State.JOB)
+
+
+## Piece 4: a swing begun; its kind's prompt shows if it's the first of that kind in the fight.
+func _began(kind: Kind) -> void:
+	_whooshed = false
+	if hunting and kind not in _seen_kinds:
+		_seen_kinds.append(kind)
+		prompt_kind = kind
+		prompted.append([tick, fight_round, kind])
+	else:
+		prompt_kind = -1
+
+
+## The key over him while the first swing of its kind in the fight winds up and strikes: [key, words], or [].
+func fight_prompt() -> Array:
+	if prompt_kind < 0 or prompt_kind != swing_kind or swing not in [Swing.WIND, Swing.PASS]:
+		return []
+	return PROMPTS[prompt_kind]
+
+
+func _sound(sfx: AudioStreamPlayer3D, what: String) -> void:
+	sound_log.append([tick, what])
+	if sfx and sfx.stream:
+		sfx.play()
+
+
+## The slam's thwack, played as it landed this tick (`_land`), isn't played twice.
+func _thwacked() -> bool:
+	return not sound_log.is_empty() and sound_log[-1][0] == tick and sound_log[-1][1] == "thwack"
+
+
+## Since 20 Dec 2026: the kind of his round's next swing; one not yet built (not in BUILT) is swung as a slam.
+func next_kind() -> Kind:
+	var kind: Kind = (ROUNDS[clampi(fight_round, 0, ROUNDS.size() - 1)] as Array)[clampi(round_answers, 0,
+		(ROUNDS[clampi(fight_round, 0, ROUNDS.size() - 1)] as Array).size() - 1)]
+	return kind if kind in BUILT and not slams_only else Kind.SLAM
+
+
+## Since 20 Dec 2026: caught for real, the round again (main.gd `finale_retry`, dog_van.gd `fight_now`): at `round`, its
+## answers and nets at 0, at his post facing him `facing`; hunting from when the keys are his (`hunt`).
+func fight_now(round: int, facing: Vector3) -> void:
+	fight_round = clampi(round, 0, ROUNDS.size() - 1)
+	round_answers = 0
+	nettings = 0
+	# The kinds of the rounds already won have been swung: their prompts don't show again; the lost round's do.
+	_seen_kinds.clear()
+	for r in fight_round:
+		for k: Kind in ROUNDS[r]:
+			if k not in _seen_kinds:
+				_seen_kinds.append(k)
+	var d := _flat(facing - global_position)
+	if d.length() > 0.05:
+		rotation.y = atan2(d.x, d.z)
 
 
 ## Since 20 Dec 2026: hunting, his net's landed on him CAUGHT_AFTER times: caught for real. No leap away: the net held
@@ -349,14 +713,28 @@ func _process(delta: float) -> void:
 		return
 	var carry := (model.global_basis * Basis.from_euler(NET_TIP)).orthonormalized()
 	var turn: Basis
-	if swing == Swing.WIND:
+	if swing_kind == Kind.LOW and swing == Swing.WIND:
+		# Held low behind him at his right, the hoop near the ground.
+		turn = _aim_at(global_position + global_basis * Vector3(-0.9, 0.12, -0.5))
+	elif swing_kind == Kind.LOW and swing == Swing.PASS:
+		# Swept round the band, low, the hoop just over the ground.
+		var dir := Vector3(sin(sweep_a), 0.0, cos(sweep_a))
+		turn = _aim_at(band_at.origin + band_at.basis * (dir * (LOW_REACH * 0.75)) + Vector3(0.0, 0.12, 0.0))
+	elif swing_kind == Kind.LUNGE and swing == Swing.WIND:
+		# Drawn back to his shoulder, aimed out ahead, the hoop up.
+		turn = _aim_at(global_position + global_basis * Vector3(0.0, 1.9, 1.2))
+	elif swing_kind == Kind.LUNGE and swing == Swing.PASS:
+		# Jabbed out down the lane, head-high.
+		turn = _aim_at(lane_at.origin + lane_at.basis.z * maxf(jab_d, 1.4) + Vector3(0.0, JAB_HIGH + HOOP_R - 0.03, 0.0))
+	elif swing == Swing.WIND:
 		var raised := (model.global_basis * Basis.from_euler(RAISED)).orthonormalized()
-		if swing_t < RAISE:
-			turn = carry.slerp(raised, smoothstep(0.0, 1.0, swing_t / RAISE))
+		var raise := RAISE * _wind / WIND
+		if swing_t < raise:
+			turn = carry.slerp(raised, smoothstep(0.0, 1.0, swing_t / raise))
 		else:
-			var u := clampf((swing_t - RAISE) / (WIND - RAISE), 0.0, 1.0)
+			var u := clampf((swing_t - raise) / (_wind - raise), 0.0, 1.0)
 			turn = raised.slerp(_aimed(), u * u)
-	elif swing == Swing.STUCK or _held_down > 0.0:
+	elif (swing == Swing.STUCK and swing_kind == Kind.SLAM) or _held_down > 0.0:
 		_held_down = maxf(_held_down - delta, 0.0)
 		turn = _aimed()
 	else:
@@ -366,7 +744,12 @@ func _process(delta: float) -> void:
 
 ## The net aimed from his grip at where its hoop lands, its hoop as flat as it goes, the bag up off the ground.
 func _aimed() -> Basis:
-	var y := (hoop_at() - net.global_position).normalized()
+	return _aim_at(hoop_at())
+
+
+## The net aimed from his grip at `point`.
+func _aim_at(point: Vector3) -> Basis:
+	var y := (point - net.global_position).normalized()
 	var z := Vector3.DOWN - y * Vector3.DOWN.dot(y)
 	z = z.normalized() if z.length() > 0.01 else Vector3.FORWARD
 	return Basis(y.cross(z), y, z)
@@ -385,7 +768,8 @@ func come_out(at: Vector3, barking: Vector3, at_post := false) -> void:
 ## given up. (Nor, till 20 Dec 2026, seeing him under the van: since the city's finale's arrival its underside is solid
 ## to him, dog_van.gd.)
 func can_react() -> bool:
-	return out and not inside and not returning and rest_left <= 0.0 and not gave_up and not caught_him
+	return out and not inside and not returning and rest_left <= 0.0 and not gave_up and not caught_him \
+		and huff_left <= 0.0
 
 
 ## Hunting, he hears nothing: he knows where he is, and the dogs barking behind the gates would stop him every few
@@ -413,6 +797,10 @@ func _to(to: State) -> void:
 		swing = Swing.NONE
 		if ring:
 			ring.visible = false
+		if band:
+			band.visible = false
+		if lane:
+			lane.visible = false
 	super._to(to)
 
 
@@ -450,6 +838,12 @@ func _job(delta: float) -> void:
 ## Hunting: REST where he is after a chase or his net stuck, then walking along the walkways to where he is, his torch
 ## ahead; within HUNT_NEAR, still not seeing him, looking about there.
 func _hunt(delta: float) -> void:
+	# Since 20 Dec 2026, between rounds: huffing, hands on knees, after nobody.
+	if huff_left > 0.0:
+		huff_left = maxf(huff_left - delta, 0.0)
+		velocity = Vector3.ZERO
+		_play("bend")
+		return
 	if returning:
 		returning = false
 		rest_left = REST
@@ -522,6 +916,8 @@ func pounce(at: Vector3) -> void:
 		rotation.y = atan2(d.x, d.z)
 	swing = Swing.WIND
 	swing_t = 0.0
+	_wind = WIND
+	swing_kind = Kind.SLAM
 	ring.global_position = ring_at + Vector3(0.0, 0.03, 0.0)
 	ring.scale = Vector3.ONE * RING_FROM
 	ring.visible = true
@@ -593,6 +989,9 @@ func hold(item: Node3D) -> void:
 
 ## His torch (its light along his eyes) in his left hand, and his net in his right.
 func _props() -> void:
+	# Piece 4's sounds, from his hands' height, on the effects' bus.
+	_whoosh = _sfx("NetWhoosh", WHOOSH_SOUND, WHOOSH_DB)
+	_thwack = _sfx("NetThwack", THWACK_SOUND, THWACK_DB)
 	torch = SpotLight3D.new()
 	torch.name = "TorchLight"
 	torch.light_color = LENS
@@ -657,6 +1056,101 @@ func _props() -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ring.material_override = mat
 	add_child(ring)
+	# The low swing's band (piece 2), on the ground, not moving with him once it's frozen.
+	band = MeshInstance3D.new()
+	band.name = "NetBand"
+	band.mesh = _band_mesh()
+	band.top_level = true
+	band.visible = false
+	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	band.material_override = mat
+	add_child(band)
+	# The lunge's lane (piece 3), the same.
+	lane = MeshInstance3D.new()
+	lane.name = "NetLane"
+	lane.mesh = _lane_mesh()
+	lane.top_level = true
+	lane.visible = false
+	lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lane.material_override = mat
+	add_child(lane)
+
+
+## The low swing's band: LOW_IN to LOW_REACH out round his front, LOW_ARC wide, its outer line RING_W wide, a faint fill,
+## and chevrons along its middle pointing from his right (-X) to his left (+X), the way the net goes.
+static func _band_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := Color(RING, 0.9)
+	var fill := Color(RING, 0.16)
+	var n := 32
+	for k in n:
+		var a0 := -LOW_ARC * 0.5 + LOW_ARC * k / n
+		var a1 := -LOW_ARC * 0.5 + LOW_ARC * (k + 1) / n
+		var d0 := Vector3(sin(a0), 0.0, cos(a0))
+		var d1 := Vector3(sin(a1), 0.0, cos(a1))
+		var edge := LOW_REACH - RING_W
+		for v: Array in [[d0 * LOW_REACH, line], [d1 * LOW_REACH, line], [d0 * edge, line], [d0 * edge, line],
+				[d1 * LOW_REACH, line], [d1 * edge, line], [d0 * LOW_IN, fill], [d0 * edge, fill], [d1 * edge, fill],
+				[d0 * LOW_IN, fill], [d1 * edge, fill], [d1 * LOW_IN, fill]]:
+			st.set_color(v[1])
+			st.add_vertex(v[0])
+	# Chevrons along its middle, pointing the way the net goes.
+	var mid := (LOW_IN + LOW_REACH) * 0.5
+	for k in 5:
+		var a := -LOW_ARC * 0.5 + LOW_ARC * (k + 0.6) / 5.0
+		var d := Vector3(sin(a), 0.0, cos(a))
+		var along := Vector3(cos(a), 0.0, -sin(a))
+		var tip := d * mid + along * 0.14
+		for side: float in [1.0, -1.0]:
+			var back := d * mid + d * side * 0.18 - along * 0.06
+			for v: Vector3 in [tip, back, back + along * 0.07]:
+				st.set_color(line)
+				st.add_vertex(v)
+	return st.commit()
+
+
+func _sfx(called: String, path: String, db: float) -> AudioStreamPlayer3D:
+	var sfx := AudioStreamPlayer3D.new()
+	sfx.name = called
+	if ResourceLoader.exists(path):
+		sfx.stream = load(path)
+	sfx.bus = "SFX"
+	sfx.volume_db = db
+	sfx.position = Vector3(0.0, 1.0, 0.4)
+	add_child(sfx)
+	return sfx
+
+
+## The lunge's lane: LANE_IN to LANE_IN + LANE_LONG out ahead of him (+Z), LANE_WIDE across, its outline RING_W wide,
+## a faint fill, and chevrons down its middle pointing out, the way the jab goes.
+static func _lane_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := Color(RING, 0.9)
+	var fill := Color(RING, 0.16)
+	var h := LANE_WIDE * 0.5
+	var z0 := LANE_IN
+	var z1 := LANE_IN + LANE_LONG
+	var w := RING_W
+	var quads := [[Vector3(-h, 0, z0), Vector3(h, 0, z0), Vector3(h, 0, z1), Vector3(-h, 0, z1), fill],
+		[Vector3(-h, 0, z0), Vector3(-h + w, 0, z0), Vector3(-h + w, 0, z1), Vector3(-h, 0, z1), line],
+		[Vector3(h - w, 0, z0), Vector3(h, 0, z0), Vector3(h, 0, z1), Vector3(h - w, 0, z1), line],
+		[Vector3(-h, 0, z1 - w), Vector3(h, 0, z1 - w), Vector3(h, 0, z1), Vector3(-h, 0, z1), line],
+		[Vector3(-h, 0, z0), Vector3(h, 0, z0), Vector3(h, 0, z0 + w), Vector3(-h, 0, z0 + w), line]]
+	for q: Array in quads:
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(q[4])
+			st.add_vertex(q[i])
+	for k in 4:
+		var z := z0 + LANE_LONG * (k + 0.6) / 4.0
+		var tip := Vector3(0.0, 0.0, z + 0.14)
+		for side: float in [1.0, -1.0]:
+			var back := Vector3(side * 0.18, 0.0, z - 0.06)
+			for v: Vector3 in [tip, back, back + Vector3(0.0, 0.0, 0.07)]:
+				st.set_color(line)
+				st.add_vertex(v)
+	return st.commit()
 
 
 ## The ring: its line NET_R round, RING_W wide, and a faint fill inside it.

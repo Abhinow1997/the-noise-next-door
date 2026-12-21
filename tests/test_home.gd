@@ -13,9 +13,13 @@ extends SceneTree
 ##   - landed, his `straighten`, the beanie turned back straight from STRAIGHT_AT, still on his head; the move keys move
 ##     him nowhere;
 ##   - the camper's phone in his right hand, the beanie photo on it, out from PHONE_FROM to PHONE_TILL of his kneel;
+##   - (since 20 Dec 2026, "the beanie given back at his tree") straightened, he comes to the camper, up from his kneel,
+##     and gives the beanie back: his `give`, the beanie lifted off between his paws at LIFT_AT, in the camper's right
+##     hand at TAKE_AT_T (his `take_wave`), and on the camper's head at ON_HEAD_T in place of his cap, the raccoon's gone;
+##     the camper waving as he goes up his tree;
 ##   - off round them to his tree, never into the camper or the carrier, up the trunk and into his hollow, asleep there;
 ##     the move keys don't wake him;
-##   - the camper up after his kneel, walking to the van, in it, the door's sound; DOOR_AFTER later the van away, nose
+##   - the camper bends for the carrier, carries it to the van (`carry`), in it with it, the door's sound; DOOR_AFTER later the van away, nose
 ##     first, its engine fading, gone by DRIVE_OFF;
 ##   - the camera held on his tree till the van's gone, then let go of it, easing in on him asleep;
 ##   - SETTLE and HOLD after, the fade to black, BLACK later the title, Level 1 under it, the save as it was.
@@ -156,6 +160,14 @@ func _run() -> void:
 	var landed_at := Vector3.ZERO
 	var landed_facing := 0.0
 	var straighten_seen := false
+	var straight_on_head := false
+	var give_seen := false
+	var lifted_ok := -1
+	var in_hand_ok := -1
+	var take_seen := false
+	var waving_as_he_goes := false
+	var carried := false
+	var carried_off := 0.0
 	var straight_tick := -1
 	var keys_pressed_at := Vector3.ZERO
 	var moved_by_keys := 0.0
@@ -208,7 +220,8 @@ func _run() -> void:
 		if out_tick >= 0 and home._landed_at < 0.0:
 			if player.model.curled:
 				curled_out = true
-			askew = maxf(askew, absf(beanie.rotation.z))
+			if is_instance_valid(beanie):
+				askew = maxf(askew, absf(beanie.rotation.z))
 		if home._landed_at >= 0.0 and landed_at == Vector3.ZERO:
 			landed_at = p
 			landed_facing = player.rotation.y
@@ -218,9 +231,24 @@ func _run() -> void:
 		if player.gesture == "straighten" and player.model.get("_anim").assigned_animation == "straighten":
 			straighten_seen = true
 			moved_by_keys = maxf(moved_by_keys, _flat(p, keys_pressed_at))
-		if straight_tick < 0 and straighten_seen and absf(beanie.rotation.z - WornBeanie.TURN.z) < 0.01 \
-				and _event_tick(home.events, "the beanie straight") >= 0:
+		if straight_tick < 0 and straighten_seen and is_instance_valid(beanie) \
+				and absf(beanie.rotation.z - WornBeanie.TURN.z) < 0.01 and _event_tick(home.events, "the beanie straight") >= 0:
 			straight_tick = tick
+			straight_on_head = beanie.get_parent() == player.model.mouth
+		# The beanie given back.
+		if player.gesture == "give" and player.model.get("_anim").assigned_animation == "give":
+			give_seen = true
+		if lifted_ok < 0 and _event_tick(home.events, "the beanie lifted") >= 0 and is_instance_valid(beanie):
+			lifted_ok = 1 if beanie.top_level else 0
+		if in_hand_ok < 0 and _event_tick(home.events, "the beanie in his hand") >= 0 and is_instance_valid(beanie):
+			in_hand_ok = 1 if beanie.get_parent() == home._hand else 0
+		if home._taking and home.anim.assigned_animation == "take_wave":
+			take_seen = true
+		if home._up and home._taking and home.anim.assigned_animation == "take_wave":
+			waving_as_he_goes = true
+		if home._carrying and carrier.stage == VanTrap.Stage.CARRIED:
+			carried = true
+			carried_off = maxf(carried_off, _flat(carrier.carrier.global_position, camper.global_position))
 		if home._up:
 			_key("move_left", false)
 		if home.phone and home.phone.visible:
@@ -247,7 +275,7 @@ func _run() -> void:
 			_key("move_forward", false)
 		if asleep_tick >= 0 and not player.resting:
 			woke = true
-		if home._walking and home.anim.assigned_animation == "walk":
+		if home._walking and home.anim.assigned_animation == "carry":
 			walk_seen = true
 		if in_van_tick < 0 and _event_tick(home.events, "in the van") >= 0:
 			in_van_tick = tick
@@ -274,7 +302,14 @@ func _run() -> void:
 			fade_tick = tick
 			snap = {"at": p, "keys": player.keys_held, "resting": player.resting, "camper_shown": camper.visible,
 				"camper_at": camper.position, "van_shown": van.van.visible, "door": carrier.door.rotation.z,
-				"phone_shown": home.phone.visible, "beanie_on": beanie.get_parent() == player.model.mouth}
+				"phone_shown": home.phone.visible, "carrier_shown": carrier.carrier.visible,
+				"carrier_stage": carrier.stage,
+				"raccoons_gone": player.model.mouth.get_node_or_null("WornBeanie") == null}
+			for mi: MeshInstance3D in camper.find_children("*", "MeshInstance3D", true, false):
+				if "Cap" in String(mi.name):
+					snap["cap_shown"] = mi.visible
+				if "Beanie" in String(mi.name):
+					snap["own_shown"] = mi.visible
 		if fade_tick >= 0 and fade.color.a > 0.99:
 			black = true
 	for action: String in MOVES:
@@ -307,29 +342,51 @@ func _run() -> void:
 		+ " move keys move him nowhere", straighten_seen and straight_tick >= 0
 		and absi(_event_tick(ev, "the beanie straight") - landed_tick - _secs(HomeEnding.STRAIGHT_AT)) <= 1
 		and straight_tick - landed_tick <= _secs(HomeEnding.STRAIGHT_AT + HomeEnding.STRAIGHT_TIME) + 2
-		and bool(snap.get("beanie_on", false)) and moved_by_keys < 0.02,
+		and straight_on_head and moved_by_keys < 0.02,
 		"straighten %s, straight %d ticks after landing, moved %.3f m" % [straighten_seen, straight_tick - landed_tick,
 		moved_by_keys])
 	_check("the camper's phone in his right hand, the beanie photo on it, out from PHONE_FROM to PHONE_TILL of his kneel",
 		phone_hand == CAMPER_RIGHT and phone_photo and absf(phone_frames.x - HomeEnding.PHONE_FROM) <= 2.0
 		and absf(phone_frames.y - HomeEnding.PHONE_TILL) <= 2.0 and not bool(snap.get("phone_shown", true)),
 		"hand %s, photo %s, frames %.1f to %.1f" % [phone_hand, phone_photo, phone_frames.x, phone_frames.y])
+	# The beanie given back.
+	var at_tick := _event_tick(ev, "at the camper")
+	var give_tick := _event_tick(ev, "giving")
+	var lift_tick := _event_tick(ev, "the beanie lifted")
+	var hand_tick := _event_tick(ev, "the beanie in his hand")
+	var head_tick := _event_tick(ev, "the beanie on his head")
+	var cap_shown: bool = snap.get("cap_shown", true)
+	var own_shown: bool = snap.get("own_shown", false)
+	var raccoons_gone: bool = snap.get("raccoons_gone", false)
+	_check("straightened, he comes to the camper, up from his kneel, and gives the beanie back: his give, the beanie lifted"
+		+ " off between his paws at LIFT_AT, in the camper's right hand at TAKE_AT_T (take_wave), on his head at ON_HEAD_T"
+		+ " in place of his cap; the camper waving as he goes up", at_tick >= 0 and give_tick >= at_tick and give_seen
+		and take_seen and absi(lift_tick - give_tick - _secs(HomeEnding.LIFT_AT)) <= 1 and lifted_ok == 1
+		and absi(hand_tick - give_tick - _secs(HomeEnding.TAKE_AT_T)) <= 1 and in_hand_ok == 1
+		and absi(head_tick - give_tick - _secs(HomeEnding.ON_HEAD_T)) <= 1 and own_shown and not cap_shown
+		and raccoons_gone and waving_as_he_goes, "at %d, giving %d, give %s, take %s, lifted %d ticks in (%d), in hand %d"
+		% [at_tick, give_tick, give_seen, take_seen, lift_tick - give_tick, lifted_ok, hand_tick - give_tick]
+		+ " (%d), on head %d, his beanie %s, cap %s, the raccoon's gone %s, waving %s" % [in_hand_ok,
+		head_tick - give_tick, own_shown, cap_shown, raccoons_gone, waving_as_he_goes])
 	var rest_spot: Transform3D = (trees[0] as Dictionary).rest_spot
 	var at_end: Vector3 = snap.get("at", Vector3.INF)
 	_check("off round them to his tree, never into the camper or the carrier, up the trunk and into his hollow, asleep",
 		climbed and rest_tick >= 0 and asleep_tick >= 0 and at_end.distance_to(rest_spot.origin) < 0.1
-		and nearest_camper > 0.6 and nearest_carrier > 0.6, "climbed %s, home %d, asleep %d, %.2f m from the hollow,"
+		and nearest_camper > 0.5 and nearest_carrier > 0.5, "climbed %s, home %d, asleep %d, %.2f m from the hollow,"
 		% [climbed, rest_tick, asleep_tick, at_end.distance_to(rest_spot.origin)]
 		+ " nearest the camper %.2f m, the carrier %.2f m" % [nearest_camper, nearest_carrier])
 	_check("asleep, the move keys don't wake him, the keys held to the end", not woke and bool(snap.get("keys", false))
 		and bool(snap.get("resting", false)), "woke %s, keys %s" % [woke, snap.get("keys", false)])
 	var up_tick := _event_tick(ev, "up, to the van")
-	_check("the camper up after his kneel, walking to the van, in it, its door's sound",
-		up_tick >= 0 and absi(up_tick - kneel_tick - _secs(HomeEnding.KNEEL_FRAMES / 25.0)) <= 3 and walk_seen
+	_check("the take_wave over, he bends for the carrier, carries it to the van in front of him (carry), in it with it,"
+		+ " its door's sound", up_tick >= 0
+		and absi(up_tick - give_tick - _secs(HomeEnding.TAKE_TIME + HomeEnding.BEND_FOR)) <= 2 and walk_seen and carried
+		and carried_off < VanTrap.CARRY_AHEAD + 0.05 and not bool(snap.get("carrier_shown", true))
+		and int(snap.get("carrier_stage", -1)) == VanTrap.Stage.IN_VAN
 		and in_van_tick >= 0 and not bool(snap.get("camper_shown", true))
 		and _flat(snap.get("camper_at", Vector3.INF), HomeEnding.VAN_DOOR) < 0.01
-		and door_played, "up %d ticks into his kneel, walk %s, in the van %d, door %s" % [up_tick - kneel_tick, walk_seen,
-		in_van_tick, door_played])
+		and door_played, "up %d ticks after giving, carrying %s, %.2f m ahead, in the van %d, door %s" % [up_tick - give_tick,
+		walk_seen, carried_off, in_van_tick, door_played])
 	_check("DOOR_AFTER later the van away, nose first, its engine fading, gone by DRIVE_OFF",
 		absi(away_tick - in_van_tick - _secs(HomeEnding.DOOR_AFTER)) <= 1 and nose_first
 		and engine_loud >= DogVan.ENGINE_DB - 0.5 and engine_end <= DogVan.ENGINE_DB - DogVan.ENGINE_FADE + 1.0

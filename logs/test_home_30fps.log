@@ -1,10 +1,10 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 The ending, home at his tree: the real game, 60 physics ticks a second
-PASS  F1's "Home: at his tree": the ending's scene, Level 1's forest and his home pine, no camp and no city, his one tree the home pine  (got home HomeEnding:<Node3D#179516217559>, forest @Node3D@4:<Node3D#90429195817>, camp <null>, city <null>, trees 1)
-PASS  him in the carrier, shut and solid, the beanie on his head, the keys held, kept asleep once he naps  (got stage 5, 0.000 m from in it, beanie WornBeanie:<Node3D#178056599730>, keys true)
+PASS  F1's "Home: at his tree": the ending's scene, Level 1's forest and his home pine, no camp and no city, his one tree the home pine  (got home HomeEnding:<Node3D#179650435291>, forest @Node3D@4:<Node3D#90496304681>, camp <null>, city <null>, trees 1)
+PASS  him in the carrier, shut and solid, the beanie on his head, the keys held, kept asleep once he naps  (got stage 5, 0.000 m from in it, beanie WornBeanie:<Node3D#178140485811>, keys true)
 PASS  the van parked by his tree, its engine idling, its headlights on, its light bar dark, drawn only  (got phase 9, engine true -14.0 dB, headlights true)
-PASS  the camper at the carrier's side, facing the camera, in his uniform and cap, his own beanie hidden  (got dressed true, cap Cap:<MeshInstance3D#182653557051>, beanie shown false)
+PASS  the camper at the carrier's side, facing the camera, in his uniform and cap, his own beanie hidden  (got dressed true, cap Cap:<MeshInstance3D#182838106431>, beanie shown false)
 PASS  the crickets and the lullaby from the start, no TO DO list  (got crickets true, lullaby true, plan <null>)
 PASS  the camera pulled back HOME_PULL and held on his tree, the van and the camper  (got pull 1.35, focus (2.8, 0.0, 0.9))
 PASS  the screen fades in from black over FADE_IN  (got clear 72 ticks in)
@@ -12,10 +12,15 @@ PASS  he kneels from KNEEL_AT; the door's taken at his kneel's DOOR_FRAME and li
 PASS  out of the carrier at his kneel's OUT_FRAME: curled up and tumbling, the beanie knocked askew, landed OUT_TO out of its door, facing out, within OUT_TIME  (got out 99 ticks into his kneel, curled true, askew 0.45 rad, landed 0.000 m off, facing out true, 36 ticks)
 PASS  landed, he sits up in his straighten and the beanie's turned back straight from STRAIGHT_AT, on his head; the move keys move him nowhere  (got straighten true, straight 56 ticks after landing, moved 0.000 m)
 PASS  the camper's phone in his right hand, the beanie photo on it, out from PHONE_FROM to PHONE_TILL of his kneel  (got hand mano_L, photo true, frames 47.1 to 83.8)
-PASS  off round them to his tree, never into the camper or the carrier, up the trunk and into his hollow, asleep  (got climbed true, home 414, asleep 432, 0.00 m from the hollow, nearest the camper 1.22 m, the carrier 1.40 m)
+PASS  straightened, he comes to the camper, up from his kneel, and gives the beanie back: his give, the beanie lifted off between his paws at LIFT_AT, in the camper's right hand at TAKE_AT_T (take_wave), on his head at ON_HEAD_T in place of his cap; the camper waving as he goes up  (got at 279, giving 280, give true, take true, lifted 27 ticks in (1), in hand 49 (1), on head 106, his beanie true, cap false, the raccoon's gone true, waving true)
+PASS  off round them to his tree, never into the camper or the carrier, up the trunk and into his hollow, asleep  (got climbed true, home 560, asleep 578, 0.00 m from the hollow, nearest the camper 0.60 m, the carrier 1.07 m)
 PASS  asleep, the move keys don't wake him, the keys held to the end  (got woke false, keys true)
-PASS  the camper up after his kneel, walking to the van, in it, its door's sound  (got up 241 ticks into his kneel, walk true, in the van 399, door true)
-PASS  DOOR_AFTER later the van away, nose first, its engine fading, gone by DRIVE_OFF  (got away 49 ticks after, nose first true, engine -8.1 dB to -37.9 dB, gone 239 ticks after)
-PASS  the camera held on his tree till the van's gone, then let go of, easing in on him asleep within SLEEP_CAMERA_IN  (got held true, let go 1 ticks after, in 180 after)
-PASS  SETTLE and HOLD after, the screen fades to black, then the title, Level 1 under it, the save as it was  (got fade 300 ticks after, black true, back Main:<Node3D#227935263071>, save 2 (2 before))
-17 checks, 0 failed
+PASS  the take_wave over, he bends for the carrier, carries it to the van in front of him (carry), in it with it, its door's sound  (got up 288 ticks after giving, carrying true, 0.70 m ahead, in the van 701, door true)
+PASS  DOOR_AFTER later the van away, nose first, its engine fading, gone by DRIVE_OFF  (got away 48 ticks after, nose first true, engine -8.1 dB to -37.9 dB, gone 239 ticks after)
+PASS  the camera held on his tree till the van's gone, then let go of, easing in on him asleep within SLEEP_CAMERA_IN  (got held true, let go 1 ticks after, in 181 after)
+PASS  SETTLE and HOLD after, the screen fades to black, then the title, Level 1 under it, the save as it was  (got fade 301 ticks after, black true, back Main:<Node3D#238119033075>, save 2 (2 before))
+18 checks, 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

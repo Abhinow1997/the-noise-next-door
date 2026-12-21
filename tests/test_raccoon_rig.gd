@@ -5,12 +5,13 @@ extends SceneTree
 ## modes it sees are the importer's, from raccoon_v2.glb.import's _subresources) and reads back:
 ##   - every track in every clip resolves to a real node and property, bone or blend shape (the
 ##     course's check, as in tests/test_balloon_float.gd, branching on track type);
-##   - all twenty clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
+##   - all twenty-one clips exist (nine until `drag` came, 23 Nov 2026; ten until `push`, 24 Nov 2026; eleven until
 ##     `rummage`, 27 Nov 2026; twelve until `drag_walk`, the same day; thirteen until `tie`, 7 Dec 2026; fourteen until
 ##     `roll`, 16 Dec 2026, CHANGE-BRIEF.md's revision "the roll gets a ball of his own"; fifteen until `sniff` and
 ##     `rub_paws`, 17 Dec 2026, its revision "what phase 2 of the city builds, the arrival"; seventeen until `cart_push`
 ##     and `ride`, 20 Dec 2026, its revision "what the city builds, the car park's shopping cart"; nineteen until
-##     `straighten`, 20 Dec 2026, its revision "the city's finale", step 4, home at his tree);
+##     `straighten`, 20 Dec 2026, its revision "the city's finale", step 4, home at his tree; twenty until `give`, 20 Dec
+##     2026, "the beanie given back at his tree");
 ##   - jump's length is 10/24 s and jump_land's 4/24 s (within half a frame); every clip's step is
 ##     1/24 s exactly (is_equal_approx). (jump was 12/24 s, keyed at 0, 2, 4, 6 and 12, until the
 ##     brief's revision of 21 Nov 2026, "the jump plays as it did before, in three phases of its own");
@@ -55,8 +56,8 @@ const LOOPS: Array[String] = ["idle", "walk", "run", "sneak", "bored", "sleep", 
 	"drag_walk", "tie", "roll", "cart_push", "ride"]
 const ONE_SHOTS: Array[String] = ["jump", "jump_land"]
 ## The arrival's two, since 17 Dec 2026 (anim_arrival.py): each played once, from his stand and back to it.
-const GESTURES: Array[String] = ["sniff", "rub_paws", "straighten"]
-const GESTURE_FRAMES := {"sniff": 24, "rub_paws": 30, "straighten": 36}
+const GESTURES: Array[String] = ["sniff", "rub_paws", "straighten", "give"]
+const GESTURE_FRAMES := {"sniff": 24, "rub_paws": 30, "straighten": 36, "give": 48}
 ## Each one-shot's length and the phase table's frames it must have keys on.
 const FRAMES := {"jump": 10, "jump_land": 4}
 const KEY_FRAMES := {"jump": [0, 3, 6, 10], "jump_land": [0, 4]}
@@ -124,7 +125,7 @@ func _run() -> void:
 	for clip_name in LOOPS + ONE_SHOTS + GESTURES:
 		if not player.has_animation(clip_name):
 			missing.append(clip_name)
-	_check(missing.is_empty(), "all twenty clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS + GESTURES),
+	_check(missing.is_empty(), "all twenty-one clips exist (%s)" % ", ".join(LOOPS + ONE_SHOTS + GESTURES),
 			"missing %s; the list is %s" % [missing, player.get_animation_list()])
 
 	for clip_name in LOOPS + ONE_SHOTS + GESTURES:

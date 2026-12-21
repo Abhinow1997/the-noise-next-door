@@ -16,3 +16,7 @@ PASS  he walks the lane past both gates: they bark behind them, and neither gets
 The pack's decisions: ["woken by the test at 12", "loose at 12", "tiny shut in at 773", "sausage shut in at 1485", "all shut in at 1485"]
 The trap's: ["lot 2 shut on tiny at 773", "lot 1 shut on sausage at 1485"]
 12 checks, 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

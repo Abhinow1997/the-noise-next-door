@@ -6,7 +6,7 @@ extends SceneTree
 ##   - F1's "The gate: open": the van gone, the gate open, the catcher given up and in the van round the corner, out of
 ##     sight, task 8 ticked, the keys his;
 ##   - from it, walking out through the gateway's south part: the catcher out from the south corner, the net on him;
-##   - from F1's "The van: at the gate", three dodges (G1): he's given up, stamps, scratches his head (`confused`) for
+##   - from F1's "The van: at the gate", every round won (G1; three dodges till "the catcher's fight, read his swings"): he's given up, stamps, scratches his head (`confused`) for
 ##     SLUMP and walks out to the gateway, into the van, after nobody all the while;
 ##   - the cutscene (G2): on that tick the keys held and the town on hold, the camera eased over to the van; it drives
 ##     off down the strip, gathering speed, its engine playing and fading, its light bar dark, drawn only, out of sight
@@ -91,6 +91,9 @@ static func _v2(p: Vector3) -> Vector2:
 
 func _load(point: String) -> void:
 	Highway.held_off = true
+	# Since 20 Dec 2026 ("the catcher's fight, read his swings", piece 2): it measures the fight's other parts, so
+	# every swing a slam (officer.gd `slams_only`); test_fight.gd checks the kinds.
+	Officer.slams_only = true
 	CityArrival.held_off = true
 	DevMenu._next = point
 	if level and is_instance_valid(level):
@@ -242,11 +245,17 @@ func _run() -> void:
 		caught_s >= 0 and _v2(from_s).distance_to(_v2(Officer.HIDE_SOUTH)) < 0.6 and netted_s >= 0 and ring_s < 0.05,
 		"caught %s, he came from %s, netted %s, the hoop %.3f m from him" % [caught_s >= 0, from_s, netted_s >= 0, ring_s])
 
-	# --- From F1's "The van: at the gate": three dodges, and he gives up (G1) ---
+	# --- From F1's "The van: at the gate": every round won, and he gives up (G1). Since 20 Dec 2026 ("the catcher's
+	# fight, read his swings") the rounds' right answers, where it was three dodges. ---
 	await _load("van")
 	await _until(func(): return van.view == DogVan.View.DONE, 20.0)
 	var dodged := 0
-	for d in Officer.DODGES:
+	var answers := 0
+	for r: Array in Officer.ROUNDS:
+		answers += r.size()
+	for d in answers + 4:
+		if off.gave_up:
+			break
 		if await _dodge():
 			dodged += 1
 	# Out of his way, west down the lane.
@@ -269,8 +278,8 @@ func _run() -> void:
 			in_van = true
 			break
 	var at_gateway := _v2(off.global_position).distance_to(_v2(Officer.HIDE_AT)) < 0.05
-	_check("three dodges: he's given up, stamps, scratches his head (confused) %.0f s and walks out to the gateway, into "
-		% Officer.SLUMP + "the van, out of sight, after nobody all the while", dodged == Officer.DODGES and off.gave_up
+	_check("every round won: he's given up, stamps, scratches his head (confused) %.0f s and walks out to the gateway, into "
+		% Officer.SLUMP + "the van, out of sight, after nobody all the while", dodged == answers and off.gave_up
 		and tasks.is_done("van") and stamped and slump_clip and absi(slump_ticks - _secs(Officer.SLUMP)) <= 2
 		and in_van and off.inside and at_gateway and not after_him, "dodged %d, stamped %s, head-scratch %d ticks (%s), "
 		% [dodged, stamped, slump_ticks, slump_clip] + "in the van %s, round the corner %s, after him %s" % [in_van,

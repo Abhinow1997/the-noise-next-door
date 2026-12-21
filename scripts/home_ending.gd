@@ -15,9 +15,16 @@ extends Node3D
 ##   4. Meanwhile the camper holds his phone up, the beanie photo on it, looks at it and holds it out to the raccoon
 ##      (the poster's photo, assets/textures/beanie_photo.png), puts it away, gets up, walks to the van and gets in;
 ##      the door shuts, and DOOR_AFTER later it drives off nose first (dog_van.gd `drive_home_off`), its engine fading.
+##   Since 20 Dec 2026 (CHANGE-BRIEF.md, "the beanie given back at his tree, and then \"The End?\""; the author: "he
+##   gives him his beanie back, and the guy waves him goodbye when he goes up and takes the box as well with him"):
+##   straightened, the raccoon comes to the camper (GIVE_SPOT, in front of him, facing him), who's stood up from his kneel;
+##   he sits up and lifts the beanie off, holding it up (his `give`), the camper leans down and takes it (his
+##   `take_wave`), puts it on in place of his cap (catcher_wear.gd `beanie_back`), and waves him goodbye as he scurries
+##   up into his hollow. Then the camper picks the carrier up (`bend`, van_trap.gd `carry_by`), carries it to the van
+##   (`carry`), and gets in with it (`stow`).
 ##   5. The van gone, the camera lets go of the tree (main.gd `camera_focus`) and eases in on him asleep in the hollow
-##      (main.gd's sleep view); HOLD later the screen fades to black, and it's back to the title (till step 5 builds
-##      panel 15). The save is left as it was, at Level 2.
+##      (main.gd's sleep view); after SETTLE and HOLD, the camera smoothly pans to the title view, the title music starts,
+##      and “The End?” fades in before the scene transitions to the title. The save is left as it was, at Level 2.
 ##
 ## One writer each: the camper and his phone, this script (placed and played here, on the physics tick); the van,
 ## dog_van.gd; the carrier and its door, van_trap.gd; the raccoon, player.gd (sent here, as the tutorial's "Runnn!"
@@ -28,6 +35,8 @@ const DogVan := preload("res://scripts/dog_van.gd")
 const VanTrap := preload("res://scripts/van_trap.gd")
 const CatcherWear := preload("res://scripts/catcher_wear.gd")
 const Forest := preload("res://scripts/forest.gd")
+const TitleScreen := preload("res://scripts/title_screen.gd")
+const TitleMenu := preload("res://scripts/title_menu.gd")
 
 const CAMPER := "res://assets/characters/chubby_boy.glb"
 const PHOTO := "res://assets/textures/beanie_photo.png"
@@ -49,6 +58,23 @@ const VAN_DOOR := Vector3(4.7, 0.0, 2.0)
 const RUN_VIA := Vector3(1.2, 0.0, 2.3)
 const VIA_NEAR := 0.35
 const CAMERA_AT := Vector3(2.8, 0.0, 0.9)
+## Since 20 Dec 2026, the beanie given back: where the raccoon stands to give it, ahead of the camper (his take_wave's
+## TAKE_AT, 0.39 m ahead, and the raccoon's paws GIVE_PAWS ahead of him as he holds it up); his `give` (anim.py, 48 frames
+## at 24 fps) and when in it the beanie's lifted (GIVE_LIFT's start, over its rise); the camper's `take_wave`
+## (animate_chubby.py, 100 frames at 25 fps), when in it he takes it and has it on his head, and where in his hand it
+## sits; how near GIVE_SPOT the raccoon has to be; then the camper's bend for the carrier.
+const GIVE_OFF := 0.39 + 0.225
+const GIVE_NEAR := 0.12
+const GIVE_TIME := 2.0
+const LIFT_AT := 0.44
+const LIFT_TIME := 0.36
+const TAKE_TIME := 4.0
+const TAKE_AT_T := 0.8
+const ON_HEAD_T := 1.76
+const IN_HAND := Vector3(0.0, 0.1, 0.0)
+const IN_HAND_TIME := 0.15
+const BEND_FOR := 0.8
+const TO_GIVE_MOST := 4.0
 ## The fade in from black, and when he starts kneeling.
 const FADE_IN := 1.2
 const KNEEL_AT := 0.4
@@ -78,11 +104,14 @@ const WALK := 1.1
 const TURN_RATE := 6.0
 const DOOR_AFTER := 0.8
 ## The van gone and the camera let go of his tree: as long as the sleep view takes to ease in (main.gd SLEEP_CAMERA_IN),
-## then HOLD on him asleep, the fade out and black, then the title.
+## then HOLD on him asleep before panel 15 shows “The End?” over the title view.
 const SETTLE := 3.0
 const HOLD := 2.0
-const FADE_OUT := 1.5
-const BLACK := 1.0
+## Panel 15: the camera pans from the sleeping close-up to the title view, “The End?” fades in, then the title menu.
+const PANEL15_PAN := 2.0
+const END_CARD_IN := 0.75
+const END_HOLD := 3.0
+const TITLE_FADE := 0.8
 const CRICKETS_DB := -16.0
 const DOOR_DB := -4.0
 ## His phone: its slab (its thin side along his palm's way, his hand bone's -X), its screen and the photo on it, and its
@@ -125,6 +154,23 @@ var _home := false
 var _asleep := false
 var _released_at := -1.0
 var _ending := false
+## Since 20 Dec 2026, the beanie given back.
+var _hand: Node3D
+var _paws: Array = []
+var _to_give := false
+var _to_give_at := -1.0
+var _at_give := false
+var _waiting := false
+var _give_at := -1.0
+var _lifted := false
+var _in_hand := false
+var _on_head := false
+var _taking := false
+var _bend_at := -1.0
+var _carrying := false
+var _panel15_at := -1.0
+var _end_card_at := -1.0
+var _end_card: Label
 
 
 func _ready() -> void:
@@ -148,6 +194,7 @@ func _ready() -> void:
 		player.velocity = Vector3.ZERO
 		player.reset_physics_interpolation()
 		_beanie = player.model.mouth.get_node_or_null("WornBeanie")
+		_paws = _paw_hands()
 	events.append([tick, "faded in"])
 
 
@@ -163,13 +210,17 @@ func _physics_process(delta: float) -> void:
 			level.set("camera_focus_exact", false)
 			level.set("camera_focus", null)
 		events.append([tick, "the camera to him"])
-	if not _ending and _released_at >= 0.0 and _asleep and clock - _released_at >= SETTLE + HOLD:
+	if _panel15_at < 0.0 and _released_at >= 0.0 and _asleep and clock - _released_at >= SETTLE + HOLD:
+		_start_panel15()
+	elif _panel15_at >= 0.0 and _end_card_at >= 0.0 and not _ending \
+			and clock - _end_card_at >= END_HOLD:
 		_ending = true
-		events.append([tick, "the fade"])
+		events.append([tick, "title transition"])
 		var tween := create_tween()
-		tween.tween_property(_fade, "color:a", 1.0, FADE_OUT)
-		tween.tween_interval(BLACK)
-		tween.tween_callback(_end)
+		tween.set_parallel()
+		tween.tween_property(_end_card, "modulate:a", 0.0, TITLE_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(_fade, "color:a", 1.0, TITLE_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.chain().tween_callback(_end)
 
 
 ## Kneeling, the door, the phone; up, to the van, in, and the van away.
@@ -190,9 +241,25 @@ func _camper_tick(delta: float) -> void:
 				events.append([tick, "the phone out" if showing else "the phone away"])
 		if frame >= KNEEL_FRAMES:
 			_kneeling = false
-			_walking = true
-			_play("walk", 0.25)
-			events.append([tick, "up, to the van"])
+			_waiting = true
+			_play("idle", 0.25)
+			events.append([tick, "up, waiting for him"])
+	if _waiting and _at_give and _give_at < 0.0:
+		_waiting = false
+		_give_at = clock
+		_taking = true
+		_play("take_wave", 0.2)
+		if player:
+			player.gesture = "give"
+		events.append([tick, "giving"])
+	if _give_at >= 0.0:
+		_give_tick()
+	if _bend_at >= 0.0 and not _carrying and clock - _bend_at >= BEND_FOR:
+		_carrying = true
+		carrier.carry_by(camper)
+		_walking = true
+		_play("carry", 0.25)
+		events.append([tick, "up, to the van"])
 	if _walking and camper:
 		var to := VAN_DOOR - camper.position
 		to.y = 0.0
@@ -202,6 +269,8 @@ func _camper_tick(delta: float) -> void:
 			_walking = false
 			_in_van_at = clock
 			camper.visible = false
+			if _carrying:
+				carrier.stow()
 			if _door:
 				_door.play()
 			events.append([tick, "in the van"])
@@ -235,7 +304,26 @@ func _raccoon_tick() -> void:
 		if _beanie and _beanie.has_method("straighten"):
 			_beanie.straighten(STRAIGHT_TIME)
 		events.append([tick, "the beanie straight"])
-	if _landed_at >= 0.0 and not _up and clock - _landed_at >= STRAIGHTEN:
+	if _landed_at >= 0.0 and not _to_give and clock - _landed_at >= STRAIGHTEN:
+		# Since 20 Dec 2026: straightened, to the camper, to give him the beanie back.
+		_to_give = true
+		_to_give_at = clock
+		player.gesture = ""
+		events.append([tick, "to the camper"])
+	if _to_give and not _at_give:
+		var spot := give_spot()
+		var off := spot - player.global_position
+		off.y = 0.0
+		if off.length() <= GIVE_NEAR or clock - _to_give_at >= TO_GIVE_MOST:
+			_at_give = true
+			player.run_off(Vector3.ZERO, 0.0)
+			var face := camper.position - spot if camper else Vector3.BACK
+			player.rotation.y = atan2(-face.x, -face.z)
+			player.velocity = Vector3.ZERO
+			events.append([tick, "at the camper"])
+		else:
+			player.run_off(off, UP_FOR)
+	if _give_at >= 0.0 and not _up and clock - _give_at >= GIVE_TIME:
 		_up = true
 		player.gesture = ""
 		events.append([tick, "off to his tree"])
@@ -263,6 +351,42 @@ func _raccoon_tick() -> void:
 		events.append([tick, "asleep"])
 
 
+## Where the raccoon stands to give the beanie back: in front of the camper, facing him.
+func give_spot() -> Vector3:
+	if camper == null:
+		return CARRIER_AT
+	var ahead := camper.global_basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	return camper.position + ahead * GIVE_OFF
+
+
+## The beanie lifted off his head between his paws, into the camper's hand, and onto his head; his wave; then, the
+## take_wave over, a bend for the carrier.
+func _give_tick() -> void:
+	var t := clock - _give_at
+	if not _lifted and t >= LIFT_AT and _beanie and _paws.size() == 2:
+		_lifted = true
+		_beanie.hold_between(_paws[0], _paws[1], LIFT_TIME)
+		events.append([tick, "the beanie lifted"])
+	if _lifted and not _in_hand and t >= TAKE_AT_T and _hand:
+		_in_hand = true
+		_beanie.hand_to(_hand, IN_HAND, IN_HAND_TIME)
+		events.append([tick, "the beanie in his hand"])
+	if _in_hand and not _on_head and t >= ON_HEAD_T:
+		_on_head = true
+		if is_instance_valid(_beanie):
+			_beanie.queue_free()
+		_beanie = null
+		CatcherWear.beanie_back(camper)
+		events.append([tick, "the beanie on his head"])
+	if _taking and t >= TAKE_TIME:
+		_taking = false
+		_bend_at = clock
+		_play("bend", 0.2)
+		events.append([tick, "bending for the carrier"])
+
+
 ## How far into his kneel he is, in its frames (25 a second), on the physics tick's clock from when it started, so the
 ## door, the raccoon and the phone come on the same tick at every frame rate (the clip itself is drawn as it plays).
 func kneel_frame() -> float:
@@ -271,10 +395,79 @@ func kneel_frame() -> float:
 	return minf((clock - _kneel_at) * 25.0, KNEEL_FRAMES)
 
 
+## His two front paws, as bone attachments on his skeleton, for the beanie to be held between.
+func _paw_hands() -> Array:
+	var found: Array = player.model.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return []
+	var sk: Skeleton3D = found[0]
+	var out := []
+	for bone: String in ["hand.L", "hand.R"]:
+		if sk.find_bone(bone) < 0:
+			return []
+		var at := BoneAttachment3D.new()
+		at.name = "Paw" + bone.right(1)
+		at.bone_name = bone
+		sk.add_child(at)
+		out.append(at)
+	return out
+
+
 func _end() -> void:
 	events.append([tick, "the end"])
 	if level and level.has_method("finale_over"):
 		level.finale_over()
+
+
+func _start_panel15() -> void:
+	_panel15_at = clock
+	if level:
+		level.set("title_camera", TitleScreen.picture_view(Forest.HOME))
+		level.set("title_fov", TitleScreen.VIEW_FOV)
+		level.set("title_fog", TitleScreen.FOG)
+		level.set("title_view", 0.0)
+	if level and level.has_method("start_title_music"):
+		level.start_title_music()
+	_build_panel15_card()
+	events.append([tick, "panel 15 pan"])
+	var tween := create_tween()
+	var pan := tween.tween_method(func(weight: float) -> void: level.set("title_view", weight), 0.0, 1.0, PANEL15_PAN)
+	pan.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_show_end_card)
+	tween.tween_property(_end_card, "modulate:a", 1.0, END_CARD_IN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_end_card_ready)
+
+
+## The title's sleeping-tree image with the single “The End?” card over it.
+func _build_panel15_card() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Panel15"
+	layer.layer = 91
+	add_child(layer)
+	_end_card = Label.new()
+	_end_card.name = "EndCard"
+	_end_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_end_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_card.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_end_card.add_theme_font_override("font", TitleMenu.FONT)
+	_end_card.add_theme_font_size_override("font_size", 64)
+	_end_card.add_theme_color_override("font_color", TitleMenu.CHALK)
+	_end_card.add_theme_color_override("font_outline_color", Color("13171b"))
+	_end_card.add_theme_constant_override("outline_size", 8)
+	_end_card.material = TitleMenu.chalk()
+	_end_card.text = "The End?"
+	_end_card.modulate.a = 0.0
+	_end_card.visible = false
+	layer.add_child(_end_card)
+
+
+func _show_end_card() -> void:
+	_end_card.visible = true
+	events.append([tick, "The End?"])
+
+
+func _end_card_ready() -> void:
+	_end_card_at = clock
 
 
 func _play(clip: String, blend: float) -> void:
@@ -308,6 +501,7 @@ func _build_camper() -> void:
 	hand.name = "PhoneHand"
 	hand.bone_name = RIGHT_HAND
 	(skeletons[0] as Skeleton3D).add_child(hand)
+	_hand = hand
 	phone = Node3D.new()
 	phone.name = "Phone"
 	phone.position = PHONE_AT
